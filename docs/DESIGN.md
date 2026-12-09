@@ -304,6 +304,10 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   lobby** before the maze begins.
 - **Every mode's lobby offers two ways in:** **Play** — join a public lobby with whoever is online, no code
   (this is the open world) — and **Play with Friends** — create or join a private room with a code.
+- **Ready system:** choose a mode → enter the lobby → each player presses **Ready** when prepared to start.
+  💡 Once everyone is Ready (and the minimum player count is met), a short 3-2-1 countdown starts the maze.
+  💡 Public lobbies also start after a short wait timer, so one idle player can't hold everyone up;
+  in private rooms the host can start once everyone is Ready.
 - **Players per match:** **Together** up to **8** · **Race** **2–6** · **Team Challenge** **2–4**
   (a maze is tighter than Sunday Driver's cities, so corridors don't get jammed).
 - **Co-operative:** cross bridges together, take different levels and meet on the other side, help each other
