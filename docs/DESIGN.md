@@ -22,7 +22,7 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 | Cards | UNO, Solitaire, Spider, Pyramid |
 | Fights | The Kingdom of Shadows |
 | Puzzle | Tic Tac Toe, Memorix, Mind Vault, Petalpop |
-| Arcade | Ping Pong, GRIDLOCK |
+| Arcade | Ping Pong, GRIDLOCK, VYRO |
 | Music | JAMBOX, Sonic Quest |
 | Strategy | Chess, Checkers |
 | Adventures | Battle Tower |
@@ -373,7 +373,22 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 ---
 
 
-## 6. Other games
+## 6. VYRO — Arcade
+
+A **separate game** inspired by ball-slope gameplay — **not part of GRIDLOCK**. It gives fast rolling,
+slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
+
+- ✅ **Name: VYRO** — short, distinctive and futuristic. (No existing game uses exactly this name; similar:
+  *Wander Vyrosa*, *VectorSoldier V.RO*, *Vyrox*.)
+- ✅ A fast-paced rolling-ball game: navigate slopes, avoid obstacles, survive as long as possible.
+- ❓ Category — placed in **Arcade** by default.
+- ❓ Objective: endless, levels, or both (ChatGPT recommends both).
+- 💡 Its own look — **not** the famous *Slope* game's green neon grid.
+- 💡 Camera behind the ball; auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
+
+---
+
+## 7. Other games
 
 - **Boat Simulation** (Simulation) — ❓ Is this the "driving simulation" that uses a joystick?
 - **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
