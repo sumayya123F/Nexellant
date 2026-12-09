@@ -239,9 +239,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Small map** in a corner (simplified, nearby) and an **expanded map** (larger area); switch any time.
 - **Never the exact full maze.** Unexplored areas stay hidden; **explored areas stay on the map**.
 - Shows walls, paths, bridges (both levels), switches, players and your position.
-- **Players on the map:** a player appears only if they are **inside the area the map is currently showing** —
-  nearby players on the small map, more on the expanded map. Nobody far away is shown, so the map never
-  gives away routes (e.g. the Race leader's path to the exit).
+- **Players on the map:** every map shows **every player**, in every mode (see grilling round 2).
 - **Rotates with you** — your direction is always up. ChatGPT's master list says "by default".
   ❓ Should players be able to switch to a fixed (non-rotating) map in Settings?
 - 💡 A small compass marker. 💡 Pause while the expanded map is open in single-player (not in multiplayer).
@@ -341,12 +339,22 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   to finish for placings, then results.
 - **Team Challenge ending:** complete only when **every player** reaches the exit.
 
-### 11. Still open ❓ (grilling round 2)
-- Speed: "press harder to go faster" — keyboards and most phones can't sense pressure.
-- Bridges: "both" — which bridges have edges and which don't?
-- Other balls under a bridge: solid or see-through (to be re-explained).
-- Map: "all maps show everybody" — clarify against the visible-area rule; shared explored areas.
-- Stars, timers, level replay, number of levels (ChatGPT's sections 1–7 not yet pasted).
+### 11. Grilling decisions ✅ (round 2)
+- **Speed:** the **longer you hold forward, the faster you roll**, up to a top speed (tap to creep, hold to
+  speed up). Keyboards and most phones can't sense how hard a key is pressed.
+- **Bridge edges:** **mixed** — some bridges have edges, some have open sides, not tied to difficulty.
+  Falling off works like a missed jump: drop to the floor below and keep going.
+- **Seeing through bridges — both ways:** players on a bridge can see players **underneath** it (shown faintly
+  through the bridge), and players underneath can see players **on** the bridge above.
+- **Nobody is ever hidden on the map — in any mode, Race included.** Every map shows every player; no map
+  only shows you.
+- **15 levels to start:** 5 Easy, 5 Medium, 5 Hard.
+- **Replays:** any finished level can be replayed; **coins for finishing a level are paid only the first time**
+  (AI-ball and coin-spot coins still count, with their cooldowns).
+
+### 12. Still open ❓ (grilling round 3)
+- Stars (not answered yet). Players beyond the small map's area; shared explored areas. Together's ending.
+  Multiplayer mazes; AI balls per mode; coins in multiplayer.
 
 ---|---|
 | Movement speed | One speed — momentum already adds the skill |
