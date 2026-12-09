@@ -230,7 +230,14 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 ### AI and players together ✅
 - AI balls can also appear in **multiplayer**.
 - **Telling AI from humans:** every AI ball has a **little robot antenna on top**.
-  **Human balls have no symbol and no permanent name tag** — their designs stay clean.
+  **Human balls have no symbol, no antenna and no permanent name tag** — their designs stay clean.
+- **Antenna design:** a thin, **slightly zigzagging / bent** line (not straight, not triangular) with a
+  **small round ball at the tip** that **glows gently**. Visible from every camera angle.
+  **No robot face** — AI balls stay smooth, glossy spheres.
+- **Ball style:** all balls are **smooth, glossy spheres**.
+- Concept image: [`concepts/gridlock-ai-vs-player.png`](concepts/gridlock-ai-vs-player.png)
+  (AI ball with antenna on the left, human ball on the right). The "AI" / "Player" labels in it
+  only explain the picture — they are **not** in-game name tags.
 - 💡 The antenna stays upright while the ball rolls underneath it.
 - 💡 The antenna can never be bought as a decoration, so nobody can pass as AI (or vice versa).
 - 💡 The mini-map uses a matching marker for AI balls.
