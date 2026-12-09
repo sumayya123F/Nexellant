@@ -395,7 +395,15 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
   copy of *Slope* or similar games.
 - 💡 Camera ideas that add feel without adding mechanics: the camera leans into turns, tilts with the slope,
   and the view widens slightly with speed.
-- ❓ VYRO's visual world — to be designed (must avoid the clichés above).
+- ✅ **Visual identity:**
+  - **Ball:** a smooth, glossy, beautifully shaded sphere with **original material finishes**; recognisable as
+    VYRO's ball even outside the game. No stripes.
+  - **World:** artistic, flowing tracks with interesting shapes and colours.
+  - **Lighting:** soft reflections and atmospheric light — **not excessive neon**.
+  - **Effects:** reactive glow, landing ripples, speed trails.
+- ❓ Track style: **sculptural** (curved slopes, floating platforms, sweeping turns, surprising shapes —
+  ChatGPT's recommendation) or realistic racing tracks?
+  💡 Whatever the shapes, the track ahead must always be readable at speed, so crashes feel fair.
 - 💡 Auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
 
 ---
