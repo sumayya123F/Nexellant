@@ -210,7 +210,9 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   gameplay never changes.
 - **The first environment is "Classic", and it follows the site theme:**
   - **Dark theme → Neon:** dark navy floors, clean glowing blue walls, subtle light effects.
-  - **Light theme → Terracotta:** warm terracotta tones.
+  - **Light theme → Terracotta:** warm terracotta walls, a light background and soft shadows.
+- **Classic is the default for everyone**, and it **switches automatically** when the player changes between
+  dark and light — no separate environment setting.
 - 💡 Each player sees their own theme's version, even in multiplayer (it's visual only).
 - 💡 Coins, AI antenna tips and switches must stand out clearly in both versions.
 - ❓ ChatGPT's GRIDLOCK sections 1–7 (Stars, GRIDLOCK Coins, Ball Decoration Shop, Level Replay, …)
