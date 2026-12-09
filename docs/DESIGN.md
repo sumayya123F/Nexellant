@@ -384,7 +384,11 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
 - ❓ Category — placed in **Arcade** by default.
 - ✅ **Two main modes:** **Endless** — survive as long as possible · **Levels** — specially designed slope
   courses with finish lines. 💡 Build Endless first.
-- ❓ Camera: third-person chase camera behind the ball (ChatGPT's and Claude's recommendation)?
+- ✅ **Camera: third-person chase camera** behind the ball, so players see the slope ahead.
+- ✅ **Guiding rule: VYRO must feel more special than other ball-slope games** — its own identity, not a
+  copy of *Slope* or similar games.
+- 💡 Camera ideas that add feel without adding mechanics: the camera leans into turns, tilts with the slope,
+  and the view widens slightly with speed.
 - 💡 Its own look — **not** the famous *Slope* game's green neon grid.
 - 💡 Auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
 
