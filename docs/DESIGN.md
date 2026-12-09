@@ -239,6 +239,9 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Small map** in a corner (simplified, nearby) and an **expanded map** (larger area); switch any time.
 - **Never the exact full maze.** Unexplored areas stay hidden; **explored areas stay on the map**.
 - Shows walls, paths, bridges (both levels), switches, players and your position.
+- **Players on the map:** a player appears only if they are **inside the area the map is currently showing** —
+  nearby players on the small map, more on the expanded map. Nobody far away is shown, so the map never
+  gives away routes (e.g. the Race leader's path to the exit).
 - **Rotates with you** — your direction is always up. ChatGPT's master list says "by default".
   ❓ Should players be able to switch to a fixed (non-rotating) map in Settings?
 - 💡 A small compass marker. 💡 Pause while the expanded map is open in single-player (not in multiplayer).
