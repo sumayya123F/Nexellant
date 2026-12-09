@@ -316,6 +316,11 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
   cheating, so walls are always too high to clear.
 - 💡 Jump controls: **Space** on the keyboard and a **jump button** on touchscreens.
 - ❓ What happens on a missed jump (fall to the lower level, restart at a checkpoint…)?
+- **Bounce pads:** launch balls **higher than a normal jump** — to cross larger gaps or reach
+  shortcuts. They work for human and AI balls, **cost no coins**, and a level can have several.
+- 💡 Bounce pads must still **never carry a ball over a maze wall** (that would break the no-cheating
+  rule): they launch across gaps, up to bridges or onto designed shortcuts only.
+- ❓ Bounce pad strengths: small / medium / large, depending on the level (ChatGPT's suggestion)?
 - ❓ Can a ball fall off a bridge (edges/railings, or a drop to the lower level)?
 
 ---
