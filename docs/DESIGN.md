@@ -222,10 +222,22 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - ❓ Is landing on a ball an exception to "jump only over designed obstacles"? (Walls stay unjumpable.)
 - ❓ Other coin sources (ChatGPT's suggestion: completing levels, discovering hidden areas,
   special coin spots — balanced so nobody needs to grind).
-- ❓ Spending coins on ball customisation (stripes, patterns, decorations)? Note: in first person you
+- **Coins buy ball decorations and patterns** (stripes, patterns, decorations). In first person you
   never see your own ball — others see it, and you see it on the mini-map and in menus.
+  💡 Add a preview screen to admire your ball.
 - ❓ Are coins GRIDLOCK-only, or shared across Nexellant?
-- ❓ An earlier "customisation idea" is mentioned in the chat but wasn't pasted.
+
+### AI and players together ✅
+- AI balls can also appear in **multiplayer**.
+- **Telling AI from humans:** every AI ball has a **little robot antenna on top**.
+  **Human balls have no symbol and no permanent name tag** — their designs stay clean.
+- 💡 The antenna stays upright while the ball rolls underneath it.
+- 💡 The antenna can never be bought as a decoration, so nobody can pass as AI (or vice versa).
+- 💡 The mini-map uses a matching marker for AI balls.
+- ❓ Show a human player's username briefly when you get close (ChatGPT's idea)?
+- ❓ AI interactions with players (ChatGPT's proposal): Explorer may gently bump; Careful avoids
+  players; Competitive may bump while racing; Curious approaches and playfully bounces; Friendly
+  happily bounces. Nobody is hurt, loses coins or is eliminated.
 
 ### Visibility ✅
 - Players on a bridge can see players underneath, and vice versa.
