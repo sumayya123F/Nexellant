@@ -225,8 +225,11 @@ All three types are used, **in different levels**, so players don't know what to
 - **Arrow keys** work the same way.
 - **No joystick** in GRIDLOCK — too hard; the joystick belongs in the driving simulation.
 - Every control method should feel equally responsive; no player is forced to use one.
-- ❓ Touch controls: 💡 on-screen arrow buttons (or swipe / tap-to-turn).
+- **Touch:** on-screen **directional buttons** doing the same actions as W/A/S/D.
+- The camera turns smoothly with the player; no separate camera control is needed.
 - ❓ Movement speed: one speed, or slow / normal / fast?
+- ❓ Physics: stop instantly when the key is released, or keep rolling a little and slow down
+  (ChatGPT's vote: keep rolling).
 
 ---
 
