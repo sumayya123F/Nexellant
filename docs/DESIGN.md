@@ -302,9 +302,10 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Mode selection screen:** three cards — **Together** ("Explore together"), **Race** ("Reach the exit
   first"), **Team Challenge** ("Solve challenges together"). After choosing, players enter **that mode's
   lobby** before the maze begins.
-- ❓ How the no-code open world fits with mode selection (e.g. each mode offers a public lobby to join with
-  no code, plus a private room with a code?). 💡 Earlier idea: the open world plays as Together.
-- ❓ Player count per match (next topic).
+- **Every mode's lobby offers two ways in:** **Play** — join a public lobby with whoever is online, no code
+  (this is the open world) — and **Play with Friends** — create or join a private room with a code.
+- **Players per match:** **Together** up to **8** · **Race** **2–6** · **Team Challenge** **2–4**
+  (a maze is tighter than Sunday Driver's cities, so corridors don't get jammed).
 - **Co-operative:** cross bridges together, take different levels and meet on the other side, help each other
   activate bridges.
 - **Collisions:** balls **gently push each other aside**; nobody is eliminated, damaged or loses progress;
