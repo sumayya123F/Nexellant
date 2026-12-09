@@ -250,7 +250,11 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - ❓ **Who's who in multiplayer without name tags** — 💡 suggested: a lobby screen showing each ball
   with its name; names next to coloured dots on the expanded map (never in the maze); event messages
   with the player's colour ("🟠 Sam flipped a switch!"); decorations; colour-blind friendly.
-- ❓ Two players with the same colour in one match: allow it, or tweak one shade for that match only?
+- **Same colour in one match:** the second player's ball gets a **slightly different shade** of that
+  colour **for that match only**; their saved colour is not changed.
+- **Chat:** players can chat in multiplayer to ask questions and play together.
+- ❓ Joining multiplayer: an open shared world where everyone online sees each other with no code
+  (like *Sunday Driver 2*, as described by the owner), private rooms joined with a code, or both?
 - ❓ AI interactions with players (ChatGPT's proposal): Explorer may gently bump; Careful avoids
   players; Competitive may bump while racing; Curious approaches and playfully bounces; Friendly
   happily bounces. Nobody is hurt, loses coins or is eliminated.
