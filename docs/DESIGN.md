@@ -352,7 +352,11 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Replays:** any finished level can be replayed; **coins for finishing a level are paid only the first time**
   (AI-ball and coin-spot coins still count, with their cooldowns).
 
-### 12. Still open ❓ (grilling round 3)
+### 12. Grilling decisions ✅ (round 3)
+- **Joining a match that has already started:** **not allowed in any mode** — newcomers wait until the
+  current match finishes (like Sunday Driver's game rooms). Keeps races and challenges fair.
+
+### 13. Still open ❓ (grilling round 3)
 - Stars (not answered yet). Players beyond the small map's area; shared explored areas. Together's ending.
   Multiplayer mazes; AI balls per mode; coins in multiplayer.
 
