@@ -222,6 +222,7 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - ❓ Is landing on a ball an exception to "jump only over designed obstacles"? (Walls stay unjumpable.)
 - ❓ Other coin sources (ChatGPT's suggestion: completing levels, discovering hidden areas,
   special coin spots — balanced so nobody needs to grind).
+- **Players choose their own ball colour** (free).
 - **Coins buy ball decorations and patterns** (stripes, patterns, decorations). In first person you
   never see your own ball — others see it, and you see it on the mini-map and in menus.
   💡 Add a preview screen to admire your ball.
@@ -246,6 +247,10 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - ❌ Usernames popping up above balls when you get close — no floating names, labels or badges
   above any ball. 💡 If names are needed, show them in a player list (e.g. on the expanded map).
 - Both AI and human balls keep their own colours and decorations.
+- ❓ **Who's who in multiplayer without name tags** — 💡 suggested: a lobby screen showing each ball
+  with its name; names next to coloured dots on the expanded map (never in the maze); event messages
+  with the player's colour ("🟠 Sam flipped a switch!"); decorations; colour-blind friendly.
+- ❓ Two players with the same colour in one match: allow it, or tweak one shade for that match only?
 - ❓ AI interactions with players (ChatGPT's proposal): Explorer may gently bump; Careful avoids
   players; Competitive may bump while racing; Curious approaches and playfully bounces; Friendly
   happily bounces. Nobody is hurt, loses coins or is eliminated.
