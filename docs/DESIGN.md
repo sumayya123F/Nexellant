@@ -228,8 +228,11 @@ All three types are used, **in different levels**, so players don't know what to
 - **Touch:** on-screen **directional buttons** doing the same actions as W/A/S/D.
 - The camera turns smoothly with the player; no separate camera control is needed.
 - ❓ Movement speed: one speed, or slow / normal / fast?
-- **Physics:** the ball **keeps rolling a little and gradually slows down** after the key is
-  released, like a real ball (not an instant stop).
+- **Physics — momentum:** after the key is released the ball **keeps rolling a little and
+  gradually slows down**, like a real ball. Players can still steer while it rolls.
+  Movement must feel smooth — never slippery or frustrating.
+- **Walls — both behaviours:** hitting a wall **head-on** is a **gentle stop**; hitting it **at an
+  angle** makes the ball **slide along it** instead of getting stuck.
 
 ---
 
