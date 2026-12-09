@@ -1,0 +1,239 @@
+# Nexellant — Design Notes
+
+The single place where every approved decision is written down, so nothing gets
+lost or reinvented. Update it whenever a decision is made or changed.
+
+**Legend**
+- ✅ **Decided** — approved by the owner. Build it this way.
+- 💡 **Suggested** — Claude's recommendation, *not yet approved*.
+- ❓ **Open** — still to be decided.
+- ❌ **Rejected** — considered and dropped (kept here so it isn't suggested again).
+
+Ideas that came from ChatGPT only count as decided where the owner agreed to them.
+
+---
+
+## 1. The website
+
+### Categories and games ✅
+
+| Category | Games |
+|---|---|
+| Cards | UNO, Solitaire, Spider, Pyramid |
+| Fights | The Kingdom of Shadows |
+| Puzzle | Tic Tac Toe, Memorix, Mind Vault, Petalpop |
+| Arcade | Ping Pong, GRIDLOCK |
+| Music | JAMBOX, Sonic Quest |
+| Strategy | Chess, Checkers |
+| Adventures | Battle Tower |
+| Escape Room | The Library |
+| Simulation | Boat Simulation |
+
+- ✅ "Memory Match" was renamed **Memorix**.
+- ✅ **Battle Tower** is the tower defense game; the separate "Tower Defense" entry and the
+  "Defense" category were removed.
+- ✅ **Spider** stays.
+- ✅ "Grislock" was a typo — the name is **GRIDLOCK**.
+- ❓ Checkers was placed in Strategy by default (not explicitly confirmed).
+- ❓ Exact game name: "The Library" or "Library"?
+- ❓ Should Mind Vault stay in Puzzle or move to Adventures?
+- ❌ "United Nations Organization" — this is UNO.
+
+### Site-wide open questions ❓
+- Remove `Nexellant.zip` from the repository? (It is published with the site.)
+- Replace the browser's pop-up search box with one in the site's own design?
+- Online multiplayer, accounts, friends and chat need a server; the site is static today.
+  Local (same-device) multiplayer works without one.
+
+---
+
+## 2. UNO — playable
+
+- ✅ Local game against computer opponents (Nova, Pixel, Orbit, Echo), 2–5 players,
+  optional turn timer. Classic rules, no stacking +2 / +4.
+- ❓ Wild Draw Four can currently be played at any time; official rules only allow it when
+  you hold no card of the active colour. Keep or switch?
+
+---
+
+## 3. Memorix — Puzzle
+
+- ✅ The **memory matching** game.
+- ✅ **One single, complete game** (not a collection of mini-games).
+- ❓ Everything else — design still to come.
+- ❌ "Word Quest" word-clue game (ChatGPT's mix-up; that idea became Mind Vault).
+
+---
+
+## 4. Mind Vault — Puzzle
+
+A riddle-solving game: the player enters a series of locked vaults, each holding a mystery.
+
+- ❌ "Cluebound" — a suggested name for the word-clue game; it was folded into Mind Vault.
+
+### Feel ✅
+Mysterious, clever and futuristic — **never scary**.
+
+### Main screen ✅
+- Title **MIND VAULT**, tagline **"EVERY MYSTERY HAS A KEY"**
+- "ENTER THE VAULT — Your next mystery awaits."
+- Buttons: **Start Playing**, **My Scores**, **Settings**
+
+### Difficulty ✅
+Chosen when starting a new game:
+- **Easy** — straightforward riddles and simple logic
+- **Medium** — tricky clues and more thinking
+- **Hard** — complex mysteries and challenging logic
+
+❓ How difficulty relates to the vaults (separate riddle sets per difficulty?).
+
+### Challenge types ✅
+**Logic** (reasoning) · **What Am I?** (object from clues) · **Patterns** (what comes next) ·
+**Codes** (decode messages) · **Mysteries** (combine clues) · **Detective logic** (who did it)
+
+### Answers, hints and scoring ✅
+- Players **type** their answers; code puzzles get a separate **code-entry box**;
+  some riddles are multiple choice.
+- **Hints** are available but reduce the points earned.
+- Points and a **personal best** score.
+
+### Vault structure ✅
+- Each vault: **4 riddles + 1 final mystery**. Riddle answers become clues for the final mystery.
+- The vault door changes as you play: **each correct answer lights up one section**;
+  solving the final mystery **opens the door with a satisfying animation**.
+- Vaults unlock in order; a progress screen shows completed vaults.
+
+### Vault 01 — The Entrance ✅
+Introduces the riddle types.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | The Missing Number: 2, 4, 8, 16, ? | **32** | |
+| 2 | The Three Boxes (A: "not here", B: "in A", C: "not in B"; only one true) | **Box B** | Verified unique |
+| 3 | The Secret Word: keys but no locks, space but no room, you can enter but not walk inside | **Keyboard** | |
+| 4 | The Odd One Out: Triangle, Square, **Pentagon**, Cube | **Cube** | ✅ Circle replaced by Pentagon so only the cube fits; real 3D cube drawn — `games/mind-vault/shapes/` |
+
+**Final mystery — The Four-Digit Lock → 2286** ✅
+1. The **last digit** of the answer to Riddle 1 → 2
+2. The number of the box with the key (A=1, B=2, C=3) → 2
+3. The number of letters in the answer to Riddle 3 → 8
+4. The number of **faces** on a cube → 6
+
+(💡 Wording fixed from ChatGPT's version: "the final number" was 32 — two digits — and
+"sides" could mean edges, 12.)
+
+### Vault 02 — The Hidden Workshop ✅
+Mission: find the missing **crystal** that powers the workshop's central machine.
+Introduces **detective logic**. The final mystery is not a combination lock.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | The Three Inventors — Alex: "Bella took the crystal." Bella: "Charlie took the crystal." Charlie: "Bella is telling the truth." Only one is truthful. | **Bella** | 💡 Keep this original wording; it was already correct (ChatGPT's "fix" was unnecessary) |
+| 2 | The Strange Clock: 3:00→15, 4:00→20, 5:00→25, 6:00→? | **30** | |
+| 3 | The Silent Message: `8 – 5 – 12 – 16` (A=1, B=2…) | **HELP** | 💡 ChatGPT wrote 2–5–12–16, which spells "BELP" |
+| 4 | ❓ Missing from the pasted chat | | |
+
+**Final mystery** → **Drawer B** (the crystal is in one of three drawers).
+❓ The clues are missing from the pasted chat — verify when found.
+**Ending:** the crystal rises from the drawer and returns to the machine; the whole workshop lights up.
+
+- ❌ Earlier name "The Forgotten Code".
+- 💡 Keep the crystal story throughout (the intro once mentioned "who changed the machine's settings").
+
+### Vault 03 — The Lost Observatory ✅
+Star patterns, hidden codes and a telescope mystery.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | 3, 6, 12, 24, ? | **48** | 💡 Same doubling idea as Vault 01 — replace with e.g. 1, 3, 6, 10, 15 → **21** |
+| 2 | The Astronomer's Code: 1 – 3 – 5 – 7 – 9 | **25** | 💡 The note gives the method away; hide it, e.g. "the password is the total light of all five stars" |
+| 3 | The Missing Planet: Mercury … Uranus, ? | **Neptune** | |
+| 4 | "I can show you distant stars… I have a long tube, but I am not a tunnel." | **Telescope** | 💡 Title "The Telescope's Secret" gives the answer away — rename, e.g. "The Long Tube" |
+
+**Final mystery — as written by ChatGPT:** `48 + 25 − 8 + 1` → **66**.
+💡 Suggested fix: don't show the equation; give clues instead — "Start with the number from the
+first riddle. Add the astronomer's password. Subtract the missing planet's position from the Sun.
+Add the number of letters in the final answer." → 48 + 25 − 8 + 9 = **74**
+(or **47** if Riddle 1 becomes 21). 💡 Rename "Star Crystal" (crystal repeats Vault 02), e.g. Star Map.
+
+- ❌ Earlier name "The Hidden Truth".
+
+### Vault 04 — The Ancient Library (in progress)
+Mission: find the legendary book ***The First Secret***, hidden for hundreds of years.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | The Missing Letters: A, C, E, G, ? | **I** | |
+| 2 | The Three Books — Red is not first; Blue is before Green; Green is not last | **Green Book** (order: Blue, Green, Red) | 💡 Good candidate for a hint |
+| 3–4 | ❓ Not yet designed | | |
+
+❓ Name clash with the separate Escape Room game **The Library** — related, or rename the vault?
+
+---
+
+## 5. GRIDLOCK — Arcade
+
+A **first-person maze game**. You are a ball rolling through the maze.
+
+### Layouts ✅
+- **Wall layout:** walls form pathways, some narrow; each level has its own arrangement.
+- **Bridge-over-walls layout** (Hard difficulty · multiplayer): bridges sit **above** the walls,
+  so paths cross over each other on two levels.
+
+### Bridges ✅
+All three types are used, **in different levels**, so players don't know what to expect:
+- **Permanent** — always crossable.
+- **Activatable** — flip a **switch** or solve a small challenge first.
+- **Moving** — rotates or shifts, changing which paths are open.
+
+💡 Introduce each type once early on, then mix them freely.
+
+### Multiplayer ✅
+- Two players can cross a bridge together.
+- Players can take different levels (over/under) and meet on the other side.
+- Players can **help each other** activate bridges (co-operative).
+- Every player's ball has **its own colour**.
+- ❓ Online (needs a server) or same-device?
+- ❓ Does the map show other players' explored areas?
+
+### Visibility ✅
+- Players on a bridge can see players underneath, and vice versa.
+- Bridges must not completely hide the lower paths.
+- ❓ Other players' balls under a bridge: solid or slightly see-through?
+
+### Camera ✅
+1. The camera is your **ball's eye** (first person).
+2. You **never see your own ball** while playing.
+3. You can see other players' balls.
+4. You can see yourself **only on the mini-map**.
+5. You can see players on bridges above or paths below you.
+6. The camera follows your movement and **turns smoothly**.
+
+### Mini-map ✅
+- **Small map:** a simplified view of the area near you, in a corner.
+- **Expanded map:** a larger area with more surrounding paths; switch any time.
+- **Neither version shows the exact full maze.** Unexplored areas stay hidden.
+- **Explored areas stay on the map** — it fills in as you explore.
+- Shows walls, paths, bridges (both levels), switches, players and your position.
+- **Rotates with you** — your direction is always up.
+- 💡 Add a small compass marker.
+- 💡 Pause while the expanded map is open in single-player (not in multiplayer).
+- ❌ Showing the entire layout (earlier option B — replaced).
+
+### Controls ✅
+- **Keyboard:** W forward · S backward · **A / D turn** (the view turns; no sideways strafing).
+- **Arrow keys** work the same way.
+- **No joystick** in GRIDLOCK — too hard; the joystick belongs in the driving simulation.
+- Every control method should feel equally responsive; no player is forced to use one.
+- ❓ Touch controls: 💡 on-screen arrow buttons (or swipe / tap-to-turn).
+- ❓ Movement speed: one speed, or slow / normal / fast?
+
+---
+
+## 6. Other games
+
+- **Boat Simulation** (Simulation) — ❓ Is this the "driving simulation" that uses a joystick?
+- **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
+  **The Library** (Escape Room) — ❓ design to come.
+- **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?
+- **The Kingdom of Shadows, Battle Tower, JAMBOX** — ❓ design to come.
