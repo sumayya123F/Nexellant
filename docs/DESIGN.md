@@ -175,6 +175,10 @@ Mission: find the legendary book ***The First Secret***, hidden for hundreds of 
 
 A **first-person maze game**. You are a ball rolling through the maze.
 
+> **Scope rule ✅ — GRIDLOCK is a maze game first.** The feature list is complete (bounce pads were
+> the last addition). Don't add new mechanics: more would turn it into a ball adventure game instead
+> of a maze. Remaining work is only settling the open details below.
+
 ### Layouts ✅
 - **Wall layout:** walls form pathways, some narrow; each level has its own arrangement.
 - **Bridge-over-walls layout** (Hard difficulty · multiplayer): bridges sit **above** the walls,
@@ -320,7 +324,7 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
   shortcuts. They work for human and AI balls, **cost no coins**, and a level can have several.
 - 💡 Bounce pads must still **never carry a ball over a maze wall** (that would break the no-cheating
   rule): they launch across gaps, up to bridges or onto designed shortcuts only.
-- ❓ Bounce pad strengths: small / medium / large, depending on the level (ChatGPT's suggestion)?
+- **Bounce pad strengths:** **small, medium and large**, chosen per level.
 - ❓ Can a ball fall off a bridge (edges/railings, or a drop to the lower level)?
 
 ---
