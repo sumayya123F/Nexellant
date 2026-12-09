@@ -408,8 +408,9 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
   - **Beach World:** waves move dynamically; **your movement disturbs the water and creates waves**;
     **hitting a dangerous wave pushes your ball off course — or off the track**; players must time their
     movements carefully. 💡 Waves rise with a visible build-up so they can be read and dodged.
-    ❓ How your waves form: following behind the ball, spreading outward from where it touches the water,
-    or both depending on speed and strength.
+    **Your waves spread outward from where the ball touches the water** (so they can come back at you from
+    the sides or ahead — waves trailing behind a forward-rolling ball could never be dangerous).
+    💡 Sharper steering and higher speed make bigger waves.
   - **Mountain World:** high slopes, winding paths and dramatic drops.
   - **Sky World:** floating platforms, cloud paths and open skies.
   - These are the **first** worlds, not the complete collection.
