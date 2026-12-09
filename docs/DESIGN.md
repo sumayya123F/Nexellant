@@ -175,9 +175,19 @@ Mission: find the legendary book ***The First Secret***, hidden for hundreds of 
 
 A **first-person maze game**. You are a ball rolling through the maze.
 
-> **Scope rule ✅ — GRIDLOCK is a maze game first.** The feature list is complete (bounce pads were
-> the last addition). Don't add new mechanics: more would turn it into a ball adventure game instead
-> of a maze. Remaining work is only settling the open details below.
+> **Scope rule ✅ — GRIDLOCK is a maze-navigation game, not a ball adventure game.**
+> **Every new feature must make GRIDLOCK a better maze game.** No feature overload.
+> Jumping and bounce pads stay, but only as **occasional mechanics in suitable levels**, never the focus.
+
+**Core identity ✅**
+- Navigate artistic maze layouts.
+- Find routes through walls and corridors.
+- Cross bridges and multi-level pathways.
+- Discover and activate switches.
+- Compete or cooperate in multiplayer.
+- Earn coins through gameplay.
+- Customise your glossy ball.
+- See the maze through the first-person ball-eye camera.
 
 ### Layouts ✅
 - **Wall layout:** walls form pathways, some narrow; each level has its own arrangement.
