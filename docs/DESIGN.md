@@ -382,9 +382,11 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
   *Wander Vyrosa*, *VectorSoldier V.RO*, *Vyrox*.)
 - ✅ A fast-paced rolling-ball game: navigate slopes, avoid obstacles, survive as long as possible.
 - ❓ Category — placed in **Arcade** by default.
-- ❓ Objective: endless, levels, or both (ChatGPT recommends both).
+- ✅ **Two main modes:** **Endless** — survive as long as possible · **Levels** — specially designed slope
+  courses with finish lines. 💡 Build Endless first.
+- ❓ Camera: third-person chase camera behind the ball (ChatGPT's and Claude's recommendation)?
 - 💡 Its own look — **not** the famous *Slope* game's green neon grid.
-- 💡 Camera behind the ball; auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
+- 💡 Auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
 
 ---
 
