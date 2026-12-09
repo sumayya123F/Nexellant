@@ -188,6 +188,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - Earn coins through gameplay.
 - Customise your glossy ball.
 - See the maze through the first-person ball-eye camera.
+- **Look and feel:** artistic, clean and modern — **not realistic, scary or unnecessarily complicated**.
 
 ### 2. Mazes ✅
 - **Wall layout:** walls form pathways, some narrow; every level has its own arrangement.
@@ -218,7 +219,8 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Small map** in a corner (simplified, nearby) and an **expanded map** (larger area); switch any time.
 - **Never the exact full maze.** Unexplored areas stay hidden; **explored areas stay on the map**.
 - Shows walls, paths, bridges (both levels), switches, players and your position.
-- **Rotates with you** — your direction is always up.
+- **Rotates with you** — your direction is always up. ChatGPT's master list says "by default".
+  ❓ Should players be able to switch to a fixed (non-rotating) map in Settings?
 - 💡 A small compass marker. 💡 Pause while the expanded map is open in single-player (not in multiplayer).
 - ❌ Showing the entire layout (replaced).
 
@@ -227,7 +229,8 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Touch:** on-screen **directional buttons** with the same actions.
 - **No joystick** in GRIDLOCK (too hard) — the joystick belongs in the driving simulation.
 - Every control method feels equally responsive; nobody is forced to use one.
-- 💡 Jump: **Space** on the keyboard, a **jump button** on touchscreens.
+- **Jump:** **Space** on the keyboard, a **jump button** on touchscreens. Jump height is always the same;
+  jumping is free (no coins).
 - **Momentum:** after you let go the ball rolls a little and gradually slows down; you can still steer.
   Smooth — never slippery or frustrating.
 - **Walls:** head-on → **gentle stop**; at an angle → **slide along it**. No passing through walls, no getting
@@ -235,7 +238,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 
 ### 6. Balls and looks ✅
 - All balls are **smooth, glossy spheres**.
-- **Players choose their ball colour** (free); **coins buy decorations and patterns** (stripes, patterns…).
+- **Players choose their ball colour** (free) — any colour, including unusual ones like brown; **coins buy decorations and patterns** (stripes, patterns…).
   You see your own ball on the mini-map and in menus; others see it in the maze.
   💡 A preview screen to admire your ball.
 - **Same colour in one match:** the later player's ball gets a **slightly different shade** for that match only.
@@ -260,6 +263,9 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 ### 8. Coins ✅
 - **Stepping on AI balls earns coins**; the AI ball bounces playfully; each AI ball has a **reward cooldown**.
 - **Stepping on human players gives no coins** — they can still bounce off each other for fun.
+- **Earning coins — four ways:** completing levels · discovering hidden areas · stepping on AI balls ·
+  finding special coin spots. Balanced so nobody has to grind.
+- **Spending coins:** ball decorations and patterns.
 
 ### 9. Multiplayer ✅
 - **Joining — both**, as in *Sunday Driver 2*:
@@ -287,7 +293,6 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 | Other balls under a bridge | Stay solid |
 | AI interactions with players | ChatGPT's table: Explorer may gently bump · Careful avoids players · Competitive may bump while racing · Curious approaches and bounces · Friendly happily bounces |
 | Landing on a ball — exception to "jump only over obstacles"? | Yes; walls stay unjumpable |
-| Other coin sources | Finishing levels, hidden areas, coin spots — balanced so nobody has to grind |
 | Coins GRIDLOCK-only or shared across Nexellant? | — |
 | Does the map show other players' explored areas? | — |
 
