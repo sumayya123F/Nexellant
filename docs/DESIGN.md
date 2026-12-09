@@ -218,6 +218,13 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - ❓ ChatGPT's GRIDLOCK sections 1–7 (Stars, GRIDLOCK Coins, Ball Decoration Shop, Level Replay, …)
   weren't pasted yet.
 
+### Difficulty and progression ✅
+- Levels get harder through **cleverer wall layouts, trickier pathways and bridge arrangements** —
+  **not** by piling on extra mechanics.
+- 💡 Tools for harder mazes: bigger mazes, more dead ends and branches, loops, similar-looking corridors,
+  bridges introduced in stages (none → permanent → switch → moving), switches that must be used in order.
+- ❓ How levels unlock (one after another, or by choosing a difficulty), and how Stars fit in.
+
 ### 3. Camera and looking around ✅
 1. The camera is your **ball's eye** (first person).
 2. You **never see your own ball** while playing — only on the mini-map.
