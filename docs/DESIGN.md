@@ -303,6 +303,13 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - Every control method should feel equally responsive; no player is forced to use one.
 - **Touch:** on-screen **directional buttons** doing the same actions as W/A/S/D.
 - The camera turns smoothly with the player; no separate camera control is needed.
+- **Look around ✅ (like *Sunday Driver 2*):** swipe left or right on a touchscreen — or drag with the
+  mouse — to look around from the ball's eye, e.g. to see who is on the bridge above.
+  💡 Details borrowed from Sunday Driver's look-around: a full 360° left/right plus tilting up and down
+  (to see bridges above and paths below); looking never changes the direction you roll; while rolling,
+  the view glides back to straight ahead about 1 s after you let go, but stays put while you're stopped;
+  **Z / X** look left/right and **hold B** to glance behind; drags that start on a button never turn
+  the camera.
 - ❓ Movement speed: one speed, or slow / normal / fast?
 - **Physics — momentum:** after the key is released the ball **keeps rolling a little and
   gradually slows down**, like a real ball. Players can still steer while it rolls.
