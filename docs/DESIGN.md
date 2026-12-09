@@ -236,8 +236,10 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
   **No robot face** — AI balls stay smooth, glossy spheres.
 - **Ball style:** all balls are **smooth, glossy spheres**.
 - Concept image: [`concepts/gridlock-ai-vs-player.png`](concepts/gridlock-ai-vs-player.png)
-  (AI ball with antenna on the left, human ball on the right). The "AI" / "Player" labels in it
-  only explain the picture — they are **not** in-game name tags.
+  (AI ball with antenna on the left, human ball on the right).
+- **No name tags or labels above any ball — not on AI balls either.** The "AI" / "Player" labels in
+  the concept image only explain the picture; the antenna alone marks an AI ball.
+- **Visual style (from the concept image):** **gold coins with a star**, and a maze in **blue tones**.
 - 💡 The antenna stays upright while the ball rolls underneath it.
 - 💡 The antenna can never be bought as a decoration, so nobody can pass as AI (or vice versa).
 - 💡 The mini-map uses a matching marker for AI balls.
