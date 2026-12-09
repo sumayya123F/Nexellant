@@ -243,7 +243,9 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - 💡 The antenna stays upright while the ball rolls underneath it.
 - 💡 The antenna can never be bought as a decoration, so nobody can pass as AI (or vice versa).
 - 💡 The mini-map uses a matching marker for AI balls.
-- ❓ Show a human player's username briefly when you get close (ChatGPT's idea)?
+- ❌ Usernames popping up above balls when you get close — no floating names, labels or badges
+  above any ball. 💡 If names are needed, show them in a player list (e.g. on the expanded map).
+- Both AI and human balls keep their own colours and decorations.
 - ❓ AI interactions with players (ChatGPT's proposal): Explorer may gently bump; Careful avoids
   players; Competitive may bump while racing; Curious approaches and playfully bounces; Friendly
   happily bounces. Nobody is hurt, loses coins or is eliminated.
