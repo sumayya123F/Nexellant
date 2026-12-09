@@ -292,6 +292,14 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   **open world** (press Play, no code, shared public maze) and **private rooms with a code**.
   💡 As in Sunday Driver: a player cap per copy with overflow into "copy 2, 3…"; 4-letter codes, 2–8
   players, the creator is the host.
+- **Three modes, chosen before you start playing** (like *Sunday Driver 2*'s game rooms, where the host
+  picks the mode in the lobby):
+  1. **Together** — everyone explores the same maze and tries to reach the exit.
+  2. **Race** — the first ball to reach the exit wins.
+  3. **Team Challenge** — players cooperate to activate switches, solve maze challenges and find paths.
+  💡 Keep Together and Team Challenge distinct: Together is relaxed (no winner, no timer, help if you like);
+  Team Challenge levels are **built to need teamwork** (e.g. one ball holds a switch while others cross).
+  💡 The open world (no code) plays as Together; private rooms let the host pick any mode.
 - **Co-operative:** cross bridges together, take different levels and meet on the other side, help each other
   activate bridges.
 - **Collisions:** balls **gently push each other aside**; nobody is eliminated, damaged or loses progress;
