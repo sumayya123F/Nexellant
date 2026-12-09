@@ -42,8 +42,8 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 ### Site-wide open questions ❓
 - Remove `Nexellant.zip` from the repository? (It is published with the site.)
 - Replace the browser's pop-up search box with one in the site's own design?
-- Online multiplayer, accounts, friends and chat need a server; the site is static today.
-  Local (same-device) multiplayer works without one.
+- Online multiplayer, accounts, friends and chat need a backend; the site is static today.
+  💡 Use Supabase (free tier), as the owner's *Sunday Driver 2* already does — no server of our own.
 
 ---
 
@@ -253,8 +253,17 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - **Same colour in one match:** the second player's ball gets a **slightly different shade** of that
   colour **for that match only**; their saved colour is not changed.
 - **Chat:** players can chat in multiplayer to ask questions and play together.
-- ❓ Joining multiplayer: an open shared world where everyone online sees each other with no code
-  (like *Sunday Driver 2*, as described by the owner), private rooms joined with a code, or both?
+- **Joining multiplayer — both**, the same model as the owner's *Sunday Driver 2*:
+  - **Open world (no code):** press Play and join a shared public maze with whoever is online.
+    💡 As in Sunday Driver: a capped number of players per copy, overflowing into "copy 2, 3…".
+  - **Private room with a code:** one player creates a room and shares a short code; friends join
+    with it. 💡 As in Sunday Driver: 4-letter codes, 2–8 players, the creator is the host.
+- **Chat is also how players find out who's who.** 💡 Each message shows the sender's username next to
+  a dot in their ball colour. 💡 Reuse Sunday Driver's chat: typed messages (short length cap) plus
+  quick phrases, a word filter, per-player mute, a Chat on/off setting; usernames, never real names,
+  with a first-time safety tip.
+- 💡 **Technology:** reuse Sunday Driver's approach — Supabase Realtime (Broadcast + Presence) on the
+  free tier, so no server of our own is needed; accounts like Sunday Driver's sign-in.
 - ❓ AI interactions with players (ChatGPT's proposal): Explorer may gently bump; Careful avoids
   players; Competitive may bump while racing; Curious approaches and playfully bounces; Friendly
   happily bounces. Nobody is hurt, loses coins or is eliminated.
