@@ -205,6 +205,17 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Visibility:** players on a bridge see players underneath and vice versa; bridges never completely hide
   the lower paths.
 
+### Maze environments ✅
+- Each environment changes the maze's **colours, wall look, floor design and atmosphere** — visual only;
+  gameplay never changes.
+- **The first environment is "Classic", and it follows the site theme:**
+  - **Dark theme → Neon:** dark navy floors, clean glowing blue walls, subtle light effects.
+  - **Light theme → Terracotta:** warm terracotta tones.
+- 💡 Each player sees their own theme's version, even in multiplayer (it's visual only).
+- 💡 Coins, AI antenna tips and switches must stand out clearly in both versions.
+- ❓ ChatGPT's GRIDLOCK sections 1–7 (Stars, GRIDLOCK Coins, Ball Decoration Shop, Level Replay, …)
+  weren't pasted yet.
+
 ### 3. Camera and looking around ✅
 1. The camera is your **ball's eye** (first person).
 2. You **never see your own ball** while playing — only on the mini-map.
