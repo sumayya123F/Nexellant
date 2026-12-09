@@ -228,8 +228,8 @@ All three types are used, **in different levels**, so players don't know what to
 - **Touch:** on-screen **directional buttons** doing the same actions as W/A/S/D.
 - The camera turns smoothly with the player; no separate camera control is needed.
 - ❓ Movement speed: one speed, or slow / normal / fast?
-- ❓ Physics: stop instantly when the key is released, or keep rolling a little and slow down
-  (ChatGPT's vote: keep rolling).
+- **Physics:** the ball **keeps rolling a little and gradually slows down** after the key is
+  released, like a real ball (not an instant stop).
 
 ---
 
