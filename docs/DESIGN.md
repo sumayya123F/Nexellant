@@ -196,6 +196,25 @@ All three types are used, **in different levels**, so players don't know what to
 - ❓ Online (needs a server) or same-device?
 - ❓ Does the map show other players' explored areas?
 
+### Single-player AI balls ✅
+AI balls make the maze feel alive — not decoration. Every maze has a **destination** to reach.
+
+| AI type | Behaviour |
+|---|---|
+| Explorer | Tries different pathways |
+| Careful | Avoids risky routes |
+| Competitive | Tries to reach the destination quickly |
+| Curious | Explores switches and bridges |
+| Friendly | Sometimes follows other balls |
+
+- Each AI ball has its own colour.
+- Same movement, collision and jumping rules as players — no passing through or jumping over walls.
+- They can use bridges and switches, and don't follow the player everywhere.
+- Players can still enjoy the maze without AI.
+- **How many:** GRIDLOCK **chooses automatically** — and **never too many**.
+- 💡 Name them after UNO's computer players (Nova, Pixel, Orbit, Echo) so Nexellant has recurring characters.
+- ❓ Coins: can players step on other balls to get coins? On AI balls only, or other players too?
+
 ### Visibility ✅
 - Players on a bridge can see players underneath, and vice versa.
 - Bridges must not completely hide the lower paths.
