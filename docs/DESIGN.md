@@ -325,9 +325,30 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   per-player mute, a Chat on/off setting; usernames, never real names, with a first-time safety tip.
 - 💡 **Technology:** Supabase Realtime on the free tier, as Sunday Driver uses — no server of our own.
 
-### 10. Still open ❓
-| Detail | 💡 Suggested default |
-|---|---|
+### 10. Grilling decisions ✅ (round 1)
+- **Levels:** one list of hand-built levels that **unlock one after another**, getting harder gradually, in
+  **Easy, Medium and Hard** sections. Bridge levels start in the Hard section.
+- **Destination:** every maze ends at a **glowing exit gate**, hidden on the mini-map until you've seen it.
+- **Single-player has no way to lose:** reaching the exit always completes the level, even if an AI ball gets
+  there first.
+- **Missed jump:** you drop to the floor below and keep playing — no restart, no penalty.
+- **AI behaviour with players:** Explorer may gently bump · Careful avoids players · Competitive may bump
+  while racing · Curious approaches and bounces playfully · Friendly happily bounces. Nobody loses anything.
+- **Jumping onto things:** you may jump onto **balls** and onto **obstacles**. **Never over or onto walls.**
+- **Coins are GRIDLOCK-only for now**, saved on the device (moving to an account once Nexellant has sign-in).
+- **The mini-map always rotates with you** — no setting for a fixed map.
+- **Race ending:** the first ball to the exit is announced the winner; everyone else gets **30 more seconds**
+  to finish for placings, then results.
+- **Team Challenge ending:** complete only when **every player** reaches the exit.
+
+### 11. Still open ❓ (grilling round 2)
+- Speed: "press harder to go faster" — keyboards and most phones can't sense pressure.
+- Bridges: "both" — which bridges have edges and which don't?
+- Other balls under a bridge: solid or see-through (to be re-explained).
+- Map: "all maps show everybody" — clarify against the visible-area rule; shared explored areas.
+- Stars, timers, level replay, number of levels (ChatGPT's sections 1–7 not yet pasted).
+
+---|---|
 | Movement speed | One speed — momentum already adds the skill |
 | Can a ball fall off a bridge? | No — bridges have low edges |
 | Missed jump over a gap | Drop to the lower level and keep going; no restarts |
