@@ -213,7 +213,19 @@ AI balls make the maze feel alive — not decoration. Every maze has a **destina
 - Players can still enjoy the maze without AI.
 - **How many:** GRIDLOCK **chooses automatically** — and **never too many**.
 - 💡 Name them after UNO's computer players (Nova, Pixel, Orbit, Echo) so Nexellant has recurring characters.
-- ❓ Coins: can players step on other balls to get coins? On AI balls only, or other players too?
+
+### Coins and stepping on balls ✅
+- **Stepping on AI balls earns coins**; the AI ball bounces playfully.
+- Each AI ball has a **reward cooldown**, so nobody can farm unlimited coins from one ball.
+- **Stepping on human players gives no coins** — they can still bounce off each other for fun.
+  Keeps multiplayer fair; nobody feels pressured; no coin farming.
+- ❓ Is landing on a ball an exception to "jump only over designed obstacles"? (Walls stay unjumpable.)
+- ❓ Other coin sources (ChatGPT's suggestion: completing levels, discovering hidden areas,
+  special coin spots — balanced so nobody needs to grind).
+- ❓ Spending coins on ball customisation (stripes, patterns, decorations)? Note: in first person you
+  never see your own ball — others see it, and you see it on the mini-map and in menus.
+- ❓ Are coins GRIDLOCK-only, or shared across Nexellant?
+- ❓ An earlier "customisation idea" is mentioned in the chat but wasn't pasted.
 
 ### Visibility ✅
 - Players on a bridge can see players underneath, and vice versa.
