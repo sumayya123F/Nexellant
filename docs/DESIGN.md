@@ -237,8 +237,14 @@ All three types are used, **in different levels**, so players don't know what to
   but collisions stay predictable.
 - **Player collisions (multiplayer):** balls can **bump into each other** and **gently push each
   other aside**. Nobody is eliminated; no damage and no lost progress.
+  Players can **move around each other** (no blocking in narrow passages), and collisions never
+  cause uncontrollable bouncing.
+- **Jumping:** players **can jump**, but **only over the obstacles made for it** (small gaps and
+  obstacles placed by the level design). **Jumping over walls is never possible** — that would be
+  cheating, so walls are always too high to clear.
+- 💡 Jump controls: **Space** on the keyboard and a **jump button** on touchscreens.
+- ❓ What happens on a missed jump (fall to the lower level, restart at a checkpoint…)?
 - ❓ Can a ball fall off a bridge (edges/railings, or a drop to the lower level)?
-- ❓ Two balls meeting head-on in a narrow passage: squeeze past, or one backs up?
 
 ---
 
