@@ -405,10 +405,14 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
   ChatGPT's recommendation) or realistic racing tracks?
   💡 Whatever the shapes, the track ahead must always be readable at speed, so crashes feel fair.
 - ✅ **Different worlds:** VYRO has several worlds, each with its own look and its own hazard.
-  - **Beach world:** the **waves move as you move**, and **hitting a wave is dangerous**.
-    💡 Waves should rise with a visible build-up, so players can read and dodge them.
-    ❓ What a wave hit does — ends the run (Endless) / restarts from a checkpoint (Levels), or knocks you
-    sideways and slows you down?
+  - **Beach World:** waves move dynamically; **your movement disturbs the water and creates waves**;
+    **hitting a dangerous wave pushes your ball off course — or off the track**; players must time their
+    movements carefully. 💡 Waves rise with a visible build-up so they can be read and dodged.
+    ❓ How your waves form: following behind the ball, spreading outward from where it touches the water,
+    or both depending on speed and strength.
+  - **Mountain World:** high slopes, winding paths and dramatic drops.
+  - **Sky World:** floating platforms, cloud paths and open skies.
+  - These are the **first** worlds, not the complete collection.
 - 💡 Auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
 
 ---
