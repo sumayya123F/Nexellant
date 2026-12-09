@@ -387,13 +387,15 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
 - ✅ **Camera: third-person chase camera** behind the ball, so players see the slope ahead.
 - ✅ **Feature rule:** no features just to make the game bigger — **every special feature must make VYRO
   more fun or more distinctive**.
-- ❓ Reactive ball surface (ChatGPT's idea): glows slightly when gaining speed, a soft ripple on landing, a
-  short light trail at high speed — still a smooth glossy sphere, no face.
+- ✅ **Reactive ball surface:** glows slightly when gaining speed, a soft ripple on landing, a short light
+  trail at high speed — still a smooth glossy sphere, no face. 💡 Glow and trail in the ball's own colour.
+- ✅ **No clichés:** **no classic striped ball** and **no dark neon track** — the look most ball-slope games use.
+  (This also keeps VYRO clearly different from GRIDLOCK's Neon environment.)
 - ✅ **Guiding rule: VYRO must feel more special than other ball-slope games** — its own identity, not a
   copy of *Slope* or similar games.
 - 💡 Camera ideas that add feel without adding mechanics: the camera leans into turns, tilts with the slope,
   and the view widens slightly with speed.
-- 💡 Its own look — **not** the famous *Slope* game's green neon grid.
+- ❓ VYRO's visual world — to be designed (must avoid the clichés above).
 - 💡 Auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
 
 ---
