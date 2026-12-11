@@ -501,6 +501,15 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   - ❓ Easy needs more puzzles: detailed art doesn't shrink to 5×5. 💡 Claude can draw simple original
     5×5 icons (heart, music note, star, …).
   - Typer Quest (suggested as inspiration) isn't among the repositories this session can reach.
+- ✅ **Puzzles must be complicated and use the whole picture** (owner: "like typer-quest.vercel.app instead of
+  just taking part of the image, which makes it very empty"). The silhouette puzzles above are replaced.
+  💡 Claude: **colour nonograms** — every cell has a colour (background included), clue numbers are
+  coloured, blocks of different colours may touch. The whole picture fills the grid and the reveal shows the
+  full image. Solver/converter: `tools/nonotune/csolver.py`, `cbuild.py` (still: exactly one solution,
+  solvable by logic alone).
+  ❓ **Grid sizes:** detailed art needs bigger grids — 20×20 can't hold it (see
+  `docs/concepts/nonotune-sizes.png`). Keep 5/10/15/20, or go bigger (e.g. up to 30×30 or 40×40)?
+  (typer-quest.vercel.app could not be opened from this session — blocked by network settings.)
 - ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
   NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
   **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
