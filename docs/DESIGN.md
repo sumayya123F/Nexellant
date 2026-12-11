@@ -486,6 +486,21 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   💡 Each picture is checked for a single solution at its grid size; if a picture is ambiguous, a few
   cells are adjusted.
   💡 Use only the owner's own images or ones free to use — no copyrighted characters or logos.
+- **First puzzles from the owner's art** (`games/nonotune/puzzles.json`, preview in
+  `docs/concepts/nonotune-puzzles.png`, converter in `tools/nonotune/`). Every puzzle is checked to have
+  **exactly one solution** and to be **solvable by row/column logic alone — no guessing**.
+  | Difficulty | Puzzles |
+  |---|---|
+  | Easy 5×5 | Gem |
+  | Medium 10×10 | Gem, Ring, Ice Cream, Burger |
+  | Hard 15×15 | Feather Hat, Bow Hat, Snow Cabin, Beach |
+  | Expert 20×20 | Mountains, Sunset Lake (1 cell adjusted for a single solution), Lighthouse, Desert |
+  - Weakest: **Beach** and **Sunset Lake** (mostly flat bands) — keep or replace?
+  - Not used: **meadow with birds** (the birds are too small to survive as cells) and the **Nutella jar**
+    (brand name and logo — can't be used on a public site; a plain unbranded jar would be fine).
+  - ❓ Easy needs more puzzles: detailed art doesn't shrink to 5×5. 💡 Claude can draw simple original
+    5×5 icons (heart, music note, star, …).
+  - Typer Quest (suggested as inspiration) isn't among the repositories this session can reach.
 - ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
   NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
   **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
