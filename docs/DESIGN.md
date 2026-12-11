@@ -460,6 +460,12 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   picture.)
   💡 The clues stay normal numbers, so it can still be played with the sound off — the music is a reward,
   not a requirement.
+- ✅ **How the music always sounds good:**
+  - **Most puzzles:** every row is a note from the **pentatonic scale** (five notes that can't clash, like
+    playing only the black keys on a piano), so **any picture sounds pleasant** — though it isn't a real song.
+  - **Some special "song puzzles":** the picture and the tune are **designed together**, so solving the grid
+    plays a **real melody**. Rare treats — they take much longer to design.
+  💡 Song puzzles must use only out-of-copyright or original melodies (no copyrighted songs).
 - ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
 
 ---
