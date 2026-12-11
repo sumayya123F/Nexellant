@@ -413,8 +413,10 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
     💡 Sharper steering and higher speed make bigger waves.
     Waves travel across the water surface and must **look natural — never like a sudden explosion**.
     **All waves are dangerous** — there are no harmless ripples.
-    💡 A wave's push matches its size: small waves nudge you, big waves can throw you off the track — so the
-    beach stays playable and careful, gentle steering is the skill.
+    **A wave's push matches its size:** even small waves push the ball slightly; bigger waves push much harder
+    and can throw it off the track. The water is always something players must respect.
+    ❓ Falling into the water: respawn at the last checkpoint (ChatGPT's recommendation, for Levels)?
+    💡 In Endless there are no checkpoints — falling ends the run.
   - **Mountain World:** high slopes, winding paths and dramatic drops.
   - **Sky World:** floating platforms, cloud paths and open skies.
   - These are the **first** worlds, not the complete collection.
