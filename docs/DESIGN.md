@@ -486,30 +486,28 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   💡 Each picture is checked for a single solution at its grid size; if a picture is ambiguous, a few
   cells are adjusted.
   💡 Use only the owner's own images or ones free to use — no copyrighted characters or logos.
-- **First puzzles from the owner's art** (`games/nonotune/puzzles.json`, preview in
-  `docs/concepts/nonotune-puzzles.png`, converter in `tools/nonotune/`). Every puzzle is checked to have
-  **exactly one solution** and to be **solvable by row/column logic alone — no guessing**.
+- ✅ **Puzzles must be complicated and use the whole picture** (owner, pointing to their sister's game
+  *Typer Quest* as inspiration: "instead of just taking part of the image, which makes it very empty").
+  What makes Typer Quest's puzzles rich (from the owner's screenshots): solving is **black/white**, the
+  pictures are **pixel art drawn for the grid** with outlines and light details inside, so the clues break
+  into many small numbers (its 20×20 example has 283 of 400 cells filled); the solved picture is in full
+  colour. Its sizes are 5/10/15/20 — the same as NONOTUNE's, so **the sizes stay as decided**.
+- **Puzzles v2 — 13 pixel-art puzzles redrawn by Claude from the owner's images**
+  (`games/nonotune/puzzles.json`, preview `docs/concepts/nonotune-puzzles.png`, source `tools/nonotune/art.py`
+  → `abuild.py`). Dark/strong colours are filled, light details (highlights, windows, stripes, snow, paths)
+  are empty — so the solution itself has detail. **Every cell has a colour in the solved picture.**
+  Each puzzle has **exactly one solution** and is **solvable by logic alone**; where a cell had to change
+  for that, only its filled/empty flag changed — the colour picture stays identical.
   | Difficulty | Puzzles |
   |---|---|
-  | Easy 5×5 | Gem |
-  | Medium 10×10 | Gem, Ring, Ice Cream, Burger |
-  | Hard 15×15 | Feather Hat, Bow Hat, Snow Cabin, Beach |
-  | Expert 20×20 | Mountains, Sunset Lake (1 cell adjusted for a single solution), Lighthouse, Desert |
-  - Weakest: **Beach** and **Sunset Lake** (mostly flat bands) — keep or replace?
-  - Not used: **meadow with birds** (the birds are too small to survive as cells) and the **Nutella jar**
-    (brand name and logo — can't be used on a public site; a plain unbranded jar would be fine).
-  - ❓ Easy needs more puzzles: detailed art doesn't shrink to 5×5. 💡 Claude can draw simple original
-    5×5 icons (heart, music note, star, …).
-  - Typer Quest (suggested as inspiration) isn't among the repositories this session can reach.
-- ✅ **Puzzles must be complicated and use the whole picture** (owner: "like typer-quest.vercel.app instead of
-  just taking part of the image, which makes it very empty"). The silhouette puzzles above are replaced.
-  💡 Claude: **colour nonograms** — every cell has a colour (background included), clue numbers are
-  coloured, blocks of different colours may touch. The whole picture fills the grid and the reveal shows the
-  full image. Solver/converter: `tools/nonotune/csolver.py`, `cbuild.py` (still: exactly one solution,
-  solvable by logic alone).
-  ❓ **Grid sizes:** detailed art needs bigger grids — 20×20 can't hold it (see
-  `docs/concepts/nonotune-sizes.png`). Keep 5/10/15/20, or go bigger (e.g. up to 30×30 or 40×40)?
-  (typer-quest.vercel.app could not be opened from this session — blocked by network settings.)
+  | Easy 5×5 | Gem, Ice Cream |
+  | Medium 10×10 | Ring, Burger, Feather Hat, Bow Hat |
+  | Hard 15×15 | Snow Cabin, Sunset Lake, Beach |
+  | Expert 20×20 | Lighthouse, Mountains, Desert, Birds at Dawn (the meadow) |
+  - Not used: the **Nutella jar** (brand name/logo — a plain unbranded jar would be fine).
+  - 💡 Ideas seen in Typer Quest, **not adopted** — owner to decide: a **Cross out** tool (mark cells you
+    know are empty), **hints**, easier levels starting with some empty cells already crossed out, and a
+    **picture album** of solved puzzles (for NONOTUNE: a *songbook* that replays each picture's tune).
 - ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
   NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
   **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
