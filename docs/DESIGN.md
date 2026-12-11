@@ -588,6 +588,16 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   💡 Join with a **room code**, like Sunday Driver 2's rooms (4-letter code, 2–8 players, host picks the
   puzzle).
 - ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
+- ✅ **Built in parts** (owner: "start building part 1 and make stages"). Each part is playable on its own:
+  | Part | What it adds | Status |
+  |---|---|---|
+  | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | 🔨 building |
+  | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | later |
+  | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | later |
+  | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | later |
+  | **5. Multiplayer** | Race and Duet with room codes (needs a server, like Sunday Driver 2) | later |
+  💡 In Part 1, running out of hearts offers **Restart** only — the coin respawn arrives with coins in Part 2.
+  💡 Stages are all open (no locking) — a ✓ marks solved ones. Locking could be added if wanted.
 
 ---
 

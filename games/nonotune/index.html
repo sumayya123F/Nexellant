@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NONOTUNE — Nexellant</title>
+<style>
+:root{--bg:#141019;--panel:#211a29;--ink:#fbf6ee;--muted:#b9aec4;--gold:#ffd66e;--red:#f16d76;--green:#5fd39a;
+--paper:#f4ead5;--paper2:#eadcc0;--line:rgba(110,80,45,.22);--line5:rgba(110,80,45,.55);--hole:#2a2017;--clue:#5a4632;--cs:30px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;
+background:radial-gradient(ellipse at 50% -20%,#3b2a4d 0,#141019 60%)}
+body.light{--bg:#f3eef8;--panel:#ffffff;--ink:#251c2e;--muted:#6c5f78;background:radial-gradient(ellipse at 50% -20%,#e5d6f3 0,#f6f2f9 60%)}
+button{font:inherit;min-height:44px;cursor:pointer;border:0;border-radius:12px;padding:10px 15px;background:#3a2d49;color:#fff;
+font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.light button{background:#e4d9ef;color:#251c2e}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed;filter:none}
+button.primary,body.light button.primary{background:linear-gradient(135deg,#e6a43c,#d2577a);color:#fff}
+button.on,body.light button.on{background:#f2c65e;color:#2a2017}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a{color:var(--muted);text-decoration:none;font-weight:700;padding:10px 0}
+.brand{font-weight:900;letter-spacing:.16em;font-size:14px;color:#e6a43c}.brand b{color:var(--ink)}
+.screen{display:none}.screen.show{display:block}
+h1{font-size:clamp(34px,7vw,56px);letter-spacing:-.03em;margin:22px 0 4px;font-weight:900}
+h1 span{color:#e6a43c}
+h2{margin:14px 0 4px;font-size:24px}
+.muted{color:var(--muted)}
+.diffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:22px}
+.diff{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px;border-radius:18px;text-align:left;min-height:96px;
+background:linear-gradient(145deg,#33264a,#221a30)}
+body.light .diff{background:linear-gradient(145deg,#fff,#efe6f7);box-shadow:0 4px 16px #0001}
+.diff big{font-size:22px}.diff small{color:var(--muted);font-weight:600}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:16px;background:var(--panel)}
+.stage canvas,.stage .q{width:84px;height:84px;border-radius:8px;image-rendering:pixelated}
+.stage .q{display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--clue);background:var(--paper);
+background-image:radial-gradient(circle,var(--paper2) 3px,transparent 3.5px);background-size:14px 14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0}
+.stat{font-weight:800;font-size:18px;letter-spacing:.05em}.hearts{color:var(--red)}
+.rollwrap{overflow:auto;max-width:100%;border-radius:18px;-webkit-overflow-scrolling:touch}
+.roll{display:inline-block;min-width:100%;padding:22px 14px;background:var(--paper);border-radius:18px;position:relative;
+box-shadow:0 18px 50px #0006;text-align:center}
+.roll:before,.roll:after{content:"";position:absolute;left:10px;right:10px;height:8px;
+background:radial-gradient(circle,#d8c7a4 3px,transparent 3.5px) 0 0/16px 8px repeat-x}
+.roll:before{top:7px}.roll:after{bottom:7px}
+.board{display:inline-grid;grid-template-columns:auto repeat(var(--n),var(--cs));grid-template-rows:auto repeat(var(--n),var(--cs));
+touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
+.board.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.cc,.rc{color:var(--clue);font-weight:800;font-size:var(--cf);cursor:pointer;border-radius:6px}
+.cc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4px;line-height:1.12}
+.rc{display:flex;justify-content:flex-end;align-items:center;gap:.42em;padding-right:6px;white-space:nowrap}
+.cc .w2{font-size:.84em;letter-spacing:-.06em}
+.cc.done,.rc.done{opacity:.32}.cc.play,.rc.play{background:#f2c65e88}
+.cell{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer}
+.cell.c0{border-left:1px solid var(--line5)}.cell.r0{border-top:1px solid var(--line5)}
+.cell.b5r{border-right-color:var(--line5)}.cell.b5b{border-bottom-color:var(--line5)}
+.cell.f:after{content:"";position:absolute;inset:14%;border-radius:28%;background:var(--hole);box-shadow:inset 0 2px 3px #000a,0 1px 0 #fff8}
+.cell.x:after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a98767;font-size:calc(var(--cs)*.55);font-weight:700}
+.cell.lock.x:after{color:#c9b08f}
+.cell.hint{box-shadow:inset 0 0 0 2px #e6a43c}
+.cell.ph{background:#ffd66e66}
+.board.revealed .cell{border-color:transparent}
+.cell.rev:after{opacity:0;transition:opacity .25s}
+.cell.rev{transition:background .25s}
+@media (max-width:520px){.wrap{padding:10px}.roll{padding:20px 6px}}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 6px}
+.msg{min-height:24px;text-align:center;color:var(--muted);font-weight:600;margin:6px 0}
+.msg.bad{color:var(--red)}.msg.good{color:var(--green)}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.overlay.show{display:flex}
+.box{background:var(--panel);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #0008}
+.box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
+.toggle small{display:block;color:var(--muted);font-weight:400}
+.solvedbar{display:none;text-align:center}.solvedbar.show{display:block}
+.solvedbar h2{margin:10px 0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="../../index.html">← Nexellant</a>
+    <div class="brand">NONO<b>TUNE</b></div>
+    <button id="settingsBtn" aria-label="Settings">⚙</button>
+  </header>
+
+  <section id="home" class="screen">
+    <h1>NONO<span>TUNE</span></h1>
+    <p class="muted">Every row is a note, every column is a beat. Solve the picture — and it plays its song.</p>
+    <div class="diffs" id="diffs"></div>
+  </section>
+
+  <section id="stagesScreen" class="screen">
+    <button id="stagesBack">← Difficulty</button>
+    <h2 id="stagesTitle"></h2>
+    <p class="muted">Each stage hides a picture and its tune. Solved stages show what you found.</p>
+    <div class="stages" id="stages"></div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="bar">
+      <button id="gameBack">← Stages</button>
+      <strong id="stageName"></strong>
+      <span><span class="stat hearts" id="hearts" aria-label="Hearts"></span></span>
+    </div>
+    <div class="rollwrap" id="rollwrap"><div class="roll"><div class="board" id="board" aria-label="Puzzle grid"></div></div></div>
+    <div class="msg" id="msg"></div>
+    <div id="playing">
+      <div class="tools">
+        <button id="toolFill" class="on" aria-pressed="true">● Fill</button>
+        <button id="toolCross" aria-pressed="false">✕ Cross out</button>
+        <button id="undoBtn">↶ Undo</button>
+        <button id="hintBtn">💡 Hint</button>
+        <button id="zoomOut" aria-label="Zoom out">－</button>
+        <button id="zoomIn" aria-label="Zoom in">＋</button>
+      </div>
+      <div class="tools">
+        <button id="listenBtn">🎧 Listen</button>
+        <button id="playBtn" class="primary">▶ Play the tune</button>
+      </div>
+      <p class="muted" style="text-align:center;font-size:13px">Tap the numbers to hear them as a rhythm. 🎧 Listen plays your grid so far — ▶ Play the tune checks it (a wrong tune costs a heart).</p>
+    </div>
+    <div class="solvedbar" id="solvedbar">
+      <h2 id="solvedTitle"></h2>
+      <div class="tools">
+        <button id="againBtn">▶ Play again</button>
+        <button id="nextBtn" class="primary">Next stage →</button>
+        <button id="toStagesBtn">All stages</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="settings"><div class="box">
+  <h3>Settings</h3>
+  <label class="toggle"><span>Sound<small>Notes, rhythms and tunes.</small></span><input type="checkbox" id="setSound"></label>
+  <label class="toggle"><span>Easy ear<small>A wrong cell plays a sour note — for beginners. Off by default.</small></span><input type="checkbox" id="setEasyEar"></label>
+  <div class="row"><button id="settingsClose" class="primary">Done</button></div>
+</div></div>
+
+<div class="overlay" id="outOfHearts"><div class="box">
+  <h3>Out of hearts</h3>
+  <p class="muted">The tune went sour too many times. Start this stage again?</p>
+  <div class="row"><button id="restartBtn" class="primary">↻ Restart</button><button id="ohStages">All stages</button></div>
+</div></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DIFFS=[['Easy',5],['Medium',10],['Hard',15],['Expert',20]];
+const PRECROSS={Easy:.4,Medium:.25,Hard:0,Expert:0};   // share of empty cells crossed out at the start
+const HEARTS=3,HINTS=3,BEAT=.24;
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let settings=Object.assign({sound:true,easyEar:false},store.get('nonotune-settings',{}));
+let progress=Object.assign({solved:[],grids:{}},store.get('nonotune-progress',{}));
+try{if(localStorage.getItem('nexellant-theme')==='light')document.body.classList.add('light')}catch(e){}
+let PUZ=[];
+
+/* ---------- screens ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
+function byDiff(d){return PUZ.filter(p=>p.difficulty===d)}
+function drawHome(){
+  $('diffs').innerHTML=DIFFS.map(([d,n])=>{const ps=byDiff(d),done=ps.filter(p=>progress.solved.includes(p.id)).length;
+    return `<button class="diff" data-diff="${d}"><big>${d}</big><span>${n}×${n}</span><small>${done} / ${ps.length} solved</small></button>`}).join('');
+  show('home');
+}
+let curDiff='Easy';
+function drawStages(d){
+  curDiff=d;const n=DIFFS.find(x=>x[0]===d)[1];
+  $('stagesTitle').textContent=`${d} · ${n}×${n}`;
+  const ps=byDiff(d);
+  $('stages').innerHTML=ps.map((p,i)=>{const s=progress.solved.includes(p.id);
+    return `<button class="stage" data-stage="${p.id}">${s?`<canvas width="${p.size}" height="${p.size}" data-thumb="${p.id}"></canvas>`:'<span class="q">?</span>'}
+      <span>Stage ${i+1}${s?' ✓':''}</span>${s?`<small class="muted">${p.title}</small>`:''}</button>`}).join('');
+  document.querySelectorAll('[data-thumb]').forEach(cv=>{const p=PUZ.find(q=>q.id===cv.dataset.thumb),x=cv.getContext('2d');
+    p.colors.forEach((row,r)=>row.forEach((col,c)=>{x.fillStyle=col;x.fillRect(c,r,1,1)}))});
+  show('stagesScreen');
+}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-diff]');if(d)drawStages(d.dataset.diff);
+  const s=e.target.closest('[data-stage]');if(s)openStage(s.dataset.stage);
+});
+$('stagesBack').onclick=drawHome;
+$('gameBack').onclick=()=>{stopSweep();drawStages(curDiff)};
+$('toStagesBtn').onclick=$('gameBack').onclick;
+
+/* ---------- sound ---------- */
+let ac=null,master=null;
+function audio(){
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination)}
+  if(ac.state==='suspended')ac.resume();return ac;
+}
+const PENTA=[0,2,4,7,9];                       // C D E G A: notes that never clash
+function rowFreq(r,n){                         // top row = highest note
+  const low={1:72,2:60,3:60,4:48}[n/5];        // Easy: 1 octave from C5 … Expert: 4 octaves from C3
+  const i=n-1-r,midi=low+12*Math.floor(i/5)+PENTA[i%5];
+  return 440*Math.pow(2,(midi-69)/12);
+}
+function chime(f,delay=0,vol=.22,sour=false){   // music-box tine
+  if(!settings.sound)return;const a=audio();if(!a)return;const t0=a.currentTime+delay+.005;
+  const parts=sour?[[1,1,1.0],[1.06,.8,1.0],[3,.2,.4]]:[[1,1,1.3],[3,.22,.5],[6.2,.07,.25]];
+  for(const [p,w,d] of parts){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*p;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*w,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+.05)}
+}
+function tone(f,delay,len,vol=.16){             // held note for clue rhythms
+  if(!settings.sound)return;const a=audio();if(!a)return;const t0=a.currentTime+delay+.005;
+  const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);g.gain.setValueAtTime(vol,t0+len);
+  g.gain.linearRampToValueAtTime(0,t0+len+.07);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+len+.1);
+}
+
+/* ---------- puzzle state ---------- */
+let P=null,n=0,sol=[],cluesR=[],cluesC=[],st=[],locked=new Set(),hinted=new Set(),hearts=HEARTS,hints=HINTS,
+  undo=[],tool='fill',solved=false,zoom=1,cells=[],rcEls=[],ccEls=[];
+function lineClue(a){const out=[];let k=0;for(const v of a){if(v)k++;else if(k){out.push(k);k=0}}if(k)out.push(k);return out.length?out:[0]}
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+function rng(seed){let h=1779033703^seed.length;for(const ch of seed){h=Math.imul(h^ch.charCodeAt(0),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+function rowOf(r){return st.slice(r*n,r*n+n).map(v=>v===1?1:0)}
+function colOf(c){const a=[];for(let r=0;r<n;r++)a.push(st[r*n+c]===1?1:0);return a}
+
+function freshState(){
+  st=new Array(n*n).fill(0);locked=new Set();hinted=new Set();hearts=HEARTS;hints=HINTS;undo=[];
+  const share=PRECROSS[P.difficulty]||0;
+  if(share){const R=rng(P.id),empties=[];for(let i=0;i<n*n;i++)if(!sol[i])empties.push(i);
+    for(let k=empties.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[empties[k],empties[j]]=[empties[j],empties[k]]}
+    empties.slice(0,Math.round(empties.length*share)).forEach(i=>{st[i]=2;locked.add(i)})}
+}
+function save(){
+  if(!P||solved)return;
+  progress.grids[P.id]={st:st.join(''),locked:[...locked],hinted:[...hinted],hearts,hints};store.set('nonotune-progress',progress);
+}
+function openStage(id){
+  stopSweep();P=PUZ.find(p=>p.id===id);n=P.size;
+  sol=P.solution.join('').split('').map(Number);
+  cluesR=[...Array(n)].map((_,r)=>lineClue(sol.slice(r*n,r*n+n)));
+  cluesC=[...Array(n)].map((_,c)=>lineClue([...Array(n)].map((_,r)=>sol[r*n+c])));
+  solved=false;
+  const g=progress.grids[id];
+  if(g&&g.st&&g.st.length===n*n){st=g.st.split('').map(Number);locked=new Set(g.locked);hinted=new Set(g.hinted||[]);
+    hearts=g.hearts;hints=g.hints;undo=[]}
+  else freshState();
+  const idx=byDiff(P.difficulty).indexOf(P);curDiff=P.difficulty;
+  $('stageName').textContent=`${P.difficulty} · Stage ${idx+1}`;
+  $('playing').style.display='';$('solvedbar').classList.remove('show');
+  setMsg('');show('game');build();
+  if(hearts<=0)$('outOfHearts').classList.add('show');
+}
+
+/* ---------- board ---------- */
+function build(){
+  const b=$('board');b.className='board';b.innerHTML='';b.style.setProperty('--n',n);
+  b.appendChild(document.createElement('div'));
+  ccEls=cluesC.map((cl,c)=>{const d=document.createElement('div');d.className='cc';d.dataset.cc=c;
+    d.innerHTML=cl.map(v=>`<span${v>9?' class="w2"':''}>${v}</span>`).join('');d.title='Tap to hear this column\'s rhythm';b.appendChild(d);return d});
+  rcEls=[];cells=[];
+  for(let r=0;r<n;r++){
+    const d=document.createElement('div');d.className='rc';d.dataset.rc=r;
+    d.innerHTML=cluesR[r].map(v=>`<span>${v}</span>`).join('');d.title='Tap to hear this row\'s rhythm';b.appendChild(d);rcEls.push(d);
+    for(let c=0;c<n;c++){const e=document.createElement('div');let cls='cell';
+      if(c===0)cls+=' c0';if(r===0)cls+=' r0';if((c+1)%5===0&&c<n-1)cls+=' b5r';if((r+1)%5===0&&r<n-1)cls+=' b5b';
+      e.className=cls;e.dataset.i=r*n+c;b.appendChild(e);cells.push(e)}
+  }
+  layout();paintAll();
+}
+function layout(){                     // fit the grid and its clues to the screen, then apply zoom
+  const b=$('board'),roll=b.parentElement,cs0=getComputedStyle(roll);
+  const avail=Math.min($('rollwrap').clientWidth||window.innerWidth-28,880)-parseFloat(cs0.paddingLeft)-parseFloat(cs0.paddingRight)-2;
+  const set=cs=>{b.style.setProperty('--cs',cs+'px');b.style.setProperty('--cf',Math.max(10,Math.round(cs*.5))+'px')};
+  const maxR=Math.max(...cluesR.map(c=>c.length));
+  let cs=Math.max(13,Math.min(44,Math.floor(avail/(n+maxR*.7+.6))));
+  for(let k=0;k<2;k++){set(cs);cs=Math.max(13,Math.min(44,Math.floor((avail-rcEls[0].offsetWidth)/n)))}
+  set(Math.round(cs*zoom));
+  $('zoomOut').disabled=zoom<=1;$('zoomIn').disabled=zoom>=2.5;
+}
+$('zoomIn').onclick=()=>{zoom=Math.min(2.5,zoom+.25);layout()};
+$('zoomOut').onclick=()=>{zoom=Math.max(1,zoom-.25);layout()};
+window.addEventListener('resize',()=>{if(P&&$('game').classList.contains('show'))layout()});
+function paint(i){const e=cells[i];if(!e)return;e.classList.toggle('f',st[i]===1);e.classList.toggle('x',st[i]===2);
+  e.classList.toggle('lock',locked.has(i));e.classList.toggle('hint',hinted.has(i)&&!solved)}
+function paintClues(){
+  for(let r=0;r<n;r++)rcEls[r].classList.toggle('done',same(lineClue(rowOf(r)),cluesR[r]));
+  for(let c=0;c<n;c++)ccEls[c].classList.toggle('done',same(lineClue(colOf(c)),cluesC[c]));
+}
+function paintAll(){for(let i=0;i<n*n;i++)paint(i);paintClues();paintStatus()}
+function paintStatus(){
+  $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(Math.max(0,HEARTS-hearts));
+  $('hintBtn').textContent=`💡 Hint (${hints})`;$('hintBtn').disabled=hints<=0||solved;
+  $('undoBtn').disabled=!undo.length||solved;
+}
+function setMsg(t,k=''){const m=$('msg');m.textContent=t;m.className='msg '+k}
+function setTool(t){tool=t;$('toolFill').classList.toggle('on',t==='fill');$('toolCross').classList.toggle('on',t==='cross');
+  $('toolFill').setAttribute('aria-pressed',t==='fill');$('toolCross').setAttribute('aria-pressed',t==='cross')}
+$('toolFill').onclick=()=>setTool('fill');$('toolCross').onclick=()=>setTool('cross');
+
+/* ---------- input: tap or drag along a line ---------- */
+let drag=null;
+const board=$('board');
+board.addEventListener('contextmenu',e=>e.preventDefault());
+board.addEventListener('pointerdown',e=>{
+  if(solved)return;audio();
+  const cl=e.target.closest('.rc,.cc');
+  if(cl){playClue(cl.classList.contains('rc')?'r':'c',+(cl.dataset.rc??cl.dataset.cc));return}
+  const cell=e.target.closest('.cell');if(!cell)return;
+  e.preventDefault();stopSweep();
+  const i=+cell.dataset.i,cross=tool==='cross'||e.button===2;
+  const mode=cross?(st[i]===2?'uncross':'cross'):(st[i]===1?'clear':'fill');
+  drag={start:i,mode,axis:null,before:st.slice(),changed:false,last:i};
+  apply(i);
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const el=document.elementFromPoint(e.clientX,e.clientY),cell=el&&el.closest&&el.closest('#board .cell');if(!cell)return;
+  const i=+cell.dataset.i;if(i===drag.last)return;drag.last=i;
+  const r0=Math.floor(drag.start/n),c0=drag.start%n;let r=Math.floor(i/n),c=i%n;
+  if(!drag.axis){if(r===r0&&c===c0)return;drag.axis=Math.abs(c-c0)>=Math.abs(r-r0)?'row':'col'}
+  if(drag.axis==='row'){const a=Math.min(c,c0),z=Math.max(c,c0);for(let k=a;k<=z;k++)apply(r0*n+k)}
+  else{const a=Math.min(r,r0),z=Math.max(r,r0);for(let k=a;k<=z;k++)apply(k*n+c0)}
+});
+function endDrag(){if(!drag)return;if(drag.changed){undo.push(drag.before);if(undo.length>200)undo.shift();paintClues();paintStatus();save()}drag=null}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+function apply(i){
+  if(locked.has(i))return;const m=drag.mode,v=st[i];let nv=v;
+  if(m==='fill'&&v===0)nv=1;else if(m==='clear'&&v===1)nv=0;else if(m==='cross'&&v===0)nv=2;else if(m==='uncross'&&v===2)nv=0;
+  if(nv===v)return;st[i]=nv;drag.changed=true;paint(i);
+  if(nv===1){const r=Math.floor(i/n);chime(rowFreq(r,n),0,.22,settings.easyEar&&!sol[i])}   // wrong cells sound normal unless Easy ear
+}
+$('undoBtn').onclick=()=>{if(!undo.length||solved)return;stopSweep();st=undo.pop();
+  for(const i of locked)st[i]=hinted.has(i)?(sol[i]?1:2):2;   // given and hinted cells stay put
+  paintAll();save()};
+
+/* ---------- hints ---------- */
+$('hintBtn').onclick=()=>{
+  if(hints<=0||solved)return;stopSweep();audio();
+  let pool=[];for(let i=0;i<n*n;i++)if(!locked.has(i)&&(sol[i]?st[i]!==1:st[i]===1))pool.push(i);   // missing fills and wrong fills
+  if(!pool.length)for(let i=0;i<n*n;i++)if(!locked.has(i)&&!sol[i]&&st[i]!==2)pool.push(i);       // then unmarked empties
+  if(!pool.length){setMsg('Every cell is already right — press ▶ Play the tune!','good');return}
+  const i=pool[Math.floor(Math.random()*pool.length)];
+  st[i]=sol[i]?1:2;locked.add(i);hinted.add(i);hints--;
+  if(sol[i])chime(rowFreq(Math.floor(i/n),n));
+  paint(i);paintClues();paintStatus();save();
+  cells[i].scrollIntoView({block:'nearest',inline:'nearest'});
+  setMsg(sol[i]?'Hint: this cell is part of the picture.':'Hint: this cell stays empty.');
+};
+
+/* ---------- clue rhythms ---------- */
+function playClue(kind,idx){
+  const nums=(kind==='r'?cluesR:cluesC)[idx],el=(kind==='r'?rcEls:ccEls)[idx];
+  const f=kind==='r'?rowFreq(idx,n):392;let t=0;
+  if(nums[0]===0){tone(f/2,0,.08,.08);t=.15}
+  else for(const k of nums){tone(f,t,k*.15);t+=k*.15+.12}
+  el.classList.add('play');setTimeout(()=>el.classList.remove('play'),t*1000+80);
+}
+
+/* ---------- playhead sweep ---------- */
+let sweepTimer=null,sweepCol=-1;
+function stopSweep(){clearTimeout(sweepTimer);sweepTimer=null;clearPh()}
+function clearPh(){if(sweepCol>=0&&cells.length){for(let r=0;r<n;r++)cells[r*n+sweepCol]&&cells[r*n+sweepCol].classList.remove('ph');
+  ccEls[sweepCol]&&ccEls[sweepCol].classList.remove('play')}sweepCol=-1}
+function sweep(grid,onCol,done,beat=BEAT){
+  stopSweep();audio();let c=0;
+  const step=()=>{clearPh();if(c>=n){sweepTimer=null;done&&done();return}
+    sweepCol=c;for(let r=0;r<n;r++){cells[r*n+c].classList.add('ph');if(grid[r*n+c]===1)chime(rowFreq(r,n),0,.16)}
+    ccEls[c].classList.add('play');onCol&&onCol(c);c++;sweepTimer=setTimeout(step,beat*1000)};
+  step();
+}
+$('listenBtn').onclick=()=>{if(solved)return;sweep(st.map(v=>v===1?1:0));setMsg('🎧 Your grid so far.')};
+
+/* ---------- play the tune: the check ---------- */
+$('playBtn').onclick=()=>{
+  if(solved)return;stopSweep();audio();
+  let ok=true;
+  for(let r=0;r<n&&ok;r++)if(!same(lineClue(rowOf(r)),cluesR[r]))ok=false;
+  for(let c=0;c<n&&ok;c++)if(!same(lineClue(colOf(c)),cluesC[c]))ok=false;
+  if(ok)return win();
+  hearts--;paintStatus();save();
+  const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+  chime(rowFreq(n-1,n)/2,0,.25,true);
+  if(hearts<=0){setMsg('');$('outOfHearts').classList.add('show')}
+  else setMsg(`That's not the tune yet — check the clues. −1 ♥`,'bad');
+};
+$('restartBtn').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);
+  freshState();setMsg('Fresh roll — try again!');paintAll()};
+$('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);drawStages(curDiff)};
+
+function win(){
+  solved=true;delete progress.grids[P.id];if(!progress.solved.includes(P.id))progress.solved.push(P.id);store.set('nonotune-progress',progress);
+  $('playing').style.display='none';setMsg('');paintStatus();
+  $('board').classList.add('revealed');
+  for(let i=0;i<n*n;i++){st[i]=sol[i]?1:2;cells[i].classList.remove('x','hint')}
+  reveal(()=>{$('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');
+    const ps=byDiff(P.difficulty);$('nextBtn').style.display=ps.indexOf(P)<ps.length-1?'':'none'});
+}
+function reveal(done){
+  sweep(sol,c=>{for(let r=0;r<n;r++){const e=cells[r*n+c];e.classList.add('rev');e.style.background=P.colors[r][c]}},done,.3);
+}
+$('againBtn').onclick=()=>reveal();
+$('nextBtn').onclick=()=>{const ps=byDiff(P.difficulty),k=ps.indexOf(P);if(k<ps.length-1)openStage(ps[k+1].id)};
+
+/* ---------- settings ---------- */
+$('settingsBtn').onclick=()=>{$('setSound').checked=settings.sound;$('setEasyEar').checked=settings.easyEar;$('settings').classList.add('show')};
+$('settingsClose').onclick=()=>$('settings').classList.remove('show');
+$('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('nonotune-settings',settings)};
+$('setEasyEar').onchange=e=>{settings.easyEar=e.target.checked;store.set('nonotune-settings',settings)};
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id==='settings')o.classList.remove('show')}));
+
+/* ---------- start ---------- */
+fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;drawHome()})
+  .catch(()=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="muted">Could not load the puzzles. Please reload the page.</p>')});
+</script>
+</body>
+</html>
