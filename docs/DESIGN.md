@@ -436,13 +436,34 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
   - **Mountain World:** high slopes, winding paths and dramatic drops.
   - **Sky World:** floating platforms, cloud paths and open skies.
   - These are the **first** worlds, not the complete collection.
+  - ❓ Does every world get its own special mechanic like Beach World's surfing? (ChatGPT: yes.)
+    💡 Claude: yes, as one pattern — **each world's hazard comes with a collectible tool that turns that
+    hazard into a help** (waves → surf tool). Finish Beach World completely before designing the next one.
 - ❓ **Basic controls:** water slides already give **full control of direction and speed** — does the rest of
   the track work the same way? 💡 Claude: yes, the same controls everywhere (slides just have less grip),
   so players never learn new controls mid-level. GRIDLOCK keeps its occasional jumps and pads.
 
 ---
 
-## 7. Other games
+## 7. Nonogram (name not chosen yet) — Puzzle
+
+A new game requested by the owner: a nonogram (fill grid cells using the row and column number clues to
+reveal a hidden picture).
+
+- ✅ The name must be **special but make it obvious it's a nonogram**.
+- ✅ It must be **special enough that people say "I've never played something like this before!"**
+- ❓ Name. 💡 Ideas: **NONOTUNE** (fits the song twist), **NONOVA**, **NONOGLYPH**. A quick search found no
+  game with these exact names (closest: *Nonovi*, *NONOTOWN*).
+- ❓ The special twist. 💡 Claude's ideas:
+  - **The picture is a song** (recommended): every row is a note, every column a beat. Filling a cell plays
+    its note, a playhead sweeps across the grid, and the solved puzzle is both a picture **and** a tune. The
+    clues stay normal numbers, so it can still be played with the sound off. No nonogram like this was found.
+  - **Flipbook:** each puzzle is one frame; solve a set and they play as a short animation.
+- ❓ Category: **Puzzle** by default.
+
+---
+
+## 8. Other games
 
 - **Boat Simulation** (Simulation) — ❓ Is this the "driving simulation" that uses a joystick?
 - **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
