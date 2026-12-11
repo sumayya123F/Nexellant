@@ -415,8 +415,9 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
     **All waves are dangerous** — there are no harmless ripples.
     **A wave's push matches its size:** even small waves push the ball slightly; bigger waves push much harder
     and can throw it off the track. The water is always something players must respect.
-    ❓ Falling into the water: respawn at the last checkpoint (ChatGPT's recommendation, for Levels)?
-    💡 In Endless there are no checkpoints — falling ends the run.
+    **Falling into the water depends on the mode:**
+    - **Levels:** the ball **respawns at the last checkpoint** — no restarting the whole level for one splash.
+    - **Endless:** there are no checkpoints — **falling ends the run** and the score is final.
   - **Mountain World:** high slopes, winding paths and dramatic drops.
   - **Sky World:** floating platforms, cloud paths and open skies.
   - These are the **first** worlds, not the complete collection.
