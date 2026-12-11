@@ -478,6 +478,14 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
 - ✅ Races must stay fair: the **respawn price goes up each time** you respawn in the same race, so the
   richest player can't simply buy the win. (Owner said "yes" to the suggestion; the alternative was one
   respawn per race — easy to switch.)
+- ✅ **Look: a music box paper roll.** Filled cells look like **punched holes**, a soft light sweeps across
+  as the **playhead**, and on solving the holes **light up in colour to reveal the picture** while the tune
+  plays.
+- ✅ **Puzzle pictures:** the owner will send images; Claude turns them into pixel puzzles.
+  💡 The puzzle itself is filled/empty only; the source image's colours are used for the solved reveal.
+  💡 Each picture is checked for a single solution at its grid size; if a picture is ambiguous, a few
+  cells are adjusted.
+  💡 Use only the owner's own images or ones free to use — no copyrighted characters or logos.
 - ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
   NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
   **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
