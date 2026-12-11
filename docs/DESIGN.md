@@ -466,6 +466,14 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   - **Some special "song puzzles":** the picture and the tune are **designed together**, so solving the grid
     plays a **real melody**. Rare treats — they take much longer to design.
   💡 Song puzzles must use only out-of-copyright or original melodies (no copyrighted songs).
+- ✅ **Wrong cells sound normal** — the sound never gives mistakes away; mistakes are found by logic, like a
+  real nonogram. The true tune plays when the grid is complete.
+- ✅ **"Easy ear" setting** (optional, **off by default**): wrong cells play a sour note — for beginners/kids.
+- ✅ **Players have hearts** (lives).
+  ❓ When is a heart lost? Losing one the moment a wrong cell is filled would reveal the mistake instantly,
+  which clashes with "mistakes are found by logic".
+  💡 Claude: a heart is lost when the player presses **Play the tune** and the grid is wrong — each failed
+  check costs one heart. 💡 Out of hearts → restart the puzzle.
 - ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
 
 ---
