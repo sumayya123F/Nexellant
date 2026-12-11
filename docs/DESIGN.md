@@ -474,9 +474,10 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   which clashes with "mistakes are found by logic".
   💡 Claude: a heart is lost when the player presses **Play the tune** and the grid is wrong — each failed
   check costs one heart. 💡 Out of hearts → restart the puzzle.
-- ✅ **Difficulty buttons before playing.**
-  💡 Claude: **Easy 5×5 · Medium 10×10 · Hard 15×15** — in NONOTUNE a bigger grid also means a **longer
-  tune** (more beats) and **more notes** (more rows), so harder puzzles sound richer.
+- ✅ **Difficulty buttons before playing:** **Easy 5×5 · Medium 10×10 · Hard 15×15 · Expert 20×20.**
+  A bigger grid also means a **longer tune** (more beats) and **more notes** (more rows), so harder puzzles
+  sound richer. (Pentatonic has 5 notes per octave: Easy = 1 octave … Expert = 4 octaves.)
+  💡 On phones, Expert's 20×20 cells get small — allow zooming in on the grid.
   💡 In a race, the host picks the difficulty.
 - ✅ **Multiplayer race:** players race to solve a puzzle.
   💡 Claude: everyone gets the **same puzzle**; the **first correct "Play the tune" wins**.
