@@ -474,6 +474,14 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   which clashes with "mistakes are found by logic".
   💡 Claude: a heart is lost when the player presses **Play the tune** and the grid is wrong — each failed
   check costs one heart. 💡 Out of hearts → restart the puzzle.
+- ✅ **Multiplayer race:** players race to solve a puzzle.
+  💡 Claude: everyone gets the **same puzzle**; the **first correct "Play the tune" wins**.
+  💡 Opponents appear only as **progress bars** (how much of their grid is filled) — never their cells, so
+  nobody can copy.
+  💡 Each player hears only their own grid.
+  💡 Join with a **room code**, like Sunday Driver 2's rooms (4-letter code, 2–8 players, host picks the
+  puzzle).
+  ❓ Hearts in a race: does running out of hearts knock you out of the race?
 - ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
 
 ---
