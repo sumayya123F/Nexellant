@@ -469,11 +469,13 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
 - ✅ **Wrong cells sound normal** — the sound never gives mistakes away; mistakes are found by logic, like a
   real nonogram. The true tune plays when the grid is complete.
 - ✅ **"Easy ear" setting** (optional, **off by default**): wrong cells play a sour note — for beginners/kids.
-- ✅ **Players have hearts** (lives).
-  ❓ When is a heart lost? Losing one the moment a wrong cell is filled would reveal the mistake instantly,
-  which clashes with "mistakes are found by logic".
-  💡 Claude: a heart is lost when the player presses **Play the tune** and the grid is wrong — each failed
-  check costs one heart. 💡 Out of hearts → restart the puzzle.
+- ✅ **Players have hearts** (lives). **A heart is lost when you tap "▶ Play the tune" and the grid is wrong**
+  (not for each wrong cell — that would give mistakes away). This punishes guessing, not single slips.
+- ✅ **Out of hearts:** choose to **respawn with (expensive) coins** — refill hearts and keep your grid — or
+  **just restart** the puzzle. This applies in races too.
+  ❓ How are coins earned in NONOTUNE, and are they shared with other Nexellant games (GRIDLOCK has coins)?
+  💡 Claude: coins are earned only by playing, never bought with real money. In a race, the respawn price
+  goes up each time (or only one respawn per race), so the richest player can't simply buy the win.
 - ✅ **Difficulty buttons before playing:** **Easy 5×5 · Medium 10×10 · Hard 15×15 · Expert 20×20.**
   A bigger grid also means a **longer tune** (more beats) and **more notes** (more rows), so harder puzzles
   sound richer. (Pentatonic has 5 notes per octave: Easy = 1 octave … Expert = 4 octaves.)
@@ -486,7 +488,6 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   💡 Each player hears only their own grid.
   💡 Join with a **room code**, like Sunday Driver 2's rooms (4-letter code, 2–8 players, host picks the
   puzzle).
-  ❓ Hearts in a race: does running out of hearts knock you out of the race?
 - ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
 
 ---
