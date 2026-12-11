@@ -411,6 +411,9 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
     **Your waves spread outward from where the ball touches the water** (so they can come back at you from
     the sides or ahead — waves trailing behind a forward-rolling ball could never be dangerous).
     💡 Sharper steering and higher speed make bigger waves.
+    Waves travel across the water surface and must **look natural — never like a sudden explosion**.
+    ❓ Are all waves dangerous, or only stronger ones (ChatGPT's choice)? 💡 If only stronger ones, they need a
+    clear visual sign (e.g. a taller crest with white foam) so players can tell them from harmless ripples.
   - **Mountain World:** high slopes, winding paths and dramatic drops.
   - **Sky World:** floating platforms, cloud paths and open skies.
   - These are the **first** worlds, not the complete collection.
