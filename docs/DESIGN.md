@@ -518,7 +518,8 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
     points at a mistake, and you chose to ask for it. Hints never cost hearts.
     💡 In a race everyone gets the **same number of hints** and can't buy more, so coins can't buy the win
     (same idea as the rising respawn price).
-    ❓ Can hints be bought with coins outside races once the 3 are used? (💡 yes, cheap — cheaper than a respawn.)
+    ✅ **Extra hints can be bought with coins outside races** once the 3 are used — **cheap, always cheaper
+    than a respawn**.
   - ✅ **Easier levels start with some empty cells already crossed out**, like Typer Quest.
     💡 **Easy** and **Medium** only; **Hard** and **Expert** start blank, so they keep the complexity the
     owner asked for. Every puzzle is still solvable by logic without the pre-crossed cells — they only speed
@@ -562,7 +563,8 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
     8. ✅ **Daily Tune:** one new puzzle a day, the same for everyone, with a **streak** counter.
        💡 Chosen from the date, so it works without a server; the streak is saved on the device. Needs a
        bigger puzzle pool than 13 — more pictures from the owner.
-       ❓ Which size? (💡 changes through the week: Monday Easy … weekend Expert.)
+       ✅ **The size changes through the week**, getting harder towards the weekend.
+       💡 Monday Easy · Tuesday–Wednesday Medium · Thursday–Friday Hard · Saturday–Sunday Expert.
     9. ✅ **Duet mode (team play):** two players share one grid — one solves the top half (the melody), the
        other the bottom half (the bass). The song only sounds right when both halves are correct.
        💡 Both see the whole grid; the **column clues run through both halves**, so partners have to work
