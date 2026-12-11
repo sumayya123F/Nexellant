@@ -473,9 +473,13 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   (not for each wrong cell — that would give mistakes away). This punishes guessing, not single slips.
 - ✅ **Out of hearts:** choose to **respawn with (expensive) coins** — refill hearts and keep your grid — or
   **just restart** the puzzle. This applies in races too.
-  ❓ How are coins earned in NONOTUNE, and are they shared with other Nexellant games (GRIDLOCK has coins)?
-  💡 Claude: coins are earned only by playing, never bought with real money. In a race, the respawn price
-  goes up each time (or only one respawn per race), so the richest player can't simply buy the win.
+- ✅ **Coins** are earned by **solving puzzles** (more for harder levels) — **never bought with real money**.
+- ✅ **One shared coin wallet across Nexellant** (GRIDLOCK's coins included).
+- ✅ Races must stay fair: the **respawn price goes up each time** you respawn in the same race, so the
+  richest player can't simply buy the win. (Owner said "yes" to the suggestion; the alternative was one
+  respawn per race — easy to switch.)
+- 💡 **"Play the tune" accepts any grid that matches every clue**, and puzzles are checked to have only
+  one solution — so a correct-by-the-clues grid is never rejected.
 - ✅ **Difficulty buttons before playing:** **Easy 5×5 · Medium 10×10 · Hard 15×15 · Expert 20×20.**
   A bigger grid also means a **longer tune** (more beats) and **more notes** (more rows), so harder puzzles
   sound richer. (Pentatonic has 5 notes per octave: Easy = 1 octave … Expert = 4 octaves.)
