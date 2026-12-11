@@ -420,12 +420,15 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
     - **Endless:** there are no checkpoints — **falling ends the run** and the score is final.
     **Surf tool (✅ owner's idea):** a special tool lets the ball **surf on the waves**. While it is active the
     roles flip: the **water becomes your sloping board**, and the **real track becomes the thing you avoid**.
-    ❓ How you get it (a pickup on the track? bought with coins?) and how long it lasts.
+    ✅ **Limited use — players must find and collect it on the track** (not available all the time, so the
+    waves stay dangerous). ❓ How long it lasts.
     ❓ What happens if you touch the real track while surfing.
     ❓ What happens when it runs out while you are over the water.
     💡 Claude: a glowing pickup on the track; lasts about 10 seconds with a visible countdown; touching the
     track while surfing counts like a fall (checkpoint in Levels, run over in Endless); when it runs out, a
     final wave lifts the ball back onto the track, so the tool can never drop you into the sea by itself.
+    **Water slides (✅):** Beach World uses **slippery water slides instead of tunnels**.
+    💡 Slippery = less grip, so steering drifts a little — this makes them a challenge, not just scenery.
   - **Mountain World:** high slopes, winding paths and dramatic drops.
   - **Sky World:** floating platforms, cloud paths and open skies.
   - These are the **first** worlds, not the complete collection.
