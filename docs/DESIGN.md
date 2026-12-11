@@ -23,7 +23,7 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 | Fights | The Kingdom of Shadows |
 | Puzzle | Tic Tac Toe, Memorix, Mind Vault, Petalpop |
 | Arcade | Ping Pong, GRIDLOCK, VYRO |
-| Music | JAMBOX, Sonic Quest |
+| Music | JAMBOX, Sonic Quest, NONOTUNE |
 | Strategy | Chess, Checkers |
 | Adventures | Battle Tower |
 | Escape Room | The Library |
@@ -445,21 +445,22 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
 
 ---
 
-## 7. Nonogram (name not chosen yet) — Puzzle
+## 7. NONOTUNE — Music
 
-A new game requested by the owner: a nonogram (fill grid cells using the row and column number clues to
-reveal a hidden picture).
+A nonogram (fill grid cells using the row and column number clues to reveal a hidden picture) where
+**the picture is also a song**.
 
-- ✅ The name must be **special but make it obvious it's a nonogram**.
+- ✅ **Name: NONOTUNE** — "nonogram" + "tune": special, and obviously a nonogram. (A search found no game
+  with this exact name; closest: *Nonovi*, *NONOTOWN*.)
+- ✅ **Category: Music** (with JAMBOX and Sonic Quest). Added to the site as Coming Soon (🎼).
 - ✅ It must be **special enough that people say "I've never played something like this before!"**
-- ❓ Name. 💡 Ideas: **NONOTUNE** (fits the song twist), **NONOVA**, **NONOGLYPH**. A quick search found no
-  game with these exact names (closest: *Nonovi*, *NONOTOWN*).
-- ❓ The special twist. 💡 Claude's ideas:
-  - **The picture is a song** (recommended): every row is a note, every column a beat. Filling a cell plays
-    its note, a playhead sweeps across the grid, and the solved puzzle is both a picture **and** a tune. The
-    clues stay normal numbers, so it can still be played with the sound off. No nonogram like this was found.
-  - **Flipbook:** each puzzle is one frame; solve a set and they play as a short animation.
-- ❓ Category: **Puzzle** by default.
+- ✅ **The song twist:** every **row is a note**, every **column is a beat**. Filling a cell **plays its
+  note**, a **playhead sweeps across the grid**, and the solved puzzle is both a **picture and a tune**.
+  (No nonogram like this was found — music nonograms elsewhere only have a soundtrack or a music-themed
+  picture.)
+  💡 The clues stay normal numbers, so it can still be played with the sound off — the music is a reward,
+  not a requirement.
+- ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
 
 ---
 
