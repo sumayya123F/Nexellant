@@ -509,9 +509,26 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
     water ripples, rock and ground speckles and flowers scattered through the grass (`tools/nonotune/
     texture.py`). Scattered single cells give clues like "1 1 1 1 1 1 1 1", so every cell takes thought.
   - Not used: the **Nutella jar** (brand name/logo — a plain unbranded jar would be fine).
-  - 💡 Ideas seen in Typer Quest, **not adopted** — owner to decide: a **Cross out** tool (mark cells you
-    know are empty), **hints**, easier levels starting with some empty cells already crossed out, and a
-    **picture album** of solved puzzles (for NONOTUNE: a *songbook* that replays each picture's tune).
+- ✅ **Typer Quest extras — all four adopted** (owner: "All"):
+  - ✅ **Cross out tool:** mark a cell you know is empty with an ✕. A crossed cell **plays no note** and
+    counts as empty when the tune is checked, so crossing out never costs a heart by itself.
+    💡 Two tool buttons, **Fill** and **Cross out**, like Typer Quest; on a computer, right-click crosses out.
+  - ✅ **Hints:** a hint reveals one correct cell (filled or crossed).
+    💡 **3 hints per puzzle**, like Typer Quest. A hint on a cell you got wrong fixes it — the only way the game
+    points at a mistake, and you chose to ask for it. Hints never cost hearts.
+    💡 In a race everyone gets the **same number of hints** and can't buy more, so coins can't buy the win
+    (same idea as the rising respawn price).
+    ❓ Can hints be bought with coins outside races once the 3 are used? (💡 yes, cheap — cheaper than a respawn.)
+  - ✅ **Easier levels start with some empty cells already crossed out**, like Typer Quest.
+    💡 **Easy** and **Medium** only; **Hard** and **Expert** start blank, so they keep the complexity the
+    owner asked for. Every puzzle is still solvable by logic without the pre-crossed cells — they only speed
+    it up. In a race everyone gets the same pre-crossed cells.
+  - ✅ **Songbook** (NONOTUNE's picture album): every solved puzzle is kept as a page showing its colour
+    picture; tapping it **replays its tune**.
+    💡 Tabs by size (5×5 · 10×10 · 15×15 · 20×20) like Typer Quest's album; unsolved puzzles show as a blank
+    paper roll with "?"; replay with any instrument you've unlocked.
+  - These don't change NONOTUNE's own heart rule: hearts are still lost **only** on a wrong "▶ Play the tune"
+    (Typer Quest's hearts work differently — not copied).
 - ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
   NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
   **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
