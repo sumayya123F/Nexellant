@@ -428,11 +428,18 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
     track while surfing counts like a fall (checkpoint in Levels, run over in Endless); when it runs out, a
     final wave lifts the ball back onto the track, so the tool can never drop you into the sea by itself.
     **Water slides (✅):** Beach World uses **slippery water slides instead of tunnels**.
-    💡 Slippery = less grip, so steering drifts a little — this makes them a challenge, not just scenery.
+    ✅ **Full player control on slides:** the player controls **direction and speed**, takes sharp turns and
+    must avoid falling off. Slides are **slippery**, so steering takes skill (less grip, the ball drifts).
+    ❓ Water slide exits: one fixed exit, or several exits on some slides (different routes)?
+    💡 Claude: only on some slides, and only if the routes really differ (e.g. safe-and-slow vs.
+    risky-and-fast, or one route leading to the surf tool). The split must be visible early enough to
+    choose at speed.
   - **Mountain World:** high slopes, winding paths and dramatic drops.
   - **Sky World:** floating platforms, cloud paths and open skies.
   - These are the **first** worlds, not the complete collection.
-- 💡 Auto-roll, steer left/right. GRIDLOCK keeps its occasional jumps and pads.
+- ❓ **Basic controls:** water slides already give **full control of direction and speed** — does the rest of
+  the track work the same way? 💡 Claude: yes, the same controls everywhere (slides just have less grip),
+  so players never learn new controls mid-level. GRIDLOCK keeps its occasional jumps and pads.
 
 ---
 
