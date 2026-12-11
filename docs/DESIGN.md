@@ -529,6 +529,44 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
     paper roll with "?"; replay with any instrument you've unlocked.
   - These don't change NONOTUNE's own heart rule: hearts are still lost **only** on a wrong "▶ Play the tune"
     (Typer Quest's hearts work differently — not copied).
+- ✅ **Ideas to go beyond Typer Quest — all nine adopted** (owner: "All"; ideas by Claude):
+  - **While solving**
+    1. ✅ **Hear the clues:** tap a row's or column's numbers to hear them as a rhythm ("3 1 2" = long, short,
+       medium). It only plays what the numbers already say, so it never gives a mistake away.
+  - **When the picture is revealed**
+    2. ✅ **Every colour is an instrument:** in the reveal each colour plays its own sound (e.g. sky = soft
+       strings, grass = drums, sun = bells), so each solved picture sounds like a small band.
+       💡 It fits the coin instruments like this: **your chosen instrument** plays while you solve and leads
+       in the reveal (the picture's main colour); the other colours get the companion sounds.
+    3. ✅ **Play-along finale:** after solving, the playhead sweeps again and you tap on the beat (like a
+       rhythm game) for **bonus coins**. Optional — never needed to finish.
+       💡 Not in races (the race ends at the first correct "Play the tune").
+    4. ✅ **The picture comes alive with the tune:** birds flap, snow falls, waves move on the beat.
+       Only in the reveal — this is not the rejected flipbook twist (the puzzle is still one picture).
+    5. ✅ **Guess the picture early:** guess what the picture is before finishing; the emptier the grid,
+       the more bonus coins.
+       💡 The title stays hidden until solved. **One guess per puzzle**, picked from **4 choices** — typing
+       would be hard to match ("cabin" vs "house") and slow on phones. A wrong guess just loses the bonus.
+  - **Bigger puzzles**
+    6. ✅ **Giant mural puzzles:** four 20×20 puzzles join into one 40×40 picture and their tunes join
+       into one long song; finishing all four gives a special Songbook page.
+       💡 Each piece is its own puzzle with one solution. The tune plays as **four verses in order**
+       (40 rows of notes at once would span 8 octaves — too wide to sound good).
+  - **Reasons to come back**
+    7. ✅ **Make your own tune:** draw a pixel picture, hear it as a song, and NONOTUNE checks it has
+       **exactly one solution and is solvable by logic** (the checker in `tools/nonotune/solver.py`, ported
+       to the game). Share it with a code so friends can solve it.
+       💡 The puzzle is stored **inside the share link/code itself** (a 20×20 grid is about 70 characters
+       plus colours), so no server or account is needed. Shared only with people you send it to — no public
+       gallery, so nobody sees strangers' drawings.
+    8. ✅ **Daily Tune:** one new puzzle a day, the same for everyone, with a **streak** counter.
+       💡 Chosen from the date, so it works without a server; the streak is saved on the device. Needs a
+       bigger puzzle pool than 13 — more pictures from the owner.
+       ❓ Which size? (💡 changes through the week: Monday Easy … weekend Expert.)
+    9. ✅ **Duet mode (team play):** two players share one grid — one solves the top half (the melody), the
+       other the bottom half (the bass). The song only sounds right when both halves are correct.
+       💡 Both see the whole grid; the **column clues run through both halves**, so partners have to work
+       together. Shared hearts and hints; joined with a room code like the race.
 - ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
   NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
   **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
