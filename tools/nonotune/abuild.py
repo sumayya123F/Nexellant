@@ -1,5 +1,5 @@
 import json
-from art import P
+from texture import P
 from solver import analyse,count
 from PIL import Image,ImageDraw,ImageFont
 def solve_fix(sol):
@@ -62,4 +62,4 @@ W=ps[0].width;H=ps[0].height;cols=2
 sheet=Image.new('RGB',(W*cols+30,(H+10)*((len(ps)+1)//cols)+60),'#f3ede0')
 ImageDraw.Draw(sheet).text((15,15),'NONOTUNE - pixel-art puzzles from your images (puzzle with clues | solved picture)',fill='#3b2f2f',font=big)
 for i,q in enumerate(ps): sheet.paste(q,(10+(i%cols)*(W+10),50+(i//cols)*(H+10)))
-sheet.save('nonotune-puzzles-v2.png');print(sheet.size)
+sheet.save('nonotune-puzzles.png');print(sheet.size)

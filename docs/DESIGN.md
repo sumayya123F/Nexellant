@@ -494,7 +494,7 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   colour. Its sizes are 5/10/15/20 — the same as NONOTUNE's, so **the sizes stay as decided**.
 - **Puzzles v2 — 13 pixel-art puzzles redrawn by Claude from the owner's images**
   (`games/nonotune/puzzles.json`, preview `docs/concepts/nonotune-puzzles.png`, source `tools/nonotune/art.py`
-  → `abuild.py`). Dark/strong colours are filled, light details (highlights, windows, stripes, snow, paths)
+  → `texture.py` → `abuild.py`). Dark/strong colours are filled, light details (highlights, windows, stripes, snow, paths)
   are empty — so the solution itself has detail. **Every cell has a colour in the solved picture.**
   Each puzzle has **exactly one solution** and is **solvable by logic alone**; where a cell had to change
   for that, only its filled/empty flag changed — the colour picture stays identical.
@@ -504,6 +504,10 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   | Medium 10×10 | Ring, Burger, Feather Hat, Bow Hat |
   | Hard 15×15 | Snow Cabin, Sunset Lake, Beach |
   | Expert 20×20 | Lighthouse, Mountains, Desert, Birds at Dawn (the meadow) |
+  - ✅ **Texture like Typer Quest's 20×20 pictures** (owner: "complicated like the Northern lights and Poppy
+    meadow"): the Hard and Expert scenes get falling snow, skies that dither from one colour to the next,
+    water ripples, rock and ground speckles and flowers scattered through the grass (`tools/nonotune/
+    texture.py`). Scattered single cells give clues like "1 1 1 1 1 1 1 1", so every cell takes thought.
   - Not used: the **Nutella jar** (brand name/logo — a plain unbranded jar would be fine).
   - 💡 Ideas seen in Typer Quest, **not adopted** — owner to decide: a **Cross out** tool (mark cells you
     know are empty), **hints**, easier levels starting with some empty cells already crossed out, and a
