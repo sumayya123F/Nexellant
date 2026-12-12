@@ -597,11 +597,11 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
 - ✅ **Built in parts** (owner: "start building part 1 and make stages"). Each part is playable on its own:
   | Part | What it adds | Status |
   |---|---|---|
-  | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | 🔨 building |
+  | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | ✅ built |
   | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | ✅ built |
   | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | ✅ built |
   | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | ✅ built |
-  | **5. Multiplayer** | Race and Duet with room codes (needs a server, like Sunday Driver 2) | later |
+  | **5. Multiplayer** | Race and Duet with room codes (Supabase Realtime, like Sunday Driver 2) | ✅ built |
   💡 In Part 1, running out of hearts offers **Restart** only — the coin respawn arrives with coins in Part 2.
   💡 Stages are all open (no locking) — a ✓ marks solved ones. Locking could be added if wanted.
   **Part 2 numbers (💡 Claude's picks — easy to change):**
@@ -652,6 +652,39 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
     are shown as plain text only.
   - **Friends' tunes** are kept in a list (picture hidden until solved). **Home-made tunes give no coins** (so
     nobody can farm coins with easy puzzles), there's no guessing, and they don't go in the Songbook.
+  **Part 5 details (💡 Claude's picks — easy to change):**
+  - **👥 Play with friends** (card on NONOTUNE's home): type your name once (kept on the device as `nexellant-name`, so
+    other Nexellant games can use it later), then **🏁 Make a Race room**, **🎶 Make a Duet room**, or **Join** with a
+    friend's code. **🔗 Copy invite link** gives `…/games/nonotune/#room=CODE` — opening it joins straight away.
+  - **Rooms work like Sunday Driver 2's:** a 4-letter code without I or O; the **host** is whoever has been in the room
+    longest (👑); if the host leaves, the next player takes over and the game carries on. A Race room holds **2–8**,
+    a Duet room **2**; a full room or a code nobody uses gets a clear message. Same names get "#2".
+  - **The host chooses** the difficulty and the puzzle: a numbered stage, or **🎲 Surprise me** — a random picture that
+    is **mirrored half the time**, so a picture you've solved before is new again. A 3-2-1 countdown starts everyone
+    together. Players who join during a game wait for the next one.
+  - **Race:** everyone gets the same puzzle and the same pre-crossed cells. Above the grid, a bar for each player
+    shows **how many clues they've matched** (the dimmed numbers) and their hearts — never their cells, and the bar
+    can't be faked by filling everything. Only that number is sent over the network. The first correct
+    "▶ Play the tune" (as the host hears it) wins **the stage's coins** (Easy 10 … Expert 100); everyone else sees
+    "🏆 Sam wins!" with the order, and can **keep solving for fun** (no coins) or go back to the room for a rematch.
+    **3 hints each, none to buy.** **Respawn doubles each time** in the same race (Easy 20 → 40 → 80); Restart is
+    free but clears your grid. No guessing and no play-along in races. Leaving a race takes two taps.
+  - **Duet:** the host's player starts on the **top half (🎵 melody)**, the other on the **bottom half (🎸 bass)**;
+    the host can **⇄ swap**. Both see the whole grid; the partner's half is shaded with a red line between, and only
+    your own half can be changed (undo too). Every change shows up on the partner's grid at once, with a soft note.
+    **Hearts and hints are shared** (either player's wrong tune costs the team a heart; either can respawn). When the
+    tune is right, **both get the stage's coins**. If your partner leaves, you can play both halves; someone else
+    who joins the room takes the empty half and gets the grid so far.
+  - Race and Duet puzzles aren't saved to stage progress, but a picture you solve goes into your Songbook.
+  - **Strictly additive:** if the server can't be reached, the friends screen says so and solo play is untouched;
+    a dropped connection shows "Reconnecting…" and rejoins the same room by itself. Names are shown as plain text
+    only (max 16 characters), and messages from other players are checked before use.
+  - **Server:** Supabase Realtime (Broadcast + Presence only — no database tables, no accounts, nothing stored).
+    The settings are in one file, `games/realtime-config.js`; it **reuses Sunday Driver 2's Supabase project**
+    (its URL and publishable key are public by design) with channels named `nt-room-CODE`, so they never mix with
+    Sunday Driver's `sd-…` channels.
+    ❓ Keep sharing Sunday Driver 2's project, or make a separate free Supabase project for Nexellant? (Both games
+    then share the free tier's limits — about 200 players connected at once.) Switching is a two-line change.
 
 ---
 

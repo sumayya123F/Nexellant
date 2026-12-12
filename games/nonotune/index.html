@@ -192,6 +192,35 @@ button.tap.hit{background:#5fd39a}
 .cell.hitc{filter:brightness(1.5)}
 .solvedbar{display:none;text-align:center}.solvedbar.show{display:block}
 .solvedbar h2{margin:10px 0 2px}
+/* play with friends */
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700;margin:14px 0 0}
+.field input{min-height:44px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff12;color:var(--ink);padding:8px 12px;font:inherit;max-width:320px}
+body.light .field input{background:#fff;border-color:#0002}
+#mpCode,#roomCode{text-transform:uppercase;letter-spacing:.3em;font-weight:900}
+.roomcard{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:16px 18px;border-radius:18px;
+  background:linear-gradient(135deg,#e6a43c,#d2577a);color:#fff}
+.roomcard small{display:block;font-weight:700;opacity:.9}.roomcard .roomcode{font-size:40px;line-height:1.1}
+.roomcard button,body.light .roomcard button{background:#ffffff2e;color:#fff}
+.plist{display:grid;gap:8px;margin:10px 0}
+.pl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:var(--panel)}
+.pl b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl small{color:var(--muted);font-weight:700;white-space:nowrap}
+.pl.me{box-shadow:inset 0 0 0 2px #e6a43c}
+.netdot{font-weight:700;font-size:13px;color:var(--muted)}.netdot.on{color:var(--green)}.netdot.bad{color:var(--red)}
+.hostbox{background:var(--panel);border-radius:18px;padding:14px;margin-top:12px}
+.hostbox h3{margin:0 0 8px}.hostbox .tools{justify-content:flex-start;margin:6px 0}
+.hostbox select{min-height:44px;border-radius:12px;padding:8px 10px;font:inherit;background:#ffffff12;color:var(--ink);border:1px solid #ffffff2a;max-width:100%}
+body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select option{color:#251c2e}
+.mpbar{background:var(--panel);border-radius:14px;padding:8px 12px;margin:6px 0 8px;font-size:14px}
+.mpbar .row{display:grid;grid-template-columns:minmax(60px,9em) 1fr auto;align-items:center;gap:8px;margin:3px 0}
+.mpbar .row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpbar .row.me b{color:#e6a43c}
+.mpbar .track{height:10px;border-radius:99px;background:#ffffff1a;overflow:hidden}body.light .mpbar .track{background:#0000001a}
+.mpbar .fillbar{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#e6a43c,#d2577a);transition:width .3s}
+.mpbar .row.gone{opacity:.45}.mpbar .row small{color:var(--muted);font-weight:700;white-space:nowrap}.mpbar .row small.hh{color:var(--red);letter-spacing:.05em}
+.mpbar .duet{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.cell.theirs{background:#6b4a3214}.cell.halfline{border-bottom:2px solid #c9302c99}
+.count{font-size:110px;font-weight:900;color:#fff;text-shadow:0 8px 30px #000a;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}}
+.ranks{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}.ranks li{display:flex;justify-content:space-between;gap:8px}
 </style>
 </head>
 <body>
@@ -291,12 +320,38 @@ button.tap.hit{background:#5fd39a}
       the picture, they just stay empty in the puzzle.</p>
   </section>
 
+  <section id="mpScreen" class="screen">
+    <button id="mpBack">← Home</button>
+    <h2>👥 Play with friends</h2>
+    <p class="muted">Race your friends to the same picture, or solve one together as a Duet. Friends join with a 4-letter room code.</p>
+    <label class="field">Your name<input id="mpName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Player"></label>
+    <div class="diffs">
+      <button class="diff" id="mkRace"><big>🏁 Make a Race room</big><span>2–8 players · the same puzzle for everyone</span><small>The first to play the right tune wins</small></button>
+      <button class="diff" id="mkDuet"><big>🎶 Make a Duet room</big><span>2 players · one shared grid</span><small>One solves the melody (top), one the bass (bottom)</small></button>
+    </div>
+    <h3>Join a friend's room</h3>
+    <div class="codein"><input id="mpCode" maxlength="6" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false">
+      <button id="mpJoin" class="primary">Join</button></div>
+    <p class="msg" id="mpMsg"></p>
+  </section>
+
+  <section id="lobby" class="screen">
+    <div class="bar"><button id="lobbyLeave">← Leave the room</button><span class="netdot" id="netDot"></span></div>
+    <div class="roomcard"><span><small>Room code</small><span class="roomcode" id="roomCode"></span></span><button id="roomInvite">🔗 Copy invite link</button></div>
+    <h2 id="lobbyMode"></h2>
+    <p class="muted" id="lobbyRule"></p>
+    <div class="plist" id="lobbyPlayers"></div>
+    <div id="lobbyHost"></div>
+    <p class="msg" id="lobbyMsg"></p>
+  </section>
+
   <section id="game" class="screen">
     <div class="bar">
       <button id="gameBack">← Stages</button>
       <strong id="stageName"></strong>
       <span><span class="stat hearts" id="hearts" aria-label="Hearts"></span></span>
     </div>
+    <div class="mpbar" id="mpBar" style="display:none"></div>
     <div class="rollwrap" id="rollwrap"><div class="roll"><div class="board" id="board" aria-label="Puzzle grid"></div></div></div>
     <div class="msg" id="msg"></div>
     <div id="playing">
@@ -339,7 +394,7 @@ button.tap.hit{background:#5fd39a}
 
 <div class="overlay" id="outOfHearts"><div class="box">
   <h3>Out of hearts</h3>
-  <p class="muted">The tune went sour too many times. Respawn keeps your grid and refills your hearts; Restart starts the stage again.</p>
+  <p class="muted" id="ohText">The tune went sour too many times. Respawn keeps your grid and refills your hearts; Restart starts the stage again.</p>
   <div class="row"><button id="respawnBtn" class="gold"></button><button id="restartBtn">↻ Restart</button><button id="ohStages">Leave</button></div>
 </div></div>
 
@@ -372,6 +427,15 @@ button.tap.hit{background:#5fd39a}
   <div class="row"><button id="shareClose">Done</button></div>
 </div></div>
 
+<div class="overlay" id="countdown" aria-live="assertive"><div class="count" id="countNum"></div></div>
+
+<div class="overlay" id="raceOver"><div class="box">
+  <h3 id="roTitle"></h3>
+  <p class="muted" id="roInfo"></p>
+  <ol class="ranks" id="roRanks"></ol>
+  <div class="row"><button class="primary" id="roRoom">Back to the room</button><button id="roKeep">Keep solving for fun</button></div>
+</div></div>
+
 <div class="overlay" id="guess"><div class="box">
   <h3>🔮 What's the picture?</h3>
   <p class="muted" id="guessInfo"></p>
@@ -379,6 +443,7 @@ button.tap.hit{background:#5fd39a}
   <div class="row"><button id="guessCancel">Not yet</button></div>
 </div></div>
 
+<script src="../realtime-config.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -405,7 +470,8 @@ function coins(){try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return 
 function setCoins(v){try{localStorage.setItem(COIN_KEY,String(Math.max(0,Math.floor(v))))}catch(e){}paintCoins(true)}
 function addCoins(k){if(k>0)setCoins(coins()+k)}
 function spend(k){if(coins()<k)return false;setCoins(coins()-k);return true}
-function paintCoins(bump){const w=document.getElementById('worldCoins');if(w)w.textContent='🪙 '+coins();const e=$('coinPill');e.textContent='🪙 '+coins();if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
+function paintCoins(bump){const w=document.getElementById('worldCoins');if(w)w.textContent='🪙 '+coins();const e=$('coinPill');e.textContent='🪙 '+coins();if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+  const oh=document.getElementById('outOfHearts');if(oh&&oh.classList.contains('show')&&P)showOutOfHearts()}
 window.addEventListener('storage',e=>{if(e.key===COIN_KEY)paintCoins()});
 try{if(localStorage.getItem('nexellant-theme')==='light')document.body.classList.add('light')}catch(e){}
 let PUZ=[],MURALS=[],ctx='stage';
@@ -420,7 +486,8 @@ function drawHome(){
   const pics=PUZ.filter(p=>p.difficulty!=='Mural'),heard=pics.filter(p=>progress.heard.includes(p.id)).length;
   $('more').innerHTML=`<button class="diff" id="muralsBtn"><big>🖼 Murals</big><span>40×40 · four 20×20 parts</span><small>${parts} / ${total} parts solved</small></button>
     <button class="diff" id="songbookBtn"><big>📖 Songbook</big><span>Replay every tune you've found</span><small>${heard} / ${pics.length} pictures</small></button>
-    <button class="diff" id="makerBtn"><big>✏️ Make a tune</big><span>Draw, check and share</span><small>${myTunes.length} made · ${friends.length} from friends</small></button>`;
+    <button class="diff" id="makerBtn"><big>✏️ Make a tune</big><span>Draw, check and share</span><small>${myTunes.length} made · ${friends.length} from friends</small></button>
+    <button class="diff" id="mpBtn"><big>👥 Play with friends</big><span>Race or Duet with a room code</span><small>2–8 players · same puzzle for everyone</small></button>`;
   const d=dailyPuzzle(),done=progress.daily.done[d.key],sk=streakNow(),n=d.size;
   $('dailyBtn').innerHTML=`<span><big>📅 Daily Tune</big><small>${DAYS[new Date().getDay()]}: ${d.difficulty} ${n}×${n} · ${done?'✓ Solved today — come back tomorrow!':'A new puzzle for everyone today'}</small></span>
     <span class="streak">🔥 ${sk} day${sk===1?'':'s'}${progress.daily.best>1?`<small style="display:block;font-size:12px">best ${progress.daily.best}</small>`:''}</span>`;
@@ -533,6 +600,7 @@ document.addEventListener('click',e=>{
 });
 $('stagesBack').onclick=drawHome;
 function goBack(){stopAlong();stopSweep();fxEnd();
+  if(P&&P.mp)return mpLeaveGame();
   if(ctx==='tune')drawMaker();else if(ctx==='daily')drawHome();else if(ctx==='songbook')drawSongbook();else if(ctx==='mural')drawMurals();else drawStages(curDiff)}
 $('gameBack').onclick=goBack;$('toStagesBtn').onclick=goBack;
 
@@ -613,7 +681,7 @@ function freshState(){
     empties.slice(0,Math.round(empties.length*share)).forEach(i=>{st[i]=2;locked.add(i)})}
 }
 function save(){
-  if(!P||solved)return;
+  if(!P||solved||P.mp)return;                 // race and duet grids live only in the room
   progress.grids[P.id]={st:st.join(''),locked:[...locked],hinted:[...hinted],hearts,hints};store.set('nonotune-progress',progress);
 }
 function openStage(id){const p=PUZ.find(q=>q.id===id);openPuzzle(p,p.difficulty==='Mural'?'mural':'stage')}
@@ -623,19 +691,19 @@ function openPuzzle(p,mode){
   cluesR=[...Array(n)].map((_,r)=>lineClue(sol.slice(r*n,r*n+n)));
   cluesC=[...Array(n)].map((_,c)=>lineClue([...Array(n)].map((_,r)=>sol[r*n+c])));
   solved=false;
-  const g=mode==='songbook'?null:progress.grids[P.id];
+  const g=mode==='songbook'||P.mp?null:progress.grids[P.id];
   if(g&&g.st&&g.st.length===n*n){st=g.st.split('').map(Number);locked=new Set(g.locked);hinted=new Set(g.hinted||[]);
     hearts=g.hearts;hints=g.hints;undo=[]}
   else freshState();
   const idx=byDiff(P.difficulty).indexOf(P);if(mode==='stage')curDiff=P.difficulty;
   const mu=mode==='mural'&&muralOf(P.id);
-  $('stageName').textContent=mode==='tune'?`✏️ ${P.title}`:mode==='daily'?`📅 Daily Tune · ${DAYS[new Date().getDay()].slice(0,3)} ${P.key.slice(8)}/${P.key.slice(5,7)}`
+  $('stageName').textContent=mode==='race'?`🏁 Race · ${P.difficulty}`:mode==='duet'?`🎶 Duet · ${P.difficulty}`:mode==='tune'?`✏️ ${P.title}`:mode==='daily'?`📅 Daily Tune · ${DAYS[new Date().getDay()].slice(0,3)} ${P.key.slice(8)}/${P.key.slice(5,7)}`
     :mode==='songbook'?`📖 ${P.title}`:mu?`🖼 Mural ${MURALS.indexOf(mu)+1} · Part ${mu.pieces.indexOf(P.id)+1}`:`${P.difficulty} · Stage ${idx+1}`;
-  $('gameBack').textContent={daily:'← Home',songbook:'← Songbook',mural:'← Murals',stage:'← Stages',tune:'← My tunes'}[mode];
-  $('toStagesBtn').textContent={daily:'Home',songbook:'Songbook',mural:'All murals',stage:'All stages',tune:'My tunes'}[mode];
+  $('gameBack').textContent={daily:'← Home',songbook:'← Songbook',mural:'← Murals',stage:'← Stages',tune:'← My tunes',race:'← Room',duet:'← Room'}[mode];
+  $('toStagesBtn').textContent={daily:'Home',songbook:'Songbook',mural:'All murals',stage:'All stages',tune:'My tunes',race:'Back to the room',duet:'Back to the room'}[mode];
   $('hearts').style.visibility=mode==='songbook'?'hidden':'';
   $('playing').style.display='';$('solvedbar').classList.remove('show');
-  setMsg('');show('game');build();
+  setMsg('');show('game');build();mpOpened();
   if(mode==='songbook')return showSongbookPage();
   if(hearts<=0)showOutOfHearts();
 }
@@ -652,6 +720,7 @@ function build(){
     d.innerHTML=cluesR[r].map(v=>`<span>${v}</span>`).join('');d.title='Tap to hear this row\'s rhythm';b.appendChild(d);rcEls.push(d);
     for(let c=0;c<n;c++){const e=document.createElement('div');let cls='cell';
       if(c===0)cls+=' c0';if(r===0)cls+=' r0';if((c+1)%5===0&&c<n-1)cls+=' b5r';if((r+1)%5===0&&r<n-1)cls+=' b5b';
+      if(ctx==='duet'&&r===duetHalf()-1)cls+=' halfline';
       e.className=cls;e.dataset.i=r*n+c;b.appendChild(e);cells.push(e)}
   }
   layout();paintAll();
@@ -669,7 +738,7 @@ function layout(){                     // fit the grid and its clues to the scre
 $('zoomIn').onclick=()=>{zoom=Math.min(2.5,zoom+.25);layout()};
 $('zoomOut').onclick=()=>{zoom=Math.max(1,zoom-.25);layout()};
 window.addEventListener('resize',()=>{if(P&&$('game').classList.contains('show'))layout()});
-function paint(i){const e=cells[i];if(!e)return;e.classList.toggle('f',st[i]===1);e.classList.toggle('x',st[i]===2);
+function paint(i){const e=cells[i];if(!e)return;e.classList.toggle('f',st[i]===1);if(ctx==='duet')e.classList.toggle('theirs',!solved&&!canEdit(i));e.classList.toggle('x',st[i]===2);
   e.classList.toggle('lock',locked.has(i));e.classList.toggle('hint',hinted.has(i)&&!solved)}
 function paintClues(){
   for(let r=0;r<n;r++)rcEls[r].classList.toggle('done',same(lineClue(rowOf(r)),cluesR[r]));
@@ -679,10 +748,12 @@ function paintAll(){for(let i=0;i<n*n;i++)paint(i);paintClues();paintStatus()}
 function paintStatus(){
   $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(Math.max(0,HEARTS-hearts));
   if(hints>0){$('hintBtn').textContent=`💡 Hint (${hints})`;$('hintBtn').disabled=solved;$('hintBtn').title=''}
+  else if(P.mp){$('hintBtn').textContent='💡 No hints left';$('hintBtn').disabled=true;$('hintBtn').title='Everyone gets the same hints in a room — they can\'t be bought'}
   else{const pr=HINT_PRICE[P.difficulty];$('hintBtn').textContent=`💡 Hint 🪙${pr}`;$('hintBtn').disabled=solved||coins()<pr;
     $('hintBtn').title=coins()<pr?'Not enough coins':'Buy a hint'}
   $('guessBtn').style.display=guessable()?'':'none';
   $('undoBtn').disabled=!undo.length||solved;
+  if(ctx==='race')raceProg();
 }
 function setMsg(t,k=''){const m=$('msg');m.textContent=t;m.className='msg '+k}
 function setTool(t){tool=t;$('toolFill').classList.toggle('on',t==='fill');$('toolCross').classList.toggle('on',t==='cross');
@@ -701,6 +772,7 @@ board.addEventListener('pointerdown',e=>{
   const cell=e.target.closest('.cell');if(!cell)return;
   e.preventDefault();stopSweep();
   const i=+cell.dataset.i,cross=tool==='cross'||e.button===2;
+  if(!canEdit(i)){setMsg(`That's ${partnerName()}'s half — you play the ${duetMine()==='top'?'top half (the melody)':'bottom half (the bass)'}.`);return}
   const mode=cross?(st[i]===2?'uncross':'cross'):(st[i]===1?'clear':'fill');
   drag={start:i,mode,axis:null,before:st.slice(),changed:false,last:i};
   apply(i);
@@ -714,30 +786,33 @@ board.addEventListener('pointermove',e=>{
   if(drag.axis==='row'){const a=Math.min(c,c0),z=Math.max(c,c0);for(let k=a;k<=z;k++)apply(r0*n+k)}
   else{const a=Math.min(r,r0),z=Math.max(r,r0);for(let k=a;k<=z;k++)apply(k*n+c0)}
 });
-function endDrag(){if(!drag)return;if(drag.changed){undo.push(drag.before);if(undo.length>200)undo.shift();paintClues();paintStatus();save()}drag=null}
+function endDrag(){if(!drag)return;if(drag.changed){undo.push(drag.before);if(undo.length>200)undo.shift();paintClues();paintStatus();save();duetFlush()}drag=null}
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
 function apply(i){
-  if(locked.has(i))return;const m=drag.mode,v=st[i];let nv=v;
+  if(locked.has(i)||!canEdit(i))return;const m=drag.mode,v=st[i];let nv=v;
   if(m==='fill'&&v===0)nv=1;else if(m==='clear'&&v===1)nv=0;else if(m==='cross'&&v===0)nv=2;else if(m==='uncross'&&v===2)nv=0;
   if(nv===v)return;st[i]=nv;drag.changed=true;paint(i);
   if(nv===1){const r=Math.floor(i/n);chime(rowFreq(r,n),0,.22,settings.easyEar&&!sol[i])}   // wrong cells sound normal unless Easy ear
 }
-$('undoBtn').onclick=()=>{if(!undo.length||solved)return;stopSweep();st=undo.pop();
+$('undoBtn').onclick=()=>{if(!undo.length||solved)return;stopSweep();const snap=undo.pop();
+  if(ctx==='duet'){for(let i=0;i<n*n;i++)if(canEdit(i))st[i]=snap[i]}else st=snap;   // in a duet, undo only touches your half
   for(const i of locked)st[i]=hinted.has(i)?(sol[i]?1:2):2;   // given and hinted cells stay put
-  paintAll();save()};
+  paintAll();save();duetFlush()};
 
 /* ---------- hints ---------- */
 $('hintBtn').onclick=()=>{
   if(solved)return;stopSweep();audio();
   const price=HINT_PRICE[P.difficulty];if(hints<=0&&coins()<price)return;
-  let pool=[];for(let i=0;i<n*n;i++)if(!locked.has(i)&&(sol[i]?st[i]!==1:st[i]===1))pool.push(i);   // missing fills and wrong fills
-  if(!pool.length)for(let i=0;i<n*n;i++)if(!locked.has(i)&&!sol[i]&&st[i]!==2)pool.push(i);       // then unmarked empties
-  if(!pool.length){setMsg('Every cell is already right — press ▶ Play the tune!','good');return}
+  if(hints<=0&&P.mp)return;
+  let pool=[];for(let i=0;i<n*n;i++)if(!locked.has(i)&&canEdit(i)&&(sol[i]?st[i]!==1:st[i]===1))pool.push(i);   // missing fills and wrong fills
+  if(!pool.length)for(let i=0;i<n*n;i++)if(!locked.has(i)&&canEdit(i)&&!sol[i]&&st[i]!==2)pool.push(i);       // then unmarked empties
+  if(!pool.length){setMsg(ctx==='duet'?'Every cell in your half is already right!':'Every cell is already right — press ▶ Play the tune!','good');return}
   const i=pool[Math.floor(Math.random()*pool.length)];
   const bought=hints<=0;if(hints>0)hints--;else if(!spend(price))return;
   st[i]=sol[i]?1:2;locked.add(i);hinted.add(i);
   if(sol[i])chime(rowFreq(Math.floor(i/n),n));
   paint(i);paintClues();paintStatus();save();
+  if(ctx==='duet'){if(MP.dSent)MP.dSent[i]=st[i];mpSend({t:'hint',i})}
   cells[i].scrollIntoView({block:'nearest',inline:'nearest'});
   setMsg((bought?`Bought a hint (−🪙${price}). `:'')+(sol[i]?'Hint: this cell is part of the picture.':'Hint: this cell stays empty.'));
 };
@@ -774,26 +849,34 @@ $('playBtn').onclick=()=>{
   for(let r=0;r<n&&ok;r++)if(!same(lineClue(rowOf(r)),cluesR[r]))ok=false;
   for(let c=0;c<n&&ok;c++)if(!same(lineClue(colOf(c)),cluesC[c]))ok=false;
   if(ok)return win();
-  hearts--;paintStatus();save();
+  hearts--;paintStatus();save();if(ctx==='duet')mpSend({t:'heart'});
   const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
   chime(rowFreq(n-1,n)/2,0,.25,true);
   if(hearts<=0){setMsg('');showOutOfHearts()}
   else setMsg(`That's not the tune yet — check the clues. −1 ♥`,'bad');
 };
+const curRespawn=()=>respawnPrice(P.difficulty)*(ctx==='race'?2**MP.respawns:1);   // in a race the price doubles each time
 function showOutOfHearts(){
-  const pr=respawnPrice(P.difficulty),b=$('respawnBtn');
+  const pr=curRespawn(),b=$('respawnBtn');
+  $('ohText').textContent=ctx==='race'?`The tune went sour too many times. Respawn keeps your grid (the price doubles each time in a race); Restart clears your grid — the race goes on.`
+    :ctx==='duet'?`Your team is out of hearts. Either of you can respawn — it keeps the grid and refills the shared hearts — or restart the grid together.`
+    :'The tune went sour too many times. Respawn keeps your grid and refills your hearts; Restart starts the stage again.';
+  $('ohStages').textContent=P.mp?'Back to the room':'Leave';
   b.textContent=`♥ Respawn — 🪙${pr}`;b.disabled=coins()<pr;b.title=coins()<pr?`You have 🪙${coins()}`:'';
   $('outOfHearts').classList.add('show');
 }
-$('respawnBtn').onclick=()=>{if(!spend(respawnPrice(P.difficulty)))return;hearts=HEARTS;save();paintStatus();
+$('respawnBtn').onclick=()=>{const pr=curRespawn();if(!spend(pr))return;hearts=HEARTS;save();paintStatus();
+  if(ctx==='race')MP.respawns++;if(ctx==='duet')mpSend({t:'respawn',k:pr});
   $('outOfHearts').classList.remove('show');setMsg('♥ Hearts refilled — your grid is just as you left it.','good')};
 $('restartBtn').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);
-  freshState();setMsg('Fresh roll — try again!');paintAll()};
-$('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);goBack()};
+  freshState();setMsg('Fresh roll — try again!');paintAll();if(ctx==='duet'){MP.dSent=st.slice();mpSend({t:'restart'})}};
+$('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');if(P.mp){mpQuit();return}delete progress.grids[P.id];store.set('nonotune-progress',progress);goBack()};
 
-function win(){
+function win(fromPartner){
+  if(solved)return;
   const lines=[],base=P.base||P.id;let k=0;
-  if(P.custom){lines.push('You solved it! Home-made tunes are just for fun — no coins.');
+  if(P.mp)k=mpWin(lines,fromPartner);
+  else if(P.custom){lines.push('You solved it! Home-made tunes are just for fun — no coins.');
     const fr=friends.find(x=>x.id===P.id);if(fr&&!fr.solved){fr.solved=true;store.set('nonotune-friends',friends)}}
   else if(P.daily){const d=progress.daily;
     if(!d.done[P.key]){d.done[P.key]=true;k=REWARD[P.difficulty];lines.push(`+${k} 🪙 for today's tune`);
@@ -816,6 +899,7 @@ function win(){
 }
 function showSolvedBar(){
   $('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');paintAlongBtn();paintChips($('instChips'));
+  $('alongBtn').style.display=P.mp?'none':'';
   const ps=byDiff(P.difficulty),more=(ctx==='stage'||ctx==='mural')&&ps.indexOf(P)<ps.length-1;
   $('nextBtn').style.display=more?'':'none';$('nextBtn').textContent=ctx==='mural'?'Next part →':'Next stage →';
 }
@@ -931,7 +1015,7 @@ $('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapAlong()});
 document.addEventListener('keydown',e=>{if(along&&(e.code==='Space'||e.key===' ')){e.preventDefault();tapAlong()}});
 
 /* ---------- guess the picture early ---------- */
-function guessable(){return !!P&&!P.custom&&!solved&&ctx!=='songbook'&&P.difficulty!=='Mural'&&!progress.heard.includes(P.base||P.id)&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
+function guessable(){return !!P&&!P.custom&&!P.mp&&!solved&&ctx!=='songbook'&&P.difficulty!=='Mural'&&!progress.heard.includes(P.base||P.id)&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
 function guessBonus(){let tot=0,ok=0;for(let i=0;i<n*n;i++)if(sol[i]){tot++;if(st[i]===1)ok++}
   return Math.max(1,Math.round(REWARD[P.difficulty]*(tot-ok)/tot))}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
@@ -1264,6 +1348,380 @@ $('shareCode').onclick=()=>copyText($('shareLink').value.split('#tune=')[1],'Cod
 $('shareNative').onclick=()=>navigator.share({title:'NONOTUNE',text:'Can you solve my tune?',url:$('shareLink').value}).catch(()=>{});
 $('shareClose').onclick=()=>$('shareBox').classList.remove('show');
 
+/* ---------- play with friends: Race and Duet rooms over Supabase Realtime (Broadcast for messages, Presence for who is here) ----------
+   Like Sunday Driver 2's rooms. Strictly additive: without the config, the SDK or a network, solo play is untouched.
+   The host (whoever has been in the room longest) keeps the room's state and referees the race; everyone else follows it. */
+const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
+const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/+esm';
+const ROOM_LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ',CAP={race:8,duet:2},MODES=['race','duet'];   // no I or O: they look like 1 and 0
+const makeRoomCode=()=>{let s='';for(let k=0;k<4;k++)s+=ROOM_LETTERS[Math.floor(Math.random()*ROOM_LETTERS.length)];return s};
+function normCode(t){const s=String(t||'').toUpperCase().replace(/[^A-Z]/g,'');return s.length===4&&[...s].every(c=>ROOM_LETTERS.includes(c))?s:null}
+const cleanName=t=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim().slice(0,16)||'Player';
+function getName(){try{return localStorage.getItem('nexellant-name')||''}catch(e){return ''}}
+const myName=()=>cleanName(getName());
+const myId=(window.crypto&&crypto.randomUUID&&crypto.randomUUID())||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const MP={code:null,ch:null,status:'off',token:0,joinedAt:0,creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,
+  checked:false,alone:0,wait:0,retry:0,lastLobby:0,round:0,progs:{},over:false,paid:false,respawns:0,dSent:null,armed:0,progT:0,progLast:'',progSent:0,cd:0};
+let rtClient=null,rtLoad=null;
+function getClient(){
+  if(!RT_OK)return Promise.resolve(null);if(rtClient)return Promise.resolve(rtClient);
+  return rtLoad||(rtLoad=import(SDK_URL).then(m=>rtClient=m.createClient(RT.url,RT.key,{realtime:{params:{eventsPerSecond:20}},auth:{persistSession:false,autoRefreshToken:false}}))
+    .catch(e=>{console.warn('[rooms] could not load the Supabase SDK:',e&&e.message||e);rtLoad=null;return null}));
+}
+const joinOrder=list=>[...list].sort((a,b)=>(a.joinedAt-b.joinedAt)||(a.id<b.id?-1:a.id>b.id?1:0));
+const hostId=()=>MP.roster.length?joinOrder(MP.roster)[0].id:null;
+const isHost=()=>MP.status==='online'&&hostId()===myId;
+const here=id=>MP.roster.some(p=>p.id===id);
+const nameOf=id=>MP.names.get(id)||(MP.L&&MP.L.game&&MP.L.game.names[id])||'A player';
+function uniqueNames(list){const seen=new Map(),out=new Map();
+  for(const p of joinOrder(list)){const k=p.name.toLowerCase(),c=(seen.get(k)||0)+1;seen.set(k,c);out.set(p.id,c===1?p.name:`${p.name} #${c}`)}return out}
+function readRoster(){
+  const out=[];let s={};if(MP.ch)try{s=MP.ch.presenceState()||{}}catch(e){}
+  for(const [id,metas] of Object.entries(s)){const m=Array.isArray(metas)&&metas[metas.length-1];if(m&&typeof m==='object')out.push({id,name:cleanName(m.name),joinedAt:+m.joinedAt||0})}
+  if(MP.status==='online'&&!out.some(p=>p.id===myId))out.push({id:myId,name:myName(),joinedAt:MP.joinedAt});   // presence can lag behind our own track
+  return out.slice(0,30);
+}
+
+/* --- the connection --- */
+function dropChannel(){const ch=MP.ch;MP.ch=null;if(ch&&rtClient)Promise.resolve().then(()=>rtClient.removeChannel(ch)).catch(()=>{})}
+function setNet(s){MP.status=s;paintNet();paintMpBar()}
+async function mpConnect(){
+  const token=++MP.token;clearTimeout(MP.retry);dropChannel();if(!MP.code)return;
+  if(MP.everOnline){MP.joinedAt=Date.now();MP.G=null}       // back after a drop: the host role stays with whoever has it now
+  setNet('connecting');
+  const c=await getClient();if(token!==MP.token)return;
+  if(!c){if(MP.everOnline)return lost();return mpFail("Couldn't reach the game server — check your internet and try again.")}
+  let ch;try{ch=c.channel('nt-room-'+MP.code,{config:{broadcast:{self:false},presence:{key:myId}}})}catch(e){return mpFail("Couldn't open the room — try again.")}
+  MP.ch=ch;let settled=false;
+  ch.on('presence',{event:'sync'},()=>{if(MP.ch===ch)onRoster()});
+  ch.on('broadcast',{event:'g'},m=>{if(MP.ch===ch&&m)onMsg(m.payload)});
+  ch.subscribe(async s=>{
+    if(token!==MP.token||MP.ch!==ch)return;
+    if(s==='SUBSCRIBED'){
+      if(settled)return;
+      try{await ch.track({name:myName(),joinedAt:MP.joinedAt})}catch(e){return MP.everOnline?lost():mpFail("Couldn't reach the game server — try again.")}
+      setTimeout(()=>{if(token!==MP.token||MP.ch!==ch||settled)return;settled=true;onConnected()},700);   // give Presence a moment to say who was here first
+    }else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){
+      if(!MP.everOnline)return mpFail("Couldn't reach the game server — check your internet and try again.");
+      lost();
+    }
+  });
+}
+function lost(){if(!MP.code)return;dropChannel();setNet('offline');clearTimeout(MP.retry);MP.retry=setTimeout(()=>{if(MP.code)mpConnect()},4000)}
+function onConnected(){
+  const first=!MP.everOnline;MP.status='online';MP.roster=readRoster();MP.names=uniqueNames(MP.roster);
+  if(first&&MP.creating){
+    if(MP.roster.some(p=>p.id!==myId)){MP.code=makeRoomCode();MP.status='connecting';return mpConnect()}   // someone already uses that code
+    MP.G={mode:MP.creating,diff:'Medium',pick:'random',seats:{top:null,bottom:null},phase:'lobby',round:0,game:null};
+  }
+  MP.everOnline=true;setNet('online');checkFull();if(!MP.code)return;onRoster();
+  if($('mpScreen').classList.contains('show')&&(MP.creating||MP.heard))drawLobby();
+  if(ctx==='duet'&&P&&P.mp&&!solved&&MP.round&&!first)mpSend({t:'need'});   // back after a hiccup: catch up with the partner
+}
+function checkFull(){
+  if(MP.checked||MP.creating||!MP.L||MP.status!=='online')return;MP.checked=true;
+  const rank=joinOrder(MP.roster).findIndex(p=>p.id===myId)+1,cap=CAP[MP.L.mode];
+  if(rank>cap){const c=MP.code;mpFail(`Room ${c} is full — a ${MP.L.mode==='duet'?'Duet':'Race'} room holds ${cap} players.`)}
+}
+function mpSend(msg){
+  if(!MP.ch||MP.status!=='online')return;const m=Object.assign({},msg,{id:myId});if(m.round==null)m.round=MP.round;
+  try{const r=MP.ch.send({type:'broadcast',event:'g',payload:m});if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
+function tell(msg){mpSend(msg);if(isHost())hostHandle(myId,Object.assign({round:MP.round},msg))}   // to everyone, and to the referee
+
+/* --- who is here --- */
+function onRoster(){
+  if(MP.status!=='online')return;
+  MP.roster=readRoster();MP.names=uniqueNames(MP.roster);
+  if(isHost()&&(MP.G||MP.L||MP.creating)){
+    if(!MP.G)MP.G=MP.L?JSON.parse(JSON.stringify(MP.L)):{mode:MP.creating,diff:'Medium',pick:'random',seats:{top:null,bottom:null},phase:'lobby',round:0,game:null};   // took over from a host who left
+    hostFix();sendLobby();
+  }
+  paintLobby();paintMpBar();
+  if(ctx==='duet'&&P&&P.mp&&cells.length)for(let i=0;i<n*n;i++)paint(i);   // a partner who left frees their half
+}
+function hostFix(){
+  const G=MP.G,ids=joinOrder(MP.roster).map(p=>p.id),s=G.seats;
+  if(G.mode==='duet'){
+    if(G.phase!=='play'){                                  // the first two players take the halves; roles stay put where they can
+      for(const k of ['top','bottom'])if(s[k]&&!ids.slice(0,2).includes(s[k]))s[k]=null;
+      for(const id of ids.slice(0,2))if(s.top!==id&&s.bottom!==id){if(!s.top)s.top=id;else if(!s.bottom)s.bottom=id}
+    }else if(G.game){                                      // mid-duet, someone waiting can take a half whose player left
+      for(const k of ['top','bottom'])if(!ids.includes(s[k])){const w=ids.find(id=>id!==s.top&&id!==s.bottom);
+        if(w){const old=s[k];s[k]=w;G.game.players=G.game.players.map(x=>x===old?w:x);G.game.names[w]=nameOf(w)}}
+    }
+  }
+  if(G.phase==='play'&&G.game&&G.game.players.every(id=>!ids.includes(id)||G.game.quit.includes(id)))G.phase='lobby';   // nobody is left in the game
+}
+function sendLobby(){
+  if(!isHost()||!MP.G)return;MP.lastLobby=Date.now();MP.L=JSON.parse(JSON.stringify(MP.G));MP.heard=true;
+  mpSend(Object.assign({t:'lobby'},MP.G));onLobby();
+}
+function cleanLobby(p){
+  if(!MODES.includes(p.mode))return null;
+  const ids=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x.length<80).slice(0,8):[],str=v=>typeof v==='string'&&v.length<80?v:null;
+  const phase=['lobby','play','over'].includes(p.phase)?p.phase:'lobby',s=p.seats&&typeof p.seats==='object'?p.seats:{};
+  let game=null;const g=p.game;
+  if(g&&typeof g==='object'&&typeof g.pid==='string'){const b=PUZ.find(q=>q.id===g.pid&&q.difficulty!=='Mural');
+    if(b){const names={};if(g.names&&typeof g.names==='object')for(const [k,v] of Object.entries(g.names).slice(0,12))names[k]=cleanName(v);
+      game={pid:b.id,mirror:!!g.mirror,players:ids(g.players),quit:ids(g.quit),winner:str(g.winner),names}}}
+  if(phase!=='lobby'&&!game)return null;
+  return{mode:p.mode,diff:DIFFS.some(d=>d[0]===p.diff)?p.diff:'Medium',pick:typeof p.pick==='string'?p.pick.slice(0,40):'random',
+    seats:{top:str(s.top),bottom:str(s.bottom)},phase,round:Math.max(0,Math.floor(+p.round)||0),game};
+}
+
+/* --- messages --- */
+function onMsg(p){
+  if(!p||typeof p!=='object'||typeof p.id!=='string'||p.id===myId||typeof p.t!=='string')return;
+  const from=p.id;
+  if(p.t==='lobby'){const L=cleanLobby(p);if(!L)return;
+    if(from!==hostId())return;                             // only the host (longest in the room) sets the room's state; it repeats every 2 s
+    MP.L=L;if(!isHost())MP.G=null;MP.heard=true;checkFull();if(!MP.code)return;
+    if(MP.status==='online'&&$('mpScreen').classList.contains('show'))drawLobby();
+    onLobby();return}
+  if(isHost()&&(p.t==='claim'||p.t==='quit'||p.t==='won'))hostHandle(from,p);
+  if(+p.round!==MP.round||!MP.round)return;               // only messages about the game I'm in
+  if(p.t==='prog'){MP.progs[from]={p:Math.min(1,Math.max(0,+p.p||0)),h:Math.min(HEARTS,Math.max(0,Math.floor(+p.h)||0)),s:p.s?1:0};paintMpBar();return}
+  if(ctx==='duet'&&P&&P.mp)duetMsg(from,p);
+}
+function hostHandle(from,p){
+  const G=MP.G;if(!G||!G.game||+p.round!==G.round)return;
+  if(p.t==='claim'&&G.mode==='race'&&G.phase==='play'&&G.game.players.includes(from)&&!G.game.quit.includes(from)){
+    G.game.winner=from;G.game.names[from]=nameOf(from);G.phase='over';sendLobby()}          // the first claim the host hears wins
+  else if(p.t==='won'&&G.mode==='duet'&&G.phase==='play'){G.game.winner='team';G.phase='over';sendLobby()}
+  else if(p.t==='quit'&&G.game.players.includes(from)){if(!G.game.quit.includes(from))G.game.quit.push(from);
+    if(G.mode==='duet'&&G.phase==='play')G.phase='lobby';hostFix();sendLobby()}
+}
+function onLobby(){
+  const L=MP.L;if(!L)return;
+  paintLobby();
+  const g=L.game,inGame=P&&P.mp&&MP.round===L.round&&$('game').classList.contains('show');
+  if(L.phase==='play'&&g.players.includes(myId)&&!g.quit.includes(myId)&&MP.round!==L.round){mpBegin(L);return}
+  if(L.phase==='over'&&MP.round===L.round&&!MP.over){MP.over=true;mpOver(L)}
+  if(L.phase==='lobby'&&MP.cd&&MP.round===L.round)cancelCount();
+  if(L.phase==='lobby'&&inGame&&!solved){
+    const q=g&&g.quit.find(id=>id!==myId);
+    drawLobby(q?`${nameOf(q)} went back to the room, so the ${L.mode==='duet'?'duet':'race'} stopped.`:`The host stopped the ${L.mode==='duet'?'duet':'race'}.`)}
+  paintMpBar();
+}
+
+/* --- a game starts --- */
+function mpPuzzle(L){
+  const g=L.game,b=PUZ.find(q=>q.id===g.pid),mir=g.mirror;
+  return{id:`room-${MP.code}-${L.round}`,base:b.id,title:b.title,difficulty:b.difficulty,size:b.size,mp:true,      // same id = same pre-crossed cells for everyone
+    solution:mir?b.solution.map(r=>[...r].reverse().join('')):b.solution,colors:mir?b.colors.map(r=>[...r].reverse()):b.colors};
+}
+function mpBegin(L){
+  Object.assign(MP,{round:L.round,progs:{},over:false,paid:false,respawns:0,armed:0,progLast:'',dSent:null});
+  $('raceOver').classList.remove('show');$('outOfHearts').classList.remove('show');$('guess').classList.remove('show');stopAlong();stopSweep();
+  countdown(()=>{const N=MP.L;if(N&&N.round===L.round&&N.phase!=='lobby')openPuzzle(mpPuzzle(N),N.mode)});
+}
+function countdown(done){
+  cancelCount();let k=3;const o=$('countdown');o.classList.add('show');
+  const tick=()=>{if(!k){o.classList.remove('show');MP.cd=0;return done()}
+    const e=$('countNum');e.textContent=k;e.style.animation='none';void e.offsetWidth;e.style.animation='';
+    voice('drums',k===1?330:250,0,.18);k--;MP.cd=setTimeout(tick,800)};
+  tick();
+}
+function cancelCount(){clearTimeout(MP.cd);MP.cd=0;$('countdown').classList.remove('show')}
+function mpOpened(){                                       // called by openPuzzle after the board is built
+  $('mpBar').style.display=P&&P.mp?'':'none';if(!P||!P.mp)return;
+  MP.dSent=st.slice();paintMpBar();
+  if(ctx==='race'){raceProg(true);setMsg('Go! The first to play the right tune wins.')}
+  if(ctx==='duet'){mpSend({t:'need'});
+    setMsg(`You play the ${duetMine()==='top'?'top half — the melody':'bottom half — the bass'}. The column clues run through both halves, so work together!`)}
+}
+
+/* --- race --- */
+function linesDone(){let k=0;for(let r=0;r<n;r++)if(same(lineClue(rowOf(r)),cluesR[r]))k++;for(let c=0;c<n;c++)if(same(lineClue(colOf(c)),cluesC[c]))k++;return k/(2*n)}
+function raceProg(force){                                  // progress = the share of clues that match (the dimmed numbers) — never the cells
+  if(ctx!=='race'||!P||!P.mp||!cells.length)return;
+  const me={p:solved?1:Math.round(linesDone()*100)/100,h:hearts,s:solved?1:0},key=JSON.stringify(me);
+  MP.progs[myId]=me;paintMpBar();
+  if(key===MP.progLast&&!force)return;MP.progLast=key;
+  clearTimeout(MP.progT);MP.progT=setTimeout(()=>{MP.progSent=Date.now();mpSend(Object.assign({t:'prog'},MP.progs[myId]))},250);
+}
+function mpWin(lines,fromPartner){
+  cells.forEach(e=>e.classList.remove('theirs'));
+  const R=REWARD[P.difficulty];
+  if(ctx==='race'){
+    if(MP.over){lines.push('Solved! The race was already over — no coins this time, just the tune.');return 0}
+    setTimeout(()=>tell({t:'claim'}),0);lines.push('▶ Checking with the room who was first…');return 0}
+  if(!fromPartner)setTimeout(()=>tell({t:'won'}),0);
+  MP.paid=true;lines.push(fromPartner?`${nameOf(partnerId())} played the tune — you solved it together!`:'You solved it together!',`+${R} 🪙 each`);return R;
+}
+function mpOver(L){
+  if(L.mode==='duet'){if(P&&P.mp&&!solved&&ctx==='duet')win(true);return}
+  const w=L.game.winner,b=PUZ.find(q=>q.id===L.game.pid),R=REWARD[b.difficulty];paintMpBar();
+  if(w===myId){if(!MP.paid){MP.paid=true;addCoins(R)}$('rewardLine').textContent=`🏆 You won the race! +${R} 🪙`;return}
+  if(solved&&P&&P.mp){$('rewardLine').textContent=`So close — ${nameOf(w)} played the tune first.`;return}
+  if(!$('game').classList.contains('show')||!P||!P.mp)return;
+  stopSweep();$('outOfHearts').classList.remove('show');$('guess').classList.remove('show');
+  $('roTitle').textContent=`🏆 ${nameOf(w)} wins!`;
+  $('roInfo').textContent=`${nameOf(w)} played the right tune first. Keep solving to hear the tune, or go back to the room for a rematch.`;
+  const ord=[...L.game.players].sort((a,c)=>(c===w)-(a===w)||((MP.progs[c]||{}).p||0)-((MP.progs[a]||{}).p||0));
+  $('roRanks').innerHTML=ord.map((id,k)=>`<li><span>${k+1}. ${esc(id===myId?'You':nameOf(id))}</span><b>${id===w?'🏆':Math.round(((MP.progs[id]||{}).p||0)*100)+'% of clues'}</b></li>`).join('');
+  $('raceOver').classList.add('show');
+}
+$('roRoom').onclick=()=>{$('raceOver').classList.remove('show');mpLeaveGame(true)};
+$('roKeep').onclick=()=>{$('raceOver').classList.remove('show');setMsg('The race is over — finish the picture to hear its tune.')};
+
+/* --- duet --- */
+const duetHalf=()=>Math.ceil(n/2);                         // the top half (the high notes) is the melody
+function duetMine(){const s=MP.L&&MP.L.seats||{};return s.bottom===myId?'bottom':'top'}
+function partnerId(){const s=MP.L&&MP.L.seats||{};return duetMine()==='top'?s.bottom:s.top}
+function partnerName(){const id=partnerId();return id?nameOf(id):'your partner'}
+const mineCell=i=>(Math.floor(i/n)<duetHalf()?'top':'bottom')===duetMine();
+function canEdit(i){
+  if(ctx!=='duet'||!P||!P.mp||!MP.L)return true;if(mineCell(i))return true;
+  const pid=partnerId();return !pid||!here(pid);           // a partner who left frees their half
+}
+function duetFlush(){                                      // send the cells I changed
+  if(ctx!=='duet'||!P||!P.mp||!MP.dSent||solved)return;const ch=[];
+  for(let i=0;i<n*n;i++)if(st[i]!==MP.dSent[i]&&canEdit(i)){ch.push([i,st[i]]);MP.dSent[i]=st[i]}
+  for(let k=0;k<ch.length;k+=200)mpSend({t:'cells',ch:ch.slice(k,k+200)});
+}
+function shake(){const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+function duetMsg(from,p){
+  if(!MP.L||!MP.L.game||!MP.L.game.players.includes(from)||solved&&p.t!=='need')return;
+  const N=n*n,ok=i=>Number.isInteger(i)&&i>=0&&i<N,nm=nameOf(from);
+  if(p.t==='cells'&&Array.isArray(p.ch)){let any=0;
+    for(const x of p.ch.slice(0,N)){if(!Array.isArray(x))continue;const i=x[0],v=x[1];if(!ok(i)||![0,1,2].includes(v)||locked.has(i))continue;
+      if(st[i]!==v){st[i]=v;paint(i);if(v===1&&any<3)chime(rowFreq(Math.floor(i/n),n),0,.07);any++}if(MP.dSent)MP.dSent[i]=v}
+    if(any){paintClues();paintStatus()}}
+  else if(p.t==='hint'&&ok(p.i)){const i=p.i;if(!locked.has(i)){st[i]=sol[i]?1:2;locked.add(i);hinted.add(i);if(MP.dSent)MP.dSent[i]=st[i];
+    hints=Math.max(0,hints-1);paint(i);paintClues();paintStatus();setMsg(`💡 ${nm} used a hint.`)}}
+  else if(p.t==='heart'){hearts=Math.max(0,hearts-1);paintStatus();shake();chime(rowFreq(n-1,n)/2,0,.2,true);
+    if(hearts<=0){setMsg('');showOutOfHearts()}else setMsg(`${nm} played the tune — it's not right yet. −1 ♥`,'bad')}
+  else if(p.t==='respawn'){hearts=HEARTS;paintStatus();$('outOfHearts').classList.remove('show');setMsg(`♥ ${nm} refilled the hearts — the grid is just as you left it.`,'good')}
+  else if(p.t==='restart'){$('outOfHearts').classList.remove('show');stopSweep();freshState();MP.dSent=st.slice();paintAll();setMsg(`${nm} restarted the grid — fresh roll!`)}
+  else if(p.t==='won')win(true);
+  else if(p.t==='need')mpSend({t:'full',st:st.join(''),locked:[...locked],hinted:[...hinted],hearts,hints});
+  else if(p.t==='full'&&typeof p.st==='string'&&p.st.length===N&&/^[012]+$/.test(p.st)){
+    const their=p.st.split('').map(Number),ints=v=>Array.isArray(v)?v.filter(ok):[];
+    let fresh=true;for(let i=0;i<N;i++)if(mineCell(i)&&!locked.has(i)&&st[i])fresh=false;   // a brand-new seat takes the whole grid
+    for(let i=0;i<N;i++)if(!mineCell(i)||fresh)st[i]=their[i];
+    for(const i of ints(p.locked))locked.add(i);for(const i of ints(p.hinted)){hinted.add(i);locked.add(i)}
+    for(const i of hinted)st[i]=sol[i]?1:2;
+    hearts=Math.min(hearts,Math.max(0,Math.floor(+p.hearts)||0));hints=Math.min(hints,Math.max(0,Math.floor(+p.hints)||0));
+    MP.dSent=their.slice();paintAll();duetFlush();if(hearts<=0)showOutOfHearts();
+  }
+}
+
+/* --- the bar above the grid --- */
+function paintMpBar(){
+  const el=$('mpBar');if(!P||!P.mp||!MP.L||!cells.length)return;
+  const net=MP.status==='online'?'':`<small class="netdot bad">${MP.code?'Reconnecting…':'Not connected'}</small>`;
+  if(ctx==='duet'){const top=duetMine()==='top',pid=partnerId(),gone=pid&&!here(pid);
+    el.innerHTML=`<div class="duet"><span>${top?'🎵 You: top half (melody)':'🎸 You: bottom half (bass)'}</span><span>${gone?`${esc(nameOf(pid))} left — you can play both halves`
+      :`${top?'🎸':'🎵'} ${esc(partnerName())}: ${top?'bottom half (bass)':'top half (melody)'}`}</span>${net}</div>`;return}
+  const g=MP.L.round===MP.round?MP.L.game:null;if(!g)return;
+  el.innerHTML=g.players.map(id=>{const pr=MP.progs[id]||{p:0,h:HEARTS,s:0},gone=!here(id)||g.quit.includes(id),w=g.winner===id;
+    return `<div class="row${id===myId?' me':''}${gone?' gone':''}"><b>${w?'🏆 ':''}${esc(id===myId?'You':nameOf(id))}</b><span class="track"><span class="fillbar" style="width:${Math.round(pr.p*100)}%"></span></span>`
+      +`<small${gone||pr.s?'':' class="hh"'}>${gone?'left':pr.s?'✓ done':'♥'.repeat(pr.h)||'💔'}</small></div>`}).join('')+net;
+}
+
+/* --- leaving a game, leaving the room --- */
+function mpLeaveGame(force){
+  const playing=MP.L&&MP.L.phase==='play'&&MP.L.round===MP.round&&!solved;
+  if(playing&&!force&&Date.now()-MP.armed>4000){MP.armed=Date.now();
+    setMsg(ctx==='duet'?'Leave the duet? Tap ← Room again — it stops the game for both of you.':"Leave the race? Tap ← Room again — you can't come back to this race.",'bad');return}
+  if(playing)tell({t:'quit'});
+  stopAlong();stopSweep();fxEnd();$('outOfHearts').classList.remove('show');$('raceOver').classList.remove('show');
+  if(MP.code)drawLobby();else drawMp();
+}
+function mpQuit(){mpLeaveGame(true)}
+function mpReset(){
+  MP.token++;clearTimeout(MP.retry);clearTimeout(MP.progT);cancelCount();dropChannel();
+  Object.assign(MP,{code:null,status:'off',creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,checked:false,alone:0,wait:0,round:0,progs:{},over:false,dSent:null});
+}
+function mpFail(msg){mpReset();drawMp(msg)}
+function mpEnter(code,creating){
+  if(!RT_OK)return;saveName();mpReset();Object.assign(MP,{code,creating,joinedAt:Date.now()});
+  drawMp();setMpMsg(creating?'Making your room…':`Looking for room ${code}…`);['mkRace','mkDuet','mpJoin'].forEach(id=>$(id).disabled=true);
+  mpConnect();
+}
+setInterval(()=>{
+  if(!MP.code||MP.status!=='online')return;
+  if(isHost()&&MP.G&&Date.now()-MP.lastLobby>2000)sendLobby();             // the room's state, again and again, for anyone who missed it
+  if(!MP.creating&&!MP.heard){MP.alone=MP.roster.length<=1?MP.alone+.5:0;MP.wait+=.5;
+    if(MP.alone>=3)return mpFail(`No room with code ${MP.code} — check the letters with your friend.`);
+    if(MP.wait>=12)return mpFail(`Room ${MP.code} didn't answer — try again.`)}
+  if(ctx==='race'&&P&&P.mp&&MP.round&&MP.progs[myId]&&Date.now()-MP.progSent>4000){MP.progSent=Date.now();mpSend(Object.assign({t:'prog'},MP.progs[myId]))}
+},500);
+window.addEventListener('pagehide',()=>{if(MP.ch)dropChannel()});
+
+/* --- screens: play with friends, and the room --- */
+function setMpMsg(t,k=''){const m=$('mpMsg');m.textContent=t;m.className='msg '+k}
+function setLobbyMsg(t,k=''){const m=$('lobbyMsg');m.textContent=t;m.className='msg '+k}
+function saveName(){const v=cleanName($('mpName').value);$('mpName').value=v;try{localStorage.setItem('nexellant-name',v)}catch(e){}return v}
+function drawMp(msg){
+  show('mpScreen');$('mpName').value=getName();
+  ['mkRace','mkDuet','mpJoin'].forEach(id=>$(id).disabled=!RT_OK);
+  if(!RT_OK)setMpMsg("Playing with friends isn't switched on for this copy of Nexellant yet — solo play works as always.",'bad');
+  else setMpMsg(msg||'',msg?'bad':'');
+}
+document.addEventListener('click',e=>{if(e.target.closest('#mpBtn'))drawMp()});
+$('mpBack').onclick=()=>{mpReset();drawHome()};
+$('mpName').addEventListener('change',saveName);
+$('mkRace').onclick=()=>mpEnter(makeRoomCode(),'race');
+$('mkDuet').onclick=()=>mpEnter(makeRoomCode(),'duet');
+$('mpJoin').onclick=()=>{const c=normCode($('mpCode').value);if(!c){setMpMsg('A room code is 4 letters, like KQRT.','bad');return}$('mpCode').value=c;mpEnter(c,null)};
+$('mpCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpJoin').click()});
+$('lobbyLeave').onclick=()=>{mpReset();drawMp()};
+$('roomInvite').onclick=async()=>{const link=location.origin+location.pathname+'#room='+MP.code;
+  try{await navigator.clipboard.writeText(link);setLobbyMsg('Invite link copied ✓ — send it to your friends.','good')}catch(e){setLobbyMsg('Your invite link: '+link)}};
+function drawLobby(msg){show('lobby');paintLobby(true);setLobbyMsg(msg||'')}
+function paintNet(){const d=$('netDot');if(!d)return;
+  d.textContent=MP.status==='online'?'● Connected':MP.status==='connecting'?'○ Connecting…':'○ Reconnecting…';
+  d.className='netdot '+(MP.status==='online'?'on':'bad')}
+let lobbyKey='';
+function paintLobby(force){
+  if(!$('lobby').classList.contains('show'))return;
+  paintNet();
+  const L=MP.L,mode=L?L.mode:MP.creating||'race',ids=joinOrder(MP.roster),hid=hostId(),host=isHost()&&MP.G;
+  const key=JSON.stringify([!!host,L,ids,MP.status,MP.code]);if(key===lobbyKey&&!force)return;lobbyKey=key;
+  $('roomCode').textContent=MP.code||'';
+  $('lobbyMode').textContent=mode==='duet'?'🎶 Duet room':'🏁 Race room';
+  $('lobbyRule').textContent=mode==='duet'
+    ?'Two players, one grid: one solves the top half (the melody), the other the bottom half (the bass). The column clues run through both halves — so talk it through! Hearts and hints are shared.'
+    :'Everyone gets the same puzzle; the first to play the right tune wins. You see how far the others are — never their cells. 3 hints each and no buying more; a respawn costs double each time.';
+  $('lobbyPlayers').innerHTML=ids.map(p=>{const role=mode==='duet'&&L?(L.seats.top===p.id?'🎵 melody (top)':L.seats.bottom===p.id?'🎸 bass (bottom)':''):'';
+      return `<div class="pl${p.id===myId?' me':''}"><b>${p.id===hid?'👑 ':''}${esc(MP.names.get(p.id)||p.name)}${p.id===myId?' (you)':''}</b><small>${[role,p.id===hid?'host':''].filter(Boolean).join(' · ')}</small></div>`}).join('')
+    +(ids.length<CAP[mode]?`<div class="pl"><small>${ids.length<2?'Waiting for friends — send them the room code!':`Room for ${CAP[mode]-ids.length} more`}</small></div>`:'');
+  let last='';
+  if(L&&L.phase==='over'&&L.game)last=`<p><b>${L.mode==='duet'?'🎶 You solved the last one together!':`🏆 ${esc(nameOf(L.game.winner))} won the last race.`}</b></p>`;
+  if(host){const G=MP.G,ps=byDiff(G.diff),enough=ids.length>=2,busy=G.phase==='play';
+    $('lobbyHost').innerHTML=`<div class="hostbox">${last}<h3>👑 You're the host</h3>
+      <div class="tools" role="group" aria-label="Difficulty">${DIFFS.map(([d,k])=>`<button data-mpdiff="${d}" class="${G.diff===d?'on':''}" aria-pressed="${G.diff===d}"${busy?' disabled':''}>${d} ${k}×${k}</button>`).join('')}</div>
+      <label class="field">Puzzle<select id="mpPick"${busy?' disabled':''}><option value="random">🎲 Surprise me (maybe mirrored)</option>${
+        ps.map((p,i)=>`<option value="${p.id}"${G.pick===p.id?' selected':''}>Stage ${i+1}${progress.solved.includes(p.id)?' ✓':''}</option>`).join('')}</select></label>
+      ${G.mode==='duet'?`<div class="tools"><button id="mpSwap"${!G.seats.top||!G.seats.bottom||busy?' disabled':''}>⇄ Swap halves</button></div>`:''}
+      <div class="tools">${busy?'<button id="mpStop">■ Stop the game</button>':`<button class="primary" id="mpStart"${enough?'':' disabled'}>${
+        G.mode==='duet'?(G.round?'▶ Play again':'▶ Start the duet'):(G.round?'▶ New race':'▶ Start the race')}</button>`}</div>
+      ${busy?'<p class="muted">A game is on. Players who are still solving keep going.</p>':enough?'':'<p class="muted">You need 2 players to start.</p>'}</div>`}
+  else if(L){const inIt=L.game&&L.game.players.includes(myId),pk=L.pick==='random'?'🎲 a surprise puzzle':`Stage ${byDiff(L.diff).findIndex(p=>p.id===L.pick)+1}`;
+    $('lobbyHost').innerHTML=`<div class="hostbox">${last}<p><b>${L.phase==='play'&&!inIt?"A game is on — you'll join the next one.":L.phase==='play'?'You left this game — wait for the next one.':`Waiting for ${esc(nameOf(hid))} to start…`}</b></p>
+      <p class="muted">${L.diff} · ${pk}</p></div>`}
+  else $('lobbyHost').innerHTML='';
+}
+$('lobbyHost').addEventListener('click',e=>{
+  const G=MP.G;if(!isHost()||!G)return;
+  const d=e.target.closest('[data-mpdiff]');if(d&&G.phase!=='play'){G.diff=d.dataset.mpdiff;G.pick='random';sendLobby()}
+  if(e.target.closest('#mpSwap')&&G.phase!=='play'){[G.seats.top,G.seats.bottom]=[G.seats.bottom,G.seats.top];sendLobby()}
+  if(e.target.closest('#mpStop')){G.phase='lobby';sendLobby()}
+  if(e.target.closest('#mpStart'))hostStart();
+});
+$('lobbyHost').addEventListener('change',e=>{if(e.target.id==='mpPick'&&isHost()&&MP.G){MP.G.pick=e.target.value;sendLobby()}});
+function hostStart(){
+  const G=MP.G,ids=joinOrder(MP.roster).map(p=>p.id);if(ids.length<2||G.phase==='play')return;
+  hostFix();if(G.mode==='duet'&&(!G.seats.top||!G.seats.bottom))return;
+  const ps=byDiff(G.diff);let b=ps.find(p=>p.id===G.pick),mirror=false;
+  if(!b){b=ps[Math.floor(Math.random()*ps.length)];mirror=Math.random()<.5}   // a mirrored picture is new again, even if you've solved it
+  const players=G.mode==='duet'?[G.seats.top,G.seats.bottom]:ids.slice(0,CAP.race),names={};for(const id of players)names[id]=nameOf(id);
+  G.round++;G.phase='play';G.game={pid:b.id,mirror,players,quit:[],winner:null,names};sendLobby();
+}
+
 /* ---------- settings ---------- */
 $('settingsBtn').onclick=()=>{$('setSound').checked=settings.sound;$('setEasyEar').checked=settings.easyEar;$('settings').classList.add('show')};
 $('settingsClose').onclick=()=>$('settings').classList.remove('show');
@@ -1273,9 +1731,17 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
 
 /* ---------- start ---------- */
 paintCoins();
-fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;MURALS=d.murals||[];drawHome();
+function handleHash(){                     // a friend's tune link or a room invite, opened on load or pasted into an open tab
   if(/[#&]tune=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);
-    if(!playCode(h,true)){drawMaker();setMakerMsg("That link doesn't contain a working tune — ask your friend to send it again.")}}})
+    if(MP.code)return;                       // don't drop out of a room for a tune link
+    if(!playCode(h,true)){drawMaker();setMakerMsg("That link doesn't contain a working tune — ask your friend to send it again.")}}
+  const rm=/[#&]room=([A-Za-z]{4})\b/.exec(location.hash);
+  if(rm){history.replaceState(null,'',location.pathname+location.search);const c=normCode(rm[1]);
+    if(MP.code===c)return;if(MP.code)mpReset();drawMp();
+    if(c){$('mpCode').value=c;if(getName()&&RT_OK)mpEnter(c,null);else if(RT_OK)setMpMsg(`Type your name, then tap Join to enter room ${c}.`)}}
+}
+fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;MURALS=d.murals||[];drawHome();handleHash();
+  window.addEventListener('hashchange',handleHash)})
   .catch(()=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="muted">Could not load the puzzles. Please reload the page.</p>')});
 </script>
 </body>
