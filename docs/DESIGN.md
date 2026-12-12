@@ -223,7 +223,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   **not** by piling on extra mechanics.
 - 💡 Tools for harder mazes: bigger mazes, more dead ends and branches, loops, similar-looking corridors,
   bridges introduced in stages (none → permanent → switch → moving), switches that must be used in order.
-- ❓ How levels unlock (one after another, or by choosing a difficulty), and how Stars fit in.
+- ✅ Levels unlock one after another (round 1); ✅ no Stars (section 14).
 
 ### 3. Camera and looking around ✅
 1. The camera is your **ball's eye** (first person).
@@ -357,18 +357,27 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   current match finishes (like Sunday Driver's game rooms). Keeps races and challenges fair.
 
 ### 13. Still open ❓ (grilling round 3)
-- Stars (not answered yet). Players beyond the small map's area; shared explored areas. Together's ending.
-  Multiplayer mazes; AI balls per mode; coins in multiplayer.
+- Players beyond the small map's area; shared explored areas. Multiplayer mazes; AI balls per mode; coins in
+  multiplayer. (To settle before section 8, multiplayer.)
+- ❌ An older table fragment that stood here was replaced by later decisions: "one speed" → **hold to speed up**
+  (round 2); "bridges have low edges" → **mixed edges** (round 2); "coins GRIDLOCK-only?" → **one shared Nexellant
+  wallet** (owner, in NONOTUNE's coin decisions — this replaces round 1's "GRIDLOCK-only for now").
 
----|---|
-| Movement speed | One speed — momentum already adds the skill |
-| Can a ball fall off a bridge? | No — bridges have low edges |
-| Missed jump over a gap | Drop to the lower level and keep going; no restarts |
-| Other balls under a bridge | Stay solid |
-| AI interactions with players | ChatGPT's table: Explorer may gently bump · Careful avoids players · Competitive may bump while racing · Curious approaches and bounces · Friendly happily bounces |
-| Landing on a ball — exception to "jump only over obstacles"? | Yes; walls stay unjumpable |
-| Coins GRIDLOCK-only or shared across Nexellant? | — |
-| Does the map show other players' explored areas? | — |
+### 14. Decisions ✅ (December 2026)
+- ✅ **No Stars** — coins and unlocking levels already reward progress, so GRIDLOCK stays a clean maze game.
+- ✅ **Together ends when everyone has reached the exit** (or the host ends it). Each ball that gets there gets a
+  ✓ and can keep rolling around or watch.
+- ✅ **Built in 8 sections** (owner: "8 sections. Start with section 1"). Each section is playable on its own:
+  | Section | What it adds | Status |
+  |---|---|---|
+  | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | 🔨 building |
+  | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | later |
+  | **3. Bridges** | Two-level paths, permanent bridges with mixed edges, falling to the floor below, seeing through bridges | later |
+  | **4. Switches, jumps and pads** | Switch and moving bridges, jump gaps, bounce pads, the **5 Medium and 5 Hard levels** | later |
+  | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | later |
+  | **6. Coins** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; replays | later |
+  | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
+  | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
 
 ---
 
