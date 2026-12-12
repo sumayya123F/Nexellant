@@ -291,7 +291,7 @@ function buildScenery(W,id,PW,PD){
     out.sky=new THREE.Object3D();grp.add(out.sky);return out}
   out.sky=skyDome(W);grp.add(out.sky);
   // the ground out to the horizon (an island in a sea for the beach)
-  const groundR=W.sea?near+34:600;
+  const groundR=W===WORLDS.lake?near+14:W.sea?near+34:600;     // the lake comes close, so it shows
   const ground=own(new THREE.Mesh(new THREE.CircleGeometry(groundR,64),new THREE.MeshLambertMaterial({color:W.ground})));ground.rotation.x=-Math.PI/2;ground.position.y=-.36;grp.add(ground);
   if(W.sea){const g=new THREE.RingGeometry(groundR-2,600,72,6),c=[],p=g.attributes.position,a=new THREE.Color(W.sea[0]),b=new THREE.Color(W.sea[1]),t=new THREE.Color();
     for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getY(i));t.copy(a).lerp(b,Math.min(1,(r-groundR)/70));c.push(t.r,t.g,t.b)}
@@ -342,8 +342,8 @@ function buildScenery(W,id,PW,PD){
       parts.push([sph,M4(x,s*1.25,z,.42*s/.3,.22*s/.3,.42*s/.3),pick([0xd8402e,0xc8352a,0xe0a030])])}
   }
   if(W===WORLDS.lake){
-    for(let i=0;i<14;i++){const [x,z]=ring(near+2,near+28),s=.9+R()*.6;tree(x,z,s,0x5a3d28,[0x3d6a3a,0x4a7a40,0x35603a])}
-    for(let i=0;i<70;i++){const t=R()*Math.PI*2,d=near+30+R()*6,x=Math.sin(t)*d,z=Math.cos(t)*d;parts.push([cyl,M4(x,.4,z,.05,1.6+R(),.05,0,(R()-.5)*.3,(R()-.5)*.3),pick([0x6b7a3a,0x7a8a40])])}
+    for(let i=0;i<10;i++){const [x,z]=ring(near+2,near+10),s=.9+R()*.6;tree(x,z,s,0x5a3d28,[0x3d6a3a,0x4a7a40,0x35603a])}
+    for(let i=0;i<70;i++){const t=R()*Math.PI*2,d=near+12+R()*4,x=Math.sin(t)*d,z=Math.cos(t)*d;parts.push([cyl,M4(x,.4,z,.05,1.6+R(),.05,0,(R()-.5)*.3,(R()-.5)*.3),pick([0x6b7a3a,0x7a8a40])])}
     for(let i=0;i<16;i++){const r=30+R()*45,[x,z]=ring(200,330);parts.push([sph,M4(x,-1,z,r,14+R()*26,r*(.6+R()*.5),R()*3),pick([0x3a3f6a,0x45487a,0x2f3560])])}
   }
   if(W===WORLDS.autumn){
@@ -585,7 +585,7 @@ function finish(){
   const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first)progress.done.push(lv.id);if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;
-  $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?` · ${LEVELS[levelIdx+1].difficulty!==lv.difficulty?LEVELS[levelIdx+1].difficulty+' is open: ':''}${LEVELS[levelIdx+1].name} is open.`:levelIdx===LEVELS.length-1?' · That was the last Medium level — Hard arrives with bridges and switches.':'');
+  $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last Medium level — Hard arrives with bridges and switches.':'');
   $('nextBtn').style.display=levelIdx<LEVELS.length-1?'':'none';$('done').classList.add('show');
 }
 $('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startLevel(levelIdx);$('levelsBtn').onclick=toMenu;

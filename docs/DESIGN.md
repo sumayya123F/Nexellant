@@ -430,7 +430,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - 💡 **The 5 Medium levels:** Snowy Pass (🏔️ snowy mountains, falling snow) · The Gallery (🖼️ the room: paintings
   on the walls) · Pine Trail (🌲 pine forest, mushrooms) · Duskwater (🌅 a lake at dusk with reeds and a far shore) ·
   Amber Hills (🍂 autumn trees, golden hills, hay bales). Mazes 9×9 to 13×11. Preview
-  `docs/concepts/gridlock-medium-levels.png` (purple = blocks, green = pads).
+  `docs/concepts/gridlock-medium-levels.png` (purple = blocks, green = pads) and `docs/concepts/gridlock-medium.png`.
 - 💡 The first Medium level shows a hint about jumping and pads; the ⤒ jump button appears on phones only in levels
   with blocks. The map shows blocks you've seen (purple) and pads (rings).
 
