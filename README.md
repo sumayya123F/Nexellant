@@ -2,7 +2,8 @@
 
 ## Run locally
 Serve the folder with any static web server (for example `python3 -m http.server`) and open `index.html`.
-NONOTUNE loads its puzzles with `fetch`, so opening the file straight from disk (`file://`) won't load them.
+NONOTUNE and GRIDLOCK load their puzzles and mazes with `fetch` (and GRIDLOCK uses a JavaScript module), so opening
+the file straight from disk (`file://`) won't load them.
 The Nexellant logo intro appears first, followed by the Home Screen.
 
 ## Deploy with Vercel
@@ -17,6 +18,12 @@ The Nexellant logo intro appears first, followed by the Home Screen.
   - Daily Tune with streaks, a 40×40 giant mural, and the Songbook;
   - Make your own tune: a drawing editor that checks the puzzle and shares it as a link;
   - **Play with friends:** Race (2–8 players) and Duet (2 players) rooms with 4-letter room codes.
+- **GRIDLOCK** (`games/gridlock/`) — a 3D maze seen through your glossy ball's eyes (section 1 of 8 is built):
+  - hold to roll faster, A/D or ←/→ to turn, drag or Z/X/B to look around; walls stop you gently or let you slide;
+  - 5 Easy levels that unlock in order, with best times; Medium and Hard arrive with later sections;
+  - the Classic look follows the site theme: Neon in dark, Terracotta in light; touch buttons on phones;
+  - 3D by [three.js](https://threejs.org) 0.187.0 (MIT), included in `games/gridlock/vendor/`.
+    The maze generator that made the levels is `tools/gridlock/levels.py`.
 
 Games marked Coming Soon are previews only. Design decisions for every game are in `docs/DESIGN.md`.
 
@@ -27,9 +34,11 @@ Supabase project, change those two lines. Without a working config or connection
 
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
-`nexellant-favorites`, and NONOTUNE's own `nonotune-*` keys. There are no accounts and nothing is synced between devices.
+`nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
+`gridlock-progress` and `gridlock-settings`. There are no accounts and nothing is synced between devices.
 
 ## Honest limitations
 - UNO has no online play yet; NONOTUNE's rooms are its only online feature.
 - Friends, accounts, chat and profile syncing are not built yet.
+- GRIDLOCK needs WebGL; it has no mini-map, AI balls, coins or multiplayer yet (sections 2–8).
 - Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.

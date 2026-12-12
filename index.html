@@ -22,18 +22,18 @@ header{height:70px;position:sticky;top:0;z-index:20;display:flex;align-items:cen
 <div class="hero"><div class="eyebrow">YOUR NEXT GAME STARTS HERE</div><h1>Play beyond<br>the ordinary.</h1><p>A place for quick games, clever challenges, and memorable rounds. Choose a game and make it yours.</p><button class="primary" id="explore">Explore games　→</button></div>
 <div class="section"><div class="section-head"><h2>Explore categories</h2><span class="muted" id="categoryCount"></span></div><div class="categories" id="categories"></div></div>
 <div class="section"><div class="section-head"><h2>Available now</h2><span class="muted">Start playing</span></div><div class="games" id="featured"></div></div>
-<div class="note">Nexellant is being built in stages. UNO and NONOTUNE are playable; other titles are previews for future updates.</div>
+<div class="note">Nexellant is being built in stages. UNO, NONOTUNE and GRIDLOCK are playable; other titles are previews for future updates.</div>
 </section>
 <section class="page" id="categoryPage"><button class="secondary back" id="backHome">← Home</button><h1 class="center" id="categoryTitle"></h1><div class="games" id="categoryGames"></div></section>
 <section class="page" id="favorites"><button class="secondary back" id="favBack">← Home</button><h1>Favorites</h1><div class="games" id="favoriteGames"></div><p class="muted" id="emptyFav">Your saved games will appear here.</p></section>
-<section class="page" id="help"><button class="secondary back" id="helpBack">← Home</button><h1>Help</h1><p class="muted">Choose a category to browse games. UNO and NONOTUNE are playable now. Games marked Coming Soon are previews and cannot be launched yet.</p></section>
+<section class="page" id="help"><button class="secondary back" id="helpBack">← Home</button><h1>Help</h1><p class="muted">Choose a category to browse games. UNO, NONOTUNE and GRIDLOCK are playable now. Games marked Coming Soon are previews and cannot be launched yet.</p></section>
 </main>
 <script>
 const data=[
 {name:'Cards',emoji:'🂡',a:'#315b9a',b:'#111f3e',games:[['UNO','🃏','Available'],['Solitaire','♠','Coming Soon'],['Spider','♣','Coming Soon'],['Pyramid','♦','Coming Soon']]},
 {name:'Fights',emoji:'🥊',a:'#87516f',b:'#39203d',games:[['The Kingdom of Shadows','⚔️','Coming Soon']]},
 {name:'Puzzle',emoji:'🧩',a:'#8b713e',b:'#3c2d20',games:[['Tic Tac Toe','✕','Coming Soon'],['Memorix','🧠','Coming Soon'],['Mind Vault','◇','Coming Soon'],['Petalpop','🌸','Coming Soon']]},
-{name:'Arcade',emoji:'🕹️',a:'#6552a0',b:'#2c204a',games:[['Ping Pong','🏓','Coming Soon'],['GRIDLOCK','●','Coming Soon'],['VYRO','◢','Coming Soon']]},
+{name:'Arcade',emoji:'🕹️',a:'#6552a0',b:'#2c204a',games:[['Ping Pong','🏓','Coming Soon'],['GRIDLOCK','●','Available'],['VYRO','◢','Coming Soon']]},
 {name:'Music',emoji:'♫',a:'#a65368',b:'#4a233d',games:[['JAMBOX','♫','Coming Soon'],['Sonic Quest','🎧','Coming Soon'],['NONOTUNE','🎼','Available']]},
 {name:'Strategy',emoji:'♟',a:'#327b79',b:'#163b48',games:[['Chess','♟','Coming Soon'],['Checkers','◉','Coming Soon']]},
 {name:'Adventures',emoji:'🗺️',a:'#426b8c',b:'#172d48',games:[['Battle Tower','🛡️','Coming Soon']]},
@@ -52,7 +52,7 @@ function drawList(){$('categoryTitle').textContent=currentList.title;$('category
 function listPage(title,entries){currentList={title,entries};drawList();show('categoryPage')}
 function openCategory(name){let c=data.find(x=>x.name===name);listPage(name,c.games.map(g=>({g,c})))}
 function updateFavorites(){let entries=data.flatMap(c=>c.games.filter(g=>favorites.includes(g[0])).map(g=>({g,c})));$('favoriteGames').innerHTML=entries.map(x=>gameCard(x.g,x.c)).join('');$('emptyFav').style.display=entries.length?'none':'block'}
-const PLAY={'UNO':'games/uno.html','NONOTUNE':'games/nonotune/index.html'};
+const PLAY={'UNO':'games/uno.html','NONOTUNE':'games/nonotune/index.html','GRIDLOCK':'games/gridlock/index.html'};
 document.addEventListener('click',e=>{let cat=e.target.closest('[data-category]');if(cat)openCategory(cat.dataset.category);let play=e.target.closest('[data-play]');if(play){if(PLAY[play.dataset.play])location.href=PLAY[play.dataset.play];else return;}let fav=e.target.closest('[data-fav]');if(fav){let n=fav.dataset.fav;favorites=favorites.includes(n)?favorites.filter(x=>x!==n):[...favorites,n];localStorage.setItem('nexellant-favorites',JSON.stringify(favorites));if(active==='favorites')updateFavorites();else if(active==='categoryPage')drawList();render()}});
 $('explore').onclick=()=>$('categories').scrollIntoView({behavior:'smooth'});$('backHome').onclick=()=>show('home');$('favBack').onclick=()=>show('home');$('helpBack').onclick=()=>show('home');$('menuBtn').onclick=()=>$('menu').classList.toggle('open');$('menu').addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='favorites'){updateFavorites();show('favorites')}else show(b.dataset.go)});
 let theme=localStorage.getItem('nexellant-theme')||'dark';if(theme==='light')document.body.classList.add('light');$('themeBtn').textContent=theme==='dark'?'☼':'☾';$('themeBtn').onclick=()=>{document.body.classList.toggle('light');theme=document.body.classList.contains('light')?'light':'dark';localStorage.setItem('nexellant-theme',theme);$('themeBtn').textContent=theme==='dark'?'☼':'☾'};

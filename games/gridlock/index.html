@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GRIDLOCK — Nexellant</title>
+<style>
+:root{--bg:#070b1d;--panel:#111a38;--ink:#eef3ff;--muted:#9fb0d8;--accent:#49b6ff;--gold:#ffd66e;--green:#5fd39a}
+body.light{--bg:#f4e9df;--panel:#fffaf5;--ink:#3a2418;--muted:#8a6a58;--accent:#c8673f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% -10%,#16245a 0,#070b1d 60%);
+  min-height:100vh;-webkit-tap-highlight-color:transparent}
+body.light{background:radial-gradient(ellipse at 50% -10%,#fbd9c4 0,#f4e9df 60%)}
+button{font:inherit;min-height:44px;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;background:#1d2a55;color:#fff;font-weight:700;touch-action:manipulation}
+body.light button{background:#ecd8c8;color:#3a2418}
+button:hover{filter:brightness(1.12)}button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+button.primary,body.light button.primary{background:linear-gradient(135deg,#3fa9ff,#6b5bff);color:#fff}
+body.light button.primary{background:linear-gradient(135deg,#d9774a,#b9512e)}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a{color:var(--muted);text-decoration:none;font-weight:700;padding:10px 0}
+.brand{font-weight:900;letter-spacing:.2em;font-size:14px;color:var(--accent)}
+h1{font-size:clamp(38px,8vw,64px);letter-spacing:.06em;margin:24px 0 4px;font-weight:900}
+h1 span{color:var(--accent)}
+.muted{color:var(--muted)}
+.screen{display:none}.screen.show{display:block}
+h2{margin:22px 0 8px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:96px;padding:14px;border-radius:16px;
+  background:linear-gradient(145deg,#18265a,#0f1838)}
+body.light .lv{background:linear-gradient(145deg,#fff,#f6e6d8);box-shadow:0 4px 16px #0001}
+.lv big{font-size:20px}.lv small{color:var(--muted);font-weight:600}
+.lv.locked{opacity:.55}
+.soon{padding:14px 16px;border-radius:16px;background:#ffffff0d;color:var(--muted);font-weight:600}
+body.light .soon{background:#00000008}
+/* the game */
+#stage{position:fixed;inset:0;display:none;z-index:5;background:#000}
+#stage.show{display:block}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud .pill{background:#0009;color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;backdrop-filter:blur(4px);white-space:nowrap}
+body.light .hud .pill{background:#fff9;color:#3a2418}
+.hud .bars{display:inline-block;width:14px;height:16px;border-left:5px solid currentColor;border-right:5px solid currentColor;vertical-align:-3px}
+.hud button{background:#000a;color:#fff;backdrop-filter:blur(4px)}
+body.light .hud button{background:#fffb;color:#3a2418}
+.hint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);width:min(92vw,520px);text-align:center;padding:10px 14px;border-radius:14px;
+  background:#000a;color:#fff;font-weight:600;transition:opacity .6s;pointer-events:none}
+body.light .hint{background:#fffc;color:#3a2418}
+.hint.gone{opacity:0}
+.pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;gap:10px;user-select:none;-webkit-user-select:none}
+.pad.show{display:flex}
+.pad.l{left:16px}.pad.r{right:16px;flex-direction:column}
+.pad button{width:70px;height:70px;border-radius:20px;font-size:28px;padding:0;background:#ffffff26;color:#fff;border:2px solid #ffffff40;backdrop-filter:blur(4px);touch-action:none}
+body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66}
+.pad button.on{background:#49b6ff88}body.light .pad button.on{background:#d9774a99;color:#fff}
+.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.overlay.show{display:flex}
+.box{background:var(--panel);border-radius:20px;padding:22px;max-width:400px;width:100%;box-shadow:0 20px 60px #0008;text-align:center}
+.box h3{margin:0 0 6px;font-size:24px}.box .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;text-align:left;font-weight:700}
+.big{font-size:44px;line-height:1}
+</style>
+</head>
+<body>
+<div class="wrap" id="menu">
+  <header class="top">
+    <a href="../../index.html">← Nexellant</a>
+    <div class="brand">GRIDLOCK</div>
+    <button id="themeBtn" aria-label="Switch light and dark"></button>
+  </header>
+  <section class="screen show" id="levelsScreen">
+    <h1>GRID<span>LOCK</span></h1>
+    <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next.</p>
+    <h2>Easy</h2>
+    <div class="levels" id="easy"></div>
+    <h2>Medium</h2>
+    <div class="soon">🔒 5 levels — trickier mazes with jump gaps and bounce pads. Coming soon.</div>
+    <h2>Hard</h2>
+    <div class="soon">🔒 5 levels — bridges over the walls, switches and moving bridges. Coming soon.</div>
+    <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
+      <b>A D</b> or <b>← →</b> turn · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>Esc</b> pause.
+      On a phone, use the arrow buttons and swipe to look.</p>
+  </section>
+</div>
+
+<div id="stage">
+  <div class="hud">
+    <button id="pauseBtn" aria-label="Pause"><span class="bars"></span></button>
+    <span class="pill" id="lvName"></span>
+    <span class="pill" id="clock">0:00</span>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div class="pad l" id="padL"><button data-k="left" aria-label="Turn left">⟲</button><button data-k="right" aria-label="Turn right">⟳</button></div>
+  <div class="pad r" id="padR"><button data-k="fwd" aria-label="Roll forward">▲</button><button data-k="back" aria-label="Roll back">▼</button></div>
+</div>
+
+<div class="overlay" id="pause"><div class="box">
+  <h3>Paused</h3>
+  <label class="toggle">Sound <input type="checkbox" id="setSound"></label>
+  <label class="toggle">Touch buttons <input type="checkbox" id="setPad"></label>
+  <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button></div>
+</div></div>
+
+<div class="overlay" id="done"><div class="box">
+  <div class="big">🏁</div>
+  <h3 id="doneTitle">Level complete!</h3>
+  <p class="muted" id="doneInfo"></p>
+  <div class="row"><button class="primary" id="nextBtn">Next level →</button><button id="againBtn">↻ Play again</button><button id="levelsBtn">All levels</button></div>
+</div></div>
+
+<script type="module">
+import * as THREE from './vendor/three.min.js';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
+let settings=Object.assign({sound:true,pad:null},store.get('gridlock-settings',{}));
+let LEVELS=[];
+
+/* ---------- maze sizes (world units) ---------- */
+const CW=4,WT=.7,WH=2.4,BR=.7;            // corridor width, wall thickness, wall height, ball radius
+const VMAX=7,VBACK=3.5,ACC=4.5,FRICTION=4.2,TURN=2.3;
+
+/* ---------- theme: Classic follows the site's light / dark ---------- */
+const isLight=()=>{try{return localStorage.getItem('nexellant-theme')==='light'}catch(e){return false}};
+function paintTheme(){document.body.classList.toggle('light',isLight());$('themeBtn').textContent=isLight()?'🌙 Dark':'☀️ Light';if(world)applyTheme()}
+$('themeBtn').onclick=()=>{try{localStorage.setItem('nexellant-theme',isLight()?'dark':'light')}catch(e){}paintTheme()};
+window.addEventListener('storage',e=>{if(e.key==='nexellant-theme')paintTheme()});
+
+/* ---------- level list ---------- */
+const unlocked=i=>i===0||progress.done.includes(LEVELS[i-1].id);
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function drawLevels(){
+  $('easy').innerHTML=LEVELS.map((l,i)=>{const ok=unlocked(i),d=progress.done.includes(l.id);
+    return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${i+1}</big><span>${l.name}</span>
+      <small>${d?`✓ best ${fmt(progress.best[l.id]||0)}`:ok?'Not finished yet':'Finish the level before'}</small></button>`}).join('');
+}
+$('easy').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)});
+
+/* ---------- sound ---------- */
+let ac=null;
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
+function blip(f,t0,len,vol,type='sine'){const a=audio();if(!a||!settings.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.05)}
+const thud=v=>blip(70+v*6,0,.18,Math.min(.25,.05+v*.03));
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>blip(f,i*.12,.5,.16,'triangle'));
+
+/* ---------- the 3D world ---------- */
+let renderer,scene,camera,world=null,mats=null,lights=null;
+function initGL(){
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  $('stage').prepend(renderer.domElement);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(74,1,.05,200);camera.rotation.order='YXZ';
+  const tile=document.createElement('canvas');tile.width=tile.height=64;
+  mats={floorTile:tile,floorTex:new THREE.CanvasTexture(tile),
+    floor:new THREE.MeshStandardMaterial({roughness:.9}),wall:new THREE.MeshStandardMaterial({roughness:.75,vertexColors:true}),
+    cap:new THREE.MeshStandardMaterial({roughness:.6}),line:new THREE.LineBasicMaterial({transparent:true}),
+    gate:new THREE.MeshStandardMaterial({color:0xffd66e,emissive:0xffb43a,emissiveIntensity:1.4,roughness:.3}),
+    glow:new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false})};
+  // walls get horizontal lines: brick courses in Terracotta, glowing scan lines in Neon (they never stretch, whatever a wall's length)
+  const strip=(base,line,n,h)=>{const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,4,256);
+    x.fillStyle=line;for(let k=1;k<n;k++)x.fillRect(0,Math.round(k*256/n),4,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+  mats.brick=strip('#ffffff','#dcc6b8',8,3);mats.scan=strip('#4a4a4a','#b8b8b8',4,2);
+  mats.floorTex.wrapS=mats.floorTex.wrapT=THREE.RepeatWrapping;mats.floorTex.colorSpace=THREE.SRGBColorSpace;mats.floor.map=mats.floorTex;
+  lights={hemi:new THREE.HemisphereLight(0xffffff,0x444444,1),sun:new THREE.DirectionalLight(0xffffff,1),gate:new THREE.PointLight(0xffc457,30,11,1.6)};
+  lights.sun.castShadow=true;lights.sun.shadow.mapSize.set(2048,2048);lights.sun.shadow.bias=-.0008;
+  scene.add(lights.hemi,lights.sun,lights.sun.target,lights.gate);
+  window.addEventListener('resize',resize);resize();
+}
+function resize(){if(!renderer)return;const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function applyTheme(){
+  const L=isLight(),x=mats.floorTile.getContext('2d');
+  x.fillStyle=L?'#efe1d2':'#0a1430';x.fillRect(0,0,64,64);x.strokeStyle=L?'#e2cdb9':'#15306a';x.lineWidth=2;x.strokeRect(1,1,62,62);
+  mats.floorTex.needsUpdate=true;
+  mats.wall.color.set(L?0xc8673f:0x0c1a3f);mats.wall.emissive.set(L?0x000000:0x1f5fd0);mats.wall.emissiveIntensity=L?0:.42;
+  mats.wall.map=L?mats.brick:null;mats.wall.emissiveMap=L?null:mats.scan;mats.wall.needsUpdate=true;
+  mats.cap.color.set(L?0xe08a62:0x2f8fff);mats.cap.emissive.set(L?0x000000:0x2f8fff);mats.cap.emissiveIntensity=L?0:1.1;
+  mats.line.color.set(L?0xa24e2c:0x6cc8ff);mats.line.opacity=L?.35:.95;
+  scene.background=new THREE.Color(L?0xf4e9df:0x050816);scene.fog=new THREE.Fog(L?0xf4e9df:0x050816,L?14:9,L?70:55);
+  lights.hemi.color.set(L?0xfff4ea:0x7aa8ff);lights.hemi.groundColor.set(L?0xc9a48c:0x0a0f2a);lights.hemi.intensity=L?1.6:.55;
+  lights.sun.intensity=L?1.8:.25;lights.sun.castShadow=L;
+  if(world)world.walls.castShadow=world.walls.receiveShadow=L;
+}
+function axisPos(n,first){const p=[],w=[];let a=first;for(let i=0;i<n;i++){const s=i%2?CW:WT;p.push(a);w.push(s);a+=s}return{p,w,len:a-first}}
+function buildWorld(lv){
+  if(world){scene.remove(world.group);world.group.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  const map=lv.map,R=map.length,C=map[0].length;
+  const ax=axisPos(C,0),az=axisPos(R,0),ox=-ax.len/2,oz=-az.len/2;
+  const X=c=>ox+ax.p[c],Z=r=>oz+az.p[r];
+  const wall=(r,c)=>r<0||c<0||r>=R||c>=C||map[r][c]==='#';
+  const g=new THREE.Group(),rects=[],cellCenter=(r,c)=>new THREE.Vector3(X(c)+ax.w[c]/2,0,Z(r)+az.w[r]/2);
+  let start=null,exit=null;
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=map[r][c];
+    if(ch==='#')rects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c});
+    if(ch==='S')start=cellCenter(r,c);if(ch==='E')exit=cellCenter(r,c)}
+  // floor
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(ax.len+40,az.len+40),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
+  mats.floorTex.repeat.set((ax.len+40)/2.35,(az.len+40)/2.35);g.add(floor);
+  // walls: one instanced box per wall cell, with a glowing cap on top
+  const box=new THREE.BoxGeometry(1,1,1),shade=[],pos=box.attributes.position;   // walls are darker at the foot and lighter at the top
+  for(let i=0;i<pos.count;i++){const v=pos.getY(i)<0?.62:1.08;shade.push(v,v,v)}box.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
+  const walls=new THREE.InstancedMesh(box,mats.wall,rects.length),caps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mats.cap,rects.length);
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new THREE.Vector3();
+  rects.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;
+    m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));walls.setMatrixAt(i,m);
+    m.compose(new THREE.Vector3(b.x0+w/2,WH+.03,b.z0+d/2),q,one.set(w,.06,d));caps.setMatrixAt(i,m)});
+  g.add(walls,caps);
+  // outline the walls where they meet open floor (the neon glow lines)
+  const seg=[];const L=(a,b,c,d,e,f)=>seg.push(a,b,c,d,e,f);
+  for(const b of rects){const {r,c}=b,n=!wall(r-1,c),s=!wall(r+1,c),w=!wall(r,c-1),e=!wall(r,c+1);
+    for(const y of [WH+.061,.02]){if(n)L(b.x0,y,b.z0,b.x1,y,b.z0);if(s)L(b.x0,y,b.z1,b.x1,y,b.z1);if(w)L(b.x0,y,b.z0,b.x0,y,b.z1);if(e)L(b.x1,y,b.z0,b.x1,y,b.z1)}
+    if(n&&w)L(b.x0,0,b.z0,b.x0,WH,b.z0);if(n&&e)L(b.x1,0,b.z0,b.x1,WH,b.z0);if(s&&w)L(b.x0,0,b.z1,b.x0,WH,b.z1);if(s&&e)L(b.x1,0,b.z1,b.x1,WH,b.z1)}
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));g.add(new THREE.LineSegments(lg,mats.line));
+  // the exit gate: a glowing ring standing in the last corridor
+  const gate=new THREE.Group();gate.position.copy(exit);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.13,16,48),mats.gate);ring.position.y=1.35;
+  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.15,40),mats.glow);disc.position.y=1.35;
+  const pad=new THREE.Mesh(new THREE.RingGeometry(.6,1.5,40),mats.glow);pad.rotation.x=-Math.PI/2;pad.position.y=.03;
+  gate.add(ring,disc,pad);g.add(gate);lights.gate.position.set(exit.x,1.6,exit.z);
+  // which way does the gate face? towards its open neighbour
+  const er=map.findIndex(row=>row.includes('E')),ec=map[er].indexOf('E');
+  gate.rotation.y=!wall(er+1,ec)||!wall(er-1,ec)?0:Math.PI/2;
+  // start facing the open corridor
+  const sr=map.findIndex(row=>row.includes('S')),sc=map[sr].indexOf('S');
+  const dirs=[[-1,0,0],[0,-1,Math.PI/2],[1,0,Math.PI],[0,1,-Math.PI/2]],sd=dirs.find(([dr,dc])=>!wall(sr+dr,sc+dc))||dirs[0];
+  // sun and shadow box sized to the maze
+  const span=Math.max(ax.len,az.len);lights.sun.position.set(span*.35,span*.9,span*.55);lights.sun.target.position.set(0,0,0);
+  Object.assign(lights.sun.shadow.camera,{left:-span*.75,right:span*.75,top:span*.75,bottom:-span*.75,near:1,far:span*3});lights.sun.shadow.camera.updateProjectionMatrix();
+  scene.add(g);
+  // a coarse lookup grid so collisions only test nearby walls
+  world={group:g,walls,rects,start,startYaw:sd[2],exit,gate,ring,disc,map,X,Z,ax,az,ox,oz};
+  applyTheme();
+}
+
+/* ---------- the ball ---------- */
+const ball={x:0,z:0,yaw:0,speed:0,turnV:0,lookYaw:0,lookPitch:0,dragging:false,lastDrag:0};
+let keys={},state='menu',levelIdx=0,clock=0,moved=false,raf=0,last=0;
+function startLevel(i){
+  if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
+  levelIdx=i;const lv=LEVELS[i];buildWorld(lv);
+  Object.assign(ball,{x:world.start.x,z:world.start.z,yaw:world.startYaw,speed:0,turnV:0,lookYaw:0,lookPitch:0,dragging:false});
+  keys={};clock=0;moved=false;$('lvName').textContent=`Level ${i+1} · ${lv.name}`;$('clock').textContent='0:00';
+  $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':'Find the glowing gate!');
+  paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function showHint(t){const h=$('hint');h.textContent=t;h.classList.remove('gone');clearTimeout(showHint.t);showHint.t=setTimeout(()=>h.classList.add('gone'),t.length>40?7000:2500)}
+function toMenu(){state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
+  $('menu').style.display='';drawLevels();window.scrollTo(0,0)}
+
+// collision: the ball is a circle; walls are boxes. Pushing out along the nearest point makes it slide along walls.
+function collide(px,pz){
+  let x=px,z=pz;
+  for(let it=0;it<3;it++){let hit=false;
+    for(const b of world.rects){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1)continue;
+      const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1));let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
+      if(d<BR){if(d<1e-6){dx=0;dz=1;d=1}x=cx+dx/d*BR;z=cz+dz/d*BR;hit=true}}
+    if(!hit)break}
+  return[x,z];
+}
+function step(dt){
+  const f=keys.fwd||keys.KeyW||keys.ArrowUp,bk=keys.back||keys.KeyS||keys.ArrowDown,lt=keys.left||keys.KeyA||keys.ArrowLeft,rt=keys.right||keys.KeyD||keys.ArrowRight;
+  // speed: hold to speed up, let go and it rolls on and slows down
+  if(f&&!bk)ball.speed=Math.min(VMAX,ball.speed+(ball.speed<0?ACC*2:ACC)*dt);
+  else if(bk&&!f)ball.speed=Math.max(-VBACK,ball.speed-(ball.speed>0?ACC*2:ACC)*dt);
+  else{const s=Math.sign(ball.speed);ball.speed-=s*FRICTION*dt;if(Math.sign(ball.speed)!==s)ball.speed=0}
+  // turning eases in and out so it never jerks
+  const tv=(lt&&!rt?1:rt&&!lt?-1:0)*TURN;ball.turnV+=(tv-ball.turnV)*Math.min(1,dt*12);ball.yaw+=ball.turnV*dt;
+  if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
+  // move in small steps against the walls
+  if(ball.speed){const dist=ball.speed*dt,n=Math.max(1,Math.ceil(Math.abs(dist)/.2)),fx=-Math.sin(ball.yaw),fz=-Math.cos(ball.yaw);let moved_=0;
+    for(let k=0;k<n;k++){const tx=ball.x+fx*dist/n,tz=ball.z+fz*dist/n,[x,z]=collide(tx,tz);moved_+=Math.hypot(x-ball.x,z-ball.z);ball.x=x;ball.z=z}
+    const keep=moved_/Math.abs(dist);                         // how much of the move the walls allowed
+    if(keep<.3){const before=Math.abs(ball.speed);ball.speed*=keep;if(before>2.2)thud(before)}   // head-on: a gentle stop, no bounce
+    else if(keep<.99)ball.speed*=1-(1-keep)*Math.min(1,dt*3)}                                   // at an angle: slide along with a little drag
+  // look around: glides back about a second after you let go, while rolling; stays put while stopped
+  const held=keys.KeyZ?1.5:keys.KeyX?-1.5:keys.KeyB?Math.PI:null;
+  if(held!==null){ball.lookYaw+=(held-ball.lookYaw)*Math.min(1,dt*10)}
+  else if(!ball.dragging&&(Math.abs(ball.speed)>.4||ball.keyLook)&&performance.now()-ball.lastDrag>(ball.keyLook?0:1000)){
+    const k=Math.min(1,dt*3.2);ball.lookYaw+=(0-ball.lookYaw)*k;ball.lookPitch+=(0-ball.lookPitch)*k;
+    if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
+  if(held!==null)ball.keyLook=true;
+  // the exit
+  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1)finish();        // the ring stays in view as you roll up to it
+}
+function render(t){
+  camera.position.set(ball.x,BR,ball.z);camera.rotation.y=ball.yaw+ball.lookYaw;camera.rotation.x=ball.lookPitch;
+  const sp=Math.abs(ball.speed)/VMAX;camera.fov=72+sp*6;camera.updateProjectionMatrix();
+  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);mats.gate.emissiveIntensity=1+p*.8;mats.glow.opacity=.22+.18*p;lights.gate.intensity=22+14*p;
+  renderer.render(scene,camera);
+}
+function loop(now){
+  raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(state==='play'){step(dt);if(moved)clock+=dt;$('clock').textContent=fmt(clock)}
+  render(now);
+}
+function finish(){
+  if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();
+  const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
+  if(first)progress.done.push(lv.id);if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
+  $('doneTitle').textContent=`${lv.name} — complete!`;
+  $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?` · Level ${levelIdx+2} is open.`:levelIdx===LEVELS.length-1?' · That was the last Easy level — Medium arrives soon, with jump gaps and bounce pads.':'');
+  $('nextBtn').style.display=levelIdx<LEVELS.length-1?'':'none';$('done').classList.add('show');
+}
+$('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startLevel(levelIdx);$('levelsBtn').onclick=toMenu;
+
+/* ---------- input ---------- */
+const KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyZ','KeyX','KeyB'];
+window.addEventListener('keydown',e=>{
+  if(e.code==='Escape'){if(state==='play')pause();else if(state==='paused')resume();return}
+  if(state!=='play'||!KEYS.includes(e.code))return;e.preventDefault();keys[e.code]=true;audio()});
+window.addEventListener('keyup',e=>{keys[e.code]=false});
+window.addEventListener('blur',()=>{keys={};if(state==='play')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+// look around: drag on the view (drags that start on a button never turn the camera)
+let look=null;
+$('stage').addEventListener('pointerdown',e=>{if(state!=='play'||e.target.tagName!=='CANVAS'||look)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};ball.dragging=true;audio();
+  if(e.pointerType==='touch'&&settings.pad===null){settings.pad=true;paintPad()}});
+window.addEventListener('pointermove',e=>{if(!look||e.pointerId!==look.id)return;const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;
+  ball.lookYaw+=dx*.006;ball.lookYaw=((ball.lookYaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  ball.lookPitch=Math.max(-.6,Math.min(.6,ball.lookPitch+dy*.004))});
+const endLook=e=>{if(look&&e.pointerId===look.id){look=null;ball.dragging=false;ball.lastDrag=performance.now()}};
+window.addEventListener('pointerup',endLook);window.addEventListener('pointercancel',endLook);
+// on-screen buttons: hold to roll / turn; several fingers at once
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
+  const on=e=>{e.preventDefault();if(state!=='play')return;keys[k]=true;b.classList.add('on');audio();try{b.setPointerCapture(e.pointerId)}catch(x){}};
+  const off=()=>{keys[k]=false;b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
+  b.addEventListener('contextmenu',e=>e.preventDefault())});
+const coarse=()=>window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+function paintPad(){const on=settings.pad===null?coarse():settings.pad;$('padL').classList.toggle('show',on);$('padR').classList.toggle('show',on)}
+
+/* ---------- pause ---------- */
+function pause(){if(state!=='play')return;state='paused';keys={};document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
+  $('setSound').checked=settings.sound;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('pause').classList.add('show')}
+function resume(){$('pause').classList.remove('show');state='play';last=performance.now()}
+$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>startLevel(levelIdx);$('quitBtn').onclick=toMenu;
+$('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings)};
+$('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad()};
+
+// read-only state for automated checks
+window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,
+  exit:world&&{x:world.exit.x,z:world.exit.z},cell:world&&cellOf(ball.x,ball.z)}},
+  __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}}};
+function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}
+
+/* ---------- start ---------- */
+paintTheme();
+fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d.levels;drawLevels()})
+  .catch(()=>{$('easy').innerHTML='<p class="muted">Could not load the levels. Please reload the page.</p>'});
+</script>
+</body>
+</html>

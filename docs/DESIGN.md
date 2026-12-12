@@ -370,7 +370,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - ✅ **Built in 8 sections** (owner: "8 sections. Start with section 1"). Each section is playable on its own:
   | Section | What it adds | Status |
   |---|---|---|
-  | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | 🔨 building |
+  | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | ✅ built |
   | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | later |
   | **3. Bridges** | Two-level paths, permanent bridges with mixed edges, falling to the floor below, seeing through bridges | later |
   | **4. Switches, jumps and pads** | Switch and moving bridges, jump gaps, bounce pads, the **5 Medium and 5 Hard levels** | later |
@@ -378,6 +378,28 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **6. Coins** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; replays | later |
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
   | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
+
+### 15. Section 1 details 💡 (as built)
+- **Where:** `games/gridlock/` (page, `levels.json`, three.js 0.187.0 in `vendor/`, MIT licence kept). Linked from
+  the Arcade category as Available. Preview: `docs/concepts/gridlock-section1.png`.
+- **Rolling:** hold ▲ / W / ↑ and speed builds up to a top speed of 7 (about 1.5 s); let go and the ball coasts
+  to a stop. ▼ / S / ↓ rolls back slowly (top speed 3.5). ⟲ ⟳ / A D / ← → turn with a short ease-in.
+- **Walls:** head-on you stop gently with a soft thud; at an angle you slide along and lose only a little speed.
+- **Looking around:** drag or swipe on the view · Z / X look left and right · hold B to look behind. While rolling
+  the view glides back to the front after a second; while stopped it stays where you left it.
+- **Exit gate:** a glowing gold ring with a light pool on the floor; rolling through it finishes the level.
+- **The 5 Easy levels:** First Roll (5×5) · Twin Halls (7×6) · The Courtyard (7×7, open courtyard) · Mirror Steps
+  (9×7) · Blue Gardens (9×9, open courtyard). Mirror-symmetric layouts with a few loops, start at the bottom,
+  gate at the top. Made with `tools/gridlock/levels.py` (fixed seeds, minimum route length per level), then
+  saved as plain text maps in `levels.json`; preview `docs/concepts/gridlock-easy-levels.png`.
+- **Progress:** levels unlock in order; best time per level (`gridlock-progress`). Sound and touch-button
+  settings in the pause menu (`gridlock-settings`). Touch buttons show on phones and tablets automatically.
+- **Classic look:** Neon (navy walls with faint glowing scan lines and blue top edges, dark grid floor) in the dark
+  theme; Terracotta (orange walls with thin brick lines, soft shadows, cream floor) in the light theme. Switching
+  the theme in the menu changes it at once.
+- **Pausing:** Esc, the ⏸ button, or leaving the tab or window pauses the clock.
+- **No WebGL:** a short message explains that 3D can't run on that browser, instead of a blank screen.
+- **Medium and Hard** show as locked notes until section 4.
 
 ---
 
