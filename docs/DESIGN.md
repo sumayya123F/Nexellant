@@ -683,8 +683,8 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
     The settings are in one file, `games/realtime-config.js`; it **reuses Sunday Driver 2's Supabase project**
     (its URL and publishable key are public by design) with channels named `nt-room-CODE`, so they never mix with
     Sunday Driver's `sd-…` channels.
-    ❓ Keep sharing Sunday Driver 2's project, or make a separate free Supabase project for Nexellant? (Both games
-    then share the free tier's limits — about 200 players connected at once.) Switching is a two-line change.
+    ✅ **Keep sharing Sunday Driver 2's project** (owner). Both games share the free tier's limits — about 200 players
+    connected at once; switching to a separate project later is a two-line change.
 
 ---
 
