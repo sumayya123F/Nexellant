@@ -375,7 +375,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   |---|---|---|
   | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | ✅ built |
   | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | ✅ built |
-  | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | 🔨 building |
+  | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | ✅ built |
   | **4. Bridges and switches** | Two-level paths, permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges, the **5 Hard levels** | later |
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | later |
   | **6. Coins** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; replays | later |
@@ -415,13 +415,24 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   💡 A faint ring pattern on the tile, so players can learn to spot pads without them shouting.
 - ✅ **Medium worlds:** Claude's choice (owner: "Anything"). 💡 Snowy mountains · a gallery (the room level, Medium 2)
   · pine forest · a lake at dusk · autumn hills.
-- 💡 **Three kinds of block:** a **hurdle** (a low bar across the corridor) and a **low block** (a whole cell, about
-  knee high) can be jumped; a **tall block** is too high to jump and always has a **pad** in front of it.
+- 💡 **Three kinds of block:** a **hurdle** (a low bar across the corridor, 0.5 m) and a **low block** (a whole cell,
+  0.6 m) can be jumped over or onto (the jump is about 1 m, the ball 1.4 m across); a **tall block** is too high to jump and always has a **pad** in front of it.
   Blocks look different from walls (their own colour and glowing edges) and are lower than walls.
 - 💡 **Pad sizes, one per level:** small (Medium 1–2), medium (3–4), large (5) — a bigger pad comes with a taller
-  block. A pad's launch can rise above the walls for a moment (a quick look over the maze), but walls still stop
+  block (1.2 m, 1.6 m, 2 m). A pad's launch can rise above the walls for a moment (a quick look over the maze), but walls still stop
   the ball — nobody ever passes over a wall.
-- 💡 Obstacles sit on straight stretches of the way to the exit, with room for a run-up, 2–4 per level.
+- 💡 Obstacles sit on straight stretches of the way to the exit and are **mirrored like the walls** (otherwise the
+  mirrored route would be a free way round). The corridor is walled on both sides for a whole cell before and after
+  each one, so however you reach it (the mazes have loops) you come straight at it with room for a run-up.
+- 💡 A pad's bounce reaches right up to its tall block, so a short landing just bounces you again — straight up the
+  block's face and onto it. Nobody gets stuck between a pad and its block.
+- 💡 In the air you keep your speed and can still turn; brushing a wall doesn't slow you, only a head-on hit stops you.
+- 💡 **The 5 Medium levels:** Snowy Pass (🏔️ snowy mountains, falling snow) · The Gallery (🖼️ the room: paintings
+  on the walls) · Pine Trail (🌲 pine forest, mushrooms) · Duskwater (🌅 a lake at dusk with reeds and a far shore) ·
+  Amber Hills (🍂 autumn trees, golden hills, hay bales). Mazes 9×9 to 13×11. Preview
+  `docs/concepts/gridlock-medium-levels.png` (purple = blocks, green = pads).
+- 💡 The first Medium level shows a hint about jumping and pads; the ⤒ jump button appears on phones only in levels
+  with blocks. The map shows blocks you've seen (purple) and pads (rings).
 
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.
