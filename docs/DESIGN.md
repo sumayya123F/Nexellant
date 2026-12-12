@@ -401,6 +401,24 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **No WebGL:** a short message explains that 3D can't run on that browser, instead of a blank screen.
 - **Medium and Hard** show as locked notes until section 4.
 
+### 16. Worlds — outside with the sky, a few rooms ✅ (December 2026)
+- ✅ **Most levels are outside:** open sky and scenery all around, so looking up or over the walls shows the world.
+- ✅ **A random few are rooms** (indoors with a ceiling), not on a fixed pattern (owner: "Randomly few").
+  💡 3 of the 15: Easy 4, Medium 2 and Hard 5.
+- ✅ **The sky depends on the world you're in**, not on the site theme (owner).
+- ✅ **The scenery is different in every level** (owner) — visual only; gameplay never changes.
+- 💡 **What the site theme still changes:** only the maze itself — its walls and floor stay Classic (Neon in dark,
+  Terracotta in light), standing on a platform in the world. The sky, light and scenery come from the world.
+- 💡 **The 5 Easy worlds:**
+  | Level | World | Sky and scenery |
+  |---|---|---|
+  | 1. First Roll | Meadow | Morning blue sky, sun, clouds; green hills and round trees |
+  | 2. Twin Halls | Beach | Bright sky; sand, sea to the horizon, palm trees |
+  | 3. The Courtyard | Desert | Sunset sky in orange and pink; dunes, flat-topped rocks, cactuses |
+  | 4. Mirror Hall (was Mirror Steps) | 🏠 Room | A big hall: ceiling with lamp panels, tall walls with windows of light |
+  | 5. Blue Gardens | Night garden | Starry sky with a moon; dark hills, blue glowing flowers and lanterns |
+  💡 Ideas for Medium and Hard: snowy mountains, forest, lake, autumn hills, floating islands, a city at night.
+
 ---
 
 
@@ -721,7 +739,11 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
 
 ## 8. Other games
 
-- **Boat Simulation** (Simulation) — ❓ Is this the "driving simulation" that uses a joystick?
+- **Boat Simulation** (Simulation) — ✅ it is the owner's own boat game, repository **sumayya123F/boat-simulation**
+  (owner: "This is the boat simulation I was talking about"). Its design notes are `boat.md` in that repository.
+  💡 Copied unchanged into `games/boat-simulation/` (from its commit 5707c0a), plus a "← Nexellant" link on the
+  start card, and now Available. Future changes are made in the boat repository and copied over again.
+  ❓ Is it also the "driving simulation" that uses a joystick? (The boat game is keyboard-only today.)
 - **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
   **The Library** (Escape Room) — ❓ design to come.
 - **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?

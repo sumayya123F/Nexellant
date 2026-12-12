@@ -25,6 +25,11 @@ The Nexellant logo intro appears first, followed by the Home Screen.
   - 3D by [three.js](https://threejs.org) 0.187.0 (MIT), included in `games/gridlock/vendor/`.
     The maze generator that made the levels is `tools/gridlock/levels.py`.
 
+- **Boat Simulation** (`games/boat-simulation/`) — free-roaming 3D boats and a submarine on an endless ocean with
+  islands, weather and peer-to-peer multiplayer. It is the owner's
+  [boat-simulation](https://github.com/sumayya123F/boat-simulation) game, copied in unchanged apart from a link back
+  to Nexellant; it loads three.js and PeerJS from cdnjs, so it needs an internet connection.
+
 Games marked Coming Soon are previews only. Design decisions for every game are in `docs/DESIGN.md`.
 
 ## Play with friends (online rooms)
@@ -38,7 +43,7 @@ Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexella
 `gridlock-progress` and `gridlock-settings`. There are no accounts and nothing is synced between devices.
 
 ## Honest limitations
-- UNO has no online play yet; NONOTUNE's rooms are its only online feature.
+- UNO has no online play yet. NONOTUNE's rooms and Boat Simulation's multiplayer are the online features.
 - Friends, accounts, chat and profile syncing are not built yet.
 - GRIDLOCK needs WebGL; it has no mini-map, AI balls, coins or multiplayer yet (sections 2–8).
 - Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.
