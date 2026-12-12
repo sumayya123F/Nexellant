@@ -55,6 +55,13 @@ body.light .hint{background:#fffc;color:#3a2418}
 .pad button{width:70px;height:70px;border-radius:20px;font-size:28px;padding:0;background:#ffffff26;color:#fff;border:2px solid #ffffff40;backdrop-filter:blur(4px);touch-action:none}
 body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66}
 .pad button.on{background:#49b6ff88}body.light .pad button.on{background:#d9774a99;color:#fff}
+.mini{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 64px);width:140px;height:140px;border-radius:50%;padding:0;min-height:0;
+  background:none!important;box-shadow:0 6px 20px #0006;cursor:pointer;touch-action:manipulation}
+.mini canvas,#bigMapCv{display:block;width:100%;height:100%;border-radius:50%}
+@media (max-width:860px){.hint{top:calc(env(safe-area-inset-top) + 64px + 150px)}}
+@media (max-width:520px){.mini{width:116px;height:116px}.hint{top:calc(env(safe-area-inset-top) + 64px + 126px)}}
+#bigMap .box{max-width:none;width:auto;padding:16px}
+#bigMap .mapwrap{width:min(84vw,70vh);height:min(84vw,70vh);margin:8px auto 12px}
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .overlay.show{display:flex}
 #done{background:linear-gradient(#0000 40%,#0007);align-items:flex-end;padding-bottom:max(5vh,16px)}
@@ -81,8 +88,8 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
     <h2>Hard</h2>
     <div class="soon">🔒 5 levels — bridges over the walls, switches and moving bridges. Coming soon.</div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
-      <b>A D</b> or <b>← →</b> turn · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>Esc</b> pause.
-      On a phone, use the arrow buttons and swipe to look.</p>
+      <b>A D</b> or <b>← →</b> turn · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
+      On a phone, use the arrow buttons, swipe to look, and tap the map to open it.</p>
   </section>
 </div>
 
@@ -92,10 +99,18 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
     <span class="pill" id="lvName"></span>
     <span class="pill" id="clock">0:00</span>
   </div>
+  <button class="mini" id="miniMap" aria-label="Open the map (M)"><canvas id="miniCv" width="280" height="280"></canvas></button>
   <div class="hint" id="hint"></div>
   <div class="pad l" id="padL"><button data-k="left" aria-label="Turn left">⟲</button><button data-k="right" aria-label="Turn right">⟳</button></div>
   <div class="pad r" id="padR"><button data-k="fwd" aria-label="Roll forward">▲</button><button data-k="back" aria-label="Roll back">▼</button></div>
 </div>
+
+<div class="overlay" id="bigMap"><div class="box">
+  <h2 style="margin:0">Map</h2>
+  <p class="muted" style="margin:4px 0 0;font-size:13px">Only what you've seen · ▲ is the way you're facing · paused</p>
+  <div class="mapwrap"><canvas id="bigMapCv" width="800" height="800"></canvas></div>
+  <button class="primary" id="mapClose">Back to the maze (M)</button>
+</div></div>
 
 <div class="overlay" id="pause"><div class="box">
   <h3>Paused</h3>
@@ -366,6 +381,46 @@ function buildWorld(lv){
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
+/* ---------- the map: only what you've seen, turning with you ---------- */
+let seen=null,seenT=0;
+function resetSeen(){seen=new Uint8Array(world.map.length*world.map[0].length);lookAround()}
+function lookAround(){            // mark every cell the ball can see in a straight line (and the ones right next to it)
+  const R=world.map.length,C=world.map[0].length,mark=(r,c)=>{if(r>=0&&c>=0&&r<R&&c<C)seen[r*C+c]=1};
+  const [br,bc]=cellOf(ball.x,ball.z);for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)mark(br+dr,bc+dc);
+  for(let i=0;i<96;i++){const a=i/96*Math.PI*2,dx=Math.sin(a),dz=Math.cos(a);
+    for(let d=.3;d<26;d+=.3){const [r,c]=cellOf(ball.x+dx*d,ball.z+dz*d);mark(r,c);if(world.map[r][c]==='#')break}}
+}
+function exitSeen(){const C=world.map[0].length,er=world.map.findIndex(row=>row.includes('E'));return!!seen[er*C+world.map[er].indexOf('E')]}
+function drawMap(cv,radius){
+  const x=cv.getContext('2d'),S=cv.width,L=isLight(),k=S/2/radius,map=world.map,R=map.length,C=map[0].length;
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);
+  x.save();x.beginPath();x.arc(S/2,S/2,S/2,0,Math.PI*2);x.clip();
+  x.fillStyle=L?'#fffaf4f2':'#040817eb';x.fillRect(0,0,S,S);
+  x.translate(S/2,S/2);x.rotate(ball.yaw);x.scale(k,k);x.translate(-ball.x,-ball.z);
+  const cell=(r,c)=>[world.X(c),world.Z(r),world.ax.w[c],world.az.w[r]];
+  x.fillStyle=L?'#e8c7aa':'#24427f';
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(seen[r*C+c]&&map[r][c]!=='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.02,b-.02,w+.04,h+.04)}
+  x.fillStyle=L?'#c8673f':'#46b4ff';
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(seen[r*C+c]&&map[r][c]==='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.05,b-.05,w+.1,h+.1)}
+  if(exitSeen()){x.strokeStyle='#ffc94a';x.lineWidth=.55;x.beginPath();x.arc(world.exit.x,world.exit.z,1.3,0,Math.PI*2);x.stroke();
+    x.fillStyle='#ffe9a855';x.fill()}
+  x.restore();
+  // your ball, always in the middle, pointing up
+  x.save();x.translate(S/2,S/2);const u=Math.min(2.4,S/140);
+  x.fillStyle=L?'#3a2418':'#ffffff';x.beginPath();x.moveTo(0,-11*u);x.lineTo(7*u,6*u);x.lineTo(0,3*u);x.lineTo(-7*u,6*u);x.closePath();x.fill();
+  x.restore();
+  // north marker on the rim
+  const na=-Math.PI/2+ball.yaw,nr=S/2-9*u-2;x.font=`800 ${Math.round(11*u)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle=L?'#b9512e':'#ff8a8a';x.fillText('N',S/2+Math.cos(na)*nr,S/2+Math.sin(na)*nr);
+  x.strokeStyle=L?'#c8673f88':'#46b4ff88';x.lineWidth=2*u;x.beginPath();x.arc(S/2,S/2,S/2-u,0,Math.PI*2);x.stroke();
+}
+function mapRadius(){let m=0;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const cx=world.ox+a*world.ax.len,cz=world.oz+b*world.az.len;m=Math.max(m,Math.hypot(cx-ball.x,cz-ball.z))}return m+2}
+function openMap(){if(state!=='play')return;state='map';keys={};document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
+  drawMap($('bigMapCv'),mapRadius());$('bigMap').classList.add('show')}
+function closeMap(){if(state!=='map')return;$('bigMap').classList.remove('show');state='play';last=performance.now()}
+$('miniMap').onclick=e=>{e.stopPropagation();openMap()};$('mapClose').onclick=closeMap;
+$('bigMap').addEventListener('click',e=>{if(e.target.id==='bigMap')closeMap()});
+
 /* ---------- the ball ---------- */
 const ball={x:0,z:0,yaw:0,speed:0,turnV:0,lookYaw:0,lookPitch:0,dragging:false,lastDrag:0};
 let keys={},state='menu',levelIdx=0,clock=0,moved=false,raf=0,last=0;
@@ -373,6 +428,7 @@ function startLevel(i){
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];buildWorld(lv);
   Object.assign(ball,{x:world.start.x,z:world.start.z,yaw:world.startYaw,speed:0,turnV:0,lookYaw:0,lookPitch:0,dragging:false});
+  resetSeen();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`Level ${i+1} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
   showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':'Find the glowing gate!');
@@ -432,11 +488,11 @@ function render(t){
 }
 function loop(now){
   raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(state==='play'){step(dt);if(moved)clock+=dt;$('clock').textContent=fmt(clock)}
+  if(state==='play'){step(dt);if(moved)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;lookAround()}drawMap($('miniCv'),15)}
   render(now);
 }
 function finish(){
-  if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();world.doneAt=performance.now();
+  if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
   const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first)progress.done.push(lv.id);if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;
@@ -448,14 +504,15 @@ $('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startL
 /* ---------- input ---------- */
 const KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyZ','KeyX','KeyB'];
 window.addEventListener('keydown',e=>{
-  if(e.code==='Escape'){if(state==='play')pause();else if(state==='paused')resume();return}
+  if(e.code==='Escape'){if(state==='map')closeMap();else if(state==='play')pause();else if(state==='paused')resume();return}
+  if(e.code==='KeyM'&&!e.repeat){if(state==='play')openMap();else if(state==='map')closeMap();return}
   if(state!=='play'||!KEYS.includes(e.code))return;e.preventDefault();keys[e.code]=true;audio()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
-window.addEventListener('blur',()=>{keys={};if(state==='play')pause()});
+window.addEventListener('blur',()=>{keys={};if(state==='play')pause()});  // the map already pauses
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
 // look around: drag on the view (drags that start on a button never turn the camera)
 let look=null;
-$('stage').addEventListener('pointerdown',e=>{if(state!=='play'||e.target.tagName!=='CANVAS'||look)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};ball.dragging=true;audio();
+$('stage').addEventListener('pointerdown',e=>{if(state!=='play'||e.target!==renderer.domElement||look)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};ball.dragging=true;audio();
   if(e.pointerType==='touch'&&settings.pad===null){settings.pad=true;paintPad()}});
 window.addEventListener('pointermove',e=>{if(!look||e.pointerId!==look.id)return;const dx=e.clientX-look.x,dy=e.clientY-look.y;look.x=e.clientX;look.y=e.clientY;
   ball.lookYaw+=dx*.006;ball.lookYaw=((ball.lookYaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
@@ -480,7 +537,7 @@ $('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-s
 $('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad()};
 
 // read-only state for automated checks
-window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,
+window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,seen:seen?seen.reduce((a,b)=>a+b,0):0,exitSeen:world?exitSeen():false,
   exit:world&&{x:world.exit.x,z:world.exit.z},cell:world&&cellOf(ball.x,ball.z)}},
   __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}}};
 function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}

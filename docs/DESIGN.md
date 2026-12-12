@@ -244,7 +244,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - Shows walls, paths, bridges (both levels), switches, players and your position.
 - **Players on the map:** every map shows **every player**, in every mode (see grilling round 2).
 - **Rotates with you** — your direction is always up. ChatGPT's master list says "by default".
-  ❓ Should players be able to switch to a fixed (non-rotating) map in Settings?
+  ✅ No fixed-map setting — answered in grilling round 1 ("The mini-map always rotates with you").
 - 💡 A small compass marker. 💡 Pause while the expanded map is open in single-player (not in multiplayer).
 - ❌ Showing the entire layout (replaced).
 
@@ -374,7 +374,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | Section | What it adds | Status |
   |---|---|---|
   | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | ✅ built |
-  | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | later |
+  | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | ✅ built |
   | **3. Bridges** | Two-level paths, permanent bridges with mixed edges, falling to the floor below, seeing through bridges | later |
   | **4. Switches, jumps and pads** | Switch and moving bridges, jump gaps, bounce pads, the **5 Medium and 5 Hard levels** | later |
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | later |
@@ -403,6 +403,17 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Pausing:** Esc, the ⏸ button, or leaving the tab or window pauses the clock.
 - **No WebGL:** a short message explains that 3D can't run on that browser, instead of a blank screen.
 - **Medium and Hard** show as locked notes until section 4.
+
+### Build section 2 details 💡 (as built)
+- **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.
+  It turns with you — ▲ in the middle is the way you're facing — and a red **N** on the rim points north.
+- **Expanded map:** **M** or tapping the small map. It shows everything you've explored, still turning with you,
+  and **pauses the clock** (single-player). Close with M, Esc, the button or tapping outside.
+- **What counts as explored:** what your ball has **seen** — straight lines of sight from the ball, several times a
+  second, stopping at walls — plus the cells right around you. Explored areas stay for the rest of that run.
+- **The exit gate** appears on the map (a gold ring) only once you've seen it.
+- On narrow screens the first-level hint moves below the small map so they never overlap.
+- Preview: `docs/concepts/gridlock-map.png`.
 
 ### Worlds — outside with the sky, a few rooms ✅ (December 2026)
 - ✅ **Most levels are outside:** open sky and scenery all around, so looking up or over the walls shows the world.
