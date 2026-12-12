@@ -74,6 +74,27 @@ touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
 .toggle small{display:block;color:var(--muted);font-weight:400}
 .right{display:flex;align-items:center;gap:8px}
+.codein{display:flex;gap:8px;margin:12px 0}
+.codein input,#edTitle,#shareLink{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff12;color:var(--ink);
+  padding:8px 12px;font:inherit}
+body.light .codein input,body.light #edTitle,body.light #shareLink{background:#fff;border-color:#0002}
+#shareLink{width:100%;margin-top:8px;font-size:13px}
+.edgrid{display:inline-grid;grid-template-columns:repeat(var(--n),var(--es));grid-template-rows:repeat(var(--n),var(--es));
+  touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line5)}
+.ecell{position:relative;border-right:1px solid #0000001a;border-bottom:1px solid #0000001a;cursor:crosshair}
+.ecell.f:after{content:"";position:absolute;inset:30%;border-radius:50%;background:#000a;box-shadow:0 0 0 1.5px #fff9}
+.ecell.stuck{background-image:repeating-linear-gradient(45deg,#ff2d55cc 0 3px,transparent 3px 7px)!important}
+.ecell.flip{box-shadow:inset 0 0 0 2px #ffd66e}
+.ecell.ph{filter:brightness(1.35)}
+.palette{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.palette button{position:relative;width:38px;height:38px;min-height:38px;padding:0;border-radius:10px;border:2px solid #fff3}
+.palette button.on{outline:3px solid #ffd66e;outline-offset:2px}
+.palette button.f:after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:#000a;box-shadow:0 0 0 1.5px #fff9}
+.colorpick{display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;min-height:44px;padding:0 12px;border-radius:12px;background:#3a2d49;color:#fff}
+body.light .colorpick{background:#e4d9ef;color:#251c2e}
+.colorpick input{width:34px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+.tune-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.tune-actions button{min-height:34px;padding:4px 8px;font-size:13px}
+#editor .bar{flex-wrap:nowrap}#edSaved{white-space:nowrap}
 .daily,body.light .daily{width:100%;margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
   text-align:left;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#e6a43c,#d2577a);color:#fff}
 .daily big{font-size:22px;display:block}.daily small{font-weight:600;opacity:.92}.daily .streak{font-size:18px;font-weight:900;white-space:nowrap}
@@ -232,6 +253,44 @@ button.tap.hit{background:#5fd39a}
     </div>
   </section>
 
+  <section id="maker" class="screen">
+    <button id="makerBack">← Home</button>
+    <h2>✏️ Make your own tune</h2>
+    <p class="muted">Draw a picture and hear it as a song. NONOTUNE checks that it has exactly one answer and can be
+      solved by logic — then share it with a friend as a link or a code.</p>
+    <div class="tools" style="justify-content:flex-start"><button class="primary" id="newTuneBtn">＋ New tune</button></div>
+    <div class="codein"><input id="codeInput" placeholder="Paste a friend's code or link" aria-label="A friend's tune code" autocomplete="off" spellcheck="false">
+      <button id="codeGo">▶ Play</button></div>
+    <h3>My tunes</h3><div class="stages" id="myTunes"></div>
+    <h3>Friends' tunes</h3><div class="stages" id="friendTunes"></div>
+  </section>
+
+  <section id="editor" class="screen">
+    <div class="bar">
+      <button id="edBack">← My tunes</button>
+      <input id="edTitle" maxlength="24" placeholder="Name your tune" aria-label="Tune name" autocomplete="off">
+      <small class="muted" id="edSaved"></small>
+    </div>
+    <div class="rollwrap"><div class="roll"><div class="edgrid" id="edGrid" aria-label="Drawing grid"></div></div></div>
+    <div class="msg" id="edMsg"></div>
+    <div class="tools" id="edTools">
+      <button data-etool="paint" class="on">✏️ Paint</button><button data-etool="fill">🪣 Fill</button>
+      <button data-etool="hole">● Holes</button><button data-etool="erase">🧽 Erase</button>
+      <button id="edUndo">↶ Undo</button><button id="edClear">🗑 Clear</button>
+    </div>
+    <div class="palette" id="edPal"></div>
+    <div class="tools">
+      <label class="colorpick">🎨 Change this colour<input type="color" id="edColor"></label>
+      <button id="edHoleFlag"></button>
+    </div>
+    <div class="tools">
+      <button id="edListen">🎧 Listen</button><button id="edCheck">✓ Check</button><button id="edFix" style="display:none">🔧 Fix it for me</button>
+      <button id="edTry">▶ Try it</button><button id="edShare" class="primary">🔗 Share</button>
+    </div>
+    <p class="muted" style="text-align:center;font-size:13px">● marks a hole — the cells a player fills in. Coloured cells without ● are still part of
+      the picture, they just stay empty in the puzzle.</p>
+  </section>
+
   <section id="game" class="screen">
     <div class="bar">
       <button id="gameBack">← Stages</button>
@@ -298,6 +357,21 @@ button.tap.hit{background:#5fd39a}
   </div>
 </div>
 
+<div class="overlay" id="sizePick"><div class="box">
+  <h3>How big?</h3><p class="muted">Bigger grids make longer tunes with more notes.</p>
+  <div class="choices"><button data-newsize="5">5×5</button><button data-newsize="10">10×10</button><button data-newsize="15">15×15</button><button data-newsize="20">20×20</button></div>
+  <div class="row"><button id="sizeCancel">Cancel</button></div>
+</div></div>
+
+<div class="overlay" id="shareBox"><div class="box">
+  <h3>🔗 Share your tune</h3>
+  <p class="muted">Send this link to a friend. The whole puzzle is inside the link — nothing is uploaded anywhere.</p>
+  <input id="shareLink" readonly aria-label="Share link">
+  <div class="row"><button class="primary" id="shareCopy">Copy link</button><button id="shareNative" style="display:none">Share…</button><button id="shareCode">Copy code only</button></div>
+  <p class="muted" id="shareMsg"></p>
+  <div class="row"><button id="shareClose">Done</button></div>
+</div></div>
+
 <div class="overlay" id="guess"><div class="box">
   <h3>🔮 What's the picture?</h3>
   <p class="muted" id="guessInfo"></p>
@@ -345,7 +419,8 @@ function drawHome(){
   const parts=MURALS.reduce((a,m)=>a+m.pieces.filter(id=>progress.solved.includes(id)).length,0),total=MURALS.reduce((a,m)=>a+m.pieces.length,0);
   const pics=PUZ.filter(p=>p.difficulty!=='Mural'),heard=pics.filter(p=>progress.heard.includes(p.id)).length;
   $('more').innerHTML=`<button class="diff" id="muralsBtn"><big>🖼 Murals</big><span>40×40 · four 20×20 parts</span><small>${parts} / ${total} parts solved</small></button>
-    <button class="diff" id="songbookBtn"><big>📖 Songbook</big><span>Replay every tune you've found</span><small>${heard} / ${pics.length} pictures</small></button>`;
+    <button class="diff" id="songbookBtn"><big>📖 Songbook</big><span>Replay every tune you've found</span><small>${heard} / ${pics.length} pictures</small></button>
+    <button class="diff" id="makerBtn"><big>✏️ Make a tune</big><span>Draw, check and share</span><small>${myTunes.length} made · ${friends.length} from friends</small></button>`;
   const d=dailyPuzzle(),done=progress.daily.done[d.key],sk=streakNow(),n=d.size;
   $('dailyBtn').innerHTML=`<span><big>📅 Daily Tune</big><small>${DAYS[new Date().getDay()]}: ${d.difficulty} ${n}×${n} · ${done?'✓ Solved today — come back tomorrow!':'A new puzzle for everyone today'}</small></span>
     <span class="streak">🔥 ${sk} day${sk===1?'':'s'}${progress.daily.best>1?`<small style="display:block;font-size:12px">best ${progress.daily.best}</small>`:''}</span>`;
@@ -458,7 +533,7 @@ document.addEventListener('click',e=>{
 });
 $('stagesBack').onclick=drawHome;
 function goBack(){stopAlong();stopSweep();fxEnd();
-  if(ctx==='daily')drawHome();else if(ctx==='songbook')drawSongbook();else if(ctx==='mural')drawMurals();else drawStages(curDiff)}
+  if(ctx==='tune')drawMaker();else if(ctx==='daily')drawHome();else if(ctx==='songbook')drawSongbook();else if(ctx==='mural')drawMurals();else drawStages(curDiff)}
 $('gameBack').onclick=goBack;$('toStagesBtn').onclick=goBack;
 
 /* ---------- sound ---------- */
@@ -554,10 +629,10 @@ function openPuzzle(p,mode){
   else freshState();
   const idx=byDiff(P.difficulty).indexOf(P);if(mode==='stage')curDiff=P.difficulty;
   const mu=mode==='mural'&&muralOf(P.id);
-  $('stageName').textContent=mode==='daily'?`📅 Daily Tune · ${DAYS[new Date().getDay()].slice(0,3)} ${P.key.slice(8)}/${P.key.slice(5,7)}`
+  $('stageName').textContent=mode==='tune'?`✏️ ${P.title}`:mode==='daily'?`📅 Daily Tune · ${DAYS[new Date().getDay()].slice(0,3)} ${P.key.slice(8)}/${P.key.slice(5,7)}`
     :mode==='songbook'?`📖 ${P.title}`:mu?`🖼 Mural ${MURALS.indexOf(mu)+1} · Part ${mu.pieces.indexOf(P.id)+1}`:`${P.difficulty} · Stage ${idx+1}`;
-  $('gameBack').textContent={daily:'← Home',songbook:'← Songbook',mural:'← Murals',stage:'← Stages'}[mode];
-  $('toStagesBtn').textContent={daily:'Home',songbook:'Songbook',mural:'All murals',stage:'All stages'}[mode];
+  $('gameBack').textContent={daily:'← Home',songbook:'← Songbook',mural:'← Murals',stage:'← Stages',tune:'← My tunes'}[mode];
+  $('toStagesBtn').textContent={daily:'Home',songbook:'Songbook',mural:'All murals',stage:'All stages',tune:'My tunes'}[mode];
   $('hearts').style.visibility=mode==='songbook'?'hidden':'';
   $('playing').style.display='';$('solvedbar').classList.remove('show');
   setMsg('');show('game');build();
@@ -718,7 +793,9 @@ $('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');delete prog
 
 function win(){
   const lines=[],base=P.base||P.id;let k=0;
-  if(P.daily){const d=progress.daily;
+  if(P.custom){lines.push('You solved it! Home-made tunes are just for fun — no coins.');
+    const fr=friends.find(x=>x.id===P.id);if(fr&&!fr.solved){fr.solved=true;store.set('nonotune-friends',friends)}}
+  else if(P.daily){const d=progress.daily;
     if(!d.done[P.key]){d.done[P.key]=true;k=REWARD[P.difficulty];lines.push(`+${k} 🪙 for today's tune`);
       d.streak=d.last===prevKey(P.key)?d.streak+1:d.last===P.key?d.streak:1;d.last=P.key;d.best=Math.max(d.best,d.streak);
       lines.push(`🔥 ${d.streak}-day streak`)}
@@ -806,8 +883,8 @@ function fxEnd(){
 
 /* ---------- play-along finale: tap on every beat that has notes ---------- */
 let along=null;
-function paintAlongBtn(){const best=progress.along[P.id]||0,mx=alongMax(P.difficulty);
-  $('alongBtn').textContent=best?`🥁 Play along (best ${best}%)`:`🥁 Play along (up to 🪙${mx})`}
+function paintAlongBtn(){const best=progress.along[P.id]||0,mx=P.custom?0:alongMax(P.difficulty);
+  $('alongBtn').textContent=best?`🥁 Play along (best ${best}%)`:mx?`🥁 Play along (up to 🪙${mx})`:'🥁 Play along'}
 function startAlong(){
   if(!audio()){setMsg('Sound is not available in this browser.');return}
   stopSweep();fxEnd();
@@ -844,7 +921,7 @@ function stopAlong(){if(!along)return;cancelAnimationFrame(along.raf);try{along.
   $('tapRow').style.display='none';$('solvedTools').style.display=''}
 function finishAlong(){
   const a=along,pct=Math.round(Math.max(0,(a.hit.size-a.extra*.5)/a.cols.size)*100);stopAlong();
-  const best=progress.along[P.id]||0,mx=alongMax(P.difficulty),pay=Math.max(0,Math.round(mx*pct/100)-Math.round(mx*best/100));
+  const best=progress.along[P.id]||0,mx=P.custom?0:alongMax(P.difficulty),pay=Math.max(0,Math.round(mx*pct/100)-Math.round(mx*best/100));
   if(pct>best){progress.along[P.id]=pct;store.set('nonotune-progress',progress)}
   addCoins(pay);paintAlongBtn();
   $('rewardLine').textContent=`🥁 ${a.hit.size} / ${a.cols.size} beats — ${pct}%`+(pay?` · +${pay} 🪙`:pct>best?'':` · beat your best (${best}%) for more coins`);
@@ -854,7 +931,7 @@ $('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapAlong()});
 document.addEventListener('keydown',e=>{if(along&&(e.code==='Space'||e.key===' ')){e.preventDefault();tapAlong()}});
 
 /* ---------- guess the picture early ---------- */
-function guessable(){return !!P&&!solved&&ctx!=='songbook'&&P.difficulty!=='Mural'&&!progress.heard.includes(P.base||P.id)&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
+function guessable(){return !!P&&!P.custom&&!solved&&ctx!=='songbook'&&P.difficulty!=='Mural'&&!progress.heard.includes(P.base||P.id)&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
 function guessBonus(){let tot=0,ok=0;for(let i=0;i<n*n;i++)if(sol[i]){tot++;if(st[i]===1)ok++}
   return Math.max(1,Math.round(REWARD[P.difficulty]*(tot-ok)/tot))}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
@@ -956,6 +1033,237 @@ function boxReset(open){                 // safety net: if an animation ever fai
 $('mbox').onclick=()=>openBox().catch(()=>boxReset(true));$('worldBack').onclick=()=>closeBox().catch(()=>boxReset(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inWorld)closeBox().catch(()=>boxReset(false))});
 
+
+/* ================= Part 4: make your own tune ================= */
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SIZE_NAME={5:'Easy',10:'Medium',15:'Hard',20:'Expert'};
+let myTunes=store.get('nonotune-mytunes',[]),friends=store.get('nonotune-friends',[]);
+if(!Array.isArray(myTunes))myTunes=[];if(!Array.isArray(friends))friends=[];
+
+/* --- line logic: the same reasoning a player uses, row by row and column by column --- */
+function lineSolve(cl,line){                       // cl = block lengths ([] = empty line); line: -1 unknown, 0 empty, 1 filled
+  const n=line.length,k=cl.length,zeros=new Int16Array(n+1);
+  for(let i=0;i<n;i++)zeros[i+1]=zeros[i]+(line[i]===0?1:0);
+  const noZero=(a,b)=>zeros[b]-zeros[a]===0;      // no known-empty cell in [a,b)
+  const W=k+1,bwd=new Uint8Array((n+2)*W);         // bwd[i][j]: cells i.. can hold blocks j..
+  for(let i=n+1;i>=0;i--)for(let j=k;j>=0;j--){
+    if(i>=n){bwd[i*W+j]=j===k?1:0;continue}
+    let ok=line[i]!==1&&bwd[(i+1)*W+j];
+    if(!ok&&j<k){const L=cl[j],e=i+L;if(e<=n&&noZero(i,e)&&(e===n||line[e]!==1))ok=bwd[Math.min(e+1,n)*W+j+1]}
+    bwd[i*W+j]=ok?1:0}
+  if(!bwd[0])return null;
+  const fwd=new Uint8Array((n+2)*W),can0=new Uint8Array(n),can1=new Uint8Array(n);fwd[0]=1;
+  for(let i=0;i<n;i++)for(let j=0;j<=k;j++){
+    if(!fwd[i*W+j])continue;
+    if(line[i]!==1&&bwd[(i+1)*W+j]){fwd[(i+1)*W+j]=1;can0[i]=1}
+    if(j<k){const L=cl[j],e=i+L;if(e<=n&&noZero(i,e)&&(e===n||line[e]!==1)){const t=Math.min(e+1,n);
+      if(bwd[t*W+j+1]){fwd[t*W+j+1]=1;for(let x=i;x<e;x++)can1[x]=1;if(e<n)can0[e]=1}}}}
+  const out=line.slice();for(let i=0;i<n;i++){if(can0[i]&&!can1[i])out[i]=0;else if(can1[i]&&!can0[i])out[i]=1;else if(!can0[i]&&!can1[i])return null}
+  return out;
+}
+function logicSolve(solArr,size){                  // solArr: flat 0/1. Returns the grid logic reaches (-1 = stuck)
+  const n=size,cl=a=>{const c=lineClue(a);return c[0]===0?[]:c};
+  const rc=[...Array(n)].map((_,r)=>cl(solArr.slice(r*n,r*n+n))),cc=[...Array(n)].map((_,c)=>cl([...Array(n)].map((_,r)=>solArr[r*n+c])));
+  const g=new Int8Array(n*n).fill(-1);let rows=new Set([...Array(n).keys()]),cols=new Set([...Array(n).keys()]);
+  while(rows.size||cols.size){
+    for(const r of rows){const line=Array.from(g.subarray(r*n,r*n+n)),o=lineSolve(rc[r],line);if(!o)return null;
+      for(let c=0;c<n;c++)if(o[c]!==line[c]){g[r*n+c]=o[c];cols.add(c)}}rows=new Set();
+    for(const c of cols){const line=[...Array(n)].map((_,r)=>g[r*n+c]),o=lineSolve(cc[c],line);if(!o)return null;
+      for(let r=0;r<n;r++)if(o[r]!==line[r]){g[r*n+c]=o[r];rows.add(r)}}cols=new Set();
+  }
+  return g;
+}
+const stuckCells=(solArr,size)=>{const g=logicSolve(solArr,size);const out=[];g.forEach((v,i)=>{if(v<0)out.push(i)});return out};
+function fixTune(t){                               // flip holes (never colours) until logic solves the whole grid
+  const sol=t.cells.map(x=>x.f?1:0),flips=[];let stuck=stuckCells(sol,t.size);
+  while(stuck.length&&flips.length<80){
+    let best=null;
+    for(const i of stuck){sol[i]^=1;const u=stuckCells(sol,t.size).length;sol[i]^=1;if(!best||u<best[0])best=[u,i]}
+    sol[best[1]]^=1;flips.push(best[1]);stuck=stuckCells(sol,t.size);
+  }
+  if(stuck.length)return null;
+  for(const i of flips)t.cells[i].f=!t.cells[i].f;return flips;
+}
+
+/* --- share codes: the whole puzzle lives inside the code (no server) --- */
+const toB64=b=>{let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+function fromB64(s){if(!/^[A-Za-z0-9_-]{8,2000}$/.test(s))throw 0;s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
+  const r=atob(s),b=new Uint8Array(r.length);for(let i=0;i<r.length;i++)b[i]=r.charCodeAt(i);return b}
+function encodeTune(t){
+  const used=[...new Set(t.cells.map(x=>x.c))],map=new Map(used.map((c,i)=>[c,i]));
+  const title=new TextEncoder().encode((t.title||'').slice(0,24));
+  const out=[1,t.size,title.length,...title,used.length];
+  for(const c of used){const h=t.pal[c];out.push(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16))}
+  const sy=t.cells.map(x=>map.get(x.c)<<1|(x.f?1:0));
+  for(let k=0;k<sy.length;){let r=1;while(r<8&&k+r<sy.length&&sy[k+r]===sy[k])r++;out.push(sy[k]<<3|(r-1));k+=r}
+  return toB64(Uint8Array.from(out));
+}
+function decodeTune(code){                         // strict: anything unexpected is rejected
+  code=String(code).trim();const m=code.match(/[#&?]tune=([A-Za-z0-9_-]+)/);if(m)code=m[1];
+  const b=fromB64(code);let i=0;const need=k=>{if(i+k>b.length)throw 0};
+  need(3);if(b[i++]!==1)throw 0;const size=b[i++];if(![5,10,15,20].includes(size))throw 0;
+  const tl=b[i++];if(tl>96)throw 0;need(tl);
+  let title=new TextDecoder().decode(b.slice(i,i+tl)).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,'').trim().slice(0,24)||'Untitled tune';i+=tl;
+  need(1);const pc=b[i++];if(pc<1||pc>16)throw 0;need(pc*3);const pal=[];
+  for(let k=0;k<pc;k++){pal.push('#'+[b[i],b[i+1],b[i+2]].map(v=>v.toString(16).padStart(2,'0')).join(''));i+=3}
+  const cells=[];while(i<b.length){const x=b[i++],sym=x>>3,ci=sym>>1;if(ci>=pc)throw 0;for(let r=0;r<=(x&7);r++)cells.push({c:ci,f:!!(sym&1)});if(cells.length>size*size)throw 0}
+  if(cells.length!==size*size)throw 0;
+  if(!cells.some(x=>x.f))throw 0;
+  return{title,size,pal,cells,code};
+}
+const hashStr=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+function tunePuzzle(t,code){
+  const n=t.size,row=(r,f)=>[...Array(n)].map((_,c)=>f(t.cells[r*n+c]));
+  return{id:'tune-'+hashStr(code),title:t.title||'Untitled tune',difficulty:SIZE_NAME[n],size:n,custom:true,code,
+    solution:[...Array(n)].map((_,r)=>row(r,x=>x.f?'1':'0').join('')),colors:[...Array(n)].map((_,r)=>row(r,x=>t.pal[x.c]))};
+}
+function playCode(code,fromLink){
+  let t;try{t=decodeTune(code)}catch(e){setMakerMsg("That code doesn't look right — check it was copied in full.");return false}
+  const sol=t.cells.map(x=>x.f?1:0);
+  if(stuckCells(sol,t.size).length){setMakerMsg("That tune can't be solved by logic alone, so it can't be played.");return false}
+  const p=tunePuzzle(t,t.code);
+  if(!myTunes.some(m=>m.code===t.code)&&!friends.some(f=>f.id===p.id)){friends.unshift({id:p.id,code:t.code,title:p.title,size:t.size,solved:false});
+    friends=friends.slice(0,40);store.set('nonotune-friends',friends)}
+  openPuzzle(p,'tune');if(fromLink)setMsg(`🎁 A friend sent you "${p.title}". Solve it to hear their tune!`);return true;
+}
+
+/* --- My tunes / Friends' tunes --- */
+function setMakerMsg(t){let m=document.getElementById('makerMsg');if(!m){m=document.createElement('p');m.id='makerMsg';m.className='msg bad';$('codeGo').parentElement.after(m)}m.textContent=t}
+function thumbHTML(t,hide){return hide?'<span class="q">?</span>':`<canvas width="${t.size}" height="${t.size}" data-tune="${esc(t.code||t.id)}"></canvas>`}
+function drawMaker(){
+  $('myTunes').innerHTML=myTunes.length?myTunes.map(t=>`<div class="stage">${thumbHTML(t)}<b>${esc(t.title||'Untitled tune')}</b><small class="muted">${t.size}×${t.size}${t.ok?' · ✓ checked':''}</small>
+      <span class="tune-actions"><button data-tedit="${t.id}">✏️ Edit</button>${t.ok?`<button data-tplay="${t.id}">▶ Play</button><button data-tshare="${t.id}">🔗</button>`:''}<button data-tdel="${t.id}" aria-label="Delete">🗑</button></span></div>`).join('')
+    :'<p class="muted">Nothing yet — tap ＋ New tune.</p>';
+  $('friendTunes').innerHTML=friends.length?friends.map(f=>`<div class="stage">${thumbHTML(f,!f.solved)}<b>${esc(f.title)}</b><small class="muted">${f.size}×${f.size}${f.solved?' · ✓ solved':''}</small>
+      <span class="tune-actions"><button data-fplay="${esc(f.id)}">▶ Play</button><button data-fdel="${esc(f.id)}" aria-label="Remove">🗑</button></span></div>`).join('')
+    :'<p class="muted">When a friend sends you a link or code, their tune appears here.</p>';
+  document.querySelectorAll('#maker canvas[data-tune]').forEach(cv=>{let t=myTunes.find(m=>m.id===cv.dataset.tune);
+    if(!t){try{t=decodeTune(cv.dataset.tune)}catch(e){return}}const x=cv.getContext('2d');t.cells.forEach((c,i)=>{x.fillStyle=t.pal[c.c];x.fillRect(i%t.size,Math.floor(i/t.size),1,1)})});
+  const m=document.getElementById('makerMsg');if(m)m.textContent='';
+  show('maker');
+}
+const tuneCode=t=>encodeTune(t);
+document.addEventListener('click',e=>{
+  const q=k=>e.target.closest(`[data-${k}]`);let b;
+  if(e.target.closest('#makerBtn'))drawMaker();
+  if(b=q('tedit'))openEditor(myTunes.find(t=>t.id===b.dataset.tedit));
+  if(b=q('tplay')){const t=myTunes.find(t=>t.id===b.dataset.tplay);openPuzzle(tunePuzzle(t,tuneCode(t)),'tune')}
+  if(b=q('tshare'))openShare(myTunes.find(t=>t.id===b.dataset.tshare));
+  if(b=q('tdel')){const t=myTunes.find(t=>t.id===b.dataset.tdel);if(confirm(`Delete "${t.title||'Untitled tune'}"?`)){myTunes=myTunes.filter(x=>x!==t);store.set('nonotune-mytunes',myTunes);drawMaker()}}
+  if(b=q('fplay')){const f=friends.find(f=>f.id===b.dataset.fplay);if(f)playCode(f.code)}
+  if(b=q('fdel')){friends=friends.filter(f=>f.id!==b.dataset.fdel);store.set('nonotune-friends',friends);drawMaker()}
+  if(b=q('newsize')){$('sizePick').classList.remove('show');const n=+b.dataset.newsize;
+    const t={id:'t'+Date.now().toString(36),title:'',size:n,pal:DEFAULT_PAL.slice(),holes:DEFAULT_PAL.map(defaultHole),cells:[...Array(n*n)].map(()=>({c:0,f:false})),ok:false};
+    myTunes.unshift(t);store.set('nonotune-mytunes',myTunes);openEditor(t)}
+});
+$('makerBack').onclick=drawHome;
+$('newTuneBtn').onclick=()=>$('sizePick').classList.add('show');$('sizeCancel').onclick=()=>$('sizePick').classList.remove('show');
+$('codeGo').onclick=()=>{const v=$('codeInput').value;if(!v.trim())return;if(playCode(v))$('codeInput').value=''};
+$('codeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('codeGo').click()});
+
+/* --- the drawing editor --- */
+const DEFAULT_PAL=['#ffffff','#f4ead5','#ffd66e','#f2994a','#e2574a','#b8202a','#f7a8d8','#9b6bd6','#3b5bdb','#2fd0e6','#8bb15f','#1f7a4a','#8a5a3a','#7a7a7a','#3a2f2a','#111111'];
+const defaultHole=h=>hsl(h)[2]<.75;               // darker colours make holes, light ones stay empty
+let ED=null,etool='paint',esel=15,eundo=[],edrag=null,ecells=[],esweep=null;
+function openEditor(t){
+  ED=t;eundo=[];etool='paint';esel=ED.pal.length-1;stopEdSweep();
+  $('edTitle').value=ED.title||'';$('edSaved').textContent='';$('edFix').style.display='none';setEdMsg('');
+  const g=$('edGrid'),n=ED.size;g.innerHTML='';g.style.setProperty('--n',n);ecells=[];
+  for(let i=0;i<n*n;i++){const c=document.createElement('div');c.className='ecell';c.dataset.i=i;g.appendChild(c);ecells.push(c)}
+  show('editor');const avail=Math.min(g.parentElement.parentElement.clientWidth||window.innerWidth-28,700)-32;
+  g.style.setProperty('--es',Math.max(14,Math.min(40,Math.floor(avail/n)))+'px');
+  paintEd();paintPal();paintEtools();
+}
+function paintEd(){ED.cells.forEach((x,i)=>{const e=ecells[i];e.style.background=ED.pal[x.c];e.classList.toggle('f',x.f);e.classList.remove('stuck')})}
+function paintPal(){
+  $('edPal').innerHTML=ED.pal.map((h,i)=>`<button class="${i===esel?'on':''}${ED.holes[i]?' f':''}" style="background:${h}" data-pal="${i}" aria-label="Colour ${i+1}${ED.holes[i]?', makes holes':''}"></button>`).join('');
+  $('edColor').value=ED.pal[esel];
+  $('edHoleFlag').textContent=ED.holes[esel]?'● This colour makes holes':'○ This colour stays empty';
+}
+function paintEtools(){document.querySelectorAll('[data-etool]').forEach(b=>b.classList.toggle('on',b.dataset.etool===etool))}
+function setEdMsg(t,k=''){const m=$('edMsg');m.textContent=t;m.className='msg '+k}
+let saveT=null;
+function edChanged(){ED.ok=false;$('edFix').style.display='none';$('edSaved').textContent='…';clearTimeout(saveT);
+  saveT=setTimeout(()=>{store.set('nonotune-mytunes',myTunes);$('edSaved').textContent='Saved ✓'},400)}
+function edPush(){eundo.push(JSON.stringify(ED.cells));if(eundo.length>60)eundo.shift()}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-etool]');if(t){etool=t.dataset.etool;paintEtools()}
+  const p=e.target.closest('[data-pal]');if(p){esel=+p.dataset.pal;paintPal();if(etool==='erase'||etool==='hole'){etool='paint';paintEtools()}}
+});
+$('edColor').addEventListener('input',e=>{if(!/^#[0-9a-f]{6}$/i.test(e.target.value))return;ED.pal[esel]=e.target.value.toLowerCase();paintPal();paintEd();edChanged()});
+$('edHoleFlag').onclick=()=>{edPush();ED.holes[esel]=!ED.holes[esel];ED.cells.forEach(x=>{if(x.c===esel)x.f=ED.holes[esel]});paintPal();paintEd();edChanged()};
+$('edTitle').addEventListener('input',()=>{ED.title=$('edTitle').value.slice(0,24);edChanged()});
+$('edUndo').onclick=()=>{if(!eundo.length)return;ED.cells=JSON.parse(eundo.pop());paintEd();edChanged()};
+$('edClear').onclick=()=>{if(!confirm('Clear the whole drawing?'))return;edPush();ED.cells.forEach(x=>{x.c=0;x.f=ED.holes[0]});paintEd();edChanged()};
+function edApply(i){
+  const x=ED.cells[i];let nc=x.c,nf=x.f;
+  if(etool==='paint'){nc=esel;nf=ED.holes[esel]}else if(etool==='erase'){nc=0;nf=ED.holes[0]}else if(etool==='hole')nf=edrag.hole;
+  if(nc===x.c&&nf===x.f)return;x.c=nc;x.f=nf;edrag.changed=true;const e=ecells[i];e.style.background=ED.pal[nc];e.classList.toggle('f',nf);e.classList.remove('stuck','flip');
+  if(nf&&settings.sound)chime(rowFreq(Math.floor(i/ED.size),ED.size),0,.14);
+}
+function edFlood(i){
+  const n=ED.size,src=ED.cells[i],key=src.c+':'+src.f;if(src.c===esel&&src.f===ED.holes[esel])return;
+  const seen=new Uint8Array(n*n),stack=[i];
+  while(stack.length){const k=stack.pop();if(seen[k])continue;seen[k]=1;const x=ED.cells[k];if(x.c+':'+x.f!==key)continue;
+    x.c=esel;x.f=ED.holes[esel];const r=Math.floor(k/n),c=k%n;if(r>0)stack.push(k-n);if(r<n-1)stack.push(k+n);if(c>0)stack.push(k-1);if(c<n-1)stack.push(k+1)}
+  paintEd();
+}
+$('edGrid').addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.ecell');if(!c)return;e.preventDefault();audio();stopEdSweep();const i=+c.dataset.i;edPush();
+  if(etool==='fill'){edFlood(i);edChanged();return}
+  edrag={hole:!ED.cells[i].f,changed:false,last:i};edApply(i);
+});
+$('edGrid').addEventListener('pointermove',e=>{
+  if(!edrag)return;const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest('#edGrid .ecell');if(!c)return;
+  const i=+c.dataset.i;if(i===edrag.last)return;edrag.last=i;edApply(i);
+});
+window.addEventListener('pointerup',()=>{if(!edrag)return;if(edrag.changed)edChanged();else eundo.pop();edrag=null});
+$('edGrid').addEventListener('contextmenu',e=>e.preventDefault());
+function stopEdSweep(){if(esweep){clearTimeout(esweep.t);esweep=null}ecells.forEach(e=>e.classList.remove('ph'))}
+$('edListen').onclick=()=>{
+  stopEdSweep();audio();const n=ED.size;let c=0;esweep={};
+  const step=()=>{ecells.forEach(e=>e.classList.remove('ph'));if(c>=n){esweep=null;return}
+    const notes=[];for(let r=0;r<n;r++){ecells[r*n+c].classList.add('ph');if(ED.cells[r*n+c].f)notes.push(r)}
+    const vol=Math.min(.2,.36/Math.sqrt(Math.max(1,notes.length)));notes.forEach(r=>chime(rowFreq(r,n),0,vol));c++;esweep.t=setTimeout(step,BEAT*1000)};
+  step();
+};
+function edCheck(){
+  stopEdSweep();ecells.forEach(e=>e.classList.remove('stuck','flip'));
+  const sol=ED.cells.map(x=>x.f?1:0),holes=sol.filter(Boolean).length;
+  if(!holes){setEdMsg('Add some ● holes first — those are the cells a player fills in.','bad');return false}
+  if(holes===sol.length){setEdMsg('Every cell is a hole — leave some cells empty so there is something to solve.','bad');return false}
+  const stuck=stuckCells(sol,ED.size);
+  if(!stuck.length){ED.ok=true;store.set('nonotune-mytunes',myTunes);$('edFix').style.display='none';
+    setEdMsg('✓ It works! Exactly one answer, and it can be solved by logic alone.','good');return true}
+  stuck.forEach(i=>ecells[i].classList.add('stuck'));$('edFix').style.display='';
+  setEdMsg(`Logic gets stuck on ${stuck.length} cell${stuck.length===1?'':'s'} (striped) — there could be more than one answer. Change some holes there, or tap 🔧 Fix it for me.`,'bad');
+  return false;
+}
+$('edCheck').onclick=edCheck;
+$('edFix').onclick=()=>{
+  setEdMsg('🔧 Fixing…');$('edFix').disabled=true;
+  setTimeout(()=>{edPush();const flips=fixTune(ED);$('edFix').disabled=false;
+    if(!flips){eundo.pop();setEdMsg('This picture is too tricky to fix automatically — try making some areas simpler.','bad');return}
+    paintEd();flips.forEach(i=>ecells[i].classList.add('flip'));edChanged();edCheck();
+    setEdMsg(`🔧 Moved ${flips.length} hole${flips.length===1?'':'s'} (outlined) — your colours stay exactly the same. ✓ It works now!`,'good')},30);
+};
+$('edTry').onclick=()=>{if(edCheck())openPuzzle(tunePuzzle(ED,tuneCode(ED)),'tune')};
+$('edShare').onclick=()=>{if(edCheck())openShare(ED)};
+$('edBack').onclick=()=>{stopEdSweep();store.set('nonotune-mytunes',myTunes);drawMaker()};
+
+/* --- sharing --- */
+function openShare(t){
+  t.code=tuneCode(t);store.set('nonotune-mytunes',myTunes);
+  const link=location.origin+location.pathname+'#tune='+t.code;
+  $('shareLink').value=link;$('shareMsg').textContent='';$('shareNative').style.display=navigator.share?'':'none';$('shareBox').classList.add('show');
+}
+async function copyText(v,label){try{await navigator.clipboard.writeText(v);$('shareMsg').textContent=`${label} copied ✓`}
+  catch(e){$('shareLink').select();$('shareMsg').textContent='Select the text above and copy it.'}}
+$('shareCopy').onclick=()=>copyText($('shareLink').value,'Link');
+$('shareCode').onclick=()=>copyText($('shareLink').value.split('#tune=')[1],'Code');
+$('shareNative').onclick=()=>navigator.share({title:'NONOTUNE',text:'Can you solve my tune?',url:$('shareLink').value}).catch(()=>{});
+$('shareClose').onclick=()=>$('shareBox').classList.remove('show');
+
 /* ---------- settings ---------- */
 $('settingsBtn').onclick=()=>{$('setSound').checked=settings.sound;$('setEasyEar').checked=settings.easyEar;$('settings').classList.add('show')};
 $('settingsClose').onclick=()=>$('settings').classList.remove('show');
@@ -965,7 +1273,9 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
 
 /* ---------- start ---------- */
 paintCoins();
-fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;MURALS=d.murals||[];drawHome()})
+fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;MURALS=d.murals||[];drawHome();
+  if(/[#&]tune=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);
+    if(!playCode(h,true)){drawMaker();setMakerMsg("That link doesn't contain a working tune — ask your friend to send it again.")}}})
   .catch(()=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="muted">Could not load the puzzles. Please reload the page.</p>')});
 </script>
 </body>

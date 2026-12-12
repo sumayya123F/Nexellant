@@ -600,7 +600,7 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | 🔨 building |
   | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | ✅ built |
   | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | ✅ built |
-  | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | later |
+  | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | ✅ built |
   | **5. Multiplayer** | Race and Duet with room codes (needs a server, like Sunday Driver 2) | later |
   💡 In Part 1, running out of hearts offers **Restart** only — the coin respawn arrives with coins in Part 2.
   💡 Stages are all open (no locking) — a ✓ marks solved ones. Locking could be added if wanted.
@@ -637,6 +637,21 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
     stage (🪙100); finishing all four pays **🪙100 more** and adds a **golden Songbook page**. ▶ Play the whole
     mural plays the four parts as **four verses** with a playhead across the big picture. No guessing on mural
     parts. More murals need more (wide, detailed) pictures from the owner.
+  **Part 4 details (💡 Claude's picks — easy to change):**
+  - **✏️ Make a tune** (card on NONOTUNE's home): pick 5×5 · 10×10 · 15×15 · 20×20, then draw with ✏️ Paint, 🪣 Fill,
+    ● Holes, 🧽 Erase, ↶ Undo, 🗑 Clear and a 16-colour palette (each colour can be changed with 🎨). A ● marks a
+    **hole** — a cell players fill in; darker colours make holes by default, light ones stay empty, and each colour
+    (or single cell, with ● Holes) can be switched. 🎧 Listen plays the drawing as a tune. Drawings save themselves.
+  - **✓ Check** runs the same row/column logic as the puzzle builder (`lineSolve` in the game — checked against
+    `tools/nonotune/solver.py` on 300 random grids: identical results). If logic gets stuck, those cells are
+    **striped** and **🔧 Fix it for me** moves a few holes (the colours never change) until it works — the same
+    rule used for the owner's puzzles.
+  - **🔗 Share:** the whole puzzle is packed into the link (`…/games/nonotune/#tune=…`, about 150–300 characters),
+    or the code alone can be pasted under "Paste a friend's code". Nothing is uploaded; only people you send it to
+    can play it. Codes are checked strictly when opened (broken or unsolvable codes are refused) and tune names
+    are shown as plain text only.
+  - **Friends' tunes** are kept in a list (picture hidden until solved). **Home-made tunes give no coins** (so
+    nobody can farm coins with easy puzzles), there's no guessing, and they don't go in the Songbook.
 
 ---
 
