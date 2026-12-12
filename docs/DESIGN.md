@@ -376,9 +376,9 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | ✅ built |
   | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | ✅ built |
   | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | ✅ built |
-  | **4. Bridges and switches** | Two-level paths, permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges, the **5 Hard levels** | later |
+  | **4. Bridges, switches and the underground** | Two-level paths above and below: permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges; **underground ways** with ramps; the **5 Hard levels** | later |
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | later |
-  | **6. Coins** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; replays | later |
+  | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | later |
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
   | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
 
@@ -433,6 +433,21 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   `docs/concepts/gridlock-medium-levels.png` (purple = blocks, green = pads).
 - 💡 The first Medium level shows a hint about jumping and pads; the ⤒ jump button appears on phones only in levels
   with blocks. The map shows blocks you've seen (purple) and pads (rings).
+
+### Underground ways and treasures ✅ (December 2026)
+- ✅ **Underground ways** (owner: "don't forget the underground way and treasures"). The underground is an
+  **ordinary part of the maze**, one floor down — it can hold treasures, the exit, anything (owner: "Like ordinary,
+  the underground could have treasures, the exit, etc").
+- ✅ **Treasures: both** coin **chests** and **one special gem in every level** (owner: "Both").
+- ✅ **How you get down, and when it's built: Claude's choice** (owner: "Dunno your choice", "Your choice").
+  - 💡 **Ramps:** a gentle ramp in a corridor rolls you down into a tunnel and another rolls you back up. You can see
+    them coming and roll either way, so the underground is never a trap — even when the exit is down there.
+  - 💡 **Built in section 4** together with bridges (both are two-level paths, above and below the maze floor), and
+    **treasures in section 6** together with coins. Still 8 sections.
+  - 💡 Underground: tunnels lit by lamps along the walls, the sky shut out; the mini-map shows the floor you're on.
+  - 💡 Chests: glowing, in dead ends and underground; rolling into one opens it and pays coins into the shared
+    wallet **once per chest**. Gems: one per level, a different gem each level, kept in a gem collection on the
+    GRIDLOCK menu (no coins). Each level card shows chests found and whether its gem is found.
 
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.

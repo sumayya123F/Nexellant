@@ -138,7 +138,7 @@ let LEVELS=[];
 /* ---------- maze sizes (world units) ---------- */
 const CW=4,WT=.7,WH=2.4,BR=.7;            // corridor width, wall thickness, wall height, ball radius
 const VMAX=7,VBACK=3.5,ACC=4.5,FRICTION=4.2,TURN=2.3;
-const GRAV=20,JUMP=6.5;                         // jump height is always the same: about 1 m
+const GRAV=20,JUMP=6.5,CLIP=.3;               // CLIP: in the air, a ball this close to a block's top rolls up onto it                         // jump height is always the same: about 1 m
 const PADS={small:{v:9.5,h:1.2},medium:{v:10.5,h:1.6},large:{v:11.5,h:2}};   // launch speed and the tall block it clears
 
 /* ---------- theme: Classic follows the site's light / dark ---------- */
@@ -519,13 +519,13 @@ function toMenu(){state='menu';cancelAnimationFrame(raf);$('stage').classList.re
 function collide(px,pz){
   let x=px,z=pz;
   for(let it=0;it<3;it++){let hit=false;
-    for(const b of world.rects.concat(world.blocks.filter(b=>ball.y<b.top-.06))){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1)continue;
+    for(const b of world.rects.concat(world.blocks.filter(b=>ball.y<b.top-(ball.air?CLIP:.06)))){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1)continue;
       const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1));let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
       if(d<BR){if(d<1e-6){dx=0;dz=1;d=1}x=cx+dx/d*BR;z=cz+dz/d*BR;hit=true}}
     if(!hit)break}
   return[x,z];
 }
-function groundAt(x,z){let h=0;for(const b of world.blocks)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&ball.y>=b.top-.06)h=Math.max(h,b.top);return h}
+function groundAt(x,z){let h=0;for(const b of world.blocks)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&ball.y>=b.top-(ball.air?CLIP:.06))h=Math.max(h,b.top);return h}
 function step(dt){
   const f=keys.fwd||keys.KeyW||keys.ArrowUp,bk=keys.back||keys.KeyS||keys.ArrowDown,lt=keys.left||keys.KeyA||keys.ArrowLeft,rt=keys.right||keys.KeyD||keys.ArrowRight;
   // speed: hold to speed up, let go and it rolls on and slows down
