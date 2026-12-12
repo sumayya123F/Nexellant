@@ -86,9 +86,9 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
     <h2>Medium</h2>
     <div class="levels" id="medium"></div>
     <h2>Hard</h2>
-    <div class="soon">🔒 5 levels — bridges over the walls, switches and moving bridges. Coming soon.</div>
+    <div class="levels" id="hard"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
-      <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
+      <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
       On a phone, use the arrow and ⤒ jump buttons, swipe to look, and tap the map to open it.</p>
   </section>
 </div>
@@ -108,7 +108,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
 
 <div class="overlay" id="bigMap"><div class="box">
   <h2 style="margin:0">Map</h2>
-  <p class="muted" style="margin:4px 0 0;font-size:13px">Only what you've seen · ▲ is the way you're facing · paused</p>
+  <p class="muted" style="margin:4px 0 0;font-size:13px"><b id="mapFloor"></b>Only what you've seen · ▲ is the way you're facing · paused</p>
   <div class="mapwrap"><canvas id="bigMapCv" width="800" height="800"></canvas></div>
   <button class="primary" id="mapClose">Back to the maze (M)</button>
 </div></div>
@@ -139,6 +139,7 @@ let LEVELS=[];
 const CW=4,WT=.7,WH=2.4,BR=.7;            // corridor width, wall thickness, wall height, ball radius
 const VMAX=7,VBACK=3.5,ACC=4.5,FRICTION=4.2,TURN=2.3;
 const GRAV=20,JUMP=6.5,CLIP=.3;               // CLIP: in the air, a ball this close to a block's top rolls up onto it                         // jump height is always the same: about 1 m
+const BH=3.2,UD=3.6,SLAB=.6;                // bridge deck height, underground floor depth, ground slab thickness
 const PADS={small:{v:9.5,h:1.2},medium:{v:10.5,h:1.6},large:{v:11.5,h:2}};   // launch speed and the tall block it clears
 
 /* ---------- theme: Classic follows the site's light / dark ---------- */
@@ -152,11 +153,11 @@ const unlocked=i=>i===0||progress.done.includes(LEVELS[i-1].id);
 const num=i=>LEVELS.slice(0,i+1).filter(l=>l.difficulty===LEVELS[i].difficulty).length;   // Level 1–5 within its section
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function drawLevels(){
-  for(const diff of ['Easy','Medium'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l])=>l.difficulty===diff).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
+  for(const diff of ['Easy','Medium','Hard'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l])=>l.difficulty===diff).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
       <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small></button>`}).join('');
 }
-['easy','medium'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
+['easy','medium','hard'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
 
 /* ---------- sound ---------- */
 let ac=null;
@@ -189,10 +190,20 @@ function initGL(){
   for(const [r,w] of [[54,6],[38,5],[22,4]]){px.lineWidth=w;px.beginPath();px.arc(64,64,r,0,Math.PI*2);px.stroke()}
   mats.padTex=new THREE.CanvasTexture(pc);mats.padTex.colorSpace=THREE.SRGBColorSpace;
   mats.pad=new THREE.MeshStandardMaterial({transparent:true,alphaMap:mats.padTex,roughness:.6,emissive:0xffffff,emissiveIntensity:.15,depthWrite:false});
+  // bridges, ramps and the underground
+  Object.assign(mats,{deck:new THREE.MeshStandardMaterial({transparent:true,roughness:.35}),deckLine:new THREE.LineBasicMaterial({transparent:true}),
+    rail:new THREE.MeshStandardMaterial({transparent:true,roughness:.1,depthWrite:false,side:THREE.DoubleSide}),
+    ramp:new THREE.MeshStandardMaterial({roughness:.6}),slab:new THREE.MeshStandardMaterial({roughness:.9}),
+    move:new THREE.MeshStandardMaterial({transparent:true,roughness:.35,emissive:0x4ff0c0}),
+    lamp:new THREE.MeshBasicMaterial({color:0xffd9a0})});
+  const bc=document.createElement('canvas');bc.width=64;bc.height=64;const bx=bc.getContext('2d');bx.fillStyle='#ffffff40';bx.fillRect(0,0,64,64);
+  bx.fillStyle='#ffffff';for(let k=-64;k<128;k+=22){bx.beginPath();bx.moveTo(k,0);bx.lineTo(k+11,0);bx.lineTo(k+11-64,64);bx.lineTo(k-64,64);bx.fill()}
+  mats.barTex=new THREE.CanvasTexture(bc);mats.barTex.userData.shared=true;mats.barTex.wrapS=mats.barTex.wrapT=THREE.RepeatWrapping;mats.barTex.repeat.set(3,1);mats.barTex.colorSpace=THREE.SRGBColorSpace;
   mats.floorTex.wrapS=mats.floorTex.wrapT=THREE.RepeatWrapping;mats.floorTex.colorSpace=THREE.SRGBColorSpace;mats.floor.map=mats.floorTex;
-  lights={hemi:new THREE.HemisphereLight(0xffffff,0x444444,1),sun:new THREE.DirectionalLight(0xffffff,1),gate:new THREE.PointLight(0xffc457,30,11,1.6)};
+  lights={hemi:new THREE.HemisphereLight(0xffffff,0x444444,1),sun:new THREE.DirectionalLight(0xffffff,1),gate:new THREE.PointLight(0xffc457,30,11,1.6),
+    lamp:new THREE.PointLight(0xffd9a0,0,18,1.4)};             // a lantern that goes with you underground
   lights.sun.castShadow=true;lights.sun.shadow.mapSize.set(2048,2048);lights.sun.shadow.bias=-.0008;
-  scene.add(lights.hemi,lights.sun,lights.sun.target,lights.gate);
+  scene.add(lights.hemi,lights.sun,lights.sun.target,lights.gate,lights.lamp);
   window.addEventListener('resize',resize);resize();
 }
 function resize(){if(!renderer)return;const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -208,6 +219,13 @@ function applyTheme(){
   mats.blockLine.color.set(L?0x9a6a2a:0xd08cff);mats.blockLine.opacity=L?.5:.95;
   mats.pad.color.set(L?0xd9774a:0x4ff0c0);mats.pad.emissive.set(L?0x000000:0x4ff0c0);mats.pad.opacity=L?.55:.5;
   mats.plinth.color.set(L?0xb9583a:0x0c1a3f);mats.plinth.emissive.set(L?0x000000:0x2f8fff);mats.plinth.emissiveIntensity=L?0:.35;
+  mats.deck.color.set(L?0xf6e4cc:0x10306a);mats.deck.emissive.set(L?0x000000:0x1f5fd0);mats.deck.emissiveIntensity=L?0:.45;mats.deck.opacity=L?.8:.62;
+  mats.deckLine.color.set(L?0xa24e2c:0x6cc8ff);mats.deckLine.opacity=L?.55:.95;
+  mats.rail.color.set(L?0xffffff:0x9fd8ff);mats.rail.opacity=L?.35:.22;mats.rail.emissive.set(L?0x000000:0x2f8fff);mats.rail.emissiveIntensity=L?0:.3;
+  mats.ramp.color.set(L?0xe9cdb0:0x0f2550);mats.ramp.emissive.set(L?0x000000:0x1f5fd0);mats.ramp.emissiveIntensity=L?0:.3;
+  mats.slab.color.set(L?0x7a4a36:0x0a1638);mats.slab.emissive.set(L?0x000000:0x10306a);mats.slab.emissiveIntensity=L?0:.25;
+  mats.move.color.set(L?0x8fd8c0:0x0f5a50);mats.move.emissiveIntensity=L?.12:.5;mats.move.opacity=L?.85:.7;
+  if(world)for(const b of world.bridges)b.paint();
 }
 /* ---------- worlds: the sky, light and scenery around the maze (visual only) ---------- */
 const PM=3;                                 // the platform reaches this far past the outer walls
@@ -231,7 +249,17 @@ const WORLDS={
     ground:0x5f8a48,fog:0xe89a86,fogNear:110,fogFar:520,hemi:[0xffd0c0,0x4a3f5a,1.05],sun:[0xffb48a,2],clouds:7,cloudCol:0xffb9a6,shadows:true,
     sea:[0x6a7fc0,0x2c3f7a]},
   autumn:{label:'🍂 Autumn hills',top:0x3c86d8,hor:0xf6e2c2,low:0xb98a3e,sunDir:[.45,.4,-.55],sunCol:0xfff0c8,sunSize:.0028,glow:.4,
-    ground:0xc9a24a,fog:0xf2dfc0,fogNear:120,fogFar:540,hemi:[0xfff0dc,0x8a6a30,1.3],sun:[0xffe6c0,2.3],clouds:10,shadows:true}
+    ground:0xc9a24a,fog:0xf2dfc0,fogNear:120,fogFar:540,hemi:[0xfff0dc,0x8a6a30,1.3],sun:[0xffe6c0,2.3],clouds:10,shadows:true},
+  sky:{label:'☁️ Sky islands',float:true,top:0x2a78de,hor:0xd8ecff,low:0xf2f7ff,sunDir:[.4,.45,-.6],sunCol:0xfff6dc,sunSize:.003,glow:.4,
+    ground:0x6fb04e,fog:0xdcedff,fogNear:150,fogFar:650,hemi:[0xeef6ff,0x9fb8d8,1.35],sun:[0xfff4e0,2.4],clouds:16,shadows:true},
+  blossom:{label:'🌸 Blossom garden',top:0x5aa0e6,hor:0xfde8ef,low:0x9cc98a,sunDir:[-.4,.45,-.6],sunCol:0xfff4ec,sunSize:.0028,glow:.35,
+    ground:0x8cc46a,fog:0xfbe4ec,fogNear:120,fogFar:520,hemi:[0xfff0f6,0x6f9a55,1.3],sun:[0xfff0e8,2.3],clouds:10,shadows:true,petals:true},
+  city:{label:'🌃 City at night',top:0x050a22,hor:0x2a2f6a,low:0x0b0f24,sunDir:[.3,.4,-.7],sunCol:0xeef2ff,sunSize:.0022,glow:.2,moon:true,stars:500,
+    ground:0x1b1f33,fog:0x1c2150,fogNear:90,fogFar:480,hemi:[0x9db0ff,0x1a1a30,.95],sun:[0xc8d4ff,.9]},
+  aurora:{label:'🌌 Northern lights',top:0x041026,hor:0x173a58,low:0x0d1a2c,sunDir:[-.3,.35,-.7],sunCol:0xdff2ff,sunSize:.0018,glow:.15,moon:true,stars:900,
+    ground:0xd6e2f0,fog:0x15304a,fogNear:100,fogFar:500,hemi:[0xb8d8ff,0x50607a,1.05],sun:[0xbfe6ff,1],shadows:true,aurora:true},
+  library:{label:'📚 Library',room:true,books:true,ceilH:7,bg:0x2a1d14,hemi:[0xffe9cc,0x6a5038,1.2],sun:[0xffe7c8,1.35],shadows:true,
+    ceil:'#7a5232',ceilLine:'#5a3a20'}
 };
 function rng(seed){let h=1779033703;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;
   return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
@@ -269,30 +297,40 @@ function buildScenery(W,id,PW,PD){
   const pick=a=>a[Math.floor(R()*a.length)];
   if(W.room){
     // a big hall: tall walls with bright windows, a ceiling with lamp panels
-    const CH=4.8,cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+    const CH=W.ceilH||4.8,cv=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
     const tiles=cv(128,128,(x,w,h)=>{x.fillStyle=W.ceil||'#cdbfa9';x.fillRect(0,0,w,h);x.strokeStyle=W.ceilLine||'#b8a88f';x.lineWidth=3;x.strokeRect(0,0,w,h);
       const g=x.createRadialGradient(64,64,10,64,64,40);g.addColorStop(0,'#fffaf0');g.addColorStop(1,W.ceil||'#cdbfa9');x.fillStyle=g;x.fillRect(30,30,68,68);x.fillStyle='#fff8e8';x.fillRect(40,40,48,48)});
     tiles.wrapS=tiles.wrapT=THREE.RepeatWrapping;tiles.repeat.set(PW/6,PD/6);
     const ceil=own(new THREE.Mesh(new THREE.PlaneGeometry(PW,PD),new THREE.MeshBasicMaterial({map:tiles})));
     ceil.rotation.x=Math.PI/2;ceil.position.y=CH;grp.add(ceil);
-    const win=W.art?cv(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);       // paintings, each lit by its own lamp
+    const win=W.books?cv(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);     // reading lamps glowing between the shelves
+        for(const lx of [64,192]){const g=x.createRadialGradient(lx,40,2,lx,40,26);g.addColorStop(0,'#fff0c8');g.addColorStop(1,'#fff0c800');x.fillStyle=g;x.fillRect(lx-30,10,60,60)}})
+      :W.art?cv(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);       // paintings, each lit by its own lamp
         const art=['#ff7a59','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ef476f'];
         x.fillStyle='#d8b25a';x.fillRect(70,60,116,110);x.fillStyle=art[(R()*6)|0];x.fillRect(80,70,96,90);
         for(let k=0;k<4;k++){x.fillStyle=art[(R()*6)|0];x.beginPath();x.arc(95+R()*66,85+R()*60,8+R()*18,0,Math.PI*2);x.fill()}
         const g=x.createLinearGradient(0,30,0,60);g.addColorStop(0,'#fff6e0');g.addColorStop(1,'#fff6e000');x.fillStyle=g;x.fillRect(60,30,136,30)})
       :cv(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);const g=x.createLinearGradient(0,40,0,220);g.addColorStop(0,'#fff6e0');g.addColorStop(1,'#ffd9a0');
       x.fillStyle=g;x.beginPath();x.moveTo(88,230);x.lineTo(88,90);x.arc(128,90,40,Math.PI,0);x.lineTo(168,230);x.fill();x.fillStyle='#000';x.fillRect(126,40,4,190);x.fillRect(88,150,80,4)});
-    const wallTex=cv(256,256,(x,w,h)=>{x.fillStyle=W.wall||'#d9c3a5';x.fillRect(0,0,w,h);x.fillStyle=W.base||'#c4a986';x.fillRect(0,226,w,30);x.fillStyle=W.trim||'#b99a74';x.fillRect(0,222,w,4)});
+    const wallTex=W.books?cv(256,256,(x,w,h)=>{x.fillStyle='#4a2e1a';x.fillRect(0,0,w,h);    // bookshelves from floor to ceiling
+        const books=['#8c2f2f','#2f5c8c','#2f7a4a','#b8862f','#6a3a7a','#c8b08a','#3a3a5a','#a8502a'];
+        for(let sy=8;sy<240;sy+=38){x.fillStyle='#2e1c10';x.fillRect(0,sy+30,w,6);
+          for(let bx=4;bx<w-4;){const bw=5+R()*9,bh=18+R()*11;x.fillStyle=books[(R()*books.length)|0];x.fillRect(bx,sy+30-bh,bw-1,bh);
+            x.fillStyle='#ffffff22';x.fillRect(bx,sy+30-bh+4,bw-1,2);bx+=bw}}
+        x.fillStyle='#2e1c10';x.fillRect(0,0,6,h);x.fillRect(w-6,0,6,h)})
+      :cv(256,256,(x,w,h)=>{x.fillStyle=W.wall||'#d9c3a5';x.fillRect(0,0,w,h);x.fillStyle=W.base||'#c4a986';x.fillRect(0,226,w,30);x.fillStyle=W.trim||'#b99a74';x.fillRect(0,222,w,4)});
     for(const [w,x,z,ry] of [[PW,0,-PD/2,0],[PW,0,PD/2,Math.PI],[PD,-PW/2,0,Math.PI/2],[PD,PW/2,0,-Math.PI/2]]){
       const mt=wallTex.clone(),me=win.clone();[mt,me].forEach(t=>{t.wrapS=THREE.RepeatWrapping;t.repeat.set(Math.round(w/7),1);t.needsUpdate=true});
-      const m=own(new THREE.Mesh(new THREE.PlaneGeometry(w,CH+.4),new THREE.MeshStandardMaterial({map:mt,emissiveMap:me,emissive:0xffffff,emissiveIntensity:W.art?.85:1,roughness:.9})));
+      const m=own(new THREE.Mesh(new THREE.PlaneGeometry(w,CH+.4),new THREE.MeshStandardMaterial({map:mt,emissiveMap:me,emissive:0xffffff,emissiveIntensity:W.books?.9:W.art?.85:1,roughness:.9})));
       m.position.set(x,CH/2-.2,z);m.rotation.y=ry;grp.add(m)}
     wallTex.dispose();win.dispose();
     out.sky=new THREE.Object3D();grp.add(out.sky);return out}
   out.sky=skyDome(W);grp.add(out.sky);
   // the ground out to the horizon (an island in a sea for the beach)
   const groundR=W===WORLDS.lake?near+14:W.sea?near+34:600;     // the lake comes close, so it shows
-  const ground=own(new THREE.Mesh(new THREE.CircleGeometry(groundR,64),new THREE.MeshLambertMaterial({color:W.ground})));ground.rotation.x=-Math.PI/2;ground.position.y=-.36;grp.add(ground);
+  if(!W.float){   // the ground has a hole where the maze's platform stands, so tunnels underneath never show it
+    const gs=new THREE.Shape();gs.absarc(0,0,groundR,0,Math.PI*2,false);const hp=new THREE.Path();hp.moveTo(-PW/2,-PD/2);hp.lineTo(-PW/2,PD/2);hp.lineTo(PW/2,PD/2);hp.lineTo(PW/2,-PD/2);hp.closePath();gs.holes.push(hp);
+    const ground=own(new THREE.Mesh(new THREE.ShapeGeometry(gs,64),new THREE.MeshLambertMaterial({color:W.ground})));ground.rotation.x=-Math.PI/2;ground.position.y=-.36;grp.add(ground)}
   if(W.sea){const g=new THREE.RingGeometry(groundR-2,600,72,6),c=[],p=g.attributes.position,a=new THREE.Color(W.sea[0]),b=new THREE.Color(W.sea[1]),t=new THREE.Color();
     for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getY(i));t.copy(a).lerp(b,Math.min(1,(r-groundR)/70));c.push(t.r,t.g,t.b)}
     g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
@@ -301,8 +339,8 @@ function buildScenery(W,id,PW,PD){
     foam.rotation.x=-Math.PI/2;foam.position.y=-.5;grp.add(foam)}}
   const parts=[],glow=[];
   const hills=(n,cols,a,b)=>{for(let i=0;i<n;i++){const r=22+R()*40,[x,z]=ring(Math.max(a,near+r+20),b);parts.push([sph,M4(x,-.4,z,r,16+R()*34,r*(.7+R()*.5),R()*3),pick(cols)])}};
-  const tree=(x,z,s,trunk,leaves)=>{parts.push([cyl,M4(x,1.4*s-.3,z,.32*s,2.8*s,.32*s),trunk]);
-    parts.push([ico,M4(x,3.6*s,z,2.1*s,2.4*s,2.1*s,R()*3),pick(leaves)]);if(R()<.5)parts.push([ico,M4(x+.9*s,2.9*s,z+.4*s,1.3*s,1.4*s,1.3*s),pick(leaves)])};
+  const tree=(x,z,s,trunk,leaves,y=0)=>{parts.push([cyl,M4(x,y+1.4*s-.3,z,.32*s,2.8*s,.32*s),trunk]);
+    parts.push([ico,M4(x,y+3.6*s,z,2.1*s,2.4*s,2.1*s,R()*3),pick(leaves)]);if(R()<.5)parts.push([ico,M4(x+.9*s,y+2.9*s,z+.4*s,1.3*s,1.4*s,1.3*s),pick(leaves)])};
   if(W===WORLDS.meadow){
     hills(18,[0x5f9b42,0x74ad4c,0x4f8a3b,0x86b95a],80,300);
     for(let i=0;i<80;i++){const [x,z]=ring(near+4,100);tree(x,z,1.4+R()*1.1,0x7a5236,[0x3f8f3a,0x4fa047,0x5bb04f,0x2f7d34])}
@@ -359,15 +397,71 @@ function buildScenery(W,id,PW,PD){
     const n=12;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=near+1.5,x=Math.sin(a)*d,z=Math.cos(a)*d;
       parts.push([cyl,M4(x,1.1,z,.07,2.8,.07),0x2b2b3a]);glow.push([sph,M4(x,2.6,z,.32,.32,.32),0xffd48a])}
   }
+  if(W.float){
+    // the maze stands on a floating island: grass around it, rock hanging underneath, more islands and a sea of clouds below
+    const disc=new THREE.CylinderGeometry(1,1,1,30),rock=new THREE.ConeGeometry(1,1,12),rim=near+8,isle=(x,y,z,r,big)=>{
+      parts.push([disc,M4(x,y-.45,z,r,.9,r),W.ground]);parts.push([disc,M4(x,y-1.3,z,r*.97,.9,r*.97),0x8a6a4a]);
+      parts.push([rock,M4(x,y-1.75-r*.55,z,r*.95,r*1.1,r*.95,R()*3,Math.PI),pick([0x8a7660,0x7a6652,0x9a8670])]);
+      parts.push([rock,M4(x+r*.2,y-1.75-r*.9,z-r*.1,r*.5,r*1.2,r*.5,R()*3,Math.PI),pick([0x6f5d4a,0x84705a])]);
+      if(!big)for(let k=0;k<1+R()*3;k++){const a=R()*6.3,d=R()*r*.6;tree(x+Math.sin(a)*d,z+Math.cos(a)*d,.9+R()*.6,0x7a5236,[0x3f8f3a,0x4fa047,0x5bb04f],y)}};
+    isle(0,-.36,0,rim,true);
+    for(let i=0;i<26;i++){const [x,z]=ring(near+1.5,rim-1.5);tree(x,z,1.1+R()*.7,0x7a5236,[0x3f8f3a,0x4fa047,0x5bb04f,0x2f7d34])}
+    for(let i=0;i<60;i++){const [x,z]=ring(near+.5,rim-1);parts.push([ico0,M4(x,.05,z,.18,.18,.18),pick([0xffffff,0xffe066,0xff8fb3])])}
+    for(let i=0;i<11;i++){const [x,z]=ring(rim+40,320);isle(x,-30+R()*55,z,7+R()*14,false)}
+    const cs=[];for(let i=0;i<90;i++){const [x,z]=ring(0,430),s=14+R()*26;cs.push([ico,M4(x,-62+R()*14,z,s*1.6,s*.45,s,R()*3),pick([0xffffff,0xf2f7ff,0xe6eefc])])}
+    add(cs,true,{emissive:0xdfeaff,emissiveIntensity:.45});
+    const sea=own(new THREE.Mesh(new THREE.CircleGeometry(620,48),new THREE.MeshBasicMaterial({color:0xe9f2ff})));sea.rotation.x=-Math.PI/2;sea.position.y=-70;grp.add(sea);
+    disc.dispose();rock.dispose();
+  }
+  if(W===WORLDS.blossom){
+    hills(16,[0x86c06a,0x9ccf78,0x78b25e],80,300);
+    for(let i=0;i<70;i++){const [x,z]=ring(near+4,100);tree(x,z,1.3+R()*1,0x5a3a32,[0xffb7d0,0xff9ec2,0xffc9dc,0xf7a8c8,0xffd6e4])}
+    for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,d=near+2,x=Math.sin(a)*d,z=Math.cos(a)*d;     // stone lanterns
+      parts.push([cyl,M4(x,.3,z,.18,1.3,.18),0xb8b0a4]);parts.push([cyl,M4(x,1,z,.5,.12,.5),0xa8a094]);glow.push([sph,M4(x,1.3,z,.22,.22,.22),0xffe0a8]);
+      parts.push([cone,M4(x,1.75,z,.62,.5,.62),0x8a8278])}
+    for(let i=0;i<120;i++){const [x,z]=ring(near+.5,34);parts.push([ico0,M4(x,-.3,z,.28,.04,.28,R()*3),pick([0xffc9dc,0xffb7d0,0xffe0ea])])}   // fallen petals
+  }
+  if(W===WORLDS.city){
+    // buildings all around, their windows lit
+    const wc=document.createElement('canvas');wc.width=wc.height=256;const wx=wc.getContext('2d');wx.fillStyle='#000';wx.fillRect(0,0,256,256);
+    for(let yy=0;yy<8;yy++)for(let xx=0;xx<8;xx++)if(R()<.45){wx.fillStyle=pick(['#ffe2a0','#fff3d0','#a8d8ff','#ffd080','#ffffff']);wx.fillRect(xx*32+7,yy*32+9,18,14)}
+    const wt=new THREE.CanvasTexture(wc);wt.colorSpace=THREE.SRGBColorSpace;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+    const bx=new THREE.BoxGeometry(1,1,1).toNonIndexed(),pos=[],nor=[],uv=[],col=[],c=new THREE.Color();
+    for(let i=0;i<90;i++){const [x,z]=ring(near+28,270),w=8+R()*14,d=8+R()*14,hh=14+R()*(Math.hypot(x,z)>120?90:50),g=bx.clone();g.applyMatrix4(M4(x,hh/2-.36,z,w,hh,d,R()*.6));
+      const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv.array;c.set(pick([0x1a2040,0x22284a,0x161a33,0x2a2244]));
+      for(let v=0;v<p.length/3;v++){const f=Math.floor(v/6);pos.push(p[v*3],p[v*3+1],p[v*3+2]);nor.push(n[v*3],n[v*3+1],n[v*3+2]);col.push(c.r,c.g,c.b);
+        if(f===2||f===3)uv.push(0,0);else uv.push(u[v*2]*(f<2?d:w)/14,u[v*2+1]*hh/14)}g.dispose()}
+    bx.dispose();const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    bg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));bg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    grp.add(own(new THREE.Mesh(bg,new THREE.MeshLambertMaterial({vertexColors:true,emissive:0xffffff,emissiveMap:wt}))));
+    const road=own(new THREE.Mesh(new THREE.RingGeometry(near+6,near+15,72),new THREE.MeshLambertMaterial({color:0x2a2d40})));road.rotation.x=-Math.PI/2;road.position.y=-.33;grp.add(road);
+    for(let i=0;i<64;i++){const a=i/64*Math.PI*2,d=near+10.5;glow.push([cyl,M4(Math.sin(a)*d,-.31,Math.cos(a)*d,.12,.02,1.1,a),0xffd070])}
+    const n=14;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=near+2.5,x=Math.sin(a)*d,z=Math.cos(a)*d;
+      parts.push([cyl,M4(x,1.9,z,.09,4.4,.09),0x3a3d50]);glow.push([sph,M4(x,4.1,z,.35,.22,.35),0xfff0c8])}
+  }
+  if(W.aurora){
+    hills(12,[0xdfe8f5,0xcfdcec,0xe8eef6],80,260);
+    for(let i=0;i<80;i++){const [x,z]=ring(near+4,110);pine(x,z,1.3+R()*1.1,[0x1d3a34,0x24453c,0x183029],true)}
+    // the northern lights: wide glowing curtains that ripple slowly
+    const am=own(new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,
+      uniforms:{t:{value:0}},
+      vertexShader:'uniform float t;varying vec2 vUv;void main(){vUv=uv;vec3 p=position;p.z+=sin(p.x*.03+t*.4)*14.+sin(p.x*.011-t*.25)*22.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+      fragmentShader:`uniform float t;varying vec2 vUv;void main(){float b=smoothstep(0.,.3,vUv.y)*(1.-smoothstep(.5,1.,vUv.y));
+        float r=(.55+.45*sin(vUv.x*40.+t*1.3)*sin(vUv.x*13.-t*.7))*smoothstep(0.,.18,vUv.x)*(1.-smoothstep(.82,1.,vUv.x));vec3 c=mix(vec3(.15,1.,.55),vec3(.6,.35,1.),smoothstep(.4,.95,vUv.y));
+        gl_FragColor=vec4(c*b*r*.8,1.);}`}))).material;
+    out.aurora=am;
+    for(let k=0;k<3;k++){const a=-.5+k*.55+R()*.2,d=240+k*35,m=new THREE.Mesh(new THREE.PlaneGeometry(460,80,90,1),am);
+      m.position.set(-Math.sin(a)*d,100+k*14,-Math.cos(a)*d);m.rotation.y=a;grp.add(m)}
+  }
   add(parts);
   const gm=add(glow,false,{transparent:true});if(gm)out.glowMat=gm.material;
   if(W.stars){const p=[],c=[],col=new THREE.Color();for(let i=0;i<W.stars;i++){const y=.04+R()*.96,t=R()*Math.PI*2,r=Math.sqrt(1-y*y);p.push(Math.sin(t)*r*480,y*480,Math.cos(t)*r*480);
       col.setHSL(.6+R()*.1,.4,.6+R()*.4);c.push(col.r,col.g,col.b)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
     out.sky.add(own(new THREE.Points(g,new THREE.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true,fog:false,depthWrite:false,transparent:true}))))}
-  if(W.snowfall){const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=R()*60;p[i*3+1]=R()*24;p[i*3+2]=R()*60}
+  if(W.snowfall||W.petals){const n=W.petals?500:900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=R()*60;p[i*3+1]=R()*24;p[i*3+2]=R()*60}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p.slice(),3));
-    out.snow={base:p,pts:own(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9,depthWrite:false})))};grp.add(out.snow.pts)}
+    out.snow={base:p,fall:W.petals?.0006:.0015,pts:own(new THREE.Points(g,new THREE.PointsMaterial({color:W.petals?0xffb7d0:0xffffff,size:W.petals?.17:.13,transparent:true,opacity:.9,depthWrite:false})))};grp.add(out.snow.pts)}
   if(W.clouds){const cp=[];for(let i=0;i<W.clouds;i++){const [x,z]=ring(140,330),y=60+R()*45,s=6+R()*8,ry=R()*3;
       for(let k=0;k<5;k++)cp.push([ico,M4(x+Math.cos(ry)*(k-2)*s*.9,y+(k%2)*s*.25,z+Math.sin(ry)*(k-2)*s*.9,s*(1.1-Math.abs(k-2)*.18),s*.62,s*.9,R()*3),W.cloudCol||0xffffff])}
     const cm=own(new THREE.Mesh(merged(cp),new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,fog:false,emissive:W.cloudCol||0xffffff,emissiveIntensity:.5})));
@@ -382,14 +476,21 @@ function applyWorld(W){
   lights.sun.color.set(W.sun[0]);lights.sun.intensity=W.sun[1];lights.sun.castShadow=!!W.shadows;
 }
 function axisPos(n,first){const p=[],w=[];let a=first;for(let i=0;i<n;i++){const s=i%2?CW:WT;p.push(a);w.push(s);a+=s}return{p,w,len:a-first}}
+// a flat four-cornered panel standing on the line A→B (rails, barriers)
+function panel(ax_,ay,az_,bx,by,bz,h){const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([ax_,ay,az_,bx,by,bz,bx,by+h,bz,ax_,ay+h,az_],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));
+  g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();return g}
 function buildWorld(lv){
-  if(world){scene.remove(world.group);world.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own){const m=o.material;['map','emissiveMap'].forEach(k=>m[k]&&m[k].dispose());m.dispose()}})}
-  const map=lv.map,R=map.length,C=map[0].length;
+  if(world){scene.remove(world.group);world.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own){const m=o.material;['map','emissiveMap'].forEach(k=>m[k]&&!m[k].userData.shared&&m[k].dispose());m.dispose()}})}
+  const map=lv.map,R=map.length,C=map[0].length,under=lv.under||null;
   const ax=axisPos(C,0),az=axisPos(R,0),ox=-ax.len/2,oz=-az.len/2;
   const X=c=>ox+ax.p[c],Z=r=>oz+az.p[r];
   const wall=(r,c)=>r<0||c<0||r>=R||c>=C||map[r][c]==='#';
-  const g=new THREE.Group(),rects=[],cellCenter=(r,c)=>new THREE.Vector3(X(c)+ax.w[c]/2,0,Z(r)+az.w[r]/2);
-  let start=null,exit=null;const blocks=[],pads=[],tall=(PADS[lv.pad]||PADS.small).h;
+  const uwall=(r,c)=>!under||r<0||c<0||r>=R||c>=C||under[r][c]==='#';
+  const g=new THREE.Group(),rects=[],urects=[],cellCenter=(r,c,y=0)=>new THREE.Vector3(X(c)+ax.w[c]/2,y,Z(r)+az.w[r]/2);
+  const area=(r0,c0,r1,c1)=>({x0:X(c0),x1:X(c1)+ax.w[c1],z0:Z(r0),z1:Z(r1)+az.w[r1]});
+  const wallTop=lv.bridges?WH:99;            // in the Hard levels you only rise above the walls on ramps and bridges
+  let start=null,exit=null,exitMap=map;const blocks=[],pads=[],tall=(PADS[lv.pad]||PADS.small).h;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=map[r][c],x0=X(c),z0=Z(r),cw=ax.w[c],cd=az.w[r];
     if(ch==='b')blocks.push({x0:x0+.05,x1:x0+cw-.05,z0:z0+.05,z1:z0+cd-.05,top:.6,kind:'b'});
     if(ch==='B')blocks.push({x0:x0+.05,x1:x0+cw-.05,z0:z0+.05,z1:z0+cd-.05,top:tall,kind:'B'});
@@ -400,13 +501,47 @@ function buildWorld(lv){
       if(map[r-2]&&map[r-2][c]==='B')p.z0=Z(r-1);if(map[r+2]&&map[r+2][c]==='B')p.z1=Z(r+1)+az.w[r+1];
       if(map[r][c-2]==='B')p.x0=X(c-1);if(map[r][c+2]==='B')p.x1=X(c+1)+ax.w[c+1];
       pads.push(p)}
-    if(ch==='#')rects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c});
+    if(ch==='#')rects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c,bot:0,top:wallTop});
     if(ch==='S')start=cellCenter(r,c);if(ch==='E')exit=cellCenter(r,c)}
-  // floor
+  // the floor below: tunnels with walls of their own (only the walls next to a tunnel are built)
+  if(under)for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    if(under[r][c]==='E'){exit=cellCenter(r,c,-UD);exitMap=under}
+    if(under[r][c]!=='#')continue;let near=false;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(!uwall(r+dr,c+dc))near=true;
+    if(near)urects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c,bot:-UD,top:0})}
+  const solids=rects.concat(urects,blocks.map(b=>Object.assign(b,{bot:0,block:true}))),decks=[],doors=[],bridges=[],movers=[],holes=[],ramps=[];
+  // ramps: up onto a bridge, or down into the tunnels
+  const hOf=f=>f===1?BH:f===-1?-UD:0;
+  for(const j of lv.ramps||[]){const q=area(j.r0,j.c0,j.r1,j.c1),lo=hOf(j.lo),hi=hOf(j.hi),zAxis=j.up==='n'||j.up==='s';
+    const d=Object.assign(q,{lo,hi,bot:Math.min(lo,0),axis:zAxis?'z':'x',a0:{n:q.z1,s:q.z0,w:q.x1,e:q.x0}[j.up],a1:{n:q.z0,s:q.z1,w:q.x0,e:q.x1}[j.up],
+      at(x,z){const v=this.axis==='z'?z:x;return this.lo+(this.hi-this.lo)*Math.min(1,Math.max(0,(v-this.a0)/(this.a1-this.a0)))}});
+    ramps.push(d);solids.push({x0:q.x0,x1:q.x1,z0:q.z0,z1:q.z1,bot:d.bot,top:hi,ramp:d});
+    if(lo<0)holes.push(q);
+    if(hi===BH)for(const s of zAxis?[[q.x0-WT,q.x0],[q.x1,q.x1+WT]]:[[q.z0-WT,q.z0],[q.z1,q.z1+WT]])     // ramps up always have rails
+      solids.push(zAxis?{x0:s[0],x1:s[1],z0:q.z0,z1:q.z1,bot:0,top:BH+1.1}:{x0:q.x0,x1:q.x1,z0:s[0],z1:s[1],bot:0,top:BH+1.1});
+    if(j.sw){const door={sw:j.sw,open:false,openAt:0,what:'way'};doors.push(door);d.door=door;     // a gate across the top of a way down, until its switch is pressed
+      const e=d.a1,out=e===q.z0||e===q.x0?-1:1,b=zAxis?{x0:q.x0,x1:q.x1,z0:Math.min(e,e+out*.15),z1:Math.max(e,e+out*.15)}:{z0:q.z0,z1:q.z1,x0:Math.min(e,e+out*.15),x1:Math.max(e,e+out*.15)};
+      solids.push(Object.assign(b,{bot:-1,top:WH+.3,on:()=>!door.open}));door.bar=[zAxis?[q.x0,e,q.x1,e]:[e,q.z0,e,q.z1]];door.barY=0;door.barH=WH}}
+  // bridges over the walls: permanent, worked by a switch, or with a part that slides out of line and back
+  for(const j of lv.bridges||[]){const q=area(j.r0,j.c,j.r1,j.c),door=j.sw?{sw:j.sw,open:false,openAt:0,what:'bridge'}:null;
+    const b={q,rails:j.rails,door,fade:door?0:1,parts:[]};if(door){doors.push(door);door.bridge=b}
+    let mv=null;
+    if(j.span){const sp=area(j.span[0],j.c,j.span[1],j.c);b.parts.push(Object.assign({},q,{z1:sp.z0}),Object.assign({},q,{z0:sp.z1}));
+      mv=Object.assign(sp,{dx:j.dx*(CW+WT),off:0,ph:movers.length%2*5,rails:[],grp:new THREE.Group()});movers.push(mv);decks.push({x0:sp.x0,x1:sp.x1,z0:sp.z0,z1:sp.z1,mv})}
+    else b.parts.push(q);
+    for(const p of b.parts){decks.push({x0:p.x0,x1:p.x1,z0:p.z0,z1:p.z1,on:door&&(()=>door.open)});
+      if(j.rails)for(const x of [p.x0,p.x1-.12])solids.push({x0:x,x1:x+.12,z0:p.z0,z1:p.z1,bot:BH-.3,top:BH+1.1,on:door&&(()=>door.open)})}
+    if(mv&&j.rails)for(const x of [mv.x0,mv.x1-.12]){const r={x0:x,x1:x+.12,bx:x,z0:mv.z0,z1:mv.z1,bot:BH-.3,top:BH+1.1};mv.rails.push(r);solids.push(r)}
+    if(door){for(const z of [q.z0,q.z1-.15])solids.push({x0:q.x0,x1:q.x1,z0:z,z1:z+.15,bot:BH-1.6,top:BH+1.8,on:()=>!door.open});   // closed until its switch is pressed
+      door.bar=[[q.x0,q.z0+.05,q.x1,q.z0+.05],[q.x0,q.z1-.05,q.x1,q.z1-.05]];door.barY=BH;door.barH=1.6}
+    bridges.push(b)}
+  // floors: the ground has holes where the ways down are; underneath, the tunnels' ceiling and floor
   const PW=ax.len+PM*2,PD=az.len+PM*2;
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(PW,PD),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
-  mats.floorTex.repeat.set(PW/2.35,PD/2.35);g.add(floor);
-  const plinth=new THREE.Mesh(new THREE.BoxGeometry(PW,.34,PD),mats.plinth);plinth.position.y=-.18;g.add(plinth);
+  const shape=(hs,inset=0)=>{const sh=new THREE.Shape(),w=PW/2-inset,d=PD/2-inset;sh.moveTo(-w,-d);sh.lineTo(w,-d);sh.lineTo(w,d);sh.lineTo(-w,d);sh.closePath();
+    for(const h of hs){const p=new THREE.Path();p.moveTo(h.x0,-h.z1);p.lineTo(h.x0,-h.z0);p.lineTo(h.x1,-h.z0);p.lineTo(h.x1,-h.z1);p.closePath();sh.holes.push(p)}return sh};
+  const floor=new THREE.Mesh(new THREE.ShapeGeometry(shape(holes)),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;
+  mats.floorTex.repeat.set(1/2.35,1/2.35);g.add(floor);
+  const pg=new THREE.BoxGeometry(PW,.34,PD);pg.groups=pg.groups.filter((q,i)=>i!==2&&i!==3);         // sides only: it never covers the ways down
+  const plinth=new THREE.Mesh(pg,Array(6).fill(mats.plinth));plinth.position.y=-.18;g.add(plinth);
   // walls: one instanced box per wall cell, with a glowing cap on top
   const box=new THREE.BoxGeometry(1,1,1),shade=[],pos=box.attributes.position;   // walls are darker at the foot and lighter at the top
   for(let i=0;i<pos.count;i++){const v=pos.getY(i)<0?.62:1.08;shade.push(v,v,v)}box.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
@@ -416,6 +551,19 @@ function buildWorld(lv){
     m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));walls.setMatrixAt(i,m);
     m.compose(new THREE.Vector3(b.x0+w/2,WH+.03,b.z0+d/2),q,one.set(w,.06,d));caps.setMatrixAt(i,m)});
   g.add(walls,caps);
+  const lampAt=[];
+  if(under){
+    const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(holes,.05),{depth:SLAB-.02,bevelEnabled:false}),mats.slab);slab.rotation.x=-Math.PI/2;slab.position.y=-SLAB;
+    slab.castShadow=slab.receiveShadow=true;g.add(slab);
+    const uf=new THREE.Mesh(new THREE.ShapeGeometry(shape([])),mats.floor);uf.rotation.x=-Math.PI/2;uf.position.y=-UD;uf.receiveShadow=true;g.add(uf);
+    const uw=new THREE.InstancedMesh(box,mats.wall,urects.length);
+    urects.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0,top=wall(b.r,b.c)?0:-SLAB;     // beside a way down the wall rises to the ground
+      m.compose(new THREE.Vector3(b.x0+w/2,(top-UD)/2,b.z0+d/2),q,one.set(w,top+UD,d));uw.setMatrixAt(i,m);
+      const {r,c}=b;if(r%2===c%2||((r>>1)+(c>>1))%2)return;                                  // lamps on every other wall
+      for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])if(!uwall(r+dr,c+dc))lampAt.push([dc?(dc>0?b.x1+.05:b.x0-.05):b.x0+w/2,dr?(dr>0?b.z1+.05:b.z0-.05):b.z0+d/2,dc?Math.PI/2:0])});
+    uw.castShadow=uw.receiveShadow=true;g.add(uw);
+    if(lampAt.length){const lm=new THREE.InstancedMesh(new THREE.BoxGeometry(.7,.26,.1),mats.lamp,lampAt.length);
+      lampAt.forEach(([x,z,ry],i)=>{m.compose(new THREE.Vector3(x,-UD+2.35,z),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),one.set(1,1,1));lm.setMatrixAt(i,m)});g.add(lm)}}
   if(blocks.length){const bm=new THREE.InstancedMesh(box,mats.block,blocks.length),seg2=[];
     blocks.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;m.compose(new THREE.Vector3(b.x0+w/2,b.top/2,b.z0+d/2),q,one.set(w,b.top,d));bm.setMatrixAt(i,m);
       const y=b.top+.01,P=(a,c,e,f,h,k)=>seg2.push(a,c,e,f,h,k);
@@ -426,19 +574,61 @@ function buildWorld(lv){
   for(const p of pads){const pm=new THREE.Mesh(new THREE.PlaneGeometry(CW-.3,CW-.3),mats.pad);pm.rotation.x=-Math.PI/2;pm.position.set(p.x,.015,p.z);g.add(pm)}
   // outline the walls where they meet open floor (the neon glow lines)
   const seg=[];const L=(a,b,c,d,e,f)=>seg.push(a,b,c,d,e,f);
-  for(const b of rects){const {r,c}=b,n=!wall(r-1,c),s=!wall(r+1,c),w=!wall(r,c-1),e=!wall(r,c+1);
-    for(const y of [WH+.061,.02]){if(n)L(b.x0,y,b.z0,b.x1,y,b.z0);if(s)L(b.x0,y,b.z1,b.x1,y,b.z1);if(w)L(b.x0,y,b.z0,b.x0,y,b.z1);if(e)L(b.x1,y,b.z0,b.x1,y,b.z1)}
-    if(n&&w)L(b.x0,0,b.z0,b.x0,WH,b.z0);if(n&&e)L(b.x1,0,b.z0,b.x1,WH,b.z0);if(s&&w)L(b.x0,0,b.z1,b.x0,WH,b.z1);if(s&&e)L(b.x1,0,b.z1,b.x1,WH,b.z1)}
-  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(seg,3));g.add(new THREE.LineSegments(lg,mats.line));
+  const outline=(list,isWall,yT,yB)=>{for(const b of list){const {r,c}=b,n=!isWall(r-1,c),s=!isWall(r+1,c),w=!isWall(r,c-1),e=!isWall(r,c+1);
+    for(const y of [yT,yB]){if(n)L(b.x0,y,b.z0,b.x1,y,b.z0);if(s)L(b.x0,y,b.z1,b.x1,y,b.z1);if(w)L(b.x0,y,b.z0,b.x0,y,b.z1);if(e)L(b.x1,y,b.z0,b.x1,y,b.z1)}
+    if(n&&w)L(b.x0,yB-.02,b.z0,b.x0,yT,b.z0);if(n&&e)L(b.x1,yB-.02,b.z0,b.x1,yT,b.z0);if(s&&w)L(b.x0,yB-.02,b.z1,b.x0,yT,b.z1);if(s&&e)L(b.x1,yB-.02,b.z1,b.x1,yT,b.z1)}};
+  outline(rects,wall,WH+.061,.02);if(under)outline(urects,uwall,-SLAB-.01,-UD+.02);
+  // ramps: solid slopes with lines across, so you can see them rising or falling
+  const rl=[],RL=(a,b,c,d,e,f)=>rl.push(a,b,c,d,e,f);
+  for(const d of ramps){const wg=new THREE.BoxGeometry(1,1,1),p=wg.attributes.position;
+    for(let i=0;i<p.count;i++){const x=d.x0+(p.getX(i)+.5)*(d.x1-d.x0),z=d.z0+(p.getZ(i)+.5)*(d.z1-d.z0);p.setXYZ(i,x,p.getY(i)>0?d.at(x,z):d.bot,z)}
+    wg.computeVertexNormals();const rm=new THREE.Mesh(wg,mats.ramp);rm.castShadow=rm.receiveShadow=true;g.add(rm);
+    const len=Math.abs(d.a1-d.a0),n=Math.round(len/1.1),zA=d.axis==='z';
+    for(let k=0;k<=n;k++){const v=d.a0+(d.a1-d.a0)*k/n;if(zA)RL(d.x0+.1,d.at(0,v)+.02,v,d.x1-.1,d.at(0,v)+.02,v);else RL(v,d.at(v,0)+.02,d.z0+.1,v,d.at(v,0)+.02,d.z1-.1)}
+    const A=zA?[[d.x0+.06,d.z0,d.x0+.06,d.z1],[d.x1-.06,d.z0,d.x1-.06,d.z1]]:[[d.x0,d.z0+.06,d.x1,d.z0+.06],[d.x0,d.z1-.06,d.x1,d.z1-.06]];
+    for(const [x0,z0,x1,z1] of A){const y0=d.at(x0,z0),y1=d.at(x1,z1);RL(x0,y0+.02,z0,x1,y1+.02,z1);
+      if(d.hi===BH){g.add(new THREE.Mesh(panel(x0,y0,z0,x1,y1,z1,1),mats.rail));RL(x0,y0+1,z0,x1,y1+1,z1)}}}
+  // bridge decks (see-through), their rails, and the parts that move
+  for(const b of bridges){const grp=new THREE.Group();b.grp=grp;g.add(grp);
+    b.mat=b.door?mats.deck.clone():mats.deck;
+    const deck=(p,mat,into)=>{const len=p.z1-p.z0,dm=new THREE.Mesh(new THREE.BoxGeometry(p.x1-p.x0,.25,len),mat);dm.position.set((p.x0+p.x1)/2,BH-.125,(p.z0+p.z1)/2);
+      dm.castShadow=true;dm.receiveShadow=true;into.add(dm);if(mat!==mats.deck&&mat!==mats.move)dm.userData.own=true;
+      const ls=[],P=(a,c,e,f,h,k)=>ls.push(a,c,e,f,h,k);for(const x of [p.x0+.03,p.x1-.03]){P(x,BH+.01,p.z0,x,BH+.01,p.z1);P(x,BH-.25,p.z0,x,BH-.25,p.z1)}
+      if(b.rails)for(const x of [p.x0+.06,p.x1-.06]){into.add(new THREE.Mesh(panel(x,BH,p.z0,x,BH,p.z1,1),mats.rail));P(x,BH+1,p.z0,x,BH+1,p.z1)}
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(ls,3));into.add(new THREE.LineSegments(lg,mats.deckLine));return dm};
+    for(const p of b.parts)deck(p,b.mat,grp);
+    b.paint=()=>{if(b.mat!==mats.deck){b.mat.color.copy(mats.deck.color);b.mat.emissive.copy(mats.deck.emissive);b.mat.emissiveIntensity=mats.deck.emissiveIntensity;
+      b.mat.opacity=mats.deck.opacity*b.fade;b.mat.visible=b.fade>.01}grp.children.forEach(o=>{if(o.material!==b.mat)o.visible=b.fade>.99})};
+    const mv=movers.find(v=>v.z0>=b.q.z0&&v.z1<=b.q.z1&&v.x0===b.q.x0);
+    if(mv){const dm=deck(mv,mats.move,mv.grp);g.add(mv.grp);                      // stripes on the moving part show which way it slides
+      const ls=[];for(let k=1;k<4;k++){const z=mv.z0+(mv.z1-mv.z0)*k/4;ls.push(mv.x0+.4,BH+.02,z,mv.x1-.4,BH+.02,z)}
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(ls,3));mv.grp.add(new THREE.LineSegments(lg,mats.deckLine))}
+    if(b.door){const gl=[],P=(a,c,e,f,h,k)=>gl.push(a,c,e,f,h,k),{x0,x1,z0,z1}=b.q;     // the bridge that isn't there yet: a faint outline
+      for(const y of [BH,BH-.25]){P(x0,y,z0,x1,y,z0);P(x0,y,z1,x1,y,z1);P(x0,y,z0,x0,y,z1);P(x1,y,z0,x1,y,z1)}
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(gl,3));
+      b.ghost=own(new THREE.LineSegments(lg,new THREE.LineDashedMaterial({color:0xff4fd8,dashSize:.6,gapSize:.4,transparent:true,opacity:.8})));b.ghost.computeLineDistances();g.add(b.ghost)}}
+  const rlg=new THREE.BufferGeometry();rlg.setAttribute('position',new THREE.Float32BufferAttribute(rl,3));g.add(new THREE.LineSegments(rlg,mats.deckLine));
+  // gates that a switch opens: glowing bars across the way, gone once it's pressed
+  for(const door of doors){door.mesh=new THREE.Group();g.add(door.mesh);
+    for(const [x0,z0,x1,z1] of door.bar){const pm=own(new THREE.Mesh(panel(x0,door.barY,z0,x1,door.barY,z1,door.barH),new THREE.MeshBasicMaterial({map:mats.barTex,color:0xff4fd8,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false})));
+      door.mesh.add(pm)}}
+  // switches: a glowing button in the floor with a beam of light above it, seen from far away
+  const switches=(lv.switches||[]).map((sw,i)=>{const p=cellCenter(sw.r,sw.c),mat=new THREE.MeshStandardMaterial({color:0xff4fd8,emissive:0xff4fd8,emissiveIntensity:1,roughness:.4});
+    const grp=new THREE.Group();grp.position.copy(p);
+    const plate=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.2,.08,36),mat);plate.position.y=.04;plate.userData.own=true;
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.6,24,12,0,Math.PI*2,0,Math.PI/2),mat);dome.scale.y=.35;dome.position.y=.08;
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.07,8,48),mat);ring.rotation.x=Math.PI/2;ring.position.y=.06;
+    const beam=own(new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,10,20,1,true),new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})));
+    beam.position.y=5;grp.add(plate,dome,ring,beam);g.add(grp);return{x:p.x,z:p.z,r:sw.r,c:sw.c,i,on:false,mat,beam,grp}});
   // the exit gate: a glowing ring standing in the last corridor
   const gate=new THREE.Group();gate.position.copy(exit);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.13,16,48),mats.gate);ring.position.y=1.35;
   const disc=new THREE.Mesh(new THREE.CircleGeometry(1.15,40),mats.glow);disc.position.y=1.35;
   const pad=new THREE.Mesh(new THREE.RingGeometry(.6,1.5,40),mats.glow);pad.rotation.x=-Math.PI/2;pad.position.y=.03;
-  gate.add(ring,disc,pad);g.add(gate);lights.gate.position.set(exit.x,1.6,exit.z);
+  gate.add(ring,disc,pad);g.add(gate);lights.gate.position.set(exit.x,exit.y+1.6,exit.z);
   // which way does the gate face? towards its open neighbour
-  const er=map.findIndex(row=>row.includes('E')),ec=map[er].indexOf('E');
-  gate.rotation.y=!wall(er+1,ec)||!wall(er-1,ec)?0:Math.PI/2;
+  const er=exitMap.findIndex(row=>row.includes('E')),ec=exitMap[er].indexOf('E'),ew=(r,c)=>exitMap===map?wall(r,c):uwall(r,c);
+  gate.rotation.y=!ew(er+1,ec)||!ew(er-1,ec)?0:Math.PI/2;
   // start facing the open corridor
   const sr=map.findIndex(row=>row.includes('S')),sc=map[sr].indexOf('S');
   const dirs=[[-1,0,0],[0,-1,Math.PI/2],[1,0,Math.PI],[0,1,-Math.PI/2]],sd=dirs.find(([dr,dc])=>!wall(sr+dr,sc+dc))||dirs[0];
@@ -449,50 +639,67 @@ function buildWorld(lv){
   Object.assign(lights.sun.shadow.camera,{left:-span*.8,right:span*.8,top:span*.8,bottom:-span*.8,near:1,far:span*3});lights.sun.shadow.camera.updateProjectionMatrix();
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
-  // a coarse lookup grid so collisions only test nearby walls
-  world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,X,Z,ax,az,ox,oz};
+  world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,under,X,Z,ax,az,ox,oz,
+    solids,decks,ramps,holes,bridges,doors,movers,switches,t:0};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
-/* ---------- the map: only what you've seen, turning with you ---------- */
+/* ---------- the map: only what you've seen, turning with you, on the floor you're on ---------- */
 let seen=null,seenT=0;
-function resetSeen(){seen=new Uint8Array(world.map.length*world.map[0].length);lookAround()}
+const below=()=>!!world.under&&ball.y<-1.5;                  // in the tunnels?
+function resetSeen(){const n=world.map.length*world.map[0].length;seen={G:new Uint8Array(n),U:world.under?new Uint8Array(n):null};lookAround()}
 function lookAround(){            // mark every cell the ball can see in a straight line (and the ones right next to it)
-  const R=world.map.length,C=world.map[0].length,mark=(r,c)=>{if(r>=0&&c>=0&&r<R&&c<C)seen[r*C+c]=1};
+  const U=below(),map=U?world.under:world.map,sn=U?seen.U:seen.G,R=map.length,C=map[0].length,mark=(r,c)=>{if(r>=0&&c>=0&&r<R&&c<C)sn[r*C+c]=1};
   const [br,bc]=cellOf(ball.x,ball.z);for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)mark(br+dr,bc+dc);
+  if(!U&&ball.y>WH-.3){            // up on a bridge you see over the walls: everything nearby
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){const x=world.X(c)+world.ax.w[c]/2,z=world.Z(r)+world.az.w[r]/2;if(Math.hypot(x-ball.x,z-ball.z)<17)mark(r,c)}return}
   for(let i=0;i<96;i++){const a=i/96*Math.PI*2,dx=Math.sin(a),dz=Math.cos(a);
-    for(let d=.3;d<26;d+=.3){const [r,c]=cellOf(ball.x+dx*d,ball.z+dz*d);mark(r,c);if(world.map[r][c]==='#')break}}
+    for(let d=.3;d<26;d+=.3){const [r,c]=cellOf(ball.x+dx*d,ball.z+dz*d);mark(r,c);if(map[r][c]==='#')break}}
 }
-function exitSeen(){const C=world.map[0].length,er=world.map.findIndex(row=>row.includes('E'));return!!seen[er*C+world.map[er].indexOf('E')]}
+function exitSeen(){const U=world.exit.y<-1,map=U?world.under:world.map,C=map[0].length,er=map.findIndex(row=>row.includes('E'));return!!(U?seen.U:seen.G)[er*C+map[er].indexOf('E')]}
 function drawMap(cv,radius){
-  const x=cv.getContext('2d'),S=cv.width,L=isLight(),k=S/2/radius,map=world.map,R=map.length,C=map[0].length;
+  const x=cv.getContext('2d'),S=cv.width,L=isLight(),k=S/2/radius,U=below(),map=U?world.under:world.map,sn=U?seen.U:seen.G,R=map.length,C=map[0].length;
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);
   x.save();x.beginPath();x.arc(S/2,S/2,S/2,0,Math.PI*2);x.clip();
-  x.fillStyle=L?'#fffaf4f2':'#040817eb';x.fillRect(0,0,S,S);
+  x.fillStyle=U?(L?'#3a2a20f2':'#05030ef0'):(L?'#fffaf4f2':'#040817eb');x.fillRect(0,0,S,S);
   x.translate(S/2,S/2);x.rotate(ball.yaw);x.scale(k,k);x.translate(-ball.x,-ball.z);
-  const cell=(r,c)=>[world.X(c),world.Z(r),world.ax.w[c],world.az.w[r]];
-  x.fillStyle=L?'#e8c7aa':'#24427f';
-  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(seen[r*C+c]&&map[r][c]!=='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.02,b-.02,w+.04,h+.04)}
-  x.fillStyle=L?'#c8673f':'#46b4ff';
-  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(seen[r*C+c]&&map[r][c]==='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.05,b-.05,w+.1,h+.1)}
-  const seenAt=(px,pz)=>{const [r,c]=cellOf(px,pz);return seen[r*C+c]};
-  for(const b of world.blocks)if(seenAt((b.x0+b.x1)/2,(b.z0+b.z1)/2)){x.fillStyle=L?'#d9a24a':'#b26bff';x.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}
-  for(const p of world.pads)if(seenAt(p.x,p.z)){x.strokeStyle=L?'#d9774a':'#4ff0c0';x.lineWidth=.4;x.beginPath();x.arc(p.x,p.z,1.2,0,Math.PI*2);x.stroke()}
-  if(exitSeen()){x.strokeStyle='#ffc94a';x.lineWidth=.55;x.beginPath();x.arc(world.exit.x,world.exit.z,1.3,0,Math.PI*2);x.stroke();
+  const cell=(r,c)=>[world.X(c),world.Z(r),world.ax.w[c],world.az.w[r]],seenAt=(px,pz)=>{const [r,c]=cellOf(px,pz);return sn[r*C+c]};
+  x.fillStyle=U?(L?'#8a6a50':'#3a2a5a'):(L?'#e8c7aa':'#24427f');
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(sn[r*C+c]&&map[r][c]!=='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.02,b-.02,w+.04,h+.04)}
+  x.fillStyle=U?(L?'#e0a070':'#b98cff'):(L?'#c8673f':'#46b4ff');
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(sn[r*C+c]&&map[r][c]==='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.05,b-.05,w+.1,h+.1)}
+  // ramps: chevrons pointing the way up
+  for(const d of world.ramps){if(U&&d.lo>=0)continue;if(!seenAt((d.x0+d.x1)/2,(d.z0+d.z1)/2)&&!seenAt(d.x0+.5,d.z0+.5)&&!seenAt(d.x1-.5,d.z1-.5))continue;
+    x.fillStyle=d.lo<0?(L?'#5aa878':'#2f8f6a'):(L?'#c9b8a4':'#5a6f99');x.fillRect(d.x0,d.z0,d.x1-d.x0,d.z1-d.z0);
+    x.strokeStyle=L?'#ffffff':'#e8f4ff';x.lineWidth=.35;const zA=d.axis==='z',dir=Math.sign(d.a1-d.a0),cx=(d.x0+d.x1)/2,cz=(d.z0+d.z1)/2,len=Math.abs(d.a1-d.a0);
+    for(let i=-1;i<=1;i++){const v=(zA?cz:cx)+i*len/4;x.beginPath();
+      if(zA){x.moveTo(cx-1.1,v-dir*.7);x.lineTo(cx,v+dir*.5);x.lineTo(cx+1.1,v-dir*.7)}else{x.moveTo(v-dir*.7,cz-1.1);x.lineTo(v+dir*.5,cz);x.lineTo(v-dir*.7,cz+1.1)}x.stroke()}}
+  if(!U){
+    for(const b of world.blocks)if(seenAt((b.x0+b.x1)/2,(b.z0+b.z1)/2)){x.fillStyle=L?'#d9a24a':'#b26bff';x.fillRect(b.x0,b.z0,b.x1-b.x0,b.z1-b.z0)}
+    for(const p of world.pads)if(seenAt(p.x,p.z)){x.strokeStyle=L?'#d9774a':'#4ff0c0';x.lineWidth=.4;x.beginPath();x.arc(p.x,p.z,1.2,0,Math.PI*2);x.stroke()}
+    // bridges: drawn over the maze, dashed while a switch still has to build them
+    for(const d of world.decks){const ok=[.15,.5,.85].some(f=>seenAt((d.x0+d.x1)/2,d.z0+(d.z1-d.z0)*f));if(!ok)continue;const o=d.mv?d.mv.off:0;
+      if(d.on&&!d.on()){x.setLineDash([.8,.6]);x.strokeStyle='#ff4fd8';x.lineWidth=.3;x.strokeRect(d.x0+o+.3,d.z0,d.x1-d.x0-.6,d.z1-d.z0);x.setLineDash([])}
+      else{x.fillStyle=d.mv?(L?'#5fbf9fd0':'#4ff0c0b0'):(L?'#f0a060d0':'#ffb45ac0');x.fillRect(d.x0+o+.3,d.z0,d.x1-d.x0-.6,d.z1-d.z0)}}
+    for(const sw of world.switches)if(seenAt(sw.x,sw.z)){x.fillStyle=sw.on?'#5fd39a':'#ff4fd8';x.beginPath();x.arc(sw.x,sw.z,1.2,0,Math.PI*2);x.fill()}
+    for(const door of world.doors)if(!door.open&&door.what==='way')for(const [x0,z0,x1,z1] of door.bar)if(seenAt((x0+x1)/2,(z0+z1)/2)){x.strokeStyle='#ff4fd8';x.lineWidth=.6;x.beginPath();x.moveTo(x0,z0);x.lineTo(x1,z1);x.stroke()}
+  }
+  if((world.exit.y<-1)===U&&exitSeen()){x.strokeStyle='#ffc94a';x.lineWidth=.55;x.beginPath();x.arc(world.exit.x,world.exit.z,1.3,0,Math.PI*2);x.stroke();
     x.fillStyle='#ffe9a855';x.fill()}
   x.restore();
   // your ball, always in the middle, pointing up
   x.save();x.translate(S/2,S/2);const u=Math.min(2.4,S/140);
   x.fillStyle=L?'#3a2418':'#ffffff';x.beginPath();x.moveTo(0,-11*u);x.lineTo(7*u,6*u);x.lineTo(0,3*u);x.lineTo(-7*u,6*u);x.closePath();x.fill();
   x.restore();
-  // north marker on the rim
+  // north marker on the rim, and which floor this is
   const na=-Math.PI/2+ball.yaw,nr=S/2-9*u-2;x.font=`800 ${Math.round(11*u)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';
   x.fillStyle=L?'#b9512e':'#ff8a8a';x.fillText('N',S/2+Math.cos(na)*nr,S/2+Math.sin(na)*nr);
-  x.strokeStyle=L?'#c8673f88':'#46b4ff88';x.lineWidth=2*u;x.beginPath();x.arc(S/2,S/2,S/2-u,0,Math.PI*2);x.stroke();
+  if(world.under){x.font=`800 ${Math.round(8*u)}px system-ui,sans-serif`;x.fillStyle=U?'#ffd9a0':(L?'#8a6a58':'#9fb0d8');x.fillText(U?'UNDERGROUND':'GROUND',S/2,S-16*u)}
+  x.strokeStyle=U?'#b98cff88':(L?'#c8673f88':'#46b4ff88');x.lineWidth=2*u;x.beginPath();x.arc(S/2,S/2,S/2-u,0,Math.PI*2);x.stroke();
 }
 function mapRadius(){let m=0;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const cx=world.ox+a*world.ax.len,cz=world.oz+b*world.az.len;m=Math.max(m,Math.hypot(cx-ball.x,cz-ball.z))}return m+2}
 function openMap(){if(state!=='play')return;state='map';keys={};document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
-  drawMap($('bigMapCv'),mapRadius());$('bigMap').classList.add('show')}
+  $('mapFloor').textContent=world.under?(below()?'Underground · ':'Ground floor · '):'';drawMap($('bigMapCv'),mapRadius());$('bigMap').classList.add('show')}
 function closeMap(){if(state!=='map')return;$('bigMap').classList.remove('show');state='play';last=performance.now()}
 $('miniMap').onclick=e=>{e.stopPropagation();openMap()};$('mapClose').onclick=closeMap;
 $('bigMap').addEventListener('click',e=>{if(e.target.id==='bigMap')closeMap()});
@@ -507,26 +714,58 @@ function startLevel(i){
   resetSeen();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.'
-    :lv.id==='medium-1'?'New: press Space (or ⤒) to jump over low blocks. Tall blocks? Roll onto the pad in front — it bounces you up.':'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':HINTS[lv.id]||'Find the glowing gate!');
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
+const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall blocks? Roll onto the pad in front — it bounces you up.',
+  'hard-1':'New: bridges! Roll up a ramp to cross high above the walls. Some bridges have no rails, so mind the edge.',
+  'hard-2':'Some ways lead underground. Roll down a ramp into the tunnels — the exit might be down there.',
+  'hard-3':'A bridge you need isn\'t there yet. Find a glowing switch and roll over it.',
+  'hard-4':'Moving bridges slide out of line and back. Wait until the way lines up, then roll across.',
+  'hard-5':'Switches in order: each one opens the next way. The exit is somewhere below.'};
 function showHint(t){const h=$('hint');h.textContent=t;h.classList.remove('gone');clearTimeout(showHint.t);showHint.t=setTimeout(()=>h.classList.add('gone'),t.length>40?7000:2500)}
 function toMenu(){state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
   $('menu').style.display='';drawLevels();window.scrollTo(0,0)}
 
 // collision: the ball is a circle; walls are boxes. Pushing out along the nearest point makes it slide along walls.
+// Everything has a height: walls, blocks, rails and ramps only stop a ball at their level (so you roll over walls on a bridge).
 function collide(px,pz){
-  let x=px,z=pz;
+  let x=px,z=pz;const y=ball.y,head=y+2*BR,tol=ball.air?CLIP:.06;
   for(let it=0;it<3;it++){let hit=false;
-    for(const b of world.rects.concat(world.blocks.filter(b=>ball.y<b.top-(ball.air?CLIP:.06)))){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1)continue;
-      const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1));let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
-      if(d<BR){if(d<1e-6){dx=0;dz=1;d=1}x=cx+dx/d*BR;z=cz+dz/d*BR;hit=true}}
+    for(const b of world.solids){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1||head<=b.bot||(b.on&&!b.on()))continue;
+      const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1));
+      if(y>=(b.ramp?b.ramp.at(cx,cz)-.45:b.top-(b.block?tol:.06)))continue;     // above it (or rolling up the ramp)
+      let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
+      if(d<BR){hit=true;
+        if(d<1e-6&&b.block){z+=BR}                                                   // (blocks keep the gentle nudge they always had)
+        else if(d<1e-6){const o=[x-b.x0,b.x1-x,z-b.z0,b.z1-z],i=o.indexOf(Math.min(...o));     // inside it (dropped from above): out by the nearest side
+          if(i===0)x=b.x0-BR;else if(i===1)x=b.x1+BR;else if(i===2)z=b.z0-BR;else z=b.z1+BR}
+        else{x=cx+dx/d*BR;z=cz+dz/d*BR}}}
     if(!hit)break}
   return[x,z];
 }
-function groundAt(x,z){let h=0;for(const b of world.blocks)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&ball.y>=b.top-(ball.air?CLIP:.06))h=Math.max(h,b.top);return h}
+const inside=(d,x,z,o=0)=>x>d.x0+o&&x<d.x1+o&&z>d.z0&&z<d.z1;
+function groundAt(x,z){
+  const y=ball.y,tol=ball.air?CLIP:.06;
+  let h=world.under&&(y<-.45||world.holes.some(q=>inside(q,x,z)))?-UD:0;     // the ground floor, or the tunnels' floor
+  for(const b of world.blocks)if(inside(b,x,z)&&y>=b.top-tol)h=Math.max(h,b.top);
+  for(const d of world.ramps)if(inside(d,x,z)){const a=d.at(x,z);if(a<=y+.45)h=Math.max(h,a)}
+  for(const d of world.decks)if((!d.on||d.on())&&inside(d,x,z,d.mv?d.mv.off:0)&&BH<=y+(ball.air?CLIP:.45))h=Math.max(h,BH);
+  return h}
+// moving bridges: in line for a while, slide out (leaving a gap), and slide back
+function moverOff(mv,t){const c=(t+mv.ph)%10,e=k=>k*k*(3-2*k);return mv.dx*(c<5?0:c<6.2?e((c-5)/1.2):c<8.8?1:1-e((c-8.8)/1.2))}
+function moveBridges(dt){world.t+=dt;
+  for(const mv of world.movers){const o=moverOff(mv,world.t),d=o-mv.off;if(!d)continue;
+    if(!ball.air&&Math.abs(ball.y-BH)<.12&&inside(mv,ball.x,ball.z,mv.off))ball.x+=d;     // it carries you with it
+    if(mv.off===0&&Math.hypot(ball.x-(mv.x0+mv.x1)/2,ball.z-(mv.z0+mv.z1)/2)<22){blip(140,0,.5,.06,'sawtooth');blip(110,.1,.5,.05,'sawtooth')}
+    mv.off=o;for(const r of mv.rails){r.x0=r.bx+o;r.x1=r.bx+.12+o}}}
+function pressSwitch(sw){
+  sw.on=true;sw.mat.color.set(0x5fd39a);sw.mat.emissive.set(0x5fd39a);sw.at=performance.now();
+  [523,659,784,1047,1319].forEach((f,i)=>blip(f,i*.07,.35,.12,'triangle'));blip(90,0,.3,.2);
+  let what='';for(const door of world.doors)if(!door.open&&door.sw.includes(sw.i)){door.open=true;door.openAt=performance.now();what=door.what}
+  showHint(what==='bridge'?'Click! A bridge has appeared.':what==='way'?'Click! A way down has opened.':'Click!')}
 function step(dt){
+  moveBridges(dt);
   const f=keys.fwd||keys.KeyW||keys.ArrowUp,bk=keys.back||keys.KeyS||keys.ArrowDown,lt=keys.left||keys.KeyA||keys.ArrowLeft,rt=keys.right||keys.KeyD||keys.ArrowRight;
   // speed: hold to speed up, let go and it rolls on and slows down
   if(ball.air){}
@@ -550,27 +789,44 @@ function step(dt){
     if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
   if(held!==null)ball.keyLook=true;
   // up and down: jumping, pads, landing on blocks and rolling off them
-  const gh=groundAt(ball.x,ball.z),now=performance.now();
+  let gh=groundAt(ball.x,ball.z);const now=performance.now();
+  if(!ball.air&&(ball.y<gh||ball.y-gh<.35))ball.y=gh;            // stick to ramps (up and down) instead of flying off them
   if(!ball.air&&ball.jumpAt&&now-ball.jumpAt<150){ball.vy=JUMP;ball.air=true;ball.jumpAt=0;blip(330,0,.12,.08,'triangle');blip(520,.05,.12,.06,'triangle')}
   if(!ball.air&&ball.y<.05)for(const p of world.pads)if(ball.x>p.x0&&ball.x<p.x1&&ball.z>p.z0&&ball.z<p.z1){
     ball.vy=world.padV;ball.air=true;if(ball.speed>=0)ball.speed=Math.max(ball.speed,VMAX);[392,523,659].forEach((f,i)=>blip(f,i*.05,.18,.09,'square'));break}
   if(ball.air||ball.y>gh){ball.vy-=GRAV*dt;ball.y+=ball.vy*dt;ball.air=true;
     if(ball.y<=gh){if(ball.vy<-7)thud(Math.min(6,-ball.vy*.4));ball.y=gh;ball.vy=0;ball.air=false}}
-  // the exit
-  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1)finish();        // the ring stays in view as you roll up to it
+  // switches: roll over one to press it
+  if(!ball.air&&ball.y<.3&&ball.y>-.3)for(const sw of world.switches)if(!sw.on&&Math.hypot(ball.x-sw.x,ball.z-sw.z)<1.6)pressSwitch(sw);
+  // the exit (on the floor it's on)
+  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5)finish();        // the ring stays in view as you roll up to it
 }
 function render(t){
   if(state==='done'&&world.doneAt){
     // level complete: the camera rises above the maze and slowly circles it, so the whole world shows
     const k=Math.min(1,(t-world.doneAt)/2600),e=k*k*(3-2*k),a=Math.atan2(ball.x,ball.z)+(t-world.doneAt)*.00006;
-    const H=world.W.room?4:world.span*.3+4,D=world.span*(world.W.room?.4:.8),fx=-Math.sin(ball.yaw),fz=-Math.cos(ball.yaw);
+    if(world.exit.y<-1){   // underground: step back down the tunnel and look at the gate
+      const gx=world.exit.x,gz=world.exit.z,dx=ball.x-gx,dz=ball.z-gz,dl=Math.hypot(dx,dz)||1,d=dl+(4-dl)*e;
+      camera.position.set(gx+dx/dl*d,ball.y+BR+.5*e,gz+dz/dl*d);camera.lookAt(gx,world.exit.y+1.1+.25*(1-e),gz)}
+    else{const H=world.W.room?(world.W.ceilH||4.8)-.8:world.span*.3+4,D=world.span*(world.W.room?.4:.8),fx=-Math.sin(ball.yaw),fz=-Math.cos(ball.yaw);
     camera.position.set(ball.x+(Math.sin(a)*D-ball.x)*e,ball.y+BR+(H-BR-ball.y)*e,ball.z+(Math.cos(a)*D-ball.z)*e);
-    camera.lookAt(ball.x+fx*5+(-ball.x-fx*5)*e,BR*(1-e),ball.z+fz*5+(-ball.z-fz*5)*e);
+    camera.lookAt(ball.x+fx*5+(-ball.x-fx*5)*e,(ball.y+BR)*(1-e),ball.z+fz*5+(-ball.z-fz*5)*e)}
   }else{camera.position.set(ball.x,ball.y+BR,ball.z);camera.rotation.set(ball.lookPitch,ball.yaw+ball.lookYaw,0)}
   const sp=Math.abs(ball.speed)/VMAX;camera.fov=72+sp*6;camera.updateProjectionMatrix();
   const S=world.scenery;S.sky.position.copy(camera.position);
+  // underground: the daylight fades and a lantern lights the way
+  const deep=world.under?Math.min(1,Math.max(0,-(camera.position.y-BR)/2.2)):0;world.dark=(world.dark||0)+(deep-(world.dark||0))*.08;
+  lights.hemi.intensity=world.W.hemi[2]*(1-.55*world.dark);lights.lamp.intensity=10*world.dark;lights.lamp.position.set(camera.position.x,camera.position.y+.6,camera.position.z);
+  if(S.aurora)S.aurora.uniforms.t.value=t*.001;
+  for(const mv of world.movers)mv.grp.position.x=mv.off;
+  for(const door of world.doors)if(door.open&&door.mesh.visible){const f=Math.min(1,(t-door.openAt)/900);
+    door.mesh.children.forEach(o=>o.material.opacity=.75*(1-f));if(f>=1)door.mesh.visible=false;
+    if(door.bridge){door.bridge.fade=f;door.bridge.paint();if(door.bridge.ghost)door.bridge.ghost.visible=f<1}}
+  for(const sw of world.switches){const p=.5+.5*Math.sin(t*.005+sw.i*1.7);sw.mat.emissiveIntensity=sw.on?.7:.6+.8*p;
+    sw.beam.material.opacity=sw.on?Math.max(0,.22*(1-(t-sw.at)/2500)):.1+.14*p;sw.beam.visible=sw.beam.material.opacity>.005}
+  if(S.snow)S.snow.pts.visible=deep<.5;
   if(S.snow){const a=S.snow.pts.geometry.attributes.position,b=S.snow.base,cx=camera.position.x,cz=camera.position.z,m=(v,n)=>((v%n)+n)%n;
-    for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*.0015,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
+    for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*S.snow.fall,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
     a.needsUpdate=true}if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
   world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);mats.gate.emissiveIntensity=1+p*.8;mats.glow.opacity=.22+.18*p;lights.gate.intensity=22+14*p;
   renderer.render(scene,camera);
@@ -585,7 +841,7 @@ function finish(){
   const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first)progress.done.push(lv.id);if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;
-  $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last Medium level — Hard arrives with bridges and switches.':'');
+  $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last level — you\'ve finished GRIDLOCK!':'');
   $('nextBtn').style.display=levelIdx<LEVELS.length-1?'':'none';$('done').classList.add('show');
 }
 $('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startLevel(levelIdx);$('levelsBtn').onclick=toMenu;
@@ -627,9 +883,12 @@ $('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-s
 $('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad()};
 
 // read-only state for automated checks
-window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,y:ball.y,air:ball.air,seen:seen?seen.reduce((a,b)=>a+b,0):0,exitSeen:world?exitSeen():false,
-  exit:world&&{x:world.exit.x,z:world.exit.z},cell:world&&cellOf(ball.x,ball.z)}},
-  __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}}};
+window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,y:ball.y,air:ball.air,
+  seen:seen?seen.G.reduce((a,b)=>a+b,0)+(seen.U?seen.U.reduce((a,b)=>a+b,0):0):0,exitSeen:world?exitSeen():false,floor:world&&below()?'U':'G',
+  switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
+  exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z)}},
+  __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}},
+  __place(r,c,yaw,y=0){Object.assign(ball,this.__cellCenter(r,c),{y,vy:0,air:false,speed:0,yaw})}};   // for automated checks only
 function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}
 
 /* ---------- start ---------- */

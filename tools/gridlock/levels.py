@@ -154,9 +154,224 @@ def build():
         print('\n'.join(''.join(r) for r in g))
     return out
 
+
+# ---------------------------------------------------------------- Hard: bridges, switches and the underground
+# The ground is split into bands (regions) with no way between them on the floor: you cross by a bridge over the
+# walls or by a tunnel underneath. Ramps are straight, two cells long, walled on both sides and open only at one end
+# (a dead-end branch of the maze), so you always see them coming. Everything is mirrored like the walls.
+HARD = [  # bands: rows of cells (y0, y1) for each ground region, start region last
+    dict(id='hard-1', name='Skyway', world='sky', w=11, h=11, loops=2, bands=[(0, 4), (5, 10)], need=24, target=40,
+         links=[dict(kind='bridge', x=2, y=8, deck=2, rails=(True, False))]),
+    dict(id='hard-2', name='Deep Roots', world='blossom', w=11, h=11, loops=3, bands=[(0, 10)], need=28, target=48,
+         under=(4, 9), uloops=2, links=[dict(kind='pit', x=1, y=3, dir=1)]),
+    dict(id='hard-3', name='Switchback', world='city', w=13, h=11, loops=2, bands=[(0, 4), (5, 10)], need=30, target=56,
+         links=[dict(kind='bridge', x=3, y=8, deck=2, rails=(True, False), switch=0)], switches=[1]),
+    dict(id='hard-4', name='Clockwork', world='aurora', w=13, h=13, loops=2, bands=[(0, 5), (6, 12)], need=30, target=56,
+         links=[dict(kind='bridge', x=2, y=11, deck=4, rails=(True, False), move=1)]),
+    dict(id='hard-5', name='The Grand Library', world='library', w=13, h=13, loops=2, bands=[(0, 5), (6, 12)], need=40, target=80,
+         under=(1, 7), uloops=3,
+         links=[dict(kind='bridge', x=2, y=10, deck=3, rails=(False, True), switch=0),
+                dict(kind='pit', x=6, y=3, dir=-1, switch=1)], switches=[1, 0]),
+]
+# map legend for Hard: 'map' is the ground floor, 'under' the floor below. Ramps, bridges and switches are listed
+# separately (grid rows / columns, inclusive). Ramp heights are floors: -1 underground, 0 ground, 1 bridge.
+
+def hard_maze(spec, seed):
+    R = random.Random(f"{spec['id']}-{seed}")
+    w, h = spec['w'], spec['h']; k = w // 2; W, H = 2 * w + 1, 2 * h + 1
+    G = [['#'] * W for _ in range(H)]
+    U = [['#'] * W for _ in range(H)] if spec.get('under') else None
+    cell = lambda x, y: (2 * y + 1, 2 * x + 1)
+    def conn(a, b):  # the connector between two neighbouring cells
+        (r1, c1), (r2, c2) = cell(*a), cell(*b); return ((r1 + r2) // 2, (c1 + c2) // 2)
+    def opn(g, *pts):
+        for r, c in pts: g[r][c] = ' '
+    resG, resU = set(), set()
+    plan = []      # (link, ramp cells in travel order, ...)
+    for L in spec['links']:
+        x, y = L['x'], L['y']
+        if L['kind'] == 'bridge':
+            d = L['deck']
+            up = [(x, y), (x, y - 1)]; down = [(x, y - 2 - d), (x, y - 3 - d)]
+            resG.update(up + down)
+            plan.append(dict(L=L, up=up, down=down, entry=(x, y + 1), land=(x, y - 4 - d)))
+        else:
+            dr = L['dir']; cells = [(x, y), (x, y + dr)]
+            resG.update(cells); resU.update(cells)
+            plan.append(dict(L=L, cells=cells, entry=(x, y - dr), deep=(x, y + 2 * dr)))
+    def carve(g, cells, loops):
+        cells = set(cells); start = R.choice(sorted(cells)); seen = {start}; stack = [start]; opn(g, cell(*start))
+        while stack:
+            x, y = stack[-1]
+            nb = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + dx, y + dy) in cells and (x + dx, y + dy) not in seen]
+            if not nb: stack.pop(); continue
+            n = R.choice(nb); opn(g, conn((x, y), n), cell(*n)); seen.add(n); stack.append(n)
+        assert seen == cells, 'region not connected'
+        walls = sorted({conn(a, (a[0] + dx, a[1] + dy)) for a in cells for dx, dy in ((1, 0), (0, 1)) if (a[0] + dx, a[1] + dy) in cells})
+        walls = [p for p in walls if g[p[0]][p[1]] == '#']
+        for p in R.sample(walls, min(loops, len(walls))): opn(g, p)
+    for y0, y1 in spec['bands']:
+        carve(G, [(x, y) for x in range(k + 1) for y in range(y0, y1 + 1) if (x, y) not in resG], spec['loops'])
+    if U:
+        u0, u1 = spec['under']
+        carve(U, [(x, y) for x in range(k + 1) for y in range(u0, u1 + 1) if (x, y) not in resU], spec['uloops'])
+    for p in plan:   # ramps hang off the maze like dead-end branches
+        if p['L']['kind'] == 'bridge':
+            for a, b in ((p['up'][0], p['up'][1]), (p['down'][0], p['down'][1])): opn(G, cell(*a), cell(*b), conn(a, b))
+            opn(G, conn(p['entry'], p['up'][0]), conn(p['down'][1], p['land']))
+        else:
+            a, b = p['cells']
+            for g in (G, U): opn(g, cell(*a), cell(*b), conn(a, b))
+            opn(G, conn(p['entry'], a)); opn(U, conn(b, p['deep']))
+    for g in [G] + ([U] if U else []):    # mirror the left half onto the right
+        for row in g:
+            for cc in range(W // 2 + 1, W): row[cc] = row[W - 1 - cc]
+        for r in range(2, H - 1, 2):      # a wall post standing alone in the open looks like noise
+            for c in range(2, W - 2, 2):
+                if g[r][c] == '#' and all(g[r + dr][c + dc] != '#' for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))): g[r][c] = ' '
+    mx = lambda c: W - 1 - c
+    # the lists the game reads
+    ramps, bridges, links = [], [], []
+    def rampd(a, b, up, lo, hi, sw=None):
+        (r1, c1), (r2, c2) = cell(*a), cell(*b)
+        d = dict(r0=min(r1, r2), c0=min(c1, c2), r1=max(r1, r2), c1=max(c1, c2), up=up, lo=lo, hi=hi)
+        if sw is not None: d['sw'] = sw
+        return d
+    nsw = len(spec.get('switches', []))
+    for p in plan:
+        L = p['L']; x = L['x']; sides = [0] if x == k else [0, 1]
+        for side in sides:
+            f = (lambda c: c) if side == 0 else mx
+            sw = None
+            if 'switch' in L: sw = [2 * L['switch']] if x < k and side == 0 else [2 * L['switch'] + 1] if x < k else [2 * L['switch'], 2 * L['switch'] + 1]
+            if L['kind'] == 'bridge':
+                u = [rampd(p['up'][0], p['up'][1], 'n', 0, 1), rampd(p['down'][0], p['down'][1], 's', 0, 1)]
+                for d in u: d['c0'] = d['c1'] = f(d['c0'])
+                top = cell(*p['up'][1])[0]; hi = cell(*p['down'][0])[0]
+                b = dict(r0=hi + 1, r1=top - 1, c=f(2 * x + 1), rails=L['rails'][side])
+                if sw: b['sw'] = sw
+                if 'move' in L:
+                    ys = p['up'][1][1] - 1 - L['move']; b['span'] = [2 * ys, 2 * ys + 2]; b['dx'] = -1 if side == 0 and x < k else 1
+                links.append(dict(kind='bridge', ramps=(len(ramps), len(ramps) + 1), bridge=len(bridges), sw=sw,
+                                  a=(cell(*p['up'][1])[0], f(2 * x + 1)), b=(cell(*p['down'][0])[0], f(2 * x + 1)),
+                                  span=b.get('span')))
+                ramps += u; bridges.append(b)
+            else:
+                d = rampd(p['cells'][0], p['cells'][1], 'n' if L['dir'] == 1 else 's', -1, 0, sw)
+                d['c0'] = d['c1'] = f(d['c0']); ramps.append(d)
+                links.append(dict(kind='pit', cells=[(cell(*c)[0], f(cell(*c)[1])) for c in p['cells']], sw=sw))
+    return G, U, ramps, bridges, links, plan
+
+def hard_route(G, U, links, switches, s, e, efloor):
+    """Shortest way from s to e over both floors and the bridges, pressing switches on the way. Returns the cells."""
+    import heapq
+    H, W = len(G), len(G[0])
+    sw_at = {(r, c): i for i, (r, c) in enumerate(switches)}
+    gate = {}
+    for L in links:
+        if L['kind'] == 'pit':
+            for r, c in L['cells']: gate[('G', r, c, 'U')] = L['sw']
+    def nbrs(node, mask):
+        f, r, c = node
+        g = G if f == 'G' else U
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            rr, cc = r + dr, c + dc
+            if 0 <= rr < H and 0 <= cc < W and g[rr][cc] != '#': yield (f, rr, cc), 1, None
+        if f == 'G':
+            for L in links:
+                if L['kind'] == 'bridge' and (r, c) in (L['a'], L['b']):
+                    if L['sw'] and not any(mask >> i & 1 for i in L['sw']): continue
+                    o = L['b'] if (r, c) == L['a'] else L['a']
+                    yield ('G', o[0], o[1]), abs(o[0] - r), L
+        if U is not None and (('G', r, c, 'U') in gate or (f == 'U' and ('G', r, c, 'U') in gate)):
+            sw = gate[('G', r, c, 'U')]
+            if f == 'U' or not sw or any(mask >> i & 1 for i in sw):
+                yield ('U' if f == 'G' else 'G', r, c), 0, None
+    start = (('G',) + s, 0); dist = {start: 0}; prev = {}; q = [(0, 0, start)]; n = 0; goal = None
+    while q:
+        d, _, st = heapq.heappop(q)
+        if d > dist[st]: continue
+        node, mask = st
+        if node == (efloor,) + e: goal = st; break
+        for nb, w_, L in nbrs(node, mask):
+            m2 = mask | (1 << sw_at[nb[1:]] if nb[0] == 'G' and nb[1:] in sw_at else 0)
+            ns = (nb, m2); nd = d + w_
+            if nd < dist.get(ns, 1e9): dist[ns] = nd; prev[ns] = (st, L); n += 1; heapq.heappush(q, (nd, n, ns))
+    if not goal: return None, None
+    path = []; st = goal
+    while st in prev:
+        p, L = prev[st]; path.append((st[0], L)); st = p
+    path.append((start[0], None)); path.reverse()
+    return dist[goal] // 2, path
+
+def build_hard():
+    out, routes = [], {}
+    for spec in HARD:
+        best = None
+        w, h = spec['w'], spec['h']; k = w // 2
+        for seed in range(400):
+            try: G, U, ramps, bridges, links, plan = hard_maze(spec, seed)
+            except AssertionError: continue
+            s = (2 * h - 1, 2 * k + 1)
+            # switches: the dead end in their region that's furthest from both the way in and the way they open
+            sws = []
+            for si, band in enumerate(spec.get('switches', [])):
+                y0, y1 = spec['bands'][band]
+                L = next(p for p in plan if p['L'].get('switch') == si)
+                tgt = cell_rc(L['entry'])
+                ins = [s] if band == len(spec['bands']) - 1 else [cell_rc(p['land']) for p in plan if p['L']['kind'] == 'bridge' and spec['bands'][band][0] <= p['land'][1] <= spec['bands'][band][1]]
+                d1, d2 = bfs(G, ins[0]), bfs(G, tgt)
+                cand = [(r, c) for r in range(2 * y0 + 1, 2 * y1 + 2, 2) for c in range(1, 2 * k, 2)
+                        if G[r][c] == ' ' and (r, c) in d1 and (r, c) in d2 and (r, c) != s
+                        and sum(G[r + dr][c + dc] != '#' for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))) == 1
+                        and not any(on_ramp(rr, (r, c)) for rr in ramps)]
+                if not cand: break
+                r, c = max(cand, key=lambda p: d1[p] + d2[p])
+                sws += [(r, c), (r, len(G[0]) - 1 - c)]
+            if len(sws) != 2 * len(spec.get('switches', [])): continue
+            if U:   # the exit: the middle-column tunnel furthest from the way down
+                pit = next(L for L in links if L['kind'] == 'pit')
+                du = bfs(U, pit['cells'][1])
+                u0, u1 = spec['under']
+                e = max(((r, 2 * k + 1) for r in range(2 * u0 + 1, 2 * u1 + 2, 2) if (r, 2 * k + 1) in du), key=lambda p: du[p])
+                ef = 'U'
+            else: e, ef = (1, 2 * k + 1), 'G'
+            n, path = hard_route(G, U, links, sws, s, e, ef)
+            if not n or n < spec['need']: continue
+            score = -abs(n - spec['target']) * 2 + dead_ends(G) * .5 + (dead_ends(U) * .3 if U else 0)   # near the target length, many dead ends
+            if best is None or score > best[0]: best = (score, seed, G, U, ramps, bridges, sws, e, ef, n, path)
+        assert best, spec['id']
+        score, seed, G, U, ramps, bridges, sws, e, ef, n, path = best
+        G[s[0]][s[1]] = 'S'
+        (G if ef == 'G' else U)[e[0]][e[1]] = 'E'
+        lv = dict(id=spec['id'], name=spec['name'], world=spec['world'], difficulty='Hard', seed=seed, route=n,
+                  map=[''.join(r) for r in G])
+        if U: lv['under'] = [''.join(r) for r in U]
+        lv['ramps'] = ramps; lv['bridges'] = bridges
+        if sws: lv['switches'] = [dict(r=r, c=c) for r, c in sws]
+        out.append(lv)
+        # the route as corridor cells (for automated play-throughs only; the game never reads it)
+        wp = []
+        for node, L in path:
+            f, r, c = node
+            if L and L.get('span'):
+                a0, a1 = L['span']; wp.append(['wait', a0, a1])
+            if r % 2 and c % 2: wp.append([f, r, c])
+        routes[spec['id']] = wp
+        print(spec['id'], spec['name'], f"{spec['w']}x{spec['h']}", 'seed', seed, 'route', n, 'switches', sws, 'exit', ef, e)
+        for i, row in enumerate(G): print(row and ''.join(row), ' ', ''.join(U[i]) if U else '')
+    return out, routes
+
+def cell_rc(p): return (2 * p[1] + 1, 2 * p[0] + 1)
+def on_ramp(d, p): return d['r0'] <= p[0] <= d['r1'] and d['c0'] <= p[1] <= d['c1']
+
 if __name__ == '__main__':
     levels = build()
+    hard, routes = build_hard()
+    levels += hard
     json.dump({'levels': levels}, open('games/gridlock/levels.json', 'w'), indent=1)
+    import os
+    if os.environ.get('GRIDLOCK_ROUTES'): json.dump(routes, open(os.environ['GRIDLOCK_ROUTES'], 'w'))
     try:
         from PIL import Image, ImageDraw
         COL = {'#': (63, 169, 255), 'S': (255, 140, 60), 'E': (255, 214, 110), 'h': (200, 120, 255), 'b': (170, 90, 240),
@@ -171,5 +386,33 @@ if __name__ == '__main__':
                         dr.rectangle([x0 + c * S, pad + r * S, x0 + c * S + S - 1, pad + r * S + S - 1], fill=COL.get(ch, (13, 27, 61)))
                 x0 += wpx + pad
             im.save(f'docs/concepts/gridlock-{diff.lower()}-levels.png')
+        # Hard: the ground floor on top, the underground below it (when there is one); bridges orange, ramps striped,
+        # switches pink, the moving part of a bridge green
+        ls = [l for l in levels if l['difficulty'] == 'Hard']
+        S = 8; pad = 16; ws = [len(l['map'][0]) * S for l in ls]; H = max(len(l['map']) for l in ls) * S
+        im = Image.new('RGB', (sum(ws) + pad * (len(ls) + 1), 2 * H + 3 * pad), (7, 11, 29)); dr = ImageDraw.Draw(im); x0 = pad
+        for l, wpx in zip(ls, ws):
+            for layer, y0 in (('map', pad), ('under', 2 * pad + H)):
+                if layer not in l: continue
+                for r, row in enumerate(l[layer]):
+                    for c, ch in enumerate(row):
+                        col = COL.get(ch, (13, 27, 61) if layer == 'map' else (30, 22, 40))
+                        if layer == 'under' and ch == '#': col = (110, 80, 150)
+                        dr.rectangle([x0 + c * S, y0 + r * S, x0 + c * S + S - 1, y0 + r * S + S - 1], fill=col)
+                for d in l['ramps']:
+                    if (layer == 'under') != (d['lo'] == -1) and layer == 'under': continue
+                    for r in range(d['r0'], d['r1'] + 1):
+                        for c in range(d['c0'], d['c1'] + 1):
+                            dr.rectangle([x0 + c * S + 1, y0 + r * S + 1, x0 + c * S + S - 2, y0 + r * S + S - 2],
+                                         fill=(150, 150, 170) if d['hi'] == 1 else (60, 200, 120))
+            for b in l['bridges']:
+                c = b['c']
+                dr.rectangle([x0 + c * S + 2, pad + b['r0'] * S, x0 + c * S + S - 3, pad + b['r1'] * S + S - 1], fill=(255, 150, 60))
+                if b.get('span'):
+                    dr.rectangle([x0 + c * S + 2, pad + b['span'][0] * S, x0 + c * S + S - 3, pad + b['span'][1] * S + S - 1], fill=(90, 230, 160))
+            for sw in l.get('switches', []):
+                dr.ellipse([x0 + sw['c'] * S, pad + sw['r'] * S, x0 + sw['c'] * S + S - 1, pad + sw['r'] * S + S - 1], fill=(255, 80, 200))
+            x0 += wpx + pad
+        im.save('docs/concepts/gridlock-hard-levels.png')
     except ImportError:
         pass

@@ -376,7 +376,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | ✅ built |
   | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | ✅ built |
   | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | ✅ built |
-  | **4. Bridges, switches and the underground** | Two-level paths above and below: permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges; **underground ways** with ramps; the **5 Hard levels** | later |
+  | **4. Bridges, switches and the underground** | Two-level paths above and below: permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges; **underground ways** with ramps; the **5 Hard levels** | ✅ built |
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | later |
   | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | later |
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
@@ -449,6 +449,47 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
     wallet **once per chest**. Gems: one per level, a different gem each level, kept in a gem collection on the
     GRIDLOCK menu (no coins). Each level card shows chests found and whether its gem is found.
 
+### Build section 4 details 💡 (as built, December 2026)
+- **Two floors and the bridges over them.** In every Hard level the ground is split into parts with **no way between
+  them on the floor**: you cross over the walls by a bridge or underneath them by a tunnel. Finding the way up or
+  down is the puzzle, so the levels stay maze levels.
+- **Ramps:** straight, two cells long, walled on both sides and open only at one end, like a dead end of the maze —
+  so you always see them coming and can roll back down. Lines across them show the slope. Ramps up always have
+  glass rails (you're above the walls near the top).
+- **Bridges:** see-through decks 3.2 m up, above the 2.4 m walls, so you look out over the whole maze while you
+  cross (everything nearby goes on your map) and balls underneath can see you. **Edges are mixed:** of each
+  mirrored pair of bridges one has glass rails and the other has open sides. Rolling off works like a missed jump —
+  you drop to the floor below and keep going. Bridges only ever pass over the parts they join, so a fall never skips
+  part of the maze.
+- **The three kinds, introduced in order:** permanent (Hard 1) · built by a switch (Hard 3) · moving (Hard 4) —
+  then mixed in Hard 5.
+  - **Switches:** a glowing pink button in the floor with a beam of light above it, so you can spot it from a
+    distance and from bridges. Rolling over it turns it green with a chime. It builds its bridge (shown until
+    then as a dashed pink outline, with glowing bars across the ramp tops) or opens a gate across a way down. It
+    stays on for the rest of the run. Each switch works the bridge on its own side; in Hard 5 the switches are
+    used in order (the first one's bridge leads to the second).
+  - **Moving bridges:** a green part of the deck slides one cell sideways and back. Every 10 seconds it stays in
+    line for 5 seconds, then slides out, leaving a gap too long to jump. It carries you if you're on it. You wait at
+    the top of the ramp until the way lines up. The two of a mirrored pair take turns.
+- **The underground:** ramps down (3.6 m) into tunnels with walls of their own, lamps along the walls and a ceiling
+  that shuts out the sky. The daylight fades as you go down and a lantern lights the way around you. It's an
+  ordinary part of the maze: in Hard 2 and Hard 5 the **exit gate is down there**. When you finish below ground,
+  the camera looks slowly around the tunnel instead of rising over the maze.
+- **The map shows the floor you're on** (GROUND / UNDERGROUND on the small map, and on the expanded map). Each floor
+  has its own explored areas. Ramps show as chevrons pointing up, bridges as orange strips (dashed pink until their
+  switch is pressed, the moving part green and moving), switches as pink or green dots, and closed gates as pink bars.
+- **The 5 Hard levels** (13×13 at most, mirror-symmetric, made by `tools/gridlock/levels.py`):
+  | Level | World | What's new |
+  |---|---|---|
+  | 1. Skyway | ☁️ Sky islands — the maze on a floating island; more islands and a sea of clouds below | Permanent bridges |
+  | 2. Deep Roots | 🌸 Blossom garden — cherry trees, falling petals, stone lanterns | Ramps down to the tunnels; the exit is underground |
+  | 3. Switchback | 🌃 City at night — lit-up towers, a ring road, street lamps | Bridges built by switches |
+  | 4. Clockwork | 🌌 Northern lights — rippling aurora over snowy pines | Moving bridges |
+  | 5. The Grand Library | 📚 Library (the room) — bookshelves from floor to a 7 m ceiling | A switch builds a bridge, a second switch opens the way down to the exit |
+  Preview: `docs/concepts/gridlock-hard-levels.png` (ground floor on top, underground below; bridges orange, moving
+  parts green, ramps grey, ways down green, switches pink) and `docs/concepts/gridlock-hard.png`.
+- Each Hard level's first hint explains what's new. Space still jumps; the ⤒ button only shows in levels with blocks.
+
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.
   It turns with you — ▲ in the middle is the way you're facing — and a red **N** on the rim points north.
@@ -463,7 +504,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 ### Worlds — outside with the sky, a few rooms ✅ (December 2026)
 - ✅ **Most levels are outside:** open sky and scenery all around, so looking up or over the walls shows the world.
 - ✅ **A random few are rooms** (indoors with a ceiling), not on a fixed pattern (owner: "Randomly few").
-  💡 3 of the 15: Easy 4, Medium 2 and Hard 5.
+  💡 3 of the 15: Easy 4 (hall), Medium 2 (gallery) and Hard 5 (library).
 - ✅ **The sky depends on the world you're in**, not on the site theme (owner).
 - ✅ **The scenery is different in every level** (owner) — visual only; gameplay never changes.
 - 💡 **What the site theme still changes:** only the maze itself — its walls and floor stay Classic (Neon in dark,
@@ -476,7 +517,8 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | 3. The Courtyard | Desert | Sunset sky in orange and pink; dunes, flat-topped rocks, cactuses |
   | 4. Mirror Hall (was Mirror Steps) | 🏠 Room | A big hall: ceiling with lamp panels, tall walls with windows of light |
   | 5. Blue Gardens | Night garden | Starry sky with a moon; dark hills, blue glowing flowers and lanterns |
-  💡 Ideas for Medium and Hard: snowy mountains, forest, lake, autumn hills, floating islands, a city at night.
+  💡 Medium and Hard worlds (built later): snowy mountains, gallery, pine forest, lake at dusk, autumn hills · sky
+  islands, blossom garden, city at night, northern lights, library.
 - 💡 **Built (December 2026)** for the 5 Easy levels: a painted sky dome with a sun (or a moon and stars at night),
   drifting clouds, ground to the horizon (an island in the sea for the beach), and low-poly scenery: hills and round
   trees with flowers · palm trees, rocks and far islands · dunes, flat-topped red rocks and cactuses · dark hills,
