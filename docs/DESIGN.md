@@ -573,6 +573,12 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
   **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
   💡 In a race each player hears their own instrument.
+  ✅ **The instrument box** (owner — "I like animations"): instruments are kept in a **box**. Tapping it **opens the
+  lid** and the **camera moves closer**, into the box, to a **little world where you choose instruments**.
+  **Going back plays it in reverse** (the camera pulls out and the lid closes).
+  💡 It's a wooden music box on NONOTUNE's home screen that wiggles now and then to invite a tap, and plays a few
+  music-box notes as it opens. Inside is a twilight world with floating islands, one instrument on each: tap one to
+  hear it, then buy it or use it there. Phones set to "reduce motion" get a quick fade instead of the zoom.
 - 💡 **"Play the tune" accepts any grid that matches every clue**, and puzzles are checked to have only
   one solution — so a correct-by-the-clues grid is never rejected.
 - ✅ **Difficulty buttons before playing:** **Easy 5×5 · Medium 10×10 · Hard 15×15 · Expert 20×20.**
