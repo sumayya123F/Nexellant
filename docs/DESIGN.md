@@ -173,13 +173,16 @@ Mission: find the legendary book ***The First Secret***, hidden for hundreds of 
 
 ## 5. GRIDLOCK — Arcade
 
+> **GRIDLOCK is built in 8 sections** (see the table under "Decisions (December 2026)"). The headings below are
+> topics of the design, not build sections.
+
 A **first-person maze game**. You are a glossy ball rolling through the maze to reach its destination.
 
 > **Scope rule ✅ — GRIDLOCK is a maze-navigation game, not a ball adventure game.**
 > **Every new feature must make GRIDLOCK a better maze game.** No feature overload.
 > Jumping and bounce pads stay, but only as **occasional mechanics in suitable levels**, never the focus.
 
-### 1. Core identity ✅
+### Core identity ✅
 - Navigate artistic maze layouts and reach the **destination**.
 - Find routes through walls and corridors.
 - Cross bridges and multi-level pathways.
@@ -190,7 +193,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - See the maze through the first-person ball-eye camera.
 - **Look and feel:** artistic, clean and modern — **not realistic, scary or unnecessarily complicated**.
 
-### 2. Mazes ✅
+### Mazes ✅
 - **Wall layout:** walls form pathways, some narrow; every level has its own arrangement.
 - **Bridge-over-walls layout** (Hard difficulty · multiplayer): bridges sit **above** the walls, so paths
   cross over each other on two levels.
@@ -223,9 +226,9 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   **not** by piling on extra mechanics.
 - 💡 Tools for harder mazes: bigger mazes, more dead ends and branches, loops, similar-looking corridors,
   bridges introduced in stages (none → permanent → switch → moving), switches that must be used in order.
-- ✅ Levels unlock one after another (round 1); ✅ no Stars (section 14).
+- ✅ Levels unlock one after another (round 1); ✅ no Stars (see "Decisions (December 2026)").
 
-### 3. Camera and looking around ✅
+### Camera and looking around ✅
 1. The camera is your **ball's eye** (first person).
 2. You **never see your own ball** while playing — only on the mini-map.
 3. You see other players' balls, including on bridges above and paths below.
@@ -235,7 +238,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   while rolling the view glides back ~1 s after you let go, while stopped it stays put; **Z / X** look
   left/right, **hold B** to glance behind; drags starting on a button never turn the camera.
 
-### 4. Mini-map ✅
+### Mini-map ✅
 - **Small map** in a corner (simplified, nearby) and an **expanded map** (larger area); switch any time.
 - **Never the exact full maze.** Unexplored areas stay hidden; **explored areas stay on the map**.
 - Shows walls, paths, bridges (both levels), switches, players and your position.
@@ -245,7 +248,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - 💡 A small compass marker. 💡 Pause while the expanded map is open in single-player (not in multiplayer).
 - ❌ Showing the entire layout (replaced).
 
-### 5. Controls and movement ✅
+### Controls and movement ✅
 - **Keyboard:** W forward · S backward · **A / D turn** (the view turns; no sideways strafing). **Arrow keys** too.
 - **Touch:** on-screen **directional buttons** with the same actions.
 - **No joystick** in GRIDLOCK (too hard) — the joystick belongs in the driving simulation.
@@ -257,7 +260,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Walls:** head-on → **gentle stop**; at an angle → **slide along it**. No passing through walls, no getting
   unfairly stuck in corners; collisions stay predictable.
 
-### 6. Balls and looks ✅
+### Balls and looks ✅
 - All balls are **smooth, glossy spheres**.
 - **Players choose their ball colour** (free) — any colour, including unusual ones like brown; **coins buy decorations and patterns** (stripes, patterns…).
   You see your own ball on the mini-map and in menus; others see it in the maze.
@@ -266,7 +269,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Visual style** (concept image [`concepts/gridlock-ai-vs-player.png`](concepts/gridlock-ai-vs-player.png)):
   **gold coins with a star**, a maze in **blue tones**.
 
-### 7. AI balls ✅
+### AI balls ✅
 - AI balls make the maze feel alive — not decoration — in **single-player and multiplayer**.
 - **How many:** GRIDLOCK **chooses automatically**, and **never too many**.
 - Personalities: **Explorer** (tries different pathways) · **Careful** (avoids risky routes) ·
@@ -281,14 +284,14 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - 💡 The antenna stays upright while the ball rolls; it can never be bought; AI balls get a matching
   mini-map marker.
 
-### 8. Coins ✅
+### Coins ✅
 - **Stepping on AI balls earns coins**; the AI ball bounces playfully; each AI ball has a **reward cooldown**.
 - **Stepping on human players gives no coins** — they can still bounce off each other for fun.
 - **Earning coins — four ways:** completing levels · discovering hidden areas · stepping on AI balls ·
   finding special coin spots. Balanced so nobody has to grind.
 - **Spending coins:** ball decorations and patterns.
 
-### 9. Multiplayer ✅
+### Multiplayer ✅
 - **Joining — both**, as in *Sunday Driver 2*:
   **open world** (press Play, no code, shared public maze) and **private rooms with a code**.
   💡 As in Sunday Driver: a player cap per copy with overflow into "copy 2, 3…"; 4-letter codes, 2–8
@@ -323,7 +326,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   per-player mute, a Chat on/off setting; usernames, never real names, with a first-time safety tip.
 - 💡 **Technology:** Supabase Realtime on the free tier, as Sunday Driver uses — no server of our own.
 
-### 10. Grilling decisions ✅ (round 1)
+### Grilling decisions ✅ (round 1)
 - **Levels:** one list of hand-built levels that **unlock one after another**, getting harder gradually, in
   **Easy, Medium and Hard** sections. Bridge levels start in the Hard section.
 - **Destination:** every maze ends at a **glowing exit gate**, hidden on the mini-map until you've seen it.
@@ -339,7 +342,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   to finish for placings, then results.
 - **Team Challenge ending:** complete only when **every player** reaches the exit.
 
-### 11. Grilling decisions ✅ (round 2)
+### Grilling decisions ✅ (round 2)
 - **Speed:** the **longer you hold forward, the faster you roll**, up to a top speed (tap to creep, hold to
   speed up). Keyboards and most phones can't sense how hard a key is pressed.
 - **Bridge edges:** **mixed** — some bridges have edges, some have open sides, not tied to difficulty.
@@ -352,18 +355,18 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Replays:** any finished level can be replayed; **coins for finishing a level are paid only the first time**
   (AI-ball and coin-spot coins still count, with their cooldowns).
 
-### 12. Grilling decisions ✅ (round 3)
+### Grilling decisions ✅ (round 3)
 - **Joining a match that has already started:** **not allowed in any mode** — newcomers wait until the
   current match finishes (like Sunday Driver's game rooms). Keeps races and challenges fair.
 
-### 13. Still open ❓ (grilling round 3)
+### Still open ❓ (grilling round 3)
 - Players beyond the small map's area; shared explored areas. Multiplayer mazes; AI balls per mode; coins in
   multiplayer. (To settle before section 8, multiplayer.)
 - ❌ An older table fragment that stood here was replaced by later decisions: "one speed" → **hold to speed up**
   (round 2); "bridges have low edges" → **mixed edges** (round 2); "coins GRIDLOCK-only?" → **one shared Nexellant
   wallet** (owner, in NONOTUNE's coin decisions — this replaces round 1's "GRIDLOCK-only for now").
 
-### 14. Decisions ✅ (December 2026)
+### Decisions ✅ (December 2026) — and the 8 build sections
 - ✅ **No Stars** — coins and unlocking levels already reward progress, so GRIDLOCK stays a clean maze game.
 - ✅ **Together ends when everyone has reached the exit** (or the host ends it). Each ball that gets there gets a
   ✓ and can keep rolling around or watch.
@@ -379,7 +382,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
   | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
 
-### 15. Section 1 details 💡 (as built)
+### Build section 1 details 💡 (as built)
 - **Where:** `games/gridlock/` (page, `levels.json`, three.js 0.187.0 in `vendor/`, MIT licence kept). Linked from
   the Arcade category as Available. Preview: `docs/concepts/gridlock-section1.png`.
 - **Rolling:** hold ▲ / W / ↑ and speed builds up to a top speed of 7 (about 1.5 s); let go and the ball coasts
@@ -401,7 +404,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **No WebGL:** a short message explains that 3D can't run on that browser, instead of a blank screen.
 - **Medium and Hard** show as locked notes until section 4.
 
-### 16. Worlds — outside with the sky, a few rooms ✅ (December 2026)
+### Worlds — outside with the sky, a few rooms ✅ (December 2026)
 - ✅ **Most levels are outside:** open sky and scenery all around, so looking up or over the walls shows the world.
 - ✅ **A random few are rooms** (indoors with a ceiling), not on a fixed pattern (owner: "Randomly few").
   💡 3 of the 15: Easy 4, Medium 2 and Hard 5.
