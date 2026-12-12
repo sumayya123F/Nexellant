@@ -592,12 +592,30 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   | Part | What it adds | Status |
   |---|---|---|
   | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | 🔨 building |
-  | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | later |
+  | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | ✅ built |
   | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | later |
   | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | later |
   | **5. Multiplayer** | Race and Duet with room codes (needs a server, like Sunday Driver 2) | later |
   💡 In Part 1, running out of hearts offers **Restart** only — the coin respawn arrives with coins in Part 2.
   💡 Stages are all open (no locking) — a ✓ marks solved ones. Locking could be added if wanted.
+  **Part 2 numbers (💡 Claude's picks — easy to change):**
+  - Wallet: `nexellant-coins` on the device, the same for every Nexellant game; shown as 🪙 in NONOTUNE's header.
+  - **Coins for solving** (first time only, like GRIDLOCK's replays): Easy 10 · Medium 25 · Hard 50 · Expert 100.
+  - **Respawn** (solo): 2× the stage's coins — Easy 20 · Medium 50 · Hard 100 · Expert 200 — refills the hearts,
+    keeps the grid. (The rising price is for races, Part 5.)
+  - **Extra hints:** Easy 3 · Medium 5 · Hard 10 · Expert 15 — always far cheaper than a respawn.
+  - **Instruments:** Music box free · Piano 60 · Marimba 80 · Guitar 100 · Steel drum 120 · Synth 150, each with ▶ Try.
+  - **Colour band:** your instrument plays the picture's main colour; the other colours by family — dark = bass,
+    pale/grey = music box, red = pluck, yellow/orange = bells, green = drums, blue = strings, purple/pink = kalimba.
+  - **Picture comes alive** (during the tune): twinkling gems and flowers, glowing suns and windows, shimmering
+    water, falling snow on the cabin, the lighthouse beam flashing, the birds flapping up and down, small pictures
+    bouncing.
+  - **Guess the picture:** opens once a quarter of the picture's cells are filled (so a blind guess at the start
+    isn't the best move); bonus = the stage's coins × the share of the picture still missing; one guess per stage;
+    paid when the stage is solved.
+  - **Play-along:** 4 count-in beats, then tap (button, tapping the grid, or Space) on every beat that has notes.
+    Score = hits minus half a point per extra tap. Bonus up to half the stage's coins; replays pay only for beating
+    your best, so it can't be farmed.
 
 ---
 

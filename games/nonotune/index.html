@@ -73,6 +73,22 @@ touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
 .box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
 .toggle small{display:block;color:var(--muted);font-weight:400}
+.right{display:flex;align-items:center;gap:8px}
+.coins{font-weight:800;padding:8px 12px;border-radius:99px;background:#3a2d49;color:var(--gold);white-space:nowrap}
+body.light .coins{background:#efe3c4;color:#7a5400}
+.coins.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.25)}}
+button.gold,body.light button.gold{background:#f2c65e;color:#2a2017}
+.inst{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff14}
+.inst b{display:block}.inst small{color:var(--muted)}.inst .btns{display:flex;gap:6px}
+.inst button{min-height:38px;padding:6px 10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+button.tap{min-width:220px;min-height:70px;font-size:20px;background:linear-gradient(135deg,#e6a43c,#d2577a)}
+button.tap.hit{background:#5fd39a}
+.cell.tw{animation:tw .35s}@keyframes tw{50%{filter:brightness(1.9)}}
+.cell.gl{animation:gl .3s}@keyframes gl{50%{filter:brightness(1.4) saturate(1.25)}}
+.board.bn{animation:bn .26s}@keyframes bn{40%{transform:translateY(-4px)}}
+.cell.flake:before{content:"";position:absolute;left:34%;top:34%;width:32%;height:32%;border-radius:50%;background:#fff;box-shadow:0 0 3px #fff;z-index:1}
+.cell.hitc{filter:brightness(1.5)}
 .solvedbar{display:none;text-align:center}.solvedbar.show{display:block}
 .solvedbar h2{margin:10px 0 2px}
 </style>
@@ -82,13 +98,14 @@ touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
   <header class="top">
     <a href="../../index.html">← Nexellant</a>
     <div class="brand">NONO<b>TUNE</b></div>
-    <button id="settingsBtn" aria-label="Settings">⚙</button>
+    <span class="right"><span class="coins" id="coinPill" title="Nexellant coins — shared by every game">🪙 0</span><button id="settingsBtn" aria-label="Settings">⚙</button></span>
   </header>
 
   <section id="home" class="screen">
     <h1>NONO<span>TUNE</span></h1>
     <p class="muted">Every row is a note, every column is a beat. Solve the picture — and it plays its song.</p>
     <div class="diffs" id="diffs"></div>
+    <div class="tools" style="justify-content:flex-start;margin-top:18px"><button id="shopBtn">🎹 Instruments</button></div>
   </section>
 
   <section id="stagesScreen" class="screen">
@@ -112,6 +129,7 @@ touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
         <button id="toolCross" aria-pressed="false">✕ Cross out</button>
         <button id="undoBtn">↶ Undo</button>
         <button id="hintBtn">💡 Hint</button>
+        <button id="guessBtn">🔮 Guess</button>
         <button id="zoomOut" aria-label="Zoom out">－</button>
         <button id="zoomIn" aria-label="Zoom in">＋</button>
       </div>
@@ -123,8 +141,11 @@ touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
     </div>
     <div class="solvedbar" id="solvedbar">
       <h2 id="solvedTitle"></h2>
-      <div class="tools">
+      <p class="muted" id="rewardLine"></p>
+      <div class="tools" id="tapRow" style="display:none"><button id="tapBtn" class="tap">TAP on the beat</button></div>
+      <div class="tools" id="solvedTools">
         <button id="againBtn">▶ Play again</button>
+        <button id="alongBtn">🥁 Play along</button>
         <button id="nextBtn" class="primary">Next stage →</button>
         <button id="toStagesBtn">All stages</button>
       </div>
@@ -136,13 +157,27 @@ touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
   <h3>Settings</h3>
   <label class="toggle"><span>Sound<small>Notes, rhythms and tunes.</small></span><input type="checkbox" id="setSound"></label>
   <label class="toggle"><span>Easy ear<small>A wrong cell plays a sour note — for beginners. Off by default.</small></span><input type="checkbox" id="setEasyEar"></label>
-  <div class="row"><button id="settingsClose" class="primary">Done</button></div>
+  <div class="row"><button id="settingsShop">🎹 Instruments</button><button id="settingsClose" class="primary">Done</button></div>
 </div></div>
 
 <div class="overlay" id="outOfHearts"><div class="box">
   <h3>Out of hearts</h3>
-  <p class="muted">The tune went sour too many times. Start this stage again?</p>
-  <div class="row"><button id="restartBtn" class="primary">↻ Restart</button><button id="ohStages">All stages</button></div>
+  <p class="muted">The tune went sour too many times. Respawn keeps your grid and refills your hearts; Restart starts the stage again.</p>
+  <div class="row"><button id="respawnBtn" class="gold"></button><button id="restartBtn">↻ Restart</button><button id="ohStages">All stages</button></div>
+</div></div>
+
+<div class="overlay" id="shop"><div class="box">
+  <h3>🎹 Instruments</h3>
+  <p class="muted">Your instrument plays your notes while you solve, and leads the band when the picture is revealed.</p>
+  <div id="shopList"></div>
+  <div class="row"><button id="shopClose" class="primary">Done</button></div>
+</div></div>
+
+<div class="overlay" id="guess"><div class="box">
+  <h3>🔮 What's the picture?</h3>
+  <p class="muted" id="guessInfo"></p>
+  <div class="choices" id="guessChoices"></div>
+  <div class="row"><button id="guessCancel">Not yet</button></div>
 </div></div>
 
 <script>
@@ -154,7 +189,23 @@ const HEARTS=3,HINTS=3,BEAT=.24;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let settings=Object.assign({sound:true,easyEar:false},store.get('nonotune-settings',{}));
-let progress=Object.assign({solved:[],grids:{}},store.get('nonotune-progress',{}));
+let progress=Object.assign({solved:[],grids:{},guess:{},along:{}},store.get('nonotune-progress',{}));
+const INSTR=[['musicbox','Music box',0],['piano','Piano',60],['marimba','Marimba',80],['guitar','Guitar',100],['steeldrum','Steel drum',120],['synth','Synth',150]];
+let inst=Object.assign({owned:['musicbox'],current:'musicbox'},store.get('nonotune-instruments',{}));
+if(!inst.owned.includes(inst.current))inst.current='musicbox';
+
+/* ---------- coins: one wallet shared by every Nexellant game ---------- */
+const COIN_KEY='nexellant-coins';
+const REWARD={Easy:10,Medium:25,Hard:50,Expert:100};          // paid the first time a stage is solved
+const HINT_PRICE={Easy:3,Medium:5,Hard:10,Expert:15};          // always cheaper than a respawn
+const respawnPrice=d=>REWARD[d]*2;
+const alongMax=d=>Math.round(REWARD[d]/2);
+function coins(){try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}}
+function setCoins(v){try{localStorage.setItem(COIN_KEY,String(Math.max(0,Math.floor(v))))}catch(e){}paintCoins(true)}
+function addCoins(k){if(k>0)setCoins(coins()+k)}
+function spend(k){if(coins()<k)return false;setCoins(coins()-k);return true}
+function paintCoins(bump){const e=$('coinPill');e.textContent='🪙 '+coins();if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
+window.addEventListener('storage',e=>{if(e.key===COIN_KEY)paintCoins()});
 try{if(localStorage.getItem('nexellant-theme')==='light')document.body.classList.add('light')}catch(e){}
 let PUZ=[];
 
@@ -183,11 +234,11 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('[data-stage]');if(s)openStage(s.dataset.stage);
 });
 $('stagesBack').onclick=drawHome;
-$('gameBack').onclick=()=>{stopSweep();drawStages(curDiff)};
+$('gameBack').onclick=()=>{stopAlong();stopSweep();fxEnd();drawStages(curDiff)};
 $('toStagesBtn').onclick=$('gameBack').onclick;
 
 /* ---------- sound ---------- */
-let ac=null,master=null;
+let ac=null,master=null,dest=null;
 function audio(){
   if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination)}
   if(ac.state==='suspended')ac.resume();return ac;
@@ -198,19 +249,52 @@ function rowFreq(r,n){                         // top row = highest note
   const i=n-1-r,midi=low+12*Math.floor(i/5)+PENTA[i%5];
   return 440*Math.pow(2,(midi-69)/12);
 }
-function chime(f,delay=0,vol=.22,sour=false){   // music-box tine
-  if(!settings.sound)return;const a=audio();if(!a)return;const t0=a.currentTime+delay+.005;
-  const parts=sour?[[1,1,1.0],[1.06,.8,1.0],[3,.2,.4]]:[[1,1,1.3],[3,.22,.5],[6.2,.07,.25]];
-  for(const [p,w,d] of parts){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*p;
-    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*w,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
-    o.connect(g);g.connect(master);o.start(t0);o.stop(t0+d+.05)}
+function env(g,t0,peak,att,dec){g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak,t0+att);g.gain.exponentialRampToValueAtTime(.0001,t0+att+dec)}
+function osc(type,f,t0,end,to,glide){const o=ac.createOscillator();o.type=type;
+  if(glide){o.frequency.setValueAtTime(f*glide,t0);o.frequency.exponentialRampToValueAtTime(f,t0+.07)}else o.frequency.value=f;
+  o.connect(to);o.start(t0);o.stop(end)}
+function partials(f,t0,vol,list){for(const [p,w,d] of list){const g=ac.createGain();g.connect(dest);env(g,t0,vol*w,.005,d);osc('sine',f*p,t0,t0+d+.1,g)}}
+function filtered(type,f,t0,vol,att,dec,cut0,cut1){const g=ac.createGain(),fl=ac.createBiquadFilter();fl.type='lowpass';
+  fl.frequency.setValueAtTime(cut0,t0);fl.frequency.exponentialRampToValueAtTime(cut1,t0+att+dec);fl.connect(g);g.connect(dest);
+  env(g,t0,vol,att,dec);osc(type,f,t0,t0+att+dec+.1,fl)}
+const VOICES={
+  // instruments you can play with (the music box is free; the rest are bought with coins)
+  musicbox:(f,t,v)=>partials(f,t,v,[[1,1,1.3],[3,.22,.5],[6.2,.07,.25]]),
+  piano:(f,t,v)=>partials(f,t,v*.9,[[1,1,1.6],[2,.45,1],[3,.22,.6],[4,.1,.35]]),
+  marimba:(f,t,v)=>partials(f,t,v,[[1,1,.55],[3.93,.28,.12]]),
+  guitar:(f,t,v)=>filtered('sawtooth',f,t,v*.55,.004,1.1,3500,300),
+  steeldrum:(f,t,v)=>{const g=ac.createGain();g.connect(dest);env(g,t,v*.8,.004,.9);osc('sine',f,t,t+1,g,1.02);partials(f,t,v*.5,[[2,.6,.5],[3.01,.35,.3]])},
+  synth:(f,t,v)=>filtered('square',f,t,v*.35,.012,.55,2400,500),
+  // companion sounds for the colour band
+  strings:(f,t,v)=>filtered('sawtooth',f,t,v*.4,.09,.7,1400,700),
+  bells:(f,t,v)=>partials(f*2,t,v*.55,[[1,1,1.6],[2.76,.4,.8],[5.4,.18,.4]]),
+  drums:(f,t,v)=>{const g=ac.createGain();g.connect(dest);env(g,t,v*1.3,.003,.28);osc('sine',Math.min(f,260)/1.5,t,t+.4,g,2.4)},
+  pluck:(f,t,v)=>filtered('triangle',f,t,v*.9,.003,.45,4000,600),
+  bass:(f,t,v)=>partials(f/2,t,v*.9,[[1,1,.6],[2,.2,.3]]),
+  kalimba:(f,t,v)=>partials(f,t,v,[[1,1,.8],[5.2,.15,.15]]),
+};
+function voice(name,f,delay=0,vol=.22,to){
+  if(!settings.sound)return;const a=audio();if(!a)return;dest=to||master;(VOICES[name]||VOICES.musicbox)(f,a.currentTime+delay+.005,vol);dest=master;
 }
+function chime(f,delay=0,vol=.22,sour=false){voice(inst.current,f,delay,vol);if(sour)voice(inst.current,f*1.06,delay,vol*.85)}
 function tone(f,delay,len,vol=.16){             // held note for clue rhythms
   if(!settings.sound)return;const a=audio();if(!a)return;const t0=a.currentTime+delay+.005;
   const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.015);g.gain.setValueAtTime(vol,t0+len);
   g.gain.linearRampToValueAtTime(0,t0+len+.07);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+len+.1);
 }
+/* every colour is an instrument: your instrument leads with the picture's main colour */
+function hsl(hex){const v=[1,3,5].map(k=>parseInt(hex.substr(k,2),16)/255),mx=Math.max(...v),mn=Math.min(...v),l=(mx+mn)/2,d=mx-mn;
+  if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));let h=mx===v[0]?((v[1]-v[2])/d)%6:mx===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4;
+  return[(h*60+360)%360,s,l]}
+function family(hex){const[h,s,l]=hsl(hex);
+  if(l<.2)return'bass';if(s<.18||l>.92)return'musicbox';if(h<35||h>=330)return'pluck';if(h<70)return'bells';if(h<170)return'drums';if(h<260)return'strings';return'kalimba'}
+function band(){
+  const cnt={};for(let i=0;i<n*n;i++)if(sol[i]){const k=colorAt(i);cnt[k]=(cnt[k]||0)+1}
+  const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],m={};
+  for(const k in cnt)m[k]=k===main?inst.current:family(k);return m;
+}
+const colorAt=i=>P.colors[Math.floor(i/n)][i%n];
 
 /* ---------- puzzle state ---------- */
 let P=null,n=0,sol=[],cluesR=[],cluesC=[],st=[],locked=new Set(),hinted=new Set(),hearts=HEARTS,hints=HINTS,
@@ -234,7 +318,7 @@ function save(){
   progress.grids[P.id]={st:st.join(''),locked:[...locked],hinted:[...hinted],hearts,hints};store.set('nonotune-progress',progress);
 }
 function openStage(id){
-  stopSweep();P=PUZ.find(p=>p.id===id);n=P.size;
+  stopAlong();stopSweep();fxEnd();P=PUZ.find(p=>p.id===id);n=P.size;
   sol=P.solution.join('').split('').map(Number);
   cluesR=[...Array(n)].map((_,r)=>lineClue(sol.slice(r*n,r*n+n)));
   cluesC=[...Array(n)].map((_,c)=>lineClue([...Array(n)].map((_,r)=>sol[r*n+c])));
@@ -247,7 +331,7 @@ function openStage(id){
   $('stageName').textContent=`${P.difficulty} · Stage ${idx+1}`;
   $('playing').style.display='';$('solvedbar').classList.remove('show');
   setMsg('');show('game');build();
-  if(hearts<=0)$('outOfHearts').classList.add('show');
+  if(hearts<=0)showOutOfHearts();
 }
 
 /* ---------- board ---------- */
@@ -288,7 +372,10 @@ function paintClues(){
 function paintAll(){for(let i=0;i<n*n;i++)paint(i);paintClues();paintStatus()}
 function paintStatus(){
   $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(Math.max(0,HEARTS-hearts));
-  $('hintBtn').textContent=`💡 Hint (${hints})`;$('hintBtn').disabled=hints<=0||solved;
+  if(hints>0){$('hintBtn').textContent=`💡 Hint (${hints})`;$('hintBtn').disabled=solved;$('hintBtn').title=''}
+  else{const pr=HINT_PRICE[P.difficulty];$('hintBtn').textContent=`💡 Hint 🪙${pr}`;$('hintBtn').disabled=solved||coins()<pr;
+    $('hintBtn').title=coins()<pr?'Not enough coins':'Buy a hint'}
+  $('guessBtn').style.display=guessable()?'':'none';
   $('undoBtn').disabled=!undo.length||solved;
 }
 function setMsg(t,k=''){const m=$('msg');m.textContent=t;m.className='msg '+k}
@@ -301,6 +388,7 @@ let drag=null;
 const board=$('board');
 board.addEventListener('contextmenu',e=>e.preventDefault());
 board.addEventListener('pointerdown',e=>{
+  if(along){e.preventDefault();tapAlong();return}
   if(solved)return;audio();
   const cl=e.target.closest('.rc,.cc');
   if(cl){playClue(cl.classList.contains('rc')?'r':'c',+(cl.dataset.rc??cl.dataset.cc));return}
@@ -334,16 +422,18 @@ $('undoBtn').onclick=()=>{if(!undo.length||solved)return;stopSweep();st=undo.pop
 
 /* ---------- hints ---------- */
 $('hintBtn').onclick=()=>{
-  if(hints<=0||solved)return;stopSweep();audio();
+  if(solved)return;stopSweep();audio();
+  const price=HINT_PRICE[P.difficulty];if(hints<=0&&coins()<price)return;
   let pool=[];for(let i=0;i<n*n;i++)if(!locked.has(i)&&(sol[i]?st[i]!==1:st[i]===1))pool.push(i);   // missing fills and wrong fills
   if(!pool.length)for(let i=0;i<n*n;i++)if(!locked.has(i)&&!sol[i]&&st[i]!==2)pool.push(i);       // then unmarked empties
   if(!pool.length){setMsg('Every cell is already right — press ▶ Play the tune!','good');return}
   const i=pool[Math.floor(Math.random()*pool.length)];
-  st[i]=sol[i]?1:2;locked.add(i);hinted.add(i);hints--;
+  const bought=hints<=0;if(hints>0)hints--;else if(!spend(price))return;
+  st[i]=sol[i]?1:2;locked.add(i);hinted.add(i);
   if(sol[i])chime(rowFreq(Math.floor(i/n),n));
   paint(i);paintClues();paintStatus();save();
   cells[i].scrollIntoView({block:'nearest',inline:'nearest'});
-  setMsg(sol[i]?'Hint: this cell is part of the picture.':'Hint: this cell stays empty.');
+  setMsg((bought?`Bought a hint (−🪙${price}). `:'')+(sol[i]?'Hint: this cell is part of the picture.':'Hint: this cell stays empty.'));
 };
 
 /* ---------- clue rhythms ---------- */
@@ -360,10 +450,12 @@ let sweepTimer=null,sweepCol=-1;
 function stopSweep(){clearTimeout(sweepTimer);sweepTimer=null;clearPh()}
 function clearPh(){if(sweepCol>=0&&cells.length){for(let r=0;r<n;r++)cells[r*n+sweepCol]&&cells[r*n+sweepCol].classList.remove('ph');
   ccEls[sweepCol]&&ccEls[sweepCol].classList.remove('play')}sweepCol=-1}
-function sweep(grid,onCol,done,beat=BEAT){
+function sweep(grid,onCol,done,beat=BEAT,play){
   stopSweep();audio();let c=0;
   const step=()=>{clearPh();if(c>=n){sweepTimer=null;done&&done();return}
-    sweepCol=c;for(let r=0;r<n;r++){cells[r*n+c].classList.add('ph');if(grid[r*n+c]===1)chime(rowFreq(r,n),0,.16)}
+    sweepCol=c;const notes=[];for(let r=0;r<n;r++){cells[r*n+c].classList.add('ph');if(grid[r*n+c]===1)notes.push(r)}
+    const vol=Math.min(.2,.36/Math.sqrt(Math.max(1,notes.length)));
+    for(const r of notes)play?play(r,c,vol):chime(rowFreq(r,n),0,vol);
     ccEls[c].classList.add('play');onCol&&onCol(c);c++;sweepTimer=setTimeout(step,beat*1000)};
   step();
 }
@@ -379,26 +471,180 @@ $('playBtn').onclick=()=>{
   hearts--;paintStatus();save();
   const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
   chime(rowFreq(n-1,n)/2,0,.25,true);
-  if(hearts<=0){setMsg('');$('outOfHearts').classList.add('show')}
+  if(hearts<=0){setMsg('');showOutOfHearts()}
   else setMsg(`That's not the tune yet — check the clues. −1 ♥`,'bad');
 };
+function showOutOfHearts(){
+  const pr=respawnPrice(P.difficulty),b=$('respawnBtn');
+  b.textContent=`♥ Respawn — 🪙${pr}`;b.disabled=coins()<pr;b.title=coins()<pr?`You have 🪙${coins()}`:'';
+  $('outOfHearts').classList.add('show');
+}
+$('respawnBtn').onclick=()=>{if(!spend(respawnPrice(P.difficulty)))return;hearts=HEARTS;save();paintStatus();
+  $('outOfHearts').classList.remove('show');setMsg('♥ Hearts refilled — your grid is just as you left it.','good')};
 $('restartBtn').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);
   freshState();setMsg('Fresh roll — try again!');paintAll()};
 $('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);drawStages(curDiff)};
 
 function win(){
-  solved=true;delete progress.grids[P.id];if(!progress.solved.includes(P.id))progress.solved.push(P.id);store.set('nonotune-progress',progress);
+  const first=!progress.solved.includes(P.id),lines=[];
+  if(first){let k=REWARD[P.difficulty];lines.push(`+${k} 🪙 for solving`);
+    const g=progress.guess[P.id];if(g&&g.right&&g.bonus){k+=g.bonus;lines.push(`+${g.bonus} 🪙 for guessing early`)}
+    addCoins(k);progress.solved.push(P.id)}
+  else lines.push('Solved again — coins are paid the first time only.');
+  solved=true;delete progress.grids[P.id];store.set('nonotune-progress',progress);
   $('playing').style.display='none';setMsg('');paintStatus();
   $('board').classList.add('revealed');
   for(let i=0;i<n*n;i++){st[i]=sol[i]?1:2;cells[i].classList.remove('x','hint')}
-  reveal(()=>{$('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');
+  $('rewardLine').textContent=lines.join(' · ');
+  reveal(()=>{$('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');paintAlongBtn();
     const ps=byDiff(P.difficulty);$('nextBtn').style.display=ps.indexOf(P)<ps.length-1?'':'none'});
 }
 function reveal(done){
-  sweep(sol,c=>{for(let r=0;r<n;r++){const e=cells[r*n+c];e.classList.add('rev');e.style.background=P.colors[r][c]}},done,.3);
+  const m=band();fxStart();
+  sweep(sol,c=>{for(let r=0;r<n;r++){const e=cells[r*n+c];e.classList.add('rev');e.style.background=P.colors[r][c]}fxBeat()},
+    ()=>{fxEnd();done&&done()},.3,(r,c,vol)=>voice(m[P.colors[r][c]],rowFreq(r,n),0,vol));
 }
 $('againBtn').onclick=()=>reveal();
 $('nextBtn').onclick=()=>{const ps=byDiff(P.difficulty),k=ps.indexOf(P);if(k<ps.length-1)openStage(ps[k+1].id)};
+
+/* ---------- the picture comes alive on the beat ---------- */
+const ALIVE={
+  'gem-easy':[{t:'twinkle',c:['#c44ee0','#3b5bdb','#f2b8ff']}],
+  'ice-cream-easy':[{t:'bounce'},{t:'glow',c:['#d9213b']}],
+  'ring':[{t:'twinkle',c:['#2f7de1','#bfe6ff','#f8e08a']}],
+  'burger':[{t:'bounce'}],
+  'feather-hat':[{t:'glow',c:['#c9342b','#f4a39b']},{t:'bounce'}],
+  'bow-hat':[{t:'glow',c:['#c0262a']},{t:'bounce'}],
+  'snow-cabin':[{t:'snow'},{t:'light',c:['#2a0b0b'],to:'#f5b041'}],
+  'sunset-lake':[{t:'glow',c:['#f3c45c']},{t:'shimmer',rows:[9,14],c:['#c84a22','#e3622d','#f09a55']}],
+  'beach':[{t:'shimmer',rows:[8,13],c:['#2fd0e6','#9cecf5']},{t:'twinkle',rows:[0,4],c:['#ffffff']}],
+  'lighthouse':[{t:'light',rows:[3,6],c:['#ffe3a6','#f6dcc0'],to:'#fffbe8'},{t:'glow',c:['#f5b041']},{t:'shimmer',rows:[12,16],c:['#d8443a','#f5a37a']}],
+  'mountains':[{t:'twinkle',c:['#f3d36b']},{t:'glow',rows:[0,8],c:['#f1f6f8']}],
+  'desert':[{t:'glow',c:['#f08a4b']},{t:'shimmer',rows:[0,3],c:['#e9783e','#f4a365','#f8c58f']}],
+  'meadow-birds':[{t:'bob',rows:[0,4],c:['#2b2f33']},{t:'twinkle',rows:[12,19],c:['#e04a3a','#8b6fc0','#ffffff']},{t:'glow',c:['#fff4d6']}],
+};
+let fx=null;
+function fxCells(e){const out=[],[r0,r1]=e.rows||[0,n-1];for(let r=r0;r<=r1;r++)for(let c=0;c<n;c++)if(!e.c||e.c.includes(P.colors[r][c]))out.push(r*n+c);return out}
+function fxStart(){fxEnd();fx={beat:0,flakes:[],eff:(ALIVE[P.id]||[]).map(e=>{const x=Object.assign({},e,{cells:fxCells(e)});
+  if(e.t==='bob'){const cnt={},[r0,r1]=e.rows;for(let r=r0;r<=r1;r++)for(let c=0;c<n;c++){const k=P.colors[r][c];if(!e.c.includes(k))cnt[k]=(cnt[k]||0)+1}
+    x.bg=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];x.set=new Set(x.cells)}return x})}}
+function fxBeat(){
+  if(!fx)return;const b=fx.beat++,ready=i=>cells[i]&&cells[i].classList.contains('rev'),re=[];let bounce=false;
+  const paintBg=(i,col)=>{if(ready(i))cells[i].style.background=col};
+  for(const e of fx.eff){
+    if(e.t==='twinkle'){for(const i of e.cells)if(ready(i)&&Math.random()<.22)re.push([i,'tw'])}
+    else if(e.t==='glow'){for(const i of e.cells)if(ready(i))re.push([i,'gl'])}
+    else if(e.t==='light'){for(const i of e.cells)paintBg(i,b%2===0?e.to:colorAt(i))}
+    else if(e.t==='shimmer'){for(const i of e.cells)if(ready(i)){const r=Math.floor(i/n),c=i%n;
+      cells[i].style.filter=`brightness(${(1+.2*Math.sin(c*.9-b*1.3+r*.5)).toFixed(3)})`}}
+    else if(e.t==='bounce')bounce=true;
+    else if(e.t==='bob'){const up=b%2===0;                       // birds lift on one beat, settle on the next
+      for(const i of e.cells){paintBg(i,colorAt(i));if(i-n>=0)paintBg(i-n,colorAt(i-n))}
+      if(up)for(const i of e.cells){const col=colorAt(i);if(i-n>=0&&!e.set.has(i-n))paintBg(i-n,col);if(!e.set.has(i+n))paintBg(i,e.bg)}}
+    else if(e.t==='snow'){for(const f of fx.flakes)cells[f]&&cells[f].classList.remove('flake');
+      fx.flakes=fx.flakes.map(f=>f+n).filter(f=>f<n*n);
+      for(let k=0;k<Math.max(2,Math.round(n/5));k++)fx.flakes.push(Math.floor(Math.random()*n));
+      for(const f of fx.flakes)if(ready(f))cells[f].classList.add('flake')}
+  }
+  for(const [i,k] of re)cells[i].classList.remove(k);
+  const bd=$('board');if(bounce)bd.classList.remove('bn');void bd.offsetWidth;
+  for(const [i,k] of re)cells[i].classList.add(k);if(bounce)bd.classList.add('bn');
+}
+function fxEnd(){
+  if(!fx)return;fx=null;
+  cells.forEach((e,i)=>{e.classList.remove('tw','gl','flake','hitc');e.style.filter='';if(e.classList.contains('rev'))e.style.background=colorAt(i)});
+  $('board').classList.remove('bn');
+}
+
+/* ---------- play-along finale: tap on every beat that has notes ---------- */
+let along=null;
+function paintAlongBtn(){const best=progress.along[P.id]||0,mx=alongMax(P.difficulty);
+  $('alongBtn').textContent=best?`🥁 Play along (best ${best}%)`:`🥁 Play along (up to 🪙${mx})`}
+function startAlong(){
+  if(!audio()){setMsg('Sound is not available in this browser.');return}
+  stopSweep();fxEnd();
+  const beat=.36,lead=4,cols=[];for(let c=0;c<n;c++){for(let r=0;r<n;r++)if(sol[r*n+c]){cols.push(c);break}}
+  const g=ac.createGain();g.connect(master);const m=band();
+  if(settings.sound){
+    for(let k=0;k<lead;k++)voice('drums',k===0?330:250,.15+k*beat,.18,g);
+    for(let c=0;c<n;c++){const notes=[];for(let r=0;r<n;r++)if(sol[r*n+c])notes.push(r);
+      const vol=Math.min(.2,.36/Math.sqrt(Math.max(1,notes.length)));
+      for(const r of notes)voice(m[P.colors[r][c]],rowFreq(r,n),.15+(lead+c)*beat,vol,g)}
+  }
+  along={beat,lead,start:performance.now()+150,cols:new Set(cols),hit:new Set(),extra:0,gain:g,col:-1};
+  $('solvedTools').style.display='none';$('tapRow').style.display='';fxStart();
+  const loop=()=>{if(!along)return;
+    const t=(performance.now()-along.start)/1000/along.beat-along.lead;
+    if(t<0){$('rewardLine').textContent=`Get ready… ${Math.ceil(-t)}`;along.raf=requestAnimationFrame(loop);return}
+    const c=Math.floor(t);
+    if(c!==along.col){clearPh();along.col=c;if(c<n){sweepCol=c;for(let r=0;r<n;r++)cells[r*n+c].classList.add('ph');ccEls[c].classList.add('play');fxBeat();
+      $('rewardLine').textContent=`🥁 ${along.hit.size} / ${along.cols.size} beats`}}
+    if(t>n+.4)return finishAlong();
+    along.raf=requestAnimationFrame(loop)};
+  along.raf=requestAnimationFrame(loop);
+}
+function tapAlong(){
+  if(!along)return;const t=(performance.now()-along.start)/1000/along.beat-along.lead,c=Math.round(t),dt=Math.abs(t-c)*along.beat;
+  const b=$('tapBtn');
+  if(along.cols.has(c)&&!along.hit.has(c)&&dt<.15){along.hit.add(c);for(let r=0;r<n;r++)cells[r*n+c].classList.add('hitc');
+    setTimeout(()=>{for(let r=0;r<n;r++)cells[r*n+c]&&cells[r*n+c].classList.remove('hitc')},160);
+    b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}
+  else if(t>-.5)along.extra++;
+  $('rewardLine').textContent=`🥁 ${along.hit.size} / ${along.cols.size} beats`;
+}
+function stopAlong(){if(!along)return;cancelAnimationFrame(along.raf);try{along.gain.disconnect()}catch(e){}along=null;clearPh();fxEnd();
+  $('tapRow').style.display='none';$('solvedTools').style.display=''}
+function finishAlong(){
+  const a=along,pct=Math.round(Math.max(0,(a.hit.size-a.extra*.5)/a.cols.size)*100);stopAlong();
+  const best=progress.along[P.id]||0,mx=alongMax(P.difficulty),pay=Math.max(0,Math.round(mx*pct/100)-Math.round(mx*best/100));
+  if(pct>best){progress.along[P.id]=pct;store.set('nonotune-progress',progress)}
+  addCoins(pay);paintAlongBtn();
+  $('rewardLine').textContent=`🥁 ${a.hit.size} / ${a.cols.size} beats — ${pct}%`+(pay?` · +${pay} 🪙`:pct>best?'':` · beat your best (${best}%) for more coins`);
+}
+$('alongBtn').onclick=startAlong;
+$('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapAlong()});
+document.addEventListener('keydown',e=>{if(along&&(e.code==='Space'||e.key===' ')){e.preventDefault();tapAlong()}});
+
+/* ---------- guess the picture early ---------- */
+function guessable(){return !!P&&!solved&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
+function guessBonus(){let tot=0,ok=0;for(let i=0;i<n*n;i++)if(sol[i]){tot++;if(st[i]===1)ok++}
+  return Math.max(1,Math.round(REWARD[P.difficulty]*(tot-ok)/tot))}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+$('guessBtn').onclick=()=>{
+  if(!guessable())return;
+  const need=Math.ceil(sol.filter(v=>v).length*.25),have=st.filter(v=>v===1).length;
+  if(have<need){setMsg(`🔮 Fill at least ${need} cells first (you have ${have}) — then make your guess.`);return}
+  const opts=shuffle([P.title,...shuffle(PUZ.filter(q=>q.title!==P.title).map(q=>q.title)).slice(0,3)]);
+  $('guessInfo').textContent=`A right guess now is worth 🪙${guessBonus()} when you finish the tune — the emptier your grid, the more it's worth. One guess only!`;
+  $('guessChoices').innerHTML=opts.map(t=>`<button data-guess="${t.replace(/"/g,'&quot;')}">${t}</button>`).join('');
+  $('guess').classList.add('show');
+};
+$('guessChoices').addEventListener('click',e=>{
+  const b=e.target.closest('[data-guess]');if(!b||!guessable())return;
+  const right=b.dataset.guess===P.title,bonus=right?guessBonus():0;
+  progress.guess[P.id]={right,bonus};store.set('nonotune-progress',progress);
+  $('guess').classList.remove('show');paintStatus();
+  setMsg(right?`🔮 Right! +${bonus} 🪙 when you finish the tune.`:'🔮 Not this time — keep solving!',right?'good':'');
+});
+$('guessCancel').onclick=()=>$('guess').classList.remove('show');
+
+/* ---------- instrument shop ---------- */
+function drawShop(){
+  $('shopList').innerHTML=INSTR.map(([id,name,price])=>{const own=inst.owned.includes(id),cur=inst.current===id;
+    return `<div class="inst"><span><b>${name}</b><small>${price?`🪙 ${price}`:'Free'}${own&&price?' · yours':''}</small></span><span class="btns">
+      <button data-try="${id}">▶ Try</button>${cur?'<button disabled>In use</button>':own?`<button class="gold" data-use="${id}">Use</button>`
+      :`<button data-buy="${id}"${coins()<price?' disabled title="Not enough coins"':''}>Buy</button>`}</span></div>`}).join('');
+}
+function openShop(){drawShop();$('shop').classList.add('show')}
+$('shopList').addEventListener('click',e=>{
+  const t=e.target.closest('[data-try]'),u=e.target.closest('[data-use]'),b=e.target.closest('[data-buy]');
+  if(t){[0,1,2,4,3,2,1,0].forEach((k,j)=>voice(t.dataset.try,rowFreq(9-k,10),j*.18,.2))}
+  if(u){inst.current=u.dataset.use;store.set('nonotune-instruments',inst);drawShop()}
+  if(b){const it=INSTR.find(x=>x[0]===b.dataset.buy);if(it&&spend(it[2])){inst.owned.push(it[0]);inst.current=it[0];store.set('nonotune-instruments',inst);drawShop()}}
+});
+$('shopBtn').onclick=openShop;
+$('shopClose').onclick=()=>$('shop').classList.remove('show');
+$('settingsShop').onclick=()=>{$('settings').classList.remove('show');openShop()};
 
 /* ---------- settings ---------- */
 $('settingsBtn').onclick=()=>{$('setSound').checked=settings.sound;$('setEasyEar').checked=settings.easyEar;$('settings').classList.add('show')};
@@ -408,6 +654,7 @@ $('setEasyEar').onchange=e=>{settings.easyEar=e.target.checked;store.set('nonotu
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id==='settings')o.classList.remove('show')}));
 
 /* ---------- start ---------- */
+paintCoins();
 fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;drawHome()})
   .catch(()=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="muted">Could not load the puzzles. Please reload the page.</p>')});
 </script>
