@@ -74,6 +74,29 @@ touch-action:none;user-select:none;-webkit-user-select:none;text-align:left}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
 .toggle small{display:block;color:var(--muted);font-weight:400}
 .right{display:flex;align-items:center;gap:8px}
+.daily,body.light .daily{width:100%;margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  text-align:left;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#e6a43c,#d2577a);color:#fff}
+.daily big{font-size:22px;display:block}.daily small{font-weight:600;opacity:.92}.daily .streak{font-size:18px;font-weight:900;white-space:nowrap}
+.more{margin-top:12px}
+.mural{background:var(--panel);border-radius:18px;padding:14px;margin-top:14px}
+.mural h3{margin:0 0 4px}.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:8px;margin:10px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.chips button{min-height:36px;padding:6px 11px;font-size:13px}.chips span{align-self:center;font-size:13px;color:var(--muted)}
+.book{background:#f4ead5;color:#3b2f2f;border-radius:20px;padding:18px;margin-top:12px;box-shadow:0 18px 50px #0006}
+.book h2{margin-top:0}.book p{color:#6b5a48;margin:4px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button,body.light .tabs button{background:#e6d7b8;color:#3b2f2f;min-height:38px;padding:6px 12px}
+.tabs button.on,body.light .tabs button.on{background:#3b2f2f;color:#f4ead5}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.page,body.light .page{background:#fffaf0;color:#3b2f2f;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;
+  gap:6px;box-shadow:0 2px 8px #0002;text-align:center}
+.page canvas{width:100px;height:100px;image-rendering:pixelated;border-radius:6px}
+.page .q{width:100px;height:100px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#b09a7a;
+  background:#efe3c8;background-image:radial-gradient(circle,#e3d3b0 3px,transparent 3.5px);background-size:14px 14px}
+.page.locked{opacity:.65;cursor:default;filter:none}.page small{color:#8a7458}
+.page.gold,body.light .page.gold{background:linear-gradient(135deg,#fff4c9,#f2c65e);box-shadow:0 0 0 3px #d9a93a,0 6px 18px #0003;grid-column:span 2}
+.page.gold canvas{width:200px;height:200px}
+.muralcv{display:block;margin:10px auto;width:min(100%,520px);height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:12px;box-shadow:0 18px 50px #0007}
 /* the instrument box */
 .boxspot{display:flex;flex-direction:column;align-items:center;gap:10px;margin:36px 0 12px}
 .mbox,body.light .mbox{position:relative;width:190px;height:170px;padding:0;background:none;perspective:620px;border-radius:0;
@@ -161,7 +184,9 @@ button.tap.hit{background:#5fd39a}
   <section id="home" class="screen">
     <h1>NONO<span>TUNE</span></h1>
     <p class="muted">Every row is a note, every column is a beat. Solve the picture — and it plays its song.</p>
+    <button class="daily" id="dailyBtn"></button>
     <div class="diffs" id="diffs"></div>
+    <div class="diffs more" id="more"></div>
     <div class="boxspot">
       <button class="mbox" id="mbox" aria-label="Open your instrument box">
         <span class="mb-in"><span class="mb-glow"></span></span>
@@ -178,6 +203,33 @@ button.tap.hit{background:#5fd39a}
     <h2 id="stagesTitle"></h2>
     <p class="muted">Each stage hides a picture and its tune. Solved stages show what you found.</p>
     <div class="stages" id="stages"></div>
+  </section>
+
+  <section id="muralsScreen" class="screen">
+    <button id="muralsBack">← Home</button>
+    <h2>Giant murals</h2>
+    <p class="muted">Four 20×20 puzzles join into one 40×40 picture — and their tunes join into one song, verse by verse.
+      Finish all four parts for a 🪙100 bonus and a golden page in your Songbook.</p>
+    <div id="murals"></div>
+  </section>
+
+  <section id="muralPlay" class="screen">
+    <button id="muralPlayBack">← Back</button>
+    <h2 id="muralPlayTitle"></h2>
+    <p class="muted" id="verseLine">Four verses, one song.</p>
+    <canvas id="muralCv" class="muralcv" width="40" height="40"></canvas>
+    <div class="tools"><button id="muralPlayBtn" class="primary">▶ Play the whole song</button></div>
+    <div class="chips" id="muralChips"></div>
+  </section>
+
+  <section id="songbook" class="screen">
+    <button id="songbookBack">← Home</button>
+    <div class="book">
+      <h2>📖 Songbook</h2>
+      <p>Every picture you solve is kept here. Tap one to hear its tune again — with any instrument you own.</p>
+      <div class="tabs" id="sbTabs" role="tablist"></div>
+      <div class="pages" id="sbPages"></div>
+    </div>
   </section>
 
   <section id="game" class="screen">
@@ -214,6 +266,7 @@ button.tap.hit{background:#5fd39a}
         <button id="nextBtn" class="primary">Next stage →</button>
         <button id="toStagesBtn">All stages</button>
       </div>
+      <div class="chips" id="instChips"></div>
     </div>
   </section>
 </div>
@@ -228,7 +281,7 @@ button.tap.hit{background:#5fd39a}
 <div class="overlay" id="outOfHearts"><div class="box">
   <h3>Out of hearts</h3>
   <p class="muted">The tune went sour too many times. Respawn keeps your grid and refills your hearts; Restart starts the stage again.</p>
-  <div class="row"><button id="respawnBtn" class="gold"></button><button id="restartBtn">↻ Restart</button><button id="ohStages">All stages</button></div>
+  <div class="row"><button id="respawnBtn" class="gold"></button><button id="restartBtn">↻ Restart</button><button id="ohStages">Leave</button></div>
 </div></div>
 
 <div class="world" id="world" aria-hidden="true" role="dialog" aria-label="Instrument world">
@@ -256,20 +309,22 @@ button.tap.hit{background:#5fd39a}
 'use strict';
 const $=id=>document.getElementById(id);
 const DIFFS=[['Easy',5],['Medium',10],['Hard',15],['Expert',20]];
-const PRECROSS={Easy:.4,Medium:.25,Hard:0,Expert:0};   // share of empty cells crossed out at the start
+const PRECROSS={Easy:.4,Medium:.25,Hard:0,Expert:0,Mural:0};   // share of empty cells crossed out at the start
 const HEARTS=3,HINTS=3,BEAT=.24;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let settings=Object.assign({sound:true,easyEar:false},store.get('nonotune-settings',{}));
-let progress=Object.assign({solved:[],grids:{},guess:{},along:{}},store.get('nonotune-progress',{}));
+let progress=Object.assign({solved:[],grids:{},guess:{},along:{},heard:[],muralDone:[],daily:{}},store.get('nonotune-progress',{}));
+progress.daily=Object.assign({done:{},last:null,streak:0,best:0},progress.daily);
+for(const id of progress.solved)if(!progress.heard.includes(id))progress.heard.push(id);   // the songbook holds every picture you've solved
 const INSTR=[['musicbox','Music box',0],['piano','Piano',60],['marimba','Marimba',80],['guitar','Guitar',100],['steeldrum','Steel drum',120],['synth','Synth',150]];
 let inst=Object.assign({owned:['musicbox'],current:'musicbox'},store.get('nonotune-instruments',{}));
 if(!inst.owned.includes(inst.current))inst.current='musicbox';
 
 /* ---------- coins: one wallet shared by every Nexellant game ---------- */
 const COIN_KEY='nexellant-coins';
-const REWARD={Easy:10,Medium:25,Hard:50,Expert:100};          // paid the first time a stage is solved
-const HINT_PRICE={Easy:3,Medium:5,Hard:10,Expert:15};          // always cheaper than a respawn
+const REWARD={Easy:10,Medium:25,Hard:50,Expert:100,Mural:100};          // paid the first time a stage is solved
+const HINT_PRICE={Easy:3,Medium:5,Hard:10,Expert:15,Mural:15};          // always cheaper than a respawn
 const respawnPrice=d=>REWARD[d]*2;
 const alongMax=d=>Math.round(REWARD[d]/2);
 function coins(){try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}}
@@ -279,7 +334,7 @@ function spend(k){if(coins()<k)return false;setCoins(coins()-k);return true}
 function paintCoins(bump){const w=document.getElementById('worldCoins');if(w)w.textContent='🪙 '+coins();const e=$('coinPill');e.textContent='🪙 '+coins();if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
 window.addEventListener('storage',e=>{if(e.key===COIN_KEY)paintCoins()});
 try{if(localStorage.getItem('nexellant-theme')==='light')document.body.classList.add('light')}catch(e){}
-let PUZ=[];
+let PUZ=[],MURALS=[],ctx='stage';
 
 /* ---------- screens ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
@@ -287,8 +342,104 @@ function byDiff(d){return PUZ.filter(p=>p.difficulty===d)}
 function drawHome(){
   $('diffs').innerHTML=DIFFS.map(([d,n])=>{const ps=byDiff(d),done=ps.filter(p=>progress.solved.includes(p.id)).length;
     return `<button class="diff" data-diff="${d}"><big>${d}</big><span>${n}×${n}</span><small>${done} / ${ps.length} solved</small></button>`}).join('');
+  const parts=MURALS.reduce((a,m)=>a+m.pieces.filter(id=>progress.solved.includes(id)).length,0),total=MURALS.reduce((a,m)=>a+m.pieces.length,0);
+  const pics=PUZ.filter(p=>p.difficulty!=='Mural'),heard=pics.filter(p=>progress.heard.includes(p.id)).length;
+  $('more').innerHTML=`<button class="diff" id="muralsBtn"><big>🖼 Murals</big><span>40×40 · four 20×20 parts</span><small>${parts} / ${total} parts solved</small></button>
+    <button class="diff" id="songbookBtn"><big>📖 Songbook</big><span>Replay every tune you've found</span><small>${heard} / ${pics.length} pictures</small></button>`;
+  const d=dailyPuzzle(),done=progress.daily.done[d.key],sk=streakNow(),n=d.size;
+  $('dailyBtn').innerHTML=`<span><big>📅 Daily Tune</big><small>${DAYS[new Date().getDay()]}: ${d.difficulty} ${n}×${n} · ${done?'✓ Solved today — come back tomorrow!':'A new puzzle for everyone today'}</small></span>
+    <span class="streak">🔥 ${sk} day${sk===1?'':'s'}${progress.daily.best>1?`<small style="display:block;font-size:12px">best ${progress.daily.best}</small>`:''}</span>`;
   show('home');
 }
+/* ---------- Daily Tune: the same puzzle for everyone each day; harder towards the weekend ---------- */
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const WEEK=['Expert','Easy','Medium','Medium','Hard','Hard','Expert'];          // Sun … Sat
+const pad=v=>String(v).padStart(2,'0');
+const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function prevKey(key){const [y,m,d]=key.split('-').map(Number);return dayKey(new Date(y,m-1,d-1))}
+function dailyPuzzle(date=new Date()){
+  const key=dayKey(date),dow=date.getDay(),diff=WEEK[dow],pics=byDiff(diff);
+  const R=rng('daily-'+diff);for(let k=pics.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[pics[k],pics[j]]=[pics[j],pics[k]]}
+  // count this difficulty's days so far: every picture comes once before any repeats, then the mirror images
+  const day=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5),week=Math.floor((day+4)/7);
+  const slots=WEEK.map((d,i)=>i).filter(i=>WEEK[i]===diff),occ=week*slots.length+slots.indexOf(dow);
+  const b=pics[occ%pics.length],mir=Math.floor(occ/pics.length)%2===1;
+  return{id:'daily-'+key,key,base:b.id,title:b.title,difficulty:diff,size:b.size,daily:true,
+    solution:mir?b.solution.map(r=>[...r].reverse().join('')):b.solution,colors:mir?b.colors.map(r=>[...r].reverse()):b.colors};
+}
+function streakNow(){const t=dayKey(new Date()),d=progress.daily;return d.last===t||d.last===prevKey(t)?d.streak:0}
+$('dailyBtn').onclick=()=>openPuzzle(dailyPuzzle(),'daily');
+
+/* ---------- murals ---------- */
+const muralOf=id=>MURALS.find(m=>m.pieces.includes(id));
+function muralColors(m){const out=[...Array(40)].map(()=>Array(40));
+  m.pieces.forEach((id,k)=>{const p=PUZ.find(q=>q.id===id),r0=k>=2?20:0,c0=k%2?20:0;p.colors.forEach((row,r)=>row.forEach((c,cc)=>out[r0+r][c0+cc]=c))});return out}
+const muralComplete=m=>m.pieces.every(id=>progress.solved.includes(id));
+function drawMurals(){
+  $('murals').innerHTML=MURALS.map((m,k)=>{const done=muralComplete(m);
+    return `<div class="mural"><h3>${done?'🖼 '+m.title:`Mural ${k+1}`}</h3><small class="muted">${m.pieces.filter(id=>progress.solved.includes(id)).length} / 4 parts solved</small>
+      ${done?`<div class="tools" style="justify-content:flex-start"><button class="primary" data-mplay="${m.id}">▶ Play the whole mural</button></div>`:''}
+      <div class="mgrid">${m.pieces.map((id,j)=>{const s=progress.solved.includes(id);
+        return `<button class="stage" data-stage="${id}">${s?`<canvas width="20" height="20" data-thumb="${id}"></canvas>`:'<span class="q">?</span>'}<span>Part ${j+1}${s?' ✓':''}</span></button>`}).join('')}</div></div>`}).join('');
+  paintThumbs($('murals'));show('muralsScreen');
+}
+function paintThumbs(root){
+  root.querySelectorAll('[data-thumb]').forEach(cv=>{const p=PUZ.find(q=>q.id===cv.dataset.thumb),x=cv.getContext('2d');
+    p.colors.forEach((row,r)=>row.forEach((col,c)=>{x.fillStyle=col;x.fillRect(c,r,1,1)}))});
+  root.querySelectorAll('[data-mthumb]').forEach(cv=>{const x=cv.getContext('2d');
+    muralColors(MURALS.find(m=>m.id===cv.dataset.mthumb)).forEach((row,r)=>row.forEach((col,c)=>{x.fillStyle=col;x.fillRect(c,r,1,1)}))});
+}
+let mplay=null,mplayFrom='murals';
+function openMural(id,from){mplay={m:MURALS.find(x=>x.id===id),timer:null};mplayFrom=from;
+  $('muralPlayTitle').textContent='🖼 '+mplay.m.title;$('verseLine').textContent='Four verses, one song.';drawMuralCv(-1,-1);paintChips($('muralChips'));show('muralPlay')}
+function drawMuralCv(k,c){const x=$('muralCv').getContext('2d'),cols=muralColors(mplay.m);
+  cols.forEach((row,r)=>row.forEach((col,cc)=>{x.fillStyle=col;x.fillRect(cc,r,1,1)}));
+  if(k>=0){x.fillStyle='rgba(255,226,140,.55)';x.fillRect((k%2?20:0)+c,k>=2?20:0,1,20)}}
+function stopMural(){if(mplay&&mplay.timer){clearTimeout(mplay.timer);mplay.timer=null;drawMuralCv(-1,-1);$('muralPlayBtn').textContent='▶ Play the whole song'}}
+$('muralPlayBtn').onclick=()=>{
+  if(!mplay)return;if(mplay.timer){stopMural();return}audio();
+  const m=mplay.m,pieces=m.pieces.map(id=>PUZ.find(q=>q.id===id)),cnt={};
+  pieces.forEach(p=>p.solution.forEach((row,r)=>[...row].forEach((v,c)=>{if(v==='1'){const k=p.colors[r][c];cnt[k]=(cnt[k]||0)+1}})));
+  const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  let k=0,c=0;$('muralPlayBtn').textContent='■ Stop';
+  const step=()=>{if(k>=4){stopMural();$('verseLine').textContent='🎼 The whole mural, the whole song.';return}
+    const p=pieces[k],notes=[];for(let r=0;r<20;r++)if(p.solution[r][c]==='1')notes.push(r);
+    const vol=Math.min(.2,.36/Math.sqrt(Math.max(1,notes.length)));
+    for(const r of notes){const col=p.colors[r][c];voice(col===main?inst.current:family(col),rowFreq(r,20),0,vol)}
+    $('verseLine').textContent=`Verse ${k+1} of 4`;drawMuralCv(k,c);
+    if(++c>=20){c=0;k++}mplay.timer=setTimeout(step,BEAT*1000)};
+  step();
+};
+$('muralPlayBack').onclick=()=>{stopMural();mplayFrom==='songbook'?drawSongbook('Murals'):drawMurals()};
+
+/* ---------- songbook ---------- */
+let sbTab='Easy';
+function drawSongbook(tab=sbTab){
+  sbTab=tab;
+  $('sbTabs').innerHTML=[...DIFFS.map(([d,n])=>[d,`${n}×${n}`]),['Murals','🖼 Murals']].map(([d,l])=>
+    `<button role="tab" aria-selected="${d===tab}" class="${d===tab?'on':''}" data-sbtab="${d}">${l}</button>`).join('');
+  if(tab==='Murals')$('sbPages').innerHTML=MURALS.map((m,k)=>muralComplete(m)
+      ?`<button class="page gold" data-sbmural="${m.id}"><canvas width="40" height="40" data-mthumb="${m.id}"></canvas><b>🖼 ${m.title}</b><small>Golden page · ▶ play all four verses</small></button>`
+      :`<button class="page locked" disabled><span class="q">?</span><b>Mural ${k+1}</b><small>Finish all four parts to unlock this golden page</small></button>`).join('')||'<p>No murals yet.</p>';
+  else $('sbPages').innerHTML=byDiff(tab).map(p=>progress.heard.includes(p.id)
+      ?`<button class="page" data-sbpage="${p.id}"><canvas width="${p.size}" height="${p.size}" data-thumb="${p.id}"></canvas><b>${p.title}</b><small>▶ play</small></button>`
+      :`<button class="page locked" disabled><span class="q">?</span><b>???</b><small>Not found yet</small></button>`).join('');
+  paintThumbs($('sbPages'));show('songbook');
+}
+function paintChips(el){
+  el.innerHTML='<span>Instrument:</span>'+INSTR.filter(([id])=>inst.owned.includes(id)).map(([id,name])=>
+    `<button class="${inst.current===id?'gold':''}" data-chip="${id}" aria-pressed="${inst.current===id}">${name}</button>`).join('');
+}
+document.addEventListener('click',e=>{
+  const ch=e.target.closest('[data-chip]');if(ch){inst.current=ch.dataset.chip;store.set('nonotune-instruments',inst);paintChips(ch.parentElement)}
+  const t=e.target.closest('[data-sbtab]');if(t)drawSongbook(t.dataset.sbtab);
+  const pg=e.target.closest('[data-sbpage]');if(pg)openPuzzle(PUZ.find(q=>q.id===pg.dataset.sbpage),'songbook');
+  const sm=e.target.closest('[data-sbmural]');if(sm)openMural(sm.dataset.sbmural,'songbook');
+  const mp=e.target.closest('[data-mplay]');if(mp)openMural(mp.dataset.mplay,'murals');
+  if(e.target.closest('#muralsBtn'))drawMurals();
+  if(e.target.closest('#songbookBtn'))drawSongbook();
+});
+$('muralsBack').onclick=drawHome;$('songbookBack').onclick=drawHome;
 let curDiff='Easy';
 function drawStages(d){
   curDiff=d;const n=DIFFS.find(x=>x[0]===d)[1];
@@ -306,8 +457,9 @@ document.addEventListener('click',e=>{
   const s=e.target.closest('[data-stage]');if(s)openStage(s.dataset.stage);
 });
 $('stagesBack').onclick=drawHome;
-$('gameBack').onclick=()=>{stopAlong();stopSweep();fxEnd();drawStages(curDiff)};
-$('toStagesBtn').onclick=$('gameBack').onclick;
+function goBack(){stopAlong();stopSweep();fxEnd();
+  if(ctx==='daily')drawHome();else if(ctx==='songbook')drawSongbook();else if(ctx==='mural')drawMurals();else drawStages(curDiff)}
+$('gameBack').onclick=goBack;$('toStagesBtn').onclick=goBack;
 
 /* ---------- sound ---------- */
 let ac=null,master=null,dest=null;
@@ -389,20 +541,27 @@ function save(){
   if(!P||solved)return;
   progress.grids[P.id]={st:st.join(''),locked:[...locked],hinted:[...hinted],hearts,hints};store.set('nonotune-progress',progress);
 }
-function openStage(id){
-  stopAlong();stopSweep();fxEnd();P=PUZ.find(p=>p.id===id);n=P.size;
+function openStage(id){const p=PUZ.find(q=>q.id===id);openPuzzle(p,p.difficulty==='Mural'?'mural':'stage')}
+function openPuzzle(p,mode){
+  stopAlong();stopSweep();fxEnd();P=p;ctx=mode;n=P.size;
   sol=P.solution.join('').split('').map(Number);
   cluesR=[...Array(n)].map((_,r)=>lineClue(sol.slice(r*n,r*n+n)));
   cluesC=[...Array(n)].map((_,c)=>lineClue([...Array(n)].map((_,r)=>sol[r*n+c])));
   solved=false;
-  const g=progress.grids[id];
+  const g=mode==='songbook'?null:progress.grids[P.id];
   if(g&&g.st&&g.st.length===n*n){st=g.st.split('').map(Number);locked=new Set(g.locked);hinted=new Set(g.hinted||[]);
     hearts=g.hearts;hints=g.hints;undo=[]}
   else freshState();
-  const idx=byDiff(P.difficulty).indexOf(P);curDiff=P.difficulty;
-  $('stageName').textContent=`${P.difficulty} · Stage ${idx+1}`;
+  const idx=byDiff(P.difficulty).indexOf(P);if(mode==='stage')curDiff=P.difficulty;
+  const mu=mode==='mural'&&muralOf(P.id);
+  $('stageName').textContent=mode==='daily'?`📅 Daily Tune · ${DAYS[new Date().getDay()].slice(0,3)} ${P.key.slice(8)}/${P.key.slice(5,7)}`
+    :mode==='songbook'?`📖 ${P.title}`:mu?`🖼 Mural ${MURALS.indexOf(mu)+1} · Part ${mu.pieces.indexOf(P.id)+1}`:`${P.difficulty} · Stage ${idx+1}`;
+  $('gameBack').textContent={daily:'← Home',songbook:'← Songbook',mural:'← Murals',stage:'← Stages'}[mode];
+  $('toStagesBtn').textContent={daily:'Home',songbook:'Songbook',mural:'All murals',stage:'All stages'}[mode];
+  $('hearts').style.visibility=mode==='songbook'?'hidden':'';
   $('playing').style.display='';$('solvedbar').classList.remove('show');
   setMsg('');show('game');build();
+  if(mode==='songbook')return showSongbookPage();
   if(hearts<=0)showOutOfHearts();
 }
 
@@ -555,21 +714,38 @@ $('respawnBtn').onclick=()=>{if(!spend(respawnPrice(P.difficulty)))return;hearts
   $('outOfHearts').classList.remove('show');setMsg('♥ Hearts refilled — your grid is just as you left it.','good')};
 $('restartBtn').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);
   freshState();setMsg('Fresh roll — try again!');paintAll()};
-$('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);drawStages(curDiff)};
+$('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);goBack()};
 
 function win(){
-  const first=!progress.solved.includes(P.id),lines=[];
-  if(first){let k=REWARD[P.difficulty];lines.push(`+${k} 🪙 for solving`);
-    const g=progress.guess[P.id];if(g&&g.right&&g.bonus){k+=g.bonus;lines.push(`+${g.bonus} 🪙 for guessing early`)}
-    addCoins(k);progress.solved.push(P.id)}
+  const lines=[],base=P.base||P.id;let k=0;
+  if(P.daily){const d=progress.daily;
+    if(!d.done[P.key]){d.done[P.key]=true;k=REWARD[P.difficulty];lines.push(`+${k} 🪙 for today's tune`);
+      d.streak=d.last===prevKey(P.key)?d.streak+1:d.last===P.key?d.streak:1;d.last=P.key;d.best=Math.max(d.best,d.streak);
+      lines.push(`🔥 ${d.streak}-day streak`)}
+    else lines.push('Already solved today — come back tomorrow for a new tune!')}
+  else if(!progress.solved.includes(P.id)){k=REWARD[P.difficulty];lines.push(`+${k} 🪙 for solving`);progress.solved.push(P.id);
+    const mu=muralOf(P.id);
+    if(mu&&muralComplete(mu)&&!progress.muralDone.includes(mu.id)){progress.muralDone.push(mu.id);k+=100;
+      lines.push(`+100 🪙 — the whole mural "${mu.title}" is finished! A golden page was added to your Songbook`)}}
   else lines.push('Solved again — coins are paid the first time only.');
+  const g=progress.guess[P.id];if(k&&g&&g.right&&g.bonus){k+=g.bonus;lines.push(`+${g.bonus} 🪙 for guessing early`)}
+  addCoins(k);if(P.difficulty!=='Mural'&&!progress.heard.includes(base))progress.heard.push(base);
   solved=true;delete progress.grids[P.id];store.set('nonotune-progress',progress);
   $('playing').style.display='none';setMsg('');paintStatus();
   $('board').classList.add('revealed');
   for(let i=0;i<n*n;i++){st[i]=sol[i]?1:2;cells[i].classList.remove('x','hint')}
   $('rewardLine').textContent=lines.join(' · ');
-  reveal(()=>{$('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');paintAlongBtn();
-    const ps=byDiff(P.difficulty);$('nextBtn').style.display=ps.indexOf(P)<ps.length-1?'':'none'});
+  reveal(()=>showSolvedBar());
+}
+function showSolvedBar(){
+  $('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');paintAlongBtn();paintChips($('instChips'));
+  const ps=byDiff(P.difficulty),more=(ctx==='stage'||ctx==='mural')&&ps.indexOf(P)<ps.length-1;
+  $('nextBtn').style.display=more?'':'none';$('nextBtn').textContent=ctx==='mural'?'Next part →':'Next stage →';
+}
+function showSongbookPage(){               // a solved picture from the songbook: shown in colour, ready to play
+  solved=true;$('playing').style.display='none';paintStatus();$('board').classList.add('revealed');
+  for(let i=0;i<n*n;i++){st[i]=sol[i]?1:2;cells[i].classList.remove('x','hint','f');cells[i].classList.add('rev');cells[i].style.background=colorAt(i)}
+  $('rewardLine').textContent='From your Songbook — pick an instrument and press play.';showSolvedBar();
 }
 function reveal(done){
   const m=band();fxStart();
@@ -597,7 +773,7 @@ const ALIVE={
 };
 let fx=null;
 function fxCells(e){const out=[],[r0,r1]=e.rows||[0,n-1];for(let r=r0;r<=r1;r++)for(let c=0;c<n;c++)if(!e.c||e.c.includes(P.colors[r][c]))out.push(r*n+c);return out}
-function fxStart(){fxEnd();fx={beat:0,flakes:[],eff:(ALIVE[P.id]||[]).map(e=>{const x=Object.assign({},e,{cells:fxCells(e)});
+function fxStart(){fxEnd();fx={beat:0,flakes:[],eff:(ALIVE[P.base||P.id]||[]).map(e=>{const x=Object.assign({},e,{cells:fxCells(e)});
   if(e.t==='bob'){const cnt={},[r0,r1]=e.rows;for(let r=r0;r<=r1;r++)for(let c=0;c<n;c++){const k=P.colors[r][c];if(!e.c.includes(k))cnt[k]=(cnt[k]||0)+1}
     x.bg=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];x.set=new Set(x.cells)}return x})}}
 function fxBeat(){
@@ -678,7 +854,7 @@ $('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapAlong()});
 document.addEventListener('keydown',e=>{if(along&&(e.code==='Space'||e.key===' ')){e.preventDefault();tapAlong()}});
 
 /* ---------- guess the picture early ---------- */
-function guessable(){return !!P&&!solved&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
+function guessable(){return !!P&&!solved&&ctx!=='songbook'&&P.difficulty!=='Mural'&&!progress.heard.includes(P.base||P.id)&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
 function guessBonus(){let tot=0,ok=0;for(let i=0;i<n*n;i++)if(sol[i]){tot++;if(st[i]===1)ok++}
   return Math.max(1,Math.round(REWARD[P.difficulty]*(tot-ok)/tot))}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
@@ -686,7 +862,7 @@ $('guessBtn').onclick=()=>{
   if(!guessable())return;
   const need=Math.ceil(sol.filter(v=>v).length*.25),have=st.filter(v=>v===1).length;
   if(have<need){setMsg(`🔮 Fill at least ${need} cells first (you have ${have}) — then make your guess.`);return}
-  const opts=shuffle([P.title,...shuffle(PUZ.filter(q=>q.title!==P.title).map(q=>q.title)).slice(0,3)]);
+  const opts=shuffle([P.title,...shuffle(PUZ.filter(q=>q.difficulty!=='Mural'&&q.title!==P.title).map(q=>q.title)).slice(0,3)]);
   $('guessInfo').textContent=`A right guess now is worth 🪙${guessBonus()} when you finish the tune — the emptier your grid, the more it's worth. One guess only!`;
   $('guessChoices').innerHTML=opts.map(t=>`<button data-guess="${t.replace(/"/g,'&quot;')}">${t}</button>`).join('');
   $('guess').classList.add('show');
@@ -789,7 +965,7 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
 
 /* ---------- start ---------- */
 paintCoins();
-fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;drawHome()})
+fetch('puzzles.json').then(r=>r.json()).then(d=>{PUZ=d.puzzles;MURALS=d.murals||[];drawHome()})
   .catch(()=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="muted">Could not load the puzzles. Please reload the page.</p>')});
 </script>
 </body>

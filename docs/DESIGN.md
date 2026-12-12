@@ -599,7 +599,7 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   |---|---|---|
   | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | 🔨 building |
   | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | ✅ built |
-  | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | later |
+  | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | ✅ built |
   | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | later |
   | **5. Multiplayer** | Race and Duet with room codes (needs a server, like Sunday Driver 2) | later |
   💡 In Part 1, running out of hearts offers **Restart** only — the coin respawn arrives with coins in Part 2.
@@ -622,6 +622,21 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
   - **Play-along:** 4 count-in beats, then tap (button, tapping the grid, or Space) on every beat that has notes.
     Score = hits minus half a point per extra tap. Bonus up to half the stage's coins; replays pay only for beating
     your best, so it can't be farmed.
+  **Part 3 details (💡 Claude's picks — easy to change):**
+  - **Daily Tune** (banner at the top of NONOTUNE's home): Monday Easy · Tue–Wed Medium · Thu–Fri Hard · Sat–Sun Expert.
+    Every picture of that size comes once before any repeats, then their **mirror images** (also checked: one
+    solution, solvable by logic) — so with today's 13 pictures it repeats a picture only every few weeks.
+    **More pictures from the owner = more variety.** Coins as for a stage, once per day; the **streak** grows when
+    you solve on consecutive days, a missed day resets it, your best streak is kept. Uses the device's date.
+  - **Songbook:** tabs 5×5 · 10×10 · 15×15 · 20×20 · Murals. A picture's page fills in once you've solved it
+    anywhere (stage or Daily Tune); tap it to see it in colour and replay its tune, play along, and switch to any
+    instrument you own. Unfound pictures show a blank paper roll "?".
+  - **Murals:** the first is **Island Shore** — the owner's beach image redrawn at 40×40 with texture (gulls, haze,
+    sea ripples, wind ripples in the sand), cut into four 20×20 parts that each have one solution and are solvable
+    by logic (`tools/nonotune/murals.py` → `mbuild.py`, run after `abuild.py`). Each part pays like an Expert
+    stage (🪙100); finishing all four pays **🪙100 more** and adds a **golden Songbook page**. ▶ Play the whole
+    mural plays the four parts as **four verses** with a playhead across the big picture. No guessing on mural
+    parts. More murals need more (wide, detailed) pictures from the owner.
 
 ---
 
