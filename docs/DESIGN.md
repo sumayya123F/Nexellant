@@ -375,8 +375,8 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   |---|---|---|
   | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | ✅ built |
   | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | ✅ built |
-  | **3. Bridges** | Two-level paths, permanent bridges with mixed edges, falling to the floor below, seeing through bridges | later |
-  | **4. Switches, jumps and pads** | Switch and moving bridges, jump gaps, bounce pads, the **5 Medium and 5 Hard levels** | later |
+  | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | 🔨 building |
+  | **4. Bridges and switches** | Two-level paths, permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges, the **5 Hard levels** | later |
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | later |
   | **6. Coins** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; replays | later |
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
@@ -403,6 +403,25 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Pausing:** Esc, the ⏸ button, or leaving the tab or window pauses the clock.
 - **No WebGL:** a short message explains that 3D can't run on that browser, instead of a blank screen.
 - **Medium and Hard** show as locked notes until section 4.
+
+### Jumps, blocks and pads ✅ (December 2026)
+- ✅ **Sections 3 and 4 swapped** (owner said "Continue" after Claude recommended it): jumps, pads and the Medium
+  levels come first; bridges and switches arrive together with the Hard levels, where bridge levels start.
+  Switches only work bridges, so they moved with them.
+- ✅ **Jump obstacles are blocks** (owner: "Anything like a block or something"): low blocks you jump **over or
+  onto**. No trenches, so in the Medium levels there's nothing to fall into — a missed jump just bumps the block.
+- ✅ **Bounce pads are flat, like ordinary floor** (owner: "They're normal like ordinary floors"): flush with the
+  floor, no spring sticking up; rolling onto one launches you.
+  💡 A faint ring pattern on the tile, so players can learn to spot pads without them shouting.
+- ✅ **Medium worlds:** Claude's choice (owner: "Anything"). 💡 Snowy mountains · a gallery (the room level, Medium 2)
+  · pine forest · a lake at dusk · autumn hills.
+- 💡 **Three kinds of block:** a **hurdle** (a low bar across the corridor) and a **low block** (a whole cell, about
+  knee high) can be jumped; a **tall block** is too high to jump and always has a **pad** in front of it.
+  Blocks look different from walls (their own colour and glowing edges) and are lower than walls.
+- 💡 **Pad sizes, one per level:** small (Medium 1–2), medium (3–4), large (5) — a bigger pad comes with a taller
+  block. A pad's launch can rise above the walls for a moment (a quick look over the maze), but walls still stop
+  the ball — nobody ever passes over a wall.
+- 💡 Obstacles sit on straight stretches of the way to the exit, with room for a run-up, 2–4 per level.
 
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.
