@@ -421,6 +421,13 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | 4. Mirror Hall (was Mirror Steps) | 🏠 Room | A big hall: ceiling with lamp panels, tall walls with windows of light |
   | 5. Blue Gardens | Night garden | Starry sky with a moon; dark hills, blue glowing flowers and lanterns |
   💡 Ideas for Medium and Hard: snowy mountains, forest, lake, autumn hills, floating islands, a city at night.
+- 💡 **Built (December 2026)** for the 5 Easy levels: a painted sky dome with a sun (or a moon and stars at night),
+  drifting clouds, ground to the horizon (an island in the sea for the beach), and low-poly scenery: hills and round
+  trees with flowers · palm trees, rocks and far islands · dunes, flat-topped red rocks and cactuses · dark hills,
+  trees, glowing blue flowers and lanterns. Scenery is tall enough to show over the maze walls. The room has tall
+  walls with bright arched windows and a ceiling of lamp panels. Each level card shows its world (🌳 🏖️ 🌵 🏠 🌙).
+- 💡 **Finishing a level** lifts the camera above the maze, slowly circling it, so the whole world shows behind the
+  "complete" box (in the room it stays under the ceiling).
 
 ---
 

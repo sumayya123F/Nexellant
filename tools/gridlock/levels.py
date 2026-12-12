@@ -69,17 +69,18 @@ def dead_ends(g):
             if sum(g[r + dr][c + dc] != '#' for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))) == 1: n += 1
     return n
 
-SPECS = [  # id, name, w, h, loops, plaza, minimum route length in cells
-    ('easy-1', 'First Roll', 5, 5, 1, None, 8),
-    ('easy-2', 'Twin Halls', 7, 6, 1, None, 12),
-    ('easy-3', 'The Courtyard', 7, 7, 2, (3, 2, 2), 12),
-    ('easy-4', 'Mirror Steps', 9, 7, 2, None, 16),
-    ('easy-5', 'Blue Gardens', 9, 9, 3, (3, 3, 3), 18),
+SPECS = [  # id, name, world, w, h, loops, plaza, minimum route length in cells
+    ('easy-1', 'First Roll', 'meadow', 5, 5, 1, None, 8),
+    ('easy-2', 'Twin Halls', 'beach', 7, 6, 1, None, 12),
+    ('easy-3', 'The Courtyard', 'desert', 7, 7, 2, (3, 2, 2), 12),
+    ('easy-4', 'Mirror Hall', 'room', 9, 7, 2, None, 16),
+    ('easy-5', 'Blue Gardens', 'night', 9, 9, 3, (3, 3, 3), 18),
 ]
+# worlds (the sky and scenery around the maze; visual only): meadow, beach, desert, night, room (indoors)
 
 def build():
     out = []
-    for lid, name, w, h, loops, plaza, need in SPECS:
+    for lid, name, world, w, h, loops, plaza, need in SPECS:
         best = None
         for seed in range(400):
             g = sym_maze(w, h, f'{lid}-{seed}', loops, plaza)
@@ -94,7 +95,7 @@ def build():
         assert best, lid
         _, seed, g, route = best
         g[2 * h - 1][w] = 'S'; g[1][w] = 'E'
-        out.append({'id': lid, 'name': name, 'difficulty': 'Easy', 'seed': seed, 'route': route, 'map': [''.join(r) for r in g]})
+        out.append({'id': lid, 'name': name, 'world': world, 'difficulty': 'Easy', 'seed': seed, 'route': route, 'map': [''.join(r) for r in g]})
         print(lid, name, f'{w}x{h}', 'seed', seed, 'route', route, 'dead ends', dead_ends(g))
         print('\n'.join(''.join(r) for r in g))
     return out

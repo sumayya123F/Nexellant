@@ -21,7 +21,9 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 - **GRIDLOCK** (`games/gridlock/`) — a 3D maze seen through your glossy ball's eyes (section 1 of 8 is built):
   - hold to roll faster, A/D or ←/→ to turn, drag or Z/X/B to look around; walls stop you gently or let you slide;
   - 5 Easy levels that unlock in order, with best times; Medium and Hard arrive with later sections;
-  - the Classic look follows the site theme: Neon in dark, Terracotta in light; touch buttons on phones;
+  - most levels are outside in their own world with its own sky (meadow, beach, desert sunset, night garden), and
+    a few are rooms; the maze itself keeps the Classic look of the site theme (Neon in dark, Terracotta in light);
+  - touch buttons on phones;
   - 3D by [three.js](https://threejs.org) 0.187.0 (MIT), included in `games/gridlock/vendor/`.
     The maze generator that made the levels is `tools/gridlock/levels.py`.
 

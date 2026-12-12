@@ -3,6 +3,7 @@
   {
    "id": "easy-1",
    "name": "First Roll",
+   "world": "meadow",
    "difficulty": "Easy",
    "seed": 146,
    "route": 12,
@@ -23,6 +24,7 @@
   {
    "id": "easy-2",
    "name": "Twin Halls",
+   "world": "beach",
    "difficulty": "Easy",
    "seed": 46,
    "route": 21,
@@ -45,6 +47,7 @@
   {
    "id": "easy-3",
    "name": "The Courtyard",
+   "world": "desert",
    "difficulty": "Easy",
    "seed": 68,
    "route": 18,
@@ -68,7 +71,8 @@
   },
   {
    "id": "easy-4",
-   "name": "Mirror Steps",
+   "name": "Mirror Hall",
+   "world": "room",
    "difficulty": "Easy",
    "seed": 335,
    "route": 28,
@@ -93,6 +97,7 @@
   {
    "id": "easy-5",
    "name": "Blue Gardens",
+   "world": "night",
    "difficulty": "Easy",
    "seed": 44,
    "route": 30,
