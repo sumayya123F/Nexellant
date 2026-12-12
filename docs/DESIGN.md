@@ -426,6 +426,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   trees with flowers · palm trees, rocks and far islands · dunes, flat-topped red rocks and cactuses · dark hills,
   trees, glowing blue flowers and lanterns. Scenery is tall enough to show over the maze walls. The room has tall
   walls with bright arched windows and a ceiling of lamp panels. Each level card shows its world (🌳 🏖️ 🌵 🏠 🌙).
+- 💡 Preview: `docs/concepts/gridlock-worlds.png`.
 - 💡 **Finishing a level** lifts the camera above the maze, slowly circling it, so the whole world shows behind the
   "complete" box (in the room it stays under the ceiling).
 
