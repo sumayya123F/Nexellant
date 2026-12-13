@@ -1,0 +1,993 @@
+# Nexellant — Design Notes
+
+The single place where every approved decision is written down, so nothing gets
+lost or reinvented. Update it whenever a decision is made or changed.
+
+**Legend**
+- ✅ **Decided** — approved by the owner. Build it this way.
+- 💡 **Suggested** — Claude's recommendation, *not yet approved*.
+- ❓ **Open** — still to be decided.
+- ❌ **Rejected** — considered and dropped (kept here so it isn't suggested again).
+
+Ideas that came from ChatGPT only count as decided where the owner agreed to them.
+
+---
+
+## 1. The website
+
+### Categories and games ✅
+
+| Category | Games |
+|---|---|
+| Cards | UNO, Solitaire, Spider, Pyramid |
+| Fights | The Kingdom of Shadows |
+| Puzzle | Tic Tac Toe, Memorix, Mind Vault, Petalpop |
+| Arcade | Ping Pong, GRIDLOCK, VYRO |
+| Music | JAMBOX, Sonic Quest, NONOTUNE |
+| Strategy | Chess, Checkers |
+| Adventures | Battle Tower |
+| Escape Room | The Library |
+| Simulation | Boat Simulation |
+
+- ✅ "Memory Match" was renamed **Memorix**.
+- ✅ **Battle Tower** is the tower defense game; the separate "Tower Defense" entry and the
+  "Defense" category were removed.
+- ✅ **Spider** stays.
+- ✅ "Grislock" was a typo — the name is **GRIDLOCK**.
+- ❓ Checkers was placed in Strategy by default (not explicitly confirmed).
+- ❓ Exact game name: "The Library" or "Library"?
+- ❓ Should Mind Vault stay in Puzzle or move to Adventures?
+- ❌ "United Nations Organization" — this is UNO.
+
+### Site-wide open questions ❓
+- Remove `Nexellant.zip` from the repository? (It is published with the site.)
+- Replace the browser's pop-up search box with one in the site's own design?
+- Online multiplayer, accounts, friends and chat need a backend; the site is static today.
+  💡 Use Supabase (free tier), as the owner's *Sunday Driver 2* already does — no server of our own.
+
+---
+
+## 2. UNO — playable
+
+- ✅ Local game against computer opponents (Nova, Pixel, Orbit, Echo), 2–5 players,
+  optional turn timer. Classic rules, no stacking +2 / +4.
+- ❓ Wild Draw Four can currently be played at any time; official rules only allow it when
+  you hold no card of the active colour. Keep or switch?
+
+---
+
+## 3. Memorix — Puzzle
+
+- ✅ The **memory matching** game.
+- ✅ **One single, complete game** (not a collection of mini-games).
+- ❓ Everything else — design still to come.
+- ❌ "Word Quest" word-clue game (ChatGPT's mix-up; that idea became Mind Vault).
+
+---
+
+## 4. Mind Vault — Puzzle
+
+A riddle-solving game: the player enters a series of locked vaults, each holding a mystery.
+
+- ❌ "Cluebound" — a suggested name for the word-clue game; it was folded into Mind Vault.
+
+### Feel ✅
+Mysterious, clever and futuristic — **never scary**.
+
+### Main screen ✅
+- Title **MIND VAULT**, tagline **"EVERY MYSTERY HAS A KEY"**
+- "ENTER THE VAULT — Your next mystery awaits."
+- Buttons: **Start Playing**, **My Scores**, **Settings**
+
+### Difficulty ✅
+Chosen when starting a new game:
+- **Easy** — straightforward riddles and simple logic
+- **Medium** — tricky clues and more thinking
+- **Hard** — complex mysteries and challenging logic
+
+❓ How difficulty relates to the vaults (separate riddle sets per difficulty?).
+
+### Challenge types ✅
+**Logic** (reasoning) · **What Am I?** (object from clues) · **Patterns** (what comes next) ·
+**Codes** (decode messages) · **Mysteries** (combine clues) · **Detective logic** (who did it)
+
+### Answers, hints and scoring ✅
+- Players **type** their answers; code puzzles get a separate **code-entry box**;
+  some riddles are multiple choice.
+- **Hints** are available but reduce the points earned.
+- Points and a **personal best** score.
+
+### Vault structure ✅
+- Each vault: **4 riddles + 1 final mystery**. Riddle answers become clues for the final mystery.
+- The vault door changes as you play: **each correct answer lights up one section**;
+  solving the final mystery **opens the door with a satisfying animation**.
+- Vaults unlock in order; a progress screen shows completed vaults.
+
+### Vault 01 — The Entrance ✅
+Introduces the riddle types.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | The Missing Number: 2, 4, 8, 16, ? | **32** | |
+| 2 | The Three Boxes (A: "not here", B: "in A", C: "not in B"; only one true) | **Box B** | Verified unique |
+| 3 | The Secret Word: keys but no locks, space but no room, you can enter but not walk inside | **Keyboard** | |
+| 4 | The Odd One Out: Triangle, Square, **Pentagon**, Cube | **Cube** | ✅ Circle replaced by Pentagon so only the cube fits; real 3D cube drawn — `games/mind-vault/shapes/` |
+
+**Final mystery — The Four-Digit Lock → 2286** ✅
+1. The **last digit** of the answer to Riddle 1 → 2
+2. The number of the box with the key (A=1, B=2, C=3) → 2
+3. The number of letters in the answer to Riddle 3 → 8
+4. The number of **faces** on a cube → 6
+
+(💡 Wording fixed from ChatGPT's version: "the final number" was 32 — two digits — and
+"sides" could mean edges, 12.)
+
+### Vault 02 — The Hidden Workshop ✅
+Mission: find the missing **crystal** that powers the workshop's central machine.
+Introduces **detective logic**. The final mystery is not a combination lock.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | The Three Inventors — Alex: "Bella took the crystal." Bella: "Charlie took the crystal." Charlie: "Bella is telling the truth." Only one is truthful. | **Bella** | 💡 Keep this original wording; it was already correct (ChatGPT's "fix" was unnecessary) |
+| 2 | The Strange Clock: 3:00→15, 4:00→20, 5:00→25, 6:00→? | **30** | |
+| 3 | The Silent Message: `8 – 5 – 12 – 16` (A=1, B=2…) | **HELP** | 💡 ChatGPT wrote 2–5–12–16, which spells "BELP" |
+| 4 | ❓ Missing from the pasted chat | | |
+
+**Final mystery** → **Drawer B** (the crystal is in one of three drawers).
+❓ The clues are missing from the pasted chat — verify when found.
+**Ending:** the crystal rises from the drawer and returns to the machine; the whole workshop lights up.
+
+- ❌ Earlier name "The Forgotten Code".
+- 💡 Keep the crystal story throughout (the intro once mentioned "who changed the machine's settings").
+
+### Vault 03 — The Lost Observatory ✅
+Star patterns, hidden codes and a telescope mystery.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | 3, 6, 12, 24, ? | **48** | 💡 Same doubling idea as Vault 01 — replace with e.g. 1, 3, 6, 10, 15 → **21** |
+| 2 | The Astronomer's Code: 1 – 3 – 5 – 7 – 9 | **25** | 💡 The note gives the method away; hide it, e.g. "the password is the total light of all five stars" |
+| 3 | The Missing Planet: Mercury … Uranus, ? | **Neptune** | |
+| 4 | "I can show you distant stars… I have a long tube, but I am not a tunnel." | **Telescope** | 💡 Title "The Telescope's Secret" gives the answer away — rename, e.g. "The Long Tube" |
+
+**Final mystery — as written by ChatGPT:** `48 + 25 − 8 + 1` → **66**.
+💡 Suggested fix: don't show the equation; give clues instead — "Start with the number from the
+first riddle. Add the astronomer's password. Subtract the missing planet's position from the Sun.
+Add the number of letters in the final answer." → 48 + 25 − 8 + 9 = **74**
+(or **47** if Riddle 1 becomes 21). 💡 Rename "Star Crystal" (crystal repeats Vault 02), e.g. Star Map.
+
+- ❌ Earlier name "The Hidden Truth".
+
+### Vault 04 — The Ancient Library (in progress)
+Mission: find the legendary book ***The First Secret***, hidden for hundreds of years.
+
+| # | Riddle | Answer | Notes |
+|---|---|---|---|
+| 1 | The Missing Letters: A, C, E, G, ? | **I** | |
+| 2 | The Three Books — Red is not first; Blue is before Green; Green is not last | **Green Book** (order: Blue, Green, Red) | 💡 Good candidate for a hint |
+| 3–4 | ❓ Not yet designed | | |
+
+❓ Name clash with the separate Escape Room game **The Library** — related, or rename the vault?
+
+---
+
+## 5. GRIDLOCK — Arcade
+
+> **GRIDLOCK is built in 8 sections** (see the table under "Decisions (December 2026)"). The headings below are
+> topics of the design, not build sections.
+
+A **first-person maze game**. You are a glossy ball rolling through the maze to reach its destination.
+
+> **Scope rule ✅ — GRIDLOCK is a maze-navigation game, not a ball adventure game.**
+> **Every new feature must make GRIDLOCK a better maze game.** No feature overload.
+> Jumping and bounce pads stay, but only as **occasional mechanics in suitable levels**, never the focus.
+
+### Core identity ✅
+- Navigate artistic maze layouts and reach the **destination**.
+- Find routes through walls and corridors.
+- Cross bridges and multi-level pathways.
+- Discover and activate switches.
+- Compete or cooperate in multiplayer.
+- Earn coins through gameplay.
+- Customise your glossy ball.
+- See the maze through the first-person ball-eye camera.
+- **Look and feel:** artistic, clean and modern — **not realistic, scary or unnecessarily complicated**.
+
+### Mazes ✅
+- **Wall layout:** walls form pathways, some narrow; every level has its own arrangement.
+- **Bridge-over-walls layout** (Hard difficulty · multiplayer): bridges sit **above** the walls, so paths
+  cross over each other on two levels.
+- **Bridges — all three types, mixed across levels** so players don't know what to expect:
+  **permanent** (always crossable) · **activatable** (flip a **switch** or solve a small challenge) ·
+  **moving** (rotates or shifts, changing which paths are open).
+  💡 Introduce each type once early on, then mix them freely.
+- **Jumping:** only over **obstacles made for it** (small gaps). **Walls can never be jumped** — that's cheating.
+- **Bounce pads** (occasional): launch higher than a jump to cross bigger gaps or reach shortcuts; free;
+  work for humans and AI; a level can have several; **small, medium and large**, chosen per level.
+  💡 A pad never carries a ball over a maze wall — only across gaps, up to bridges or onto designed shortcuts.
+- **Visibility:** players on a bridge see players underneath and vice versa; bridges never completely hide
+  the lower paths.
+
+### Maze environments ✅
+- Each environment changes the maze's **colours, wall look, floor design and atmosphere** — visual only;
+  gameplay never changes.
+- **The first environment is "Classic", and it follows the site theme:**
+  - **Dark theme → Neon:** dark navy floors, clean glowing blue walls, subtle light effects.
+  - **Light theme → Terracotta:** warm terracotta walls, a light background and soft shadows.
+- **Classic is the default for everyone**, and it **switches automatically** when the player changes between
+  dark and light — no separate environment setting.
+- 💡 Each player sees their own theme's version, even in multiplayer (it's visual only).
+- 💡 Coins, AI antenna tips and switches must stand out clearly in both versions.
+- ❓ ChatGPT's GRIDLOCK sections 1–7 (Stars, GRIDLOCK Coins, Ball Decoration Shop, Level Replay, …)
+  weren't pasted yet.
+
+### Difficulty and progression ✅
+- Levels get harder through **cleverer wall layouts, trickier pathways and bridge arrangements** —
+  **not** by piling on extra mechanics.
+- 💡 Tools for harder mazes: bigger mazes, more dead ends and branches, loops, similar-looking corridors,
+  bridges introduced in stages (none → permanent → switch → moving), switches that must be used in order.
+- ✅ Levels unlock one after another (round 1); ✅ no Stars (see "Decisions (December 2026)").
+
+### Camera and looking around ✅
+1. The camera is your **ball's eye** (first person).
+2. You **never see your own ball** while playing — only on the mini-map.
+3. You see other players' balls, including on bridges above and paths below.
+4. The camera follows your movement and **turns smoothly**.
+- **Look around (like *Sunday Driver 2*):** swipe on a touchscreen or drag with the mouse.
+  💡 Borrowed from Sunday Driver: 360° left/right plus tilt up/down; looking never changes where you roll;
+  while rolling the view glides back ~1 s after you let go, while stopped it stays put; **Z / X** look
+  left/right, **hold B** to glance behind; drags starting on a button never turn the camera.
+
+### Mini-map ✅
+- **Small map** in a corner (simplified, nearby) and an **expanded map** (larger area); switch any time.
+- **Never the exact full maze.** Unexplored areas stay hidden; **explored areas stay on the map**.
+- Shows walls, paths, bridges (both levels), switches, players and your position.
+- **Players on the map:** every map shows **every player**, in every mode (see grilling round 2).
+- **Rotates with you** — your direction is always up. ChatGPT's master list says "by default".
+  ✅ No fixed-map setting — answered in grilling round 1 ("The mini-map always rotates with you").
+- 💡 A small compass marker. 💡 Pause while the expanded map is open in single-player (not in multiplayer).
+- ❌ Showing the entire layout (replaced).
+
+### Controls and movement ✅
+- **Keyboard:** W forward · S backward · **A / D turn** (the view turns; no sideways strafing). **Arrow keys** too.
+- **Touch:** on-screen **directional buttons** with the same actions.
+- **No joystick** in GRIDLOCK (too hard) — the joystick belongs in the driving simulation.
+- Every control method feels equally responsive; nobody is forced to use one.
+- **Jump:** **Space** on the keyboard, a **jump button** on touchscreens. Jump height is always the same;
+  jumping is free (no coins).
+- **Momentum:** after you let go the ball rolls a little and gradually slows down; you can still steer.
+  Smooth — never slippery or frustrating.
+- **Walls:** head-on → **gentle stop**; at an angle → **slide along it**. No passing through walls, no getting
+  unfairly stuck in corners; collisions stay predictable.
+
+### Balls and looks ✅
+- All balls are **smooth, glossy spheres**.
+- **Players choose their ball colour** (free) — any colour, including unusual ones like brown; **coins buy decorations and patterns** (stripes, patterns…).
+  You see your own ball on the mini-map and in menus; others see it in the maze.
+  💡 A preview screen to admire your ball.
+- **Same colour in one match:** the later player's ball gets a **slightly different shade** for that match only.
+- **Visual style** (concept image [`concepts/gridlock-ai-vs-player.png`](concepts/gridlock-ai-vs-player.png)):
+  **gold coins with a star**, a maze in **blue tones**.
+
+### AI balls ✅
+- AI balls make the maze feel alive — not decoration — in **single-player and multiplayer**.
+- **How many:** GRIDLOCK **chooses automatically**, and **never too many**.
+- Personalities: **Explorer** (tries different pathways) · **Careful** (avoids risky routes) ·
+  **Competitive** (races to the destination) · **Curious** (explores switches and bridges) ·
+  **Friendly** (sometimes follows other balls).
+- Same movement, collision and jumping rules as players; they use bridges and switches; no cheating;
+  they don't follow you everywhere. Players can still enjoy the maze without AI.
+- **The antenna:** every AI ball has a thin, **slightly zigzagging / bent antenna** with a **small round tip
+  that glows gently**, visible from every angle. **No robot face.** Human balls have **no antenna**.
+- **No name tags, labels or badges above any ball** — AI or human. The antenna alone marks an AI ball.
+- ✅ **A computer ball's colour tells you its personality** (owner, December 2026): **yellow = Curious** (owner).
+  💡 The rest: **red = Competitive** (Nova), **blue = Explorer** (Orbit), **green = Friendly** (Echo),
+  **purple = Careful** (Luma). The colour belongs to the personality, not the name, so any future ball with the same
+  personality has the same colour. It's taught three ways: a "Computer balls" legend on the menu, a hint the first
+  time you come near each personality ("Yellow ball: Pixel, the curious one…", once ever, saved as `gridlock-met`),
+  and the pause menu listing the balls in the current maze. The antenna tip glows in the same colour.
+- 💡 Name them Nova, Pixel, Orbit, Echo (like UNO's computer players).
+- 💡 The antenna stays upright while the ball rolls; it can never be bought; AI balls get a matching
+  mini-map marker.
+
+### Coins ✅
+- **Stepping on AI balls earns coins**; the AI ball bounces playfully; each AI ball has a **reward cooldown**.
+- **Stepping on human players gives no coins** — they can still bounce off each other for fun.
+- **Earning coins — four ways:** completing levels · discovering hidden areas · stepping on AI balls ·
+  finding special coin spots. Balanced so nobody has to grind.
+- **Spending coins:** ball decorations and patterns.
+
+### Multiplayer ✅
+- **Joining — both**, as in *Sunday Driver 2*:
+  **open world** (press Play, no code, shared public maze) and **private rooms with a code**.
+  💡 As in Sunday Driver: a player cap per copy with overflow into "copy 2, 3…"; 4-letter codes, 2–8
+  players, the creator is the host.
+- **Three modes, chosen before you start playing** (like *Sunday Driver 2*'s game rooms, where the host
+  picks the mode in the lobby):
+  1. **Together** — everyone explores the same maze and tries to reach the exit.
+  2. **Race** — the first ball to reach the exit wins.
+  3. **Team Challenge** — players cooperate to activate switches, solve maze challenges and find paths.
+  💡 Keep Together and Team Challenge distinct: Together is relaxed (no winner, no timer, help if you like);
+  Team Challenge levels are **built to need teamwork** (e.g. one ball holds a switch while others cross).
+- **Mode selection screen:** three cards — **Together** ("Explore together"), **Race** ("Reach the exit
+  first"), **Team Challenge** ("Solve challenges together"). After choosing, players enter **that mode's
+  lobby** before the maze begins.
+- **Every mode's lobby offers two ways in:** **Play** — join a public lobby with whoever is online, no code
+  (this is the open world) — and **Play with Friends** — create or join a private room with a code.
+- **Ready system:** choose a mode → enter the lobby → each player presses **Ready** when prepared to start.
+  💡 Once everyone is Ready (and the minimum player count is met), a short 3-2-1 countdown starts the maze.
+  💡 Public lobbies also start after a short wait timer, so one idle player can't hold everyone up;
+  in private rooms the host can start once everyone is Ready.
+- **Players per match:** **Together** up to **8** · **Race** **2–6** · **Team Challenge** **2–4**
+  (a maze is tighter than Sunday Driver's cities, so corridors don't get jammed).
+- **Co-operative:** cross bridges together, take different levels and meet on the other side, help each other
+  activate bridges.
+- **Collisions:** balls **gently push each other aside**; nobody is eliminated, damaged or loses progress;
+  players can **move around each other**; no uncontrollable bouncing.
+- **Who's who:** no name tags. **Chat** is how players talk, ask questions and find out names.
+  💡 Each chat message shows the username next to a dot in the ball's colour; names next to coloured dots on
+  the expanded map; colour-coded event messages ("🟠 Sam flipped a switch!"); a lobby screen showing each
+  ball with its name.
+- 💡 **Chat safety (as in Sunday Driver):** short typed messages plus quick phrases, a word filter,
+  per-player mute, a Chat on/off setting; usernames, never real names, with a first-time safety tip.
+- 💡 **Technology:** Supabase Realtime on the free tier, as Sunday Driver uses — no server of our own.
+
+### Grilling decisions ✅ (round 1)
+- **Levels:** one list of hand-built levels that **unlock one after another**, getting harder gradually, in
+  **Easy, Medium and Hard** sections. Bridge levels start in the Hard section.
+- **Destination:** every maze ends at a **glowing exit gate**, hidden on the mini-map until you've seen it.
+- **Single-player has no way to lose:** reaching the exit always completes the level, even if an AI ball gets
+  there first.
+- **Missed jump:** you drop to the floor below and keep playing — no restart, no penalty.
+- **AI behaviour with players:** Explorer may gently bump · Careful avoids players · Competitive may bump
+  while racing · Curious approaches and bounces playfully · Friendly happily bounces. Nobody loses anything.
+- **Jumping onto things:** you may jump onto **balls** and onto **obstacles**. **Never over or onto walls.**
+- **Coins are GRIDLOCK-only for now**, saved on the device (moving to an account once Nexellant has sign-in).
+- **The mini-map always rotates with you** — no setting for a fixed map.
+- **Race ending:** the first ball to the exit is announced the winner; everyone else gets **30 more seconds**
+  to finish for placings, then results.
+- **Team Challenge ending:** complete only when **every player** reaches the exit.
+
+### Grilling decisions ✅ (round 2)
+- **Speed:** the **longer you hold forward, the faster you roll**, up to a top speed (tap to creep, hold to
+  speed up). Keyboards and most phones can't sense how hard a key is pressed.
+- **Bridge edges:** **mixed** — some bridges have edges, some have open sides, not tied to difficulty.
+  Falling off works like a missed jump: drop to the floor below and keep going.
+- **Seeing through bridges — both ways:** players on a bridge can see players **underneath** it (shown faintly
+  through the bridge), and players underneath can see players **on** the bridge above.
+- **Nobody is ever hidden on the map — in any mode, Race included.** Every map shows every player; no map
+  only shows you.
+- **15 levels to start:** 5 Easy, 5 Medium, 5 Hard.
+- **Replays:** any finished level can be replayed; **coins for finishing a level are paid only the first time**
+  (AI-ball and coin-spot coins still count, with their cooldowns).
+
+### Grilling decisions ✅ (round 3)
+- **Joining a match that has already started:** **not allowed in any mode** — newcomers wait until the
+  current match finishes (like Sunday Driver's game rooms). Keeps races and challenges fair.
+
+### Was open (grilling round 3) — settled for section 8 💡
+- These were settled by Claude while building section 8 (see "Build section 8 details"); the owner can change any of them:
+  players beyond the small map's area · shared explored areas · multiplayer mazes · AI balls per mode · coins in multiplayer.
+- ❌ An older table fragment that stood here was replaced by later decisions: "one speed" → **hold to speed up**
+  (round 2); "bridges have low edges" → **mixed edges** (round 2); "coins GRIDLOCK-only?" → **one shared Nexellant
+  wallet** (owner, in NONOTUNE's coin decisions — this replaces round 1's "GRIDLOCK-only for now").
+
+### Decisions ✅ (December 2026) — and the 8 build sections
+- ✅ **No Stars** — coins and unlocking levels already reward progress, so GRIDLOCK stays a clean maze game.
+- ✅ **Together ends when everyone has reached the exit** (or the host ends it). Each ball that gets there gets a
+  ✓ and can keep rolling around or watch.
+- ✅ **Built in 8 sections** (owner: "8 sections. Start with section 1"). Each section is playable on its own:
+  | Section | What it adds | Status |
+  |---|---|---|
+  | **1. Rolling through a maze** | Ball-eye camera, hold-to-speed-up rolling with momentum, A/D turning, look-around, walls (gentle stop / slide), glowing exit gate, Classic look (Neon in dark · Terracotta in light), touch buttons, the **5 Easy levels** unlocking in order | ✅ built |
+  | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | ✅ built |
+  | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | ✅ built |
+  | **4. Bridges, switches and the underground** | Two-level paths above and below: permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges; **underground ways** with ramps; the **5 Hard levels** | ✅ built |
+  | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | ✅ built |
+  | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | ✅ built |
+  | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | ✅ built |
+  | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | ✅ built |
+
+### Build section 1 details 💡 (as built)
+- **Where:** `games/gridlock/` (page, `levels.json`, three.js 0.187.0 in `vendor/`, MIT licence kept). Linked from
+  the Arcade category as Available. Preview: `docs/concepts/gridlock-section1.png`.
+- **Rolling:** hold ▲ / W / ↑ and speed builds up to a top speed of 7 (about 1.5 s); let go and the ball coasts
+  to a stop. ▼ / S / ↓ rolls back slowly (top speed 3.5). ⟲ ⟳ / A D / ← → turn with a short ease-in.
+- **Walls:** head-on you stop gently with a soft thud; at an angle you slide along and lose only a little speed.
+- **Looking around:** drag or swipe on the view · Z / X look left and right · hold B to look behind. While rolling
+  the view glides back to the front after a second; while stopped it stays where you left it.
+- **Exit gate:** a glowing gold ring with a light pool on the floor; rolling through it finishes the level.
+- **The 5 Easy levels:** First Roll (5×5) · Twin Halls (7×6) · The Courtyard (7×7, open courtyard) · Mirror Steps
+  (9×7) · Blue Gardens (9×9, open courtyard). Mirror-symmetric layouts with a few loops, start at the bottom,
+  gate at the top. Made with `tools/gridlock/levels.py` (fixed seeds, minimum route length per level), then
+  saved as plain text maps in `levels.json`; preview `docs/concepts/gridlock-easy-levels.png`.
+- **Progress:** levels unlock in order; best time per level (`gridlock-progress`). Sound and touch-button
+  settings in the pause menu (`gridlock-settings`). Touch buttons show on phones and tablets automatically.
+- **Classic look:** Neon (navy walls with faint glowing scan lines and blue top edges, dark grid floor) in the dark
+  theme; Terracotta (orange walls with thin brick lines, soft shadows, cream floor) in the light theme. Switching
+  the theme in the menu changes it at once.
+- **Pausing:** Esc, the ⏸ button, or leaving the tab or window pauses the clock.
+- **No WebGL:** a short message explains that 3D can't run on that browser, instead of a blank screen.
+- **Medium and Hard** show as locked notes until section 4.
+
+### Jumps, blocks and pads ✅ (December 2026)
+- ✅ **Sections 3 and 4 swapped** (owner said "Continue" after Claude recommended it): jumps, pads and the Medium
+  levels come first; bridges and switches arrive together with the Hard levels, where bridge levels start.
+  Switches only work bridges, so they moved with them.
+- ✅ **Jump obstacles are blocks** (owner: "Anything like a block or something"): low blocks you jump **over or
+  onto**. No trenches, so in the Medium levels there's nothing to fall into — a missed jump just bumps the block.
+- ✅ **Bounce pads are flat, like ordinary floor** (owner: "They're normal like ordinary floors"): flush with the
+  floor, no spring sticking up; rolling onto one launches you.
+  💡 A faint ring pattern on the tile, so players can learn to spot pads without them shouting.
+- ✅ **Medium worlds:** Claude's choice (owner: "Anything"). 💡 Snowy mountains · a gallery (the room level, Medium 2)
+  · pine forest · a lake at dusk · autumn hills.
+- 💡 **Three kinds of block:** a **hurdle** (a low bar across the corridor, 0.5 m) and a **low block** (a whole cell,
+  0.6 m) can be jumped over or onto (the jump is about 1 m, the ball 1.4 m across); a **tall block** is too high to jump and always has a **pad** in front of it.
+  Blocks look different from walls (their own colour and glowing edges) and are lower than walls.
+- 💡 **Pad sizes, one per level:** small (Medium 1–2), medium (3–4), large (5) — a bigger pad comes with a taller
+  block (1.2 m, 1.6 m, 2 m). A pad's launch can rise above the walls for a moment (a quick look over the maze), but walls still stop
+  the ball — nobody ever passes over a wall.
+- 💡 Obstacles sit on straight stretches of the way to the exit and are **mirrored like the walls** (otherwise the
+  mirrored route would be a free way round). The corridor is walled on both sides for a whole cell before and after
+  each one, so however you reach it (the mazes have loops) you come straight at it with room for a run-up.
+- 💡 A pad's bounce reaches right up to its tall block, so a short landing just bounces you again — straight up the
+  block's face and onto it. Nobody gets stuck between a pad and its block.
+- 💡 In the air you keep your speed and can still turn; brushing a wall doesn't slow you, only a head-on hit stops you.
+- 💡 **The 5 Medium levels:** Snowy Pass (🏔️ snowy mountains, falling snow) · The Gallery (🖼️ the room: paintings
+  on the walls) · Pine Trail (🌲 pine forest, mushrooms) · Duskwater (🌅 a lake at dusk with reeds and a far shore) ·
+  Amber Hills (🍂 autumn trees, golden hills, hay bales). Mazes 9×9 to 13×11. Preview
+  `docs/concepts/gridlock-medium-levels.png` (purple = blocks, green = pads) and `docs/concepts/gridlock-medium.png`.
+- 💡 The first Medium level shows a hint about jumping and pads; the ⤒ jump button appears on phones only in levels
+  with blocks. The map shows blocks you've seen (purple) and pads (rings).
+
+### Underground ways and treasures ✅ (December 2026)
+- ✅ **Underground ways** (owner: "don't forget the underground way and treasures"). The underground is an
+  **ordinary part of the maze**, one floor down — it can hold treasures, the exit, anything (owner: "Like ordinary,
+  the underground could have treasures, the exit, etc").
+- ✅ **Treasures: both** coin **chests** and **one special gem in every level** (owner: "Both").
+- ✅ **How you get down, and when it's built: Claude's choice** (owner: "Dunno your choice", "Your choice").
+  - 💡 **Ramps:** a gentle ramp in a corridor rolls you down into a tunnel and another rolls you back up. You can see
+    them coming and roll either way, so the underground is never a trap — even when the exit is down there.
+  - 💡 **Built in section 4** together with bridges (both are two-level paths, above and below the maze floor), and
+    **treasures in section 6** together with coins. Still 8 sections.
+  - 💡 Underground: tunnels lit by lamps along the walls, the sky shut out; the mini-map shows the floor you're on.
+  - 💡 Chests: glowing, in dead ends and underground; rolling into one opens it and pays coins into the shared
+    wallet **once per chest**. Gems: one per level, a different gem each level, kept in a gem collection on the
+    GRIDLOCK menu (no coins). Each level card shows chests found and whether its gem is found.
+
+### Build section 4 details 💡 (as built, December 2026)
+- **Two floors and the bridges over them.** In every Hard level the ground is split into parts with **no way between
+  them on the floor**: you cross over the walls by a bridge or underneath them by a tunnel. Finding the way up or
+  down is the puzzle, so the levels stay maze levels.
+- **Ramps:** straight, two cells long, walled on both sides and open only at one end, like a dead end of the maze —
+  so you always see them coming and can roll back down. Lines across them show the slope. Ramps up always have
+  glass rails (you're above the walls near the top).
+- **Bridges:** see-through decks 3.2 m up, above the 2.4 m walls, so you look out over the whole maze while you
+  cross (everything nearby goes on your map) and balls underneath can see you. **Edges are mixed:** of each
+  mirrored pair of bridges one has glass rails and the other has open sides. Rolling off works like a missed jump —
+  you drop to the floor below and keep going. Bridges only ever pass over the parts they join, so a fall never skips
+  part of the maze.
+- **The three kinds, introduced in order:** permanent (Hard 1) · built by a switch (Hard 3) · moving (Hard 4) —
+  then mixed in Hard 5.
+  - **Switches:** a glowing pink button in the floor with a beam of light above it, so you can spot it from a
+    distance and from bridges. Rolling over it turns it green with a chime. It builds its bridge (shown until
+    then as a dashed pink outline, with glowing bars across the ramp tops) or opens a gate across a way down. It
+    stays on for the rest of the run. Each switch works the bridge on its own side; in Hard 5 the switches are
+    used in order (the first one's bridge leads to the second).
+  - **Moving bridges:** a green part of the deck slides one cell sideways and back. Every 10 seconds it stays in
+    line for 5 seconds, then slides out, leaving a gap too long to jump. It carries you if you're on it. You wait at
+    the top of the ramp until the way lines up. The two of a mirrored pair take turns.
+- **The underground:** ramps down (3.6 m) into tunnels with walls of their own, lamps along the walls and a ceiling
+  that shuts out the sky. The daylight fades as you go down and a lantern lights the way around you. It's an
+  ordinary part of the maze: in Hard 2 and Hard 5 the **exit gate is down there**. When you finish below ground,
+  the camera looks slowly around the tunnel instead of rising over the maze.
+- **The map shows the floor you're on** (GROUND / UNDERGROUND on the small map, and on the expanded map). Each floor
+  has its own explored areas. Ramps show as chevrons pointing up, bridges as orange strips (dashed pink until their
+  switch is pressed, the moving part green and moving), switches as pink or green dots, and closed gates as pink bars.
+- **The 5 Hard levels** (13×13 at most, mirror-symmetric, made by `tools/gridlock/levels.py`):
+  | Level | World | What's new |
+  |---|---|---|
+  | 1. Skyway | ☁️ Sky islands — the maze on a floating island; more islands and a sea of clouds below | Permanent bridges |
+  | 2. Deep Roots | 🌸 Blossom garden — cherry trees, falling petals, stone lanterns | Ramps down to the tunnels; the exit is underground |
+  | 3. Switchback | 🌃 City at night — lit-up towers, a ring road, street lamps | Bridges built by switches |
+  | 4. Clockwork | 🌌 Northern lights — rippling aurora over snowy pines | Moving bridges |
+  | 5. The Grand Library | 📚 Library (the room) — bookshelves from floor to a 7 m ceiling | A switch builds a bridge, a second switch opens the way down to the exit |
+  Preview: `docs/concepts/gridlock-hard-levels.png` (ground floor on top, underground below; bridges orange, moving
+  parts green, ramps grey, ways down green, switches pink) and `docs/concepts/gridlock-hard.png`.
+- Each Hard level's first hint explains what's new. Space still jumps; the ⤒ button only shows in levels with blocks.
+
+### Build section 5 details 💡 (as built, December 2026)
+- **Five computer balls, one per personality** (Luma is new, for the fifth):
+  | Ball | Colour | Personality | What it does |
+  |---|---|---|---|
+  | **Nova** | red | Competitive | Races you to the exit from the start, setting off when you do. It finds and presses the switches it needs on the way. When it gets there it slips into the gate ("Nova reached the gate first — keep going, there's no losing here!", once), and a few seconds later starts a new race from the start. |
+  | **Pixel** | yellow | Curious | Visits switches (unpressed ones only after the first 45 seconds, so you get the first go at the puzzle), ramps, bridges, pads and blocks, and now and then rolls over to you and does a few happy hops before going off again. |
+  | **Orbit** | blue | Explorer | Rolls to far-off places it hasn't been yet, trying different ways. |
+  | **Echo** | green | Friendly | Follows you (or another computer ball) for 10–15 seconds, a few metres behind, hopping when it's close; then goes its own way for at least 20 seconds. |
+  | **Luma** | purple | Careful | Slowest; keeps away from you, and avoids open-sided and moving bridges when there's another way. |
+- **How many** (never too many): none in Easy 1, so you learn the controls alone · 1 in the rest of Easy · 2 in Medium
+  and Hard 1–3 · 3 in Hard 4–5. They start somewhere else in the maze (Nova at the start); which one appears where
+  is set per level. **Pause → Computer balls** turns them off.
+- **Same rules as you:** the same rolling, turning, top speed, jumping, pads, ramps and bridges. They find their way
+  on the floors you can reach (bridges, ways down), jump low blocks with a run-up, take bounce pads onto tall blocks,
+  wait at the top of a ramp until a moving bridge lines up long enough to cross, and press switches by rolling over
+  them (the hint says so: "Nova rolled over a switch. A bridge has appeared."). If they're stuck they back up and
+  find another way; if they fall off a bridge they carry on from where they land.
+- **Looks:** glossy, in their colour, with a light stripe and spots so you can see them roll; a thin, slightly
+  zigzag dark antenna with a softly pulsing glowing tip. It stays upright, leans a little when they speed up or
+  slow down, and wobbles after a bounce. No faces or name tags.
+- **Meeting them:** balls bump each other (both are pushed apart and slow down, with a soft knock). **Land on top of
+  one** and you bounce up with a "boing" while it squishes — this is where the coins for stepping on AI balls go in
+  section 6. Their sounds get quieter with distance.
+- **Map:** each one is a dot in its colour with a little antenna, where you've explored; faint when it's on the
+  other floor.
+- You can never lose in single-player: Nova reaching the gate first changes nothing.
+- Easy 2, where the first one (Echo) appears, opens with a hint: balls with an antenna are computer balls.
+- Preview: `docs/concepts/gridlock-ai-balls.png`.
+
+### Build section 6 details 💡 (as built, December 2026)
+- **One shared wallet:** coins go into `nexellant-coins`, the same wallet NONOTUNE uses. It shows as 🪙 on the GRIDLOCK
+  menu and under the pause button while you play; every coin you get pops up as "+n" beside it.
+- **The four ways to earn, and how much:**
+  | Way | Coins | How often |
+  |---|---|---|
+  | Finishing a level | Easy 10 · Medium 25 · Hard 50 | The first time only (replays pay the other kinds) |
+  | Treasure chests | Easy 5 · Medium 8 · Hard 12 each | Once per chest, ever |
+  | The hidden corner (where the gem is) | 10 | Once per level, ever |
+  | Coin spots (gold coins with a star, floating and spinning) | 1 each | Each fills up again an hour after you take it |
+  | Landing on a computer ball | 2 | Each ball pays at most every 30 seconds (it still bounces you) |
+  A first run through a level with everything found pays about 33 (Easy), 63 (Medium) or 100 (Hard).
+- **Where things are:** worked out from each maze, so they never move. The **gem** is in the level's **hidden
+  corner**, the dead end furthest off the way to the exit (and not near the start). **Chests** (2 in Easy, 3 in
+  Medium and Hard) are in other dead ends, spread out, with at least one in the tunnels when a level has them; in a
+  small maze a chest may stand against a corridor wall instead, always leaving room to roll past. **Coin spots** (3, 4
+  and 4) are along side ways, and in the Hard levels one more floats over each bridge.
+- **Chests:** wooden with gold bands and a glowing lock, a soft golden glow on the floor around them. Roll into one
+  and the lid swings open with a chime. They're solid (you bump into them) and stay open in later runs.
+- **Gems:** one per level, each different — Ruby, Topaz, Emerald, Sapphire, Amethyst · Moonstone, Garnet,
+  Aquamarine, Citrine, Opal · Jade, Peridot, Tourmaline, Lapis, Diamond — spinning above a glow. Rolling into it
+  plays a sparkle and puts it in the **gem collection** on the menu (15 slots; unfound ones show a "?" in the gem's
+  colour). Once found it shows as a faint ghost in later runs.
+- **Level cards** show chests found (🧰 1/3) and whether the gem is found (💎). The level-complete box adds the
+  coins from the run and what was found. The map shows chests (gold, dim once open), coin spots and the gem where
+  you've been.
+- **Computer balls:** landing on one pays (with "Boing! +2 coins from Echo."), and they never head for a chest's cell.
+  Up on a ramp or a bridge a computer ball takes most of a bump itself, so it can't knock you off.
+- Preview: `docs/concepts/gridlock-treasure.png` (a gem in its corner, a chest, a coin spot, the gem collection).
+
+### Build section 7 details 💡 (as built, December 2026)
+- **"Your ball" screen**, opened from a card on the menu (it shows your ball and what it's wearing). A 3D preview
+  spins slowly; drag it to turn it any way. Four tabs: **Colours · Patterns · Decorations · Finish**.
+- **Colours are free:** 19 swatches (brown included) plus **Any colour** (the device's colour picker), for the
+  **ball colour** and a **second colour** that patterns and decorations use.
+- **Shop prices** (coins from the shared Nexellant wallet; everything bought is kept):
+  | Kind | Items (price) |
+  |---|---|
+  | Patterns | Plain (free) · Belt 20 · Stripes 30 · Two-tone 30 · Polka dots 35 · Beach ball 40 · Checks 45 · Zigzag 50 · Stars 60 · Swirl 70 · Marble 90 · Galaxy 120 |
+  | Decorations | None (free) · Star 25 · Heart 25 · Lightning 30 · Flower 35 · Paw print 35 · Number 8 40 · Crown 50 |
+  | Finish | Glossy (free) · Pearl 60 · Metallic 80 · Glitter 100 |
+  Everything adds up to about 1,080 coins, roughly what finishing all 15 levels with their chests and gems pays, so
+  players can buy a few things early and most of it by the end without grinding.
+- **Try before you buy:** tapping an item you don't own puts it on the preview, with "Buy and wear" (greyed out, with
+  how many more coins you need, if the wallet is short) and "Take it off". Leaving the screen takes off anything not
+  bought. Each item's tile shows your own ball wearing it.
+- **Decorations** are painted on two sides of the ball, with a rim in the ball's colour so they stand out even on a
+  pattern in the same colour. Finishes keep the ball a **smooth, glossy sphere** (Pearl adds a soft rainbow sheen,
+  Metallic reflects, Glitter sparkles). There's no antenna for sale, so human balls never look like computer balls.
+- **Where your ball shows:** the menu card, the mini-map and big map (your ball in the middle, with a pointer for
+  the way you face), and the level-complete card. You still never see it while playing; other players will see it in
+  the maze (section 8, which uses the same ball builder).
+- **Same colour in one match:** a helper already picks a slightly lighter or darker shade when a later player's
+  colour is too close to an earlier one; section 8 uses it, for that match only.
+- Saved on the device as `gridlock-ball` (colours, what you wear, what you own).
+- Preview: `docs/concepts/gridlock-ball-looks.png` (the Your ball screen and ten example looks).
+
+### Build section 8 details 💡 (as built, December 2026)
+- **Service:** Supabase Realtime (Broadcast + Presence only: no tables, nothing stored), through the site's shared
+  `games/realtime-config.js`, as NONOTUNE's rooms use. The nickname is the site's own (`nexellant-name`). Without a
+  connection the lobby says it can't reach the service and the rest of GRIDLOCK works as before.
+  For testing on one computer, `?net=local` links tabs of one browser instead.
+- **Getting in:** menu → **Multiplayer** → three mode cards → that mode's lobby. Pick a nickname (with a safety tip),
+  then **▶ Play** (a public lobby; when a copy is full or already playing you go to "Public lobby 2, 3…") or
+  **👥 Play with Friends** (create a room with a 4-letter code, or type one in). A room keeps the host's mode, so
+  friends can join from any mode's lobby.
+- **Lobby:** each player's ball, name and Ready state, a Mute button for everyone else, and chat. In a room the
+  **host** (whoever made it) picks the maze from all 15 levels and presses **Start** once everyone is Ready. A public
+  lobby starts by itself when everyone is Ready, or **20 seconds** after enough players are Ready (then without the
+  others), on a random maze. A 3-2-1 countdown starts every match. Late arrivals wait for the next match.
+- **In the maze:** you see the other players' balls (their own looks; a too-similar colour gets another shade for the
+  match), bump gently (pushes move a little at a time, so nobody goes through a wall), bounce when you land on
+  someone (no coins), and see switches flipped by anyone. Pause and the big map **don't** stop the match.
+  Everyone starts side by side in the start cell. A bar at the bottom shows who has reached the gate.
+- **Modes:** **Together** ends when everyone has reached the gate (each gets a ✓ and can keep rolling), or when the
+  host ends it from the pause menu. **Race:** the first to the gate wins, the others get 30 seconds for places, then
+  results. **Team Challenge:** the gate is **sealed** (dimmed) until the team has pressed all the **gold gate
+  switches** (2–4, one per player, spread far apart in the maze, chosen the same for everyone), then every player has to
+  reach it. Each mode ends with a results card (places and times) and **Back to the lobby**.
+- **Settled questions 💡:**
+  - *Players beyond the small map:* a smaller dot pinned to the edge of the small map in their direction; the big
+    map shows everyone with their name.
+  - *Explored areas:* **shared** in Together and Team Challenge (what anyone has seen shows on everyone's map);
+    your own in Race.
+  - *Mazes:* the 15 single-player levels (no new ones yet); you don't need to have unlocked them.
+  - *Computer balls:* in **Together** only, the level's usual ones, moved by the host's game and copied to everyone;
+    none in Race (fair) or Team Challenge (the team's own job).
+  - *Coins:* coin spots, chests, gems and computer balls work as in single-player (your own save). A match pays
+    Together **10** for reaching the gate, Race **30 / 20 / 10** by place, Team Challenge **25** each when complete,
+    for up to **10 matches a day** (`gridlock-mp`). No first-finish level coins and no unlocking in multiplayer.
+- **Chat (as in Sunday Driver):** typed messages up to 140 characters, quick phrases (Hi!, Follow me, This way!,
+  Found a switch!, Wait for me, Thanks!, Good game!), a word filter, a 1.5-second gap between messages, Mute per
+  player, Chat on/off. In the maze press **T** / Enter or 💬; the last few lines fade at the bottom left. Events show
+  with the player's colour dot ("Ben pressed a gate switch!", "Ana reached the gate! ✓").
+- Preview: `docs/concepts/gridlock-multiplayer.png` (a room lobby, another player's ball and chat, race results,
+  the big map with names).
+- Not tested against the live Supabase service from the build machine (no network access there); tested with two
+  and three players through `?net=local`.
+
+### Build section 2 details 💡 (as built)
+- **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.
+  It turns with you — ▲ in the middle is the way you're facing — and a red **N** on the rim points north.
+- **Expanded map:** **M** or tapping the small map. It shows everything you've explored, still turning with you,
+  and **pauses the clock** (single-player). Close with M, Esc, the button or tapping outside.
+- **What counts as explored:** what your ball has **seen** — straight lines of sight from the ball, several times a
+  second, stopping at walls — plus the cells right around you. Explored areas stay for the rest of that run.
+- **The exit gate** appears on the map (a gold ring) only once you've seen it.
+- On narrow screens the first-level hint moves below the small map so they never overlap.
+- Preview: `docs/concepts/gridlock-map.png`.
+
+### Worlds — outside with the sky, a few rooms ✅ (December 2026)
+- ✅ **Most levels are outside:** open sky and scenery all around, so looking up or over the walls shows the world.
+- ✅ **A random few are rooms** (indoors with a ceiling), not on a fixed pattern (owner: "Randomly few").
+  💡 3 of the 15: Easy 4 (hall), Medium 2 (gallery) and Hard 5 (library).
+- ✅ **The sky depends on the world you're in**, not on the site theme (owner).
+- ✅ **The scenery is different in every level** (owner) — visual only; gameplay never changes.
+- 💡 **What the site theme still changes:** only the maze itself — its walls and floor stay Classic (Neon in dark,
+  Terracotta in light), standing on a platform in the world. The sky, light and scenery come from the world.
+- 💡 **The 5 Easy worlds:**
+  | Level | World | Sky and scenery |
+  |---|---|---|
+  | 1. First Roll | Meadow | Morning blue sky, sun, clouds; green hills and round trees |
+  | 2. Twin Halls | Beach | Bright sky; sand, sea to the horizon, palm trees |
+  | 3. The Courtyard | Desert | Sunset sky in orange and pink; dunes, flat-topped rocks, cactuses |
+  | 4. Mirror Hall (was Mirror Steps) | 🏠 Room | A big hall: ceiling with lamp panels, tall walls with windows of light |
+  | 5. Blue Gardens | Night garden | Starry sky with a moon; dark hills, blue glowing flowers and lanterns |
+  💡 Medium and Hard worlds (built later): snowy mountains, gallery, pine forest, lake at dusk, autumn hills · sky
+  islands, blossom garden, city at night, northern lights, library.
+- 💡 **Built (December 2026)** for the 5 Easy levels: a painted sky dome with a sun (or a moon and stars at night),
+  drifting clouds, ground to the horizon (an island in the sea for the beach), and low-poly scenery: hills and round
+  trees with flowers · palm trees, rocks and far islands · dunes, flat-topped red rocks and cactuses · dark hills,
+  trees, glowing blue flowers and lanterns. Scenery is tall enough to show over the maze walls. The room has tall
+  walls with bright arched windows and a ceiling of lamp panels. Each level card shows its world (🌳 🏖️ 🌵 🏠 🌙).
+- 💡 Preview: `docs/concepts/gridlock-worlds.png`.
+- 💡 **Finishing a level** lifts the camera above the maze, slowly circling it, so the whole world shows behind the
+  "complete" box (in the room it stays under the ceiling).
+
+---
+
+
+## 6. VYRO — Arcade
+
+A **separate game** inspired by ball-slope gameplay — **not part of GRIDLOCK**. It gives fast rolling,
+slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
+
+- ✅ **Name: VYRO** — short, distinctive and futuristic. (No existing game uses exactly this name; similar:
+  *Wander Vyrosa*, *VectorSoldier V.RO*, *Vyrox*.)
+- ✅ A fast-paced rolling-ball game: navigate slopes, avoid obstacles, survive as long as possible.
+- ❓ Category — placed in **Arcade** by default.
+- ✅ **Two main modes:** **Endless** — survive as long as possible · **Levels** — specially designed slope
+  courses with finish lines. 💡 Build Endless first.
+- ✅ **Camera: third-person chase camera** behind the ball, so players see the slope ahead.
+- ✅ **Feature rule:** no features just to make the game bigger — **every special feature must make VYRO
+  more fun or more distinctive**.
+- ✅ **Reactive ball surface:** glows slightly when gaining speed, a soft ripple on landing, a short light
+  trail at high speed — still a smooth glossy sphere, no face. 💡 Glow and trail in the ball's own colour.
+- ✅ **No clichés:** **no classic striped ball** and **no dark neon track** — the look most ball-slope games use.
+  (This also keeps VYRO clearly different from GRIDLOCK's Neon environment.)
+- ✅ **Guiding rule: VYRO must feel more special than other ball-slope games** — its own identity, not a
+  copy of *Slope* or similar games.
+- 💡 Camera ideas that add feel without adding mechanics: the camera leans into turns, tilts with the slope,
+  and the view widens slightly with speed.
+- ✅ **Visual identity:**
+  - **Ball:** a smooth, glossy, beautifully shaded sphere with **original material finishes**; recognisable as
+    VYRO's ball even outside the game. No stripes.
+  - **World:** artistic, flowing tracks with interesting shapes and colours.
+  - **Lighting:** soft reflections and atmospheric light — **not excessive neon**.
+  - **Effects:** reactive glow, landing ripples, speed trails.
+- ❓ Track style: **sculptural** (curved slopes, floating platforms, sweeping turns, surprising shapes —
+  ChatGPT's recommendation) or realistic racing tracks?
+  💡 Whatever the shapes, the track ahead must always be readable at speed, so crashes feel fair.
+- ✅ **Different worlds:** VYRO has several worlds, each with its own look and its own hazard.
+  - **Beach World:** waves move dynamically; **your movement disturbs the water and creates waves**;
+    **hitting a dangerous wave pushes your ball off course — or off the track**; players must time their
+    movements carefully. 💡 Waves rise with a visible build-up so they can be read and dodged.
+    **Your waves spread outward from where the ball touches the water** (so they can come back at you from
+    the sides or ahead — waves trailing behind a forward-rolling ball could never be dangerous).
+    💡 Sharper steering and higher speed make bigger waves.
+    Waves travel across the water surface and must **look natural — never like a sudden explosion**.
+    **All waves are dangerous** — there are no harmless ripples.
+    **A wave's push matches its size:** even small waves push the ball slightly; bigger waves push much harder
+    and can throw it off the track. The water is always something players must respect.
+    **Falling into the water depends on the mode:**
+    - **Levels:** the ball **respawns at the last checkpoint** — no restarting the whole level for one splash.
+    - **Endless:** there are no checkpoints — **falling ends the run** and the score is final.
+    **Surf tool (✅ owner's idea):** a special tool lets the ball **surf on the waves**. While it is active the
+    roles flip: the **water becomes your sloping board**, and the **real track becomes the thing you avoid**.
+    ✅ **Limited use — players must find and collect it on the track** (not available all the time, so the
+    waves stay dangerous). ❓ How long it lasts.
+    ❓ What happens if you touch the real track while surfing.
+    ❓ What happens when it runs out while you are over the water.
+    💡 Claude: a glowing pickup on the track; lasts about 10 seconds with a visible countdown; touching the
+    track while surfing counts like a fall (checkpoint in Levels, run over in Endless); when it runs out, a
+    final wave lifts the ball back onto the track, so the tool can never drop you into the sea by itself.
+    **Water slides (✅):** Beach World uses **slippery water slides instead of tunnels**.
+    ✅ **Full player control on slides:** the player controls **direction and speed**, takes sharp turns and
+    must avoid falling off. Slides are **slippery**, so steering takes skill (less grip, the ball drifts).
+    ✅ **Multiple exits on some slides** — players choose their route. Only where the routes **really
+    differ**: e.g. **safe-and-slow vs. risky-and-fast**, or one exit leading to the **surf tool**. The split
+    must be **visible early** so players can choose at speed, not guess. Other slides keep one exit.
+  - **Mountain World:** high slopes, winding paths and dramatic drops.
+  - **Sky World:** floating platforms, cloud paths and open skies.
+  - These are the **first** worlds, not the complete collection.
+  - ❓ Does every world get its own special mechanic like Beach World's surfing? (ChatGPT: yes.)
+    💡 Claude: yes, as one pattern — **each world's hazard comes with a collectible tool that turns that
+    hazard into a help** (waves → surf tool). Finish Beach World completely before designing the next one.
+- ❓ **Basic controls:** water slides already give **full control of direction and speed** — does the rest of
+  the track work the same way? 💡 Claude: yes, the same controls everywhere (slides just have less grip),
+  so players never learn new controls mid-level. GRIDLOCK keeps its occasional jumps and pads.
+
+---
+
+## 7. NONOTUNE — Music
+
+A nonogram (fill grid cells using the row and column number clues to reveal a hidden picture) where
+**the picture is also a song**.
+
+- ✅ **Name: NONOTUNE** — "nonogram" + "tune": special, and obviously a nonogram. (A search found no game
+  with this exact name; closest: *Nonovi*, *NONOTOWN*.)
+- ✅ **Category: Music** (with JAMBOX and Sonic Quest). Added to the site as Coming Soon (🎼).
+- ✅ It must be **special enough that people say "I've never played something like this before!"**
+- ✅ **The song twist:** every **row is a note**, every **column is a beat**. Filling a cell **plays its
+  note**, a **playhead sweeps across the grid**, and the solved puzzle is both a **picture and a tune**.
+  (No nonogram like this was found — music nonograms elsewhere only have a soundtrack or a music-themed
+  picture.)
+  💡 The clues stay normal numbers, so it can still be played with the sound off — the music is a reward,
+  not a requirement.
+- ✅ **How the music always sounds good:**
+  - **Most puzzles:** every row is a note from the **pentatonic scale** (five notes that can't clash, like
+    playing only the black keys on a piano), so **any picture sounds pleasant** — though it isn't a real song.
+  - **Some special "song puzzles":** the picture and the tune are **designed together**, so solving the grid
+    plays a **real melody**. Rare treats — they take much longer to design.
+  💡 Song puzzles must use only out-of-copyright or original melodies (no copyrighted songs).
+- ✅ **Wrong cells sound normal** — the sound never gives mistakes away; mistakes are found by logic, like a
+  real nonogram. The true tune plays when the grid is complete.
+- ✅ **"Easy ear" setting** (optional, **off by default**): wrong cells play a sour note — for beginners/kids.
+- ✅ **Players have hearts** (lives). **A heart is lost when you tap "▶ Play the tune" and the grid is wrong**
+  (not for each wrong cell — that would give mistakes away). This punishes guessing, not single slips.
+- ✅ **Out of hearts:** choose to **respawn with (expensive) coins** — refill hearts and keep your grid — or
+  **just restart** the puzzle. This applies in races too.
+- ✅ **Coins** are earned by **solving puzzles** (more for harder levels) — **never bought with real money**.
+- ✅ **One shared coin wallet across Nexellant** (GRIDLOCK's coins included).
+- ✅ Races must stay fair: the **respawn price goes up each time** you respawn in the same race, so the
+  richest player can't simply buy the win. (Owner said "yes" to the suggestion; the alternative was one
+  respawn per race — easy to switch.)
+- ✅ **Look: a music box paper roll.** Filled cells look like **punched holes**, a soft light sweeps across
+  as the **playhead**, and on solving the holes **light up in colour to reveal the picture** while the tune
+  plays.
+- ✅ **Puzzle pictures:** the owner will send images; Claude turns them into pixel puzzles.
+  💡 The puzzle itself is filled/empty only; the source image's colours are used for the solved reveal.
+  💡 Each picture is checked for a single solution at its grid size; if a picture is ambiguous, a few
+  cells are adjusted.
+  💡 Use only the owner's own images or ones free to use — no copyrighted characters or logos.
+- ✅ **Puzzles must be complicated and use the whole picture** (owner, pointing to their sister's game
+  *Typer Quest* as inspiration: "instead of just taking part of the image, which makes it very empty").
+  What makes Typer Quest's puzzles rich (from the owner's screenshots): solving is **black/white**, the
+  pictures are **pixel art drawn for the grid** with outlines and light details inside, so the clues break
+  into many small numbers (its 20×20 example has 283 of 400 cells filled); the solved picture is in full
+  colour. Its sizes are 5/10/15/20 — the same as NONOTUNE's, so **the sizes stay as decided**.
+- **Puzzles v2 — 13 pixel-art puzzles redrawn by Claude from the owner's images**
+  (`games/nonotune/puzzles.json`, preview `docs/concepts/nonotune-puzzles.png`, source `tools/nonotune/art.py`
+  → `texture.py` → `abuild.py`). Dark/strong colours are filled, light details (highlights, windows, stripes, snow, paths)
+  are empty — so the solution itself has detail. **Every cell has a colour in the solved picture.**
+  Each puzzle has **exactly one solution** and is **solvable by logic alone**; where a cell had to change
+  for that, only its filled/empty flag changed — the colour picture stays identical.
+  | Difficulty | Puzzles |
+  |---|---|
+  | Easy 5×5 | Gem, Ice Cream |
+  | Medium 10×10 | Ring, Burger, Feather Hat, Bow Hat |
+  | Hard 15×15 | Snow Cabin, Sunset Lake, Beach |
+  | Expert 20×20 | Lighthouse, Mountains, Desert, Birds at Dawn (the meadow) |
+  - ✅ **Texture like Typer Quest's 20×20 pictures** (owner: "complicated like the Northern lights and Poppy
+    meadow"): the Hard and Expert scenes get falling snow, skies that dither from one colour to the next,
+    water ripples, rock and ground speckles and flowers scattered through the grass (`tools/nonotune/
+    texture.py`). Scattered single cells give clues like "1 1 1 1 1 1 1 1", so every cell takes thought.
+  - Not used: the **Nutella jar** (brand name/logo — a plain unbranded jar would be fine).
+- ✅ **Typer Quest extras — all four adopted** (owner: "All"):
+  - ✅ **Cross out tool:** mark a cell you know is empty with an ✕. A crossed cell **plays no note** and
+    counts as empty when the tune is checked, so crossing out never costs a heart by itself.
+    💡 Two tool buttons, **Fill** and **Cross out**, like Typer Quest; on a computer, right-click crosses out.
+  - ✅ **Hints:** a hint reveals one correct cell (filled or crossed).
+    💡 **3 hints per puzzle**, like Typer Quest. A hint on a cell you got wrong fixes it — the only way the game
+    points at a mistake, and you chose to ask for it. Hints never cost hearts.
+    💡 In a race everyone gets the **same number of hints** and can't buy more, so coins can't buy the win
+    (same idea as the rising respawn price).
+    ✅ **Extra hints can be bought with coins outside races** once the 3 are used — **cheap, always cheaper
+    than a respawn**.
+  - ✅ **Easier levels start with some empty cells already crossed out**, like Typer Quest.
+    💡 **Easy** and **Medium** only; **Hard** and **Expert** start blank, so they keep the complexity the
+    owner asked for. Every puzzle is still solvable by logic without the pre-crossed cells — they only speed
+    it up. In a race everyone gets the same pre-crossed cells.
+  - ✅ **Songbook** (NONOTUNE's picture album): every solved puzzle is kept as a page showing its colour
+    picture; tapping it **replays its tune**.
+    💡 Tabs by size (5×5 · 10×10 · 15×15 · 20×20) like Typer Quest's album; unsolved puzzles show as a blank
+    paper roll with "?"; replay with any instrument you've unlocked.
+  - These don't change NONOTUNE's own heart rule: hearts are still lost **only** on a wrong "▶ Play the tune"
+    (Typer Quest's hearts work differently — not copied).
+- ✅ **Ideas to go beyond Typer Quest — all nine adopted** (owner: "All"; ideas by Claude):
+  - **While solving**
+    1. ✅ **Hear the clues:** tap a row's or column's numbers to hear them as a rhythm ("3 1 2" = long, short,
+       medium). It only plays what the numbers already say, so it never gives a mistake away.
+  - **When the picture is revealed**
+    2. ✅ **Every colour is an instrument:** in the reveal each colour plays its own sound (e.g. sky = soft
+       strings, grass = drums, sun = bells), so each solved picture sounds like a small band.
+       💡 It fits the coin instruments like this: **your chosen instrument** plays while you solve and leads
+       in the reveal (the picture's main colour); the other colours get the companion sounds.
+    3. ✅ **Play-along finale:** after solving, the playhead sweeps again and you tap on the beat (like a
+       rhythm game) for **bonus coins**. Optional — never needed to finish.
+       💡 Not in races (the race ends at the first correct "Play the tune").
+    4. ✅ **The picture comes alive with the tune:** birds flap, snow falls, waves move on the beat.
+       Only in the reveal — this is not the rejected flipbook twist (the puzzle is still one picture).
+    5. ✅ **Guess the picture early:** guess what the picture is before finishing; the emptier the grid,
+       the more bonus coins.
+       💡 The title stays hidden until solved. **One guess per puzzle**, picked from **4 choices** — typing
+       would be hard to match ("cabin" vs "house") and slow on phones. A wrong guess just loses the bonus.
+  - **Bigger puzzles**
+    6. ✅ **Giant mural puzzles:** four 20×20 puzzles join into one 40×40 picture and their tunes join
+       into one long song; finishing all four gives a special Songbook page.
+       💡 Each piece is its own puzzle with one solution. The tune plays as **four verses in order**
+       (40 rows of notes at once would span 8 octaves — too wide to sound good).
+  - **Reasons to come back**
+    7. ✅ **Make your own tune:** draw a pixel picture, hear it as a song, and NONOTUNE checks it has
+       **exactly one solution and is solvable by logic** (the checker in `tools/nonotune/solver.py`, ported
+       to the game). Share it with a code so friends can solve it.
+       💡 The puzzle is stored **inside the share link/code itself** (a 20×20 grid is about 70 characters
+       plus colours), so no server or account is needed. Shared only with people you send it to — no public
+       gallery, so nobody sees strangers' drawings.
+    8. ✅ **Daily Tune:** one new puzzle a day, the same for everyone, with a **streak** counter.
+       💡 Chosen from the date, so it works without a server; the streak is saved on the device. Needs a
+       bigger puzzle pool than 13 — more pictures from the owner.
+       ✅ **The size changes through the week**, getting harder towards the weekend.
+       💡 Monday Easy · Tuesday–Wednesday Medium · Thursday–Friday Hard · Saturday–Sunday Expert.
+    9. ✅ **Duet mode (team play):** two players share one grid — one solves the top half (the melody), the
+       other the bottom half (the bass). The song only sounds right when both halves are correct.
+       💡 Both see the whole grid; the **column clues run through both halves**, so partners have to work
+       together. Shared hearts and hints; joined with a room code like the race.
+- ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
+  NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
+  **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
+  💡 In a race each player hears their own instrument.
+  ✅ **The instrument box** (owner — "I like animations"): instruments are kept in a **box**. Tapping it **opens the
+  lid** and the **camera moves closer**, into the box, to a **little world where you choose instruments**.
+  **Going back plays it in reverse** (the camera pulls out and the lid closes).
+  💡 It's a wooden music box on NONOTUNE's home screen that wiggles now and then to invite a tap, and plays a few
+  music-box notes as it opens. Inside is a twilight world with floating islands, one instrument on each: tap one to
+  hear it, then buy it or use it there. Phones set to "reduce motion" get a quick fade instead of the zoom.
+- 💡 **"Play the tune" accepts any grid that matches every clue**, and puzzles are checked to have only
+  one solution — so a correct-by-the-clues grid is never rejected.
+- ✅ **Difficulty buttons before playing:** **Easy 5×5 · Medium 10×10 · Hard 15×15 · Expert 20×20.**
+  A bigger grid also means a **longer tune** (more beats) and **more notes** (more rows), so harder puzzles
+  sound richer. (Pentatonic has 5 notes per octave: Easy = 1 octave … Expert = 4 octaves.)
+  💡 On phones, Expert's 20×20 cells get small — allow zooming in on the grid.
+  💡 In a race, the host picks the difficulty.
+- ✅ **Multiplayer race:** players race to solve a puzzle.
+  💡 Claude: everyone gets the **same puzzle**; the **first correct "Play the tune" wins**.
+  💡 Opponents appear only as **progress bars** (how much of their grid is filled) — never their cells, so
+  nobody can copy.
+  💡 Each player hears only their own grid.
+  💡 Join with a **room code**, like Sunday Driver 2's rooms (4-letter code, 2–8 players, host picks the
+  puzzle).
+- ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
+- ✅ **Built in parts** (owner: "start building part 1 and make stages"). Each part is playable on its own:
+  | Part | What it adds | Status |
+  |---|---|---|
+  | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | ✅ built |
+  | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | ✅ built |
+  | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | ✅ built |
+  | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | ✅ built |
+  | **5. Multiplayer** | Race and Duet with room codes (Supabase Realtime, like Sunday Driver 2) | ✅ built |
+  💡 In Part 1, running out of hearts offers **Restart** only — the coin respawn arrives with coins in Part 2.
+  💡 Stages are all open (no locking) — a ✓ marks solved ones. Locking could be added if wanted.
+  **Part 2 numbers (💡 Claude's picks — easy to change):**
+  - Wallet: `nexellant-coins` on the device, the same for every Nexellant game; shown as 🪙 in NONOTUNE's header.
+  - **Coins for solving** (first time only, like GRIDLOCK's replays): Easy 10 · Medium 25 · Hard 50 · Expert 100.
+  - **Respawn** (solo): 2× the stage's coins — Easy 20 · Medium 50 · Hard 100 · Expert 200 — refills the hearts,
+    keeps the grid. (The rising price is for races, Part 5.)
+  - **Extra hints:** Easy 3 · Medium 5 · Hard 10 · Expert 15 — always far cheaper than a respawn.
+  - **Instruments:** Music box free · Piano 60 · Marimba 80 · Guitar 100 · Steel drum 120 · Synth 150, each with ▶ Try.
+  - **Colour band:** your instrument plays the picture's main colour; the other colours by family — dark = bass,
+    pale/grey = music box, red = pluck, yellow/orange = bells, green = drums, blue = strings, purple/pink = kalimba.
+  - **Picture comes alive** (during the tune): twinkling gems and flowers, glowing suns and windows, shimmering
+    water, falling snow on the cabin, the lighthouse beam flashing, the birds flapping up and down, small pictures
+    bouncing.
+  - **Guess the picture:** opens once a quarter of the picture's cells are filled (so a blind guess at the start
+    isn't the best move); bonus = the stage's coins × the share of the picture still missing; one guess per stage;
+    paid when the stage is solved.
+  - **Play-along:** 4 count-in beats, then tap (button, tapping the grid, or Space) on every beat that has notes.
+    Score = hits minus half a point per extra tap. Bonus up to half the stage's coins; replays pay only for beating
+    your best, so it can't be farmed.
+  **Part 3 details (💡 Claude's picks — easy to change):**
+  - **Daily Tune** (banner at the top of NONOTUNE's home): Monday Easy · Tue–Wed Medium · Thu–Fri Hard · Sat–Sun Expert.
+    Every picture of that size comes once before any repeats, then their **mirror images** (also checked: one
+    solution, solvable by logic) — so with today's 13 pictures it repeats a picture only every few weeks.
+    **More pictures from the owner = more variety.** Coins as for a stage, once per day; the **streak** grows when
+    you solve on consecutive days, a missed day resets it, your best streak is kept. Uses the device's date.
+  - **Songbook:** tabs 5×5 · 10×10 · 15×15 · 20×20 · Murals. A picture's page fills in once you've solved it
+    anywhere (stage or Daily Tune); tap it to see it in colour and replay its tune, play along, and switch to any
+    instrument you own. Unfound pictures show a blank paper roll "?".
+  - **Murals:** the first is **Island Shore** — the owner's beach image redrawn at 40×40 with texture (gulls, haze,
+    sea ripples, wind ripples in the sand), cut into four 20×20 parts that each have one solution and are solvable
+    by logic (`tools/nonotune/murals.py` → `mbuild.py`, run after `abuild.py`). Each part pays like an Expert
+    stage (🪙100); finishing all four pays **🪙100 more** and adds a **golden Songbook page**. ▶ Play the whole
+    mural plays the four parts as **four verses** with a playhead across the big picture. No guessing on mural
+    parts. More murals need more (wide, detailed) pictures from the owner.
+  **Part 4 details (💡 Claude's picks — easy to change):**
+  - **✏️ Make a tune** (card on NONOTUNE's home): pick 5×5 · 10×10 · 15×15 · 20×20, then draw with ✏️ Paint, 🪣 Fill,
+    ● Holes, 🧽 Erase, ↶ Undo, 🗑 Clear and a 16-colour palette (each colour can be changed with 🎨). A ● marks a
+    **hole** — a cell players fill in; darker colours make holes by default, light ones stay empty, and each colour
+    (or single cell, with ● Holes) can be switched. 🎧 Listen plays the drawing as a tune. Drawings save themselves.
+  - **✓ Check** runs the same row/column logic as the puzzle builder (`lineSolve` in the game — checked against
+    `tools/nonotune/solver.py` on 300 random grids: identical results). If logic gets stuck, those cells are
+    **striped** and **🔧 Fix it for me** moves a few holes (the colours never change) until it works — the same
+    rule used for the owner's puzzles.
+  - **🔗 Share:** the whole puzzle is packed into the link (`…/games/nonotune/#tune=…`, about 150–300 characters),
+    or the code alone can be pasted under "Paste a friend's code". Nothing is uploaded; only people you send it to
+    can play it. Codes are checked strictly when opened (broken or unsolvable codes are refused) and tune names
+    are shown as plain text only.
+  - **Friends' tunes** are kept in a list (picture hidden until solved). **Home-made tunes give no coins** (so
+    nobody can farm coins with easy puzzles), there's no guessing, and they don't go in the Songbook.
+  **Part 5 details (💡 Claude's picks — easy to change):**
+  - **👥 Play with friends** (card on NONOTUNE's home): type your name once (kept on the device as `nexellant-name`, so
+    other Nexellant games can use it later), then **🏁 Make a Race room**, **🎶 Make a Duet room**, or **Join** with a
+    friend's code. **🔗 Copy invite link** gives `…/games/nonotune/#room=CODE` — opening it joins straight away.
+  - **Rooms work like Sunday Driver 2's:** a 4-letter code without I or O; the **host** is whoever has been in the room
+    longest (👑); if the host leaves, the next player takes over and the game carries on. A Race room holds **2–8**,
+    a Duet room **2**; a full room or a code nobody uses gets a clear message. Same names get "#2".
+  - **The host chooses** the difficulty and the puzzle: a numbered stage, or **🎲 Surprise me** — a random picture that
+    is **mirrored half the time**, so a picture you've solved before is new again. A 3-2-1 countdown starts everyone
+    together. Players who join during a game wait for the next one.
+  - **Race:** everyone gets the same puzzle and the same pre-crossed cells. Above the grid, a bar for each player
+    shows **how many clues they've matched** (the dimmed numbers) and their hearts — never their cells, and the bar
+    can't be faked by filling everything. Only that number is sent over the network. The first correct
+    "▶ Play the tune" (as the host hears it) wins **the stage's coins** (Easy 10 … Expert 100); everyone else sees
+    "🏆 Sam wins!" with the order, and can **keep solving for fun** (no coins) or go back to the room for a rematch.
+    **3 hints each, none to buy.** **Respawn doubles each time** in the same race (Easy 20 → 40 → 80); Restart is
+    free but clears your grid. No guessing and no play-along in races. Leaving a race takes two taps.
+  - **Duet:** the host's player starts on the **top half (🎵 melody)**, the other on the **bottom half (🎸 bass)**;
+    the host can **⇄ swap**. Both see the whole grid; the partner's half is shaded with a red line between, and only
+    your own half can be changed (undo too). Every change shows up on the partner's grid at once, with a soft note.
+    **Hearts and hints are shared** (either player's wrong tune costs the team a heart; either can respawn). When the
+    tune is right, **both get the stage's coins**. If your partner leaves, you can play both halves; someone else
+    who joins the room takes the empty half and gets the grid so far.
+  - Race and Duet puzzles aren't saved to stage progress, but a picture you solve goes into your Songbook.
+  - **Strictly additive:** if the server can't be reached, the friends screen says so and solo play is untouched;
+    a dropped connection shows "Reconnecting…" and rejoins the same room by itself. Names are shown as plain text
+    only (max 16 characters), and messages from other players are checked before use.
+  - **Server:** Supabase Realtime (Broadcast + Presence only — no database tables, no accounts, nothing stored).
+    The settings are in one file, `games/realtime-config.js`; it **reuses Sunday Driver 2's Supabase project**
+    (its URL and publishable key are public by design) with channels named `nt-room-CODE`, so they never mix with
+    Sunday Driver's `sd-…` channels.
+    ✅ **Keep sharing Sunday Driver 2's project** (owner). Both games share the free tier's limits — about 200 players
+    connected at once; switching to a separate project later is a two-line change.
+
+---
+
+## 8. Other games
+
+- **Boat Simulation** (Simulation) — ✅ it is the owner's own boat game, repository **sumayya123F/boat-simulation**
+  (owner: "This is the boat simulation I was talking about"). Its design notes are `boat.md` in that repository.
+  💡 Copied unchanged into `games/boat-simulation/` (from its commit 5707c0a), plus a "← Nexellant" link on the
+  start card, and now Available. Future changes are made in the boat repository and copied over again.
+  ❓ Is it also the "driving simulation" that uses a joystick? (The boat game is keyboard-only today.)
+- **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
+  **The Library** (Escape Room) — ❓ design to come.
+- **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?
+- **The Kingdom of Shadows, Battle Tower, JAMBOX** — ❓ design to come.

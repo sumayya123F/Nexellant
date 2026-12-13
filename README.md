@@ -1,16 +1,65 @@
-# Nexellant — initial website package
+# Nexellant — gaming website
 
 ## Run locally
-Open `index.html` in a browser. The Nexellant logo intro appears first, followed by the Home Screen. Choose Cards → UNO (or the featured UNO tile) to launch the playable local UNO test build.
+Serve the folder with any static web server (for example `python3 -m http.server`) and open `index.html`.
+NONOTUNE and GRIDLOCK load their puzzles and mazes with `fetch` (and GRIDLOCK uses a JavaScript module), so opening
+the file straight from disk (`file://`) won't load them.
+The Nexellant logo intro appears first, followed by the Home Screen.
 
 ## Deploy with Vercel
-1. Create a new GitHub repository named `nexellant`.
-2. Upload the contents of this folder (keep `index.html` and the `games` folder at the repository root).
-3. In Vercel, import that GitHub repository and deploy with the default settings. No build command is required; this is a static HTML site.
+1. Keep `index.html` and the `games` folder at the repository root.
+2. In Vercel, import the GitHub repository and deploy with the default settings. No build command is required; this is a static HTML site.
 
-## Current scope and honest limitations
-- The package includes the Nexellant Home Screen, category previews, theme persistence, local favorites, and the existing UNO playable test build.
-- UNO is a local single-player game against computer opponents. Online multiplayer/rooms are not connected.
-- Friends, accounts, chat, profile syncing, and other planned games are not implemented in this package.
-- Games marked Coming Soon are previews only.
-- This is an initial deployment foundation, not a claim that the entire Nexellant project is finished or fully tested on every device.
+## What's playable
+- **UNO** (`games/uno.html`) — local single-player game against computer opponents.
+- **NONOTUNE** (`games/nonotune/`) — a music nonogram: every row is a note, every column a beat. Includes:
+  - 13 stages over four difficulties, hearts, hints, Cross out, zoom and the colour reveal with its tune;
+  - coins (one wallet shared by every Nexellant game), instruments in the instrument box, play-along, guess the picture;
+  - Daily Tune with streaks, a 40×40 giant mural, and the Songbook;
+  - Make your own tune: a drawing editor that checks the puzzle and shares it as a link;
+  - **Play with friends:** Race (2–8 players) and Duet (2 players) rooms with 4-letter room codes.
+- **GRIDLOCK** (`games/gridlock/`) — a 3D maze seen through your glossy ball's eyes (all 8 sections are built):
+  - hold to roll faster, A/D or ←/→ to turn, drag or Z/X/B to look around; walls stop you gently or let you slide;
+  - a small map that turns with you and an expanded map (M or tap) showing only what you've seen;
+  - 5 Easy, 5 Medium and 5 Hard levels that unlock in order, with best times;
+  - jump (Space or ⤒) over low blocks; flat bounce pads launch you over tall ones;
+  - Hard: ramps up to see-through bridges over the walls (permanent, built by a glowing switch, or moving) and ramps
+    down into lamp-lit tunnels, where the exit can be; the map shows the floor you're on;
+  - computer balls with glowing antennas whose colour shows their personality (red Nova races you, yellow Pixel is
+    curious, blue Orbit explores, green Echo follows, purple Luma is careful) roll the maze by the same rules; bump them or land on top to bounce (Pause → Computer balls turns them off);
+  - coins in the shared Nexellant wallet (finishing levels, treasure chests, coin spots, landing on computer balls) and
+    one gem per level in a hidden corner, kept in a gem collection on the menu;
+  - "Your ball": any colour for free, plus patterns, decorations and finishes bought with coins, with a 3D preview
+    to spin and try things on before buying; your ball shows on the map, the menu and the level-complete card;
+  - multiplayer: Together, Race and Team Challenge, in public lobbies (▶ Play) or private rooms with a 4-letter code,
+    with Ready, a 3-2-1 countdown, the other players' balls in the maze and on the maps, and chat with quick phrases,
+    a word filter and mute;
+  - most levels are outside in their own world with its own sky (meadow, beach, desert sunset, night garden, snowy
+    mountains, pine forest, lake at dusk, autumn hills, sky islands, blossom garden, city at night, northern lights),
+    and a few are rooms (a hall, a gallery, a library); the maze itself keeps the Classic look of the site theme (Neon in dark, Terracotta in light);
+  - touch buttons on phones;
+  - 3D by [three.js](https://threejs.org) 0.187.0 (MIT), included in `games/gridlock/vendor/`.
+    The maze generator that made the levels is `tools/gridlock/levels.py`.
+
+- **Boat Simulation** (`games/boat-simulation/`) — free-roaming 3D boats and a submarine on an endless ocean with
+  islands, weather and peer-to-peer multiplayer. It is the owner's
+  [boat-simulation](https://github.com/sumayya123F/boat-simulation) game, copied in unchanged apart from a link back
+  to Nexellant; it loads three.js and PeerJS from cdnjs, so it needs an internet connection.
+
+Games marked Coming Soon are previews only. Design decisions for every game are in `docs/DESIGN.md`.
+
+## Play with friends (online rooms)
+NONOTUNE's rooms and GRIDLOCK's multiplayer use **Supabase Realtime** (Broadcast + Presence only: no database tables, no accounts, nothing stored).
+The project URL and publishable key are in `games/realtime-config.js`; both are public by design. To use another
+Supabase project, change those two lines. Without a working config or connection, the game stays single-player.
+
+## Storage on the device
+Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
+`nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
+`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`. There are no accounts and nothing is synced between devices.
+
+## Honest limitations
+- UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer and Boat Simulation's multiplayer are the online features.
+- Friends lists, accounts and profile syncing are not built yet (GRIDLOCK has in-match chat).
+- GRIDLOCK needs WebGL. Its multiplayer was tested between browser tabs (`?net=local`), not yet against the live service.
+- Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.
