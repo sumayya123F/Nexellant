@@ -13,8 +13,9 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 ## What's playable
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
 - **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch), record them one by one
-  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. Sections 1–3 of 4 are built (the studio; lyrics with
-  karaoke, rhymes and song codes; the instrument shop, song coins and missions); bands with friends come next (see `docs/DESIGN.md`).
+  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 4 sections are built: the studio; lyrics with
+  karaoke, rhymes and song codes; the instrument shop, song coins and missions; and **bands with friends** (a room
+  code, one instrument each, one shared song) (see `docs/DESIGN.md`).
 - **NONOTUNE** (`games/nonotune/`) — a music nonogram: every row is a note, every column a beat. Includes:
   - 13 stages over four difficulties, hearts, hints, Cross out, zoom and the colour reveal with its tune;
   - coins (one wallet shared by every Nexellant game), instruments in the instrument box, play-along, guess the picture;
@@ -52,7 +53,7 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 Games marked Coming Soon are previews only. Design decisions for every game are in `docs/DESIGN.md`.
 
 ## Play with friends (online rooms)
-NONOTUNE's rooms and GRIDLOCK's multiplayer use **Supabase Realtime** (Broadcast + Presence only: no database tables, no accounts, nothing stored).
+NONOTUNE's rooms, GRIDLOCK's multiplayer and JAMBOX's bands use **Supabase Realtime** (Broadcast + Presence only: no database tables, no accounts, nothing stored).
 The project URL and publishable key are in `games/realtime-config.js`; both are public by design. To use another
 Supabase project, change those two lines. Without a working config or connection, the game stays single-player.
 
@@ -62,7 +63,7 @@ Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexella
 `gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox` and `jambox-day`. There are no accounts and nothing is synced between devices.
 
 ## Honest limitations
-- UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer and Boat Simulation's multiplayer are the online features.
+- UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer, JAMBOX's bands and Boat Simulation's multiplayer are the online features.
 - Friends lists, accounts and profile syncing are not built yet (GRIDLOCK has in-match chat).
 - GRIDLOCK needs WebGL. Its multiplayer was tested between browser tabs (`?net=local`), not yet against the live service.
 - Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.

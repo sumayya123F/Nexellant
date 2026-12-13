@@ -1104,6 +1104,28 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   (section 4). Together 230 coins.
 - Coin messages pop up at the bottom of the screen.
 
+### Section 4 — Band and friends (built, 💡 details)
+
+- **👥 Play with friends** (home): your name (the site-wide `nexellant-name`), a **band name** (kept in `jambox`
+  and also written on your solo songs), **🎸 Start a band** (makes a 4-letter room code) or **Join a band** with a
+  code. Wrong codes, full bands (6) and no internet each get a clear message.
+- In the studio a **band bar** shows the band name, the room code, everyone with their instrument (⭐ = leader,
+  "(you)", or "listening") and **Leave band**.
+- **Instruments:** you get your usual instrument if it's free, otherwise the first free one you own. If two people
+  pick the same one at once, whoever joined first keeps it. Taken instruments show the player's name on their
+  chip. With none free you **listen** (pads dimmed) until one frees up or you buy one (tapping a 🔒 instrument
+  works mid-band).
+- **What's shared:** each player sends only their own instrument's part (so nobody's edits clash); the leader's
+  tempo, key, major/minor, length and title (these are greyed out for others); lyric lines from anyone. The pads you
+  play are sent at once so friends hear them live. Play/stop, recording, the click and volumes stay on each device.
+- A newcomer gets the whole song from the leader (only the newcomer, so edits in flight aren't undone). If the
+  leader leaves, the next player to have joined leads, with the song intact. A lost connection tries to rejoin.
+- **💾 Save a copy** puts the band's song into your own My songs (with the band name). Finishing a band song pays
+  each member the usual +20 (within the daily 3); the copy doesn't pay again. Recording in a band of 2 or more
+  completes the "Play in a band with a friend" mission.
+- Uses the shared live service (`games/realtime-config.js`, channels `jb-room-CODE`); `?net=local` runs bands
+  between tabs of one browser for testing. Picture: `docs/concepts/jambox-band.png`.
+
 ### Build plan (💡)
 
   | Section | What | Status |
@@ -1111,7 +1133,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **1. Studio** | Instruments, pads, the loop, recording, tracks, step grid, metronome, saving | ✅ built |
   | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ✅ built |
   | **3. Coins and shop** | Instrument shop, song and mission coins | ✅ built |
-  | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ❓ |
+  | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ✅ built |
 
 ## 9. Other games
 
