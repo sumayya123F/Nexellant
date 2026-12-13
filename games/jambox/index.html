@@ -189,6 +189,8 @@ body.light .stagebox{background:#ffe9dc}
 .stageshow{display:none;margin-top:10px;min-height:38px;padding:6px 12px}.stageshow.show{display:inline-block}
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .overlay.show{display:flex}
+.aibox{max-width:440px}.ailab{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}.seg.wrap{flex-wrap:wrap}
+button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px solid #a7f43277}
 .box{background:var(--panel);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #0008}
 .box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
@@ -266,6 +268,7 @@ body.light .stagebox{background:#ffe9dc}
       <div class="tools">
         <button id="gridBtn">✎ Edit notes</button>
         <button id="beatBtn">✨ Starter beat</button>
+        <button id="aiBtn" class="ai">✨ AI singer</button>
         <button id="clearBtn">🗑 Clear track</button>
       </div>
       <div class="gridwrap" id="gridwrap"><div class="glabels" id="glabels"></div><div class="gscroll" id="gscroll"><canvas id="grid"></canvas></div></div>
@@ -339,6 +342,11 @@ body.light .stagebox{background:#ffe9dc}
   <p class="muted">Paste a song code that starts with JAMBOX-</p>
   <textarea id="codeIn" placeholder="JAMBOX-…"></textarea><div class="msg" id="pasteMsg"></div>
   <div class="row"><button class="primary" id="pasteAdd">Add song</button><button id="pasteClose">Cancel</button></div></div></div>
+<div class="overlay" id="aiBox"><div class="box aibox"><h3 id="aiTitle">🎤 Your music sounds great!</h3>
+  <p class="muted" id="aiText">Want an AI singer? It listens to your song, writes lyrics and a melody that fit it, and sings them.</p>
+  <div class="ailab">Mood</div><div class="seg wrap" id="aiMood"></div>
+  <div class="ailab">Voice</div><div class="seg" id="aiVox"><button data-v="female">♀ Female</button><button data-v="male">♂ Male</button></div>
+  <div class="row"><button class="primary" id="aiYes">✨ Add a singer</button><button id="aiNo">No thanks</button></div></div></div>
 <div class="overlay" id="buyBox"><div class="box"><h3 id="buyTitle"></h3><p class="muted" id="buyText"></p>
   <div class="row"><button class="primary" id="buyYes">Buy</button><button id="buyListen">▶ Listen</button><button id="buyNo">Not now</button></div></div></div>
 <div class="toast" id="toast"></div>
@@ -559,7 +567,7 @@ function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s
   s.lyrics=(Array.isArray(s.lyrics)?s.lyrics:[]).slice(0,8).map(l=>maskWords(String(l||'').slice(0,60)));
   const vol={},mute={};for(const id in Object(s.vol))if(INST[id]&&isFinite(s.vol[id]))vol[id]=Math.min(1,Math.max(0,+s.vol[id]));
   for(const id in Object(s.mute))if(INST[id]&&s.mute[id])mute[id]=true;s.vol=vol;s.mute=mute;
-  s.paid=!!s.paid;s.vox=s.vox==='male'||s.vox==='low'?'male':'female';s.band=maskWords(cleanText(s.band).slice(0,24));
+  s.paid=!!s.paid;s.asked=!!s.asked;s.ai=(Array.isArray(s.ai)?s.ai:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<8);s.vox=s.vox==='male'||s.vox==='low'?'male':'female';s.band=maskWords(cleanText(s.band).slice(0,24));
   for(const id of Object.keys(s.tracks)){if(!INST[id]||!Array.isArray(s.tracks[id])){delete s.tracks[id];continue}
     s.tracks[id]=s.tracks[id].filter(n=>n&&n.s>=0&&n.s<128&&n.p>=0&&n.p<padCount(id)).map(n=>({s:n.s|0,p:n.p|0,l:Math.max(1,Math.min(32,n.l|0||1))}))}
   return s}
@@ -588,9 +596,10 @@ const title=S=>S.title.trim()||'Untitled song';
 
 /* ---------- undo ---------- */
 let undo=[];
-function pushUndo(id){undo.push({song:song.id,id,notes:JSON.parse(JSON.stringify(track(id)))});if(undo.length>40)undo.shift()}
+function pushUndo(id,words){undo.push({song:song.id,id,notes:JSON.parse(JSON.stringify(track(id))),
+  words:words?{ly:song.lyrics.slice(),title:song.title,ai:(song.ai||[]).slice()}:null});if(undo.length>40)undo.shift()}
 function doUndo(){for(let i=undo.length-1;i>=0;i--){const u=undo[i];undo.splice(i,1);if(u.song!==song.id||(band.net&&song===band.song&&u.id!==band.inst))continue;
-  song.tracks[u.id]=u.notes;recPass=null;if(u.id!==cur)pickInst(u.id);save();drawAll();say('Undone.');return}say('Nothing to undo.')}
+  song.tracks[u.id]=u.notes;recPass=null;if(u.words){song.lyrics=u.words.ly;song.title=u.words.title;song.ai=u.words.ai;$('title').value=song.title;paintLines()}if(u.id!==cur)pickInst(u.id);save();drawAll();say('Undone.');return}say('Nothing to undo.')}
 
 /* ---------- the loop (a look-ahead scheduler) ---------- */
 const T={playing:false,rec:false,anchorT:0,anchorS:0,next:0,nextS:0,timer:0};
@@ -665,7 +674,7 @@ function paintPads(){const I=INST[cur],n=padCount(cur);$('stage').classList.togg
   $('pads').style.setProperty('--cols',n);$('pads').style.setProperty('--mcols',n/2);
   $('pads').innerHTML=Array.from({length:n},(_,p)=>`<div class="pad" data-p="${p}" style="--c:${I.col}"><b>${padLabel(cur,p,song)}</b><kbd>${KEYS[p].toUpperCase()}</kbd></div>`).join('');
   $('vol').value=Math.round(volOf(cur)*100);$('muteBtn').classList.toggle('on',!!song.mute[cur]);$('muteBtn').textContent=song.mute[cur]?'Muted':'Mute';
-  $('beatBtn').style.display=cur==='drums'?'':'none';$('vox').style.display=INST[cur].sing?'':'none';
+  $('beatBtn').style.display=cur==='drums'?'':'none';$('aiBtn').style.display=INST[cur].sing?'':'none';$('vox').style.display=INST[cur].sing?'':'none';
   document.querySelectorAll('#vox button').forEach(b=>b.classList.toggle('on',b.dataset.v===song.vox));
   if(INST[cur].sing&&!song.lyrics.some(Boolean))say('🎤 The singer sings your lyrics — write some lines in 📝 Lyrics below (without them it sings “la”).');
   $('glabels').innerHTML=Array.from({length:n},(_,i)=>`<div>${padLabel(cur,n-1-i,song)}</div>`).join('')}
@@ -737,6 +746,106 @@ let beatN=0;
 $('beatBtn').onclick=()=>{if(!canEdit())return notMine();const[name,pat]=BEATS[beatN++%BEATS.length];pushUndo('drums');const tr=[];
   for(let b=0;b<song.bars;b++)for(const p in pat)for(const s of pat[p])tr.push({s:b*16+s,p:+p,l:1});
   tr.push({s:0,p:7,l:1});song.tracks.drums=tr;save();drawAll();say(`✨ ${name} beat added — press ✨ again for another, or ▶ to hear it.`,'good')};
+/* ---------- the AI singer: listens to the song, writes lyrics and a melody that fit, and sings them ----------
+   All on the device (works offline). Lyrics come from rhyming lines for each mood; the melody puts chord notes from
+   your other instruments on the strong beats, moves in small steps, rises in the middle of a line and comes home at
+   the end, and a chorus repeats its hook. */
+const MOODS={
+  happy:{name:"Happy",icon:"☀️",t:["Summer Light","Brand New Day","Having Fun","Meant To Be"],fam:[
+    ["We are dancing in the summer light","Everything is shining bright","Hold my hand and hold on tight","We can sing all day and night","Every little thing feels right"],
+    ["Sunshine on a brand new day","Come with me and run away","Turn it up and let it play","Nothing's gonna stand in our way","Smile and let the music stay"],
+    ["Running laughing in the sun","Hey, the party's just begun","Me and you, we're having fun","Sing it out for everyone","Every color, every one"],
+    ["Feel the rhythm, feel so free","Come along and dance with me","You and I are meant to be","Like the waves upon the sea","Happy as we're meant to be"]]},
+  chill:{name:"Chill",icon:"🌊",t:["Nice And Slow","By My Side","Drift Away","Feeling Fine"],fam:[
+    ["Taking it easy, nice and slow","Let the warm wind come and go","Lights are fading soft and low","Riding where the rivers flow"],
+    ["Windows down, we cruise and ride","Got the sunset by my side","Nothing left to run or hide","Floating on the evening tide"],
+    ["Sunday morning, drift away","Clouds are rolling soft and grey","Nowhere else I'd rather stay","Let the quiet have its say"],
+    ["Everything is feeling fine","Lazy days and warm sunshine","Slow it down, the world is mine","Underneath the summer pine"]]},
+  sad:{name:"Sad",icon:"🌧️",t:["In The Rain","Miles Apart","Out Of Sight","Alone"],fam:[
+    ["Walking lonely in the rain","Tears are falling down again","Holding on to all the pain","Whisper your name once again"],
+    ["Little pieces of my heart","Didn't know we'd fall apart","Wish we had a brand new start","Even when we're miles apart"],
+    ["Missing you on a cold dark night","Holding on with all my might","Fading slowly out of sight","Lost without your guiding light"],
+    ["Now I'm standing here alone","Waiting by the telephone","Cold and quiet as a stone","Every road leads me back home"]]},
+  hype:{name:"Hype",icon:"🔥",t:["Fire","Never Stop","Here We Go","Rule The Day"],fam:[
+    ["We are burning like a fire","Take it higher, even higher","Every beat is a live wire","Never gonna lose desire"],
+    ["Turn it up, we never stop","Rise until we reach the top","Feel the bass about to drop","Hands up high and jump and hop"],
+    ["Lights on, now it's time to show","Ready, set, and here we go","Feel the power, let it flow","Louder, louder, let them know"],
+    ["Nothing's gonna get in our way","We were born to rule the day","Jump up, jump up, hear me say","Bring the noise and let it play"]]},
+  dreamy:{name:"Dreamy",icon:"✨",t:["Shooting Stars","Taking Flight","Skies Of Blue","Afterglow"],fam:[
+    ["Floating high among the stars","Dancing past the moon and Mars","Counting all the shooting stars","Gentle songs on soft guitars"],
+    ["Drifting on a silver light","Holding dreams so soft and bright","Wings of paper taking flight","Whisper stories through the night"],
+    ["Skies of lavender and blue","Every wish is coming true","Dreaming endless dreams of you","Morning sparkles fresh like dew"],
+    ["Clouds are drifting soft and slow","Somewhere only dreamers go","Glowing in the afterglow","Rivers made of falling snow"]]}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function moodOf(S){const d=(S.tracks.drums||[]).filter(x=>x.s<S.bars*16).length/S.bars;
+  if(S.minor)return S.bpm<95?'sad':S.bpm<125&&d<10?'dreamy':'hype';
+  return S.bpm<90?'chill':S.bpm>=125&&d>=8?'hype':d<4?'dreamy':'happy'}
+// the notes your other instruments play in each bar: pitch classes weighted by length, more on the beat
+function harmony(S){const H=Array.from({length:S.bars},()=>new Array(12).fill(0));
+  for(const id of used(S)){const I=INST[id];if(I.kind==='drums'||I.sing||S.mute[id])continue;
+    for(const x of S.tracks[id]){const b=Math.floor(x.s/16);if(b>=S.bars)continue;const w=x.l*(x.s%4===0?2:1)*(I.kind==='chords'?1.5:I.kind==='bass'?1.3:1);
+      for(const m of padMidi(id,x.p,S))H[b][m%12]+=w}}
+  const m=S.minor?1:0,root=S.key,triad=[0,SCALE[m][2],7].map(i=>(root+i)%12);     // nothing playing: the key's own chord
+  return H.map(h=>{const tot=h.reduce((a,b)=>a+b,0);if(!tot)triad.forEach(pc=>h[pc]=1);const top=Math.max(...h);return h.map(x=>x/(top||1))})}
+const RHY={1:[[0]],2:[[0,8],[4,8]],3:[[0,4,8],[0,2,8],[2,4,8]],4:[[0,4,8,10],[0,2,4,8],[0,4,6,8]],5:[[0,2,4,6,8],[0,4,6,8,10],[0,2,4,8,10]],
+  6:[[0,2,4,6,8,10],[0,2,4,8,10,12],[0,3,4,6,8,10]],7:[[0,2,4,6,8,10,12],[0,2,3,4,6,8,10],[0,2,4,6,7,8,10]],
+  8:[[0,2,3,4,6,8,10,12],[0,1,2,4,6,8,10,12],[0,2,4,6,8,9,10,12]],9:[[0,2,3,4,6,7,8,10,12],[0,1,2,4,5,6,8,10,12]],
+  10:[[0,1,2,4,5,6,8,9,10,12]],11:[[0,1,2,3,4,6,7,8,10,11,12]],12:[[0,1,2,3,4,5,6,8,9,10,11,12]]};
+function rhythm(n){const r=n<=12?pick(RHY[Math.max(1,n)]):Array.from({length:Math.min(n,15)},(_,i)=>i);
+  return r.map((s,i)=>{const e=i<r.length-1?r[i+1]:Math.min(15,Math.max(s+3,13));return{s,l:Math.max(1,e-s)}})}
+// a melody for one line: chord notes on strong beats, small steps, an arch up and back home
+function melodyFor(S,H,bar,rh,role){const m=S.minor?1:0,pcOf=q=>(S.key+PENT[m][q%5])%12,n=rh.length,out=[];let prev=-1,prev2=-1;
+  const base=role==='hook'?4:role==='end'?2.5:3,lift=role==='hook'?2:1.5;
+  rh.forEach((x,i)=>{const strong=x.s%4===0||i===0||i===n-1,last=i===n-1,u=n>1?i/(n-1):0;
+    let target=base+lift*Math.sin(Math.PI*Math.min(1,u*1.15));if(last)target=role==='end'?(Math.random()<.5?0:5):base-.5;
+    let best=0,bs=-1e9;for(let q=0;q<8;q++){const ct=H[bar][pcOf(q)];let sc=-Math.abs(q-target)*.9+ct*(strong?3:1.2)+Math.random()*.9;
+      if(prev>=0){const j=Math.abs(q-prev);sc-=j>3?j*1.2:j*.4;if(q===prev&&prev===prev2)sc-=2}
+      if(last&&role==='end'&&pcOf(q)!==S.key%12)sc-=3;if(sc>bs){bs=sc;best=q}}
+    out.push({s:bar*16+x.s,p:best,l:x.l});prev2=prev;prev=best});return out}
+// the words: couplets that rhyme, and in 8-bar songs a chorus that repeats its hook
+function writeLines(S,mood,keep){const M=MOODS[mood],order=shuffle(M.fam.map((_,i)=>i)),fams=order.map(i=>M.fam[i]),lines=[],roles=[];
+  const couplet=f=>{const two=shuffle(f).slice(0,2);return two};
+  if(S.bars===2){lines.push(...couplet(fams[0]));roles.push('line','end')}
+  else if(S.bars===4){lines.push(...couplet(fams[0]),...couplet(fams[1]));roles.push('line','line','line','end')}
+  else{const v1=couplet(fams[0]),v2=couplet(fams[1]),h=shuffle(fams[2]).slice(0,3);
+    lines.push(...v1,...v2,h[0],h[1],h[0],h[2]);roles.push('line','line','line','line','hook','hook','hook','end')}
+  const out=lines.map((l,i)=>keep[i]&&keep[i].trim()?keep[i]:l).map((l,i)=>({l,role:roles[i],mine:!!(keep[i]&&keep[i].trim())}));
+  out.title=M.t[order[S.bars===8?2:0]];return out}                                  // the title comes from the chorus (or first couplet)
+function aiSing(mood){const S=song,H=harmony(S);mood=MOODS[mood]?mood:moodOf(S);
+  const keep=Array.from({length:S.bars},(_,i)=>(S.ai||[]).includes(i)?'':(S.lyrics[i]||''));   // your own lines stay; the AI's old ones are rewritten
+  const L=writeLines(S,mood,keep),notes=[],memo={};
+  L.forEach((x,bar)=>{const n=sylls(x.l).length||1;let tune=memo[x.l];
+    if(!tune){const rh=rhythm(n);tune=memo[x.l]=melodyFor(S,H,bar,rh,x.role).map(y=>({s:y.s-bar*16,p:y.p,l:y.l}))}   // a repeated line repeats its tune
+    for(const y of tune)notes.push({s:bar*16+y.s,p:y.p,l:y.l})});
+  pushUndo('vocals',true);
+  S.tracks.vocals=notes;S.lyrics=L.map(x=>maskWords(x.l.slice(0,60)));S.ai=L.map((x,i)=>x.mine?-1:i).filter(i=>i>=0);
+  if(!S.title.trim()){S.title=L.title;$('title').value=S.title}
+  return mood}
+let aiMood='auto';
+function openAI(offer){if(!song)return;const auto=moodOf(song);
+  $('aiTitle').textContent=offer?'🎤 Your music sounds great!':'🎤 AI singer';
+  $('aiText').textContent=(offer?'Want an AI singer? ':'')+'It listens to your song, writes lyrics and a melody that fit it, and sings them.'+
+    (song.lyrics.some((l,i)=>l&&l.trim()&&!(song.ai||[]).includes(i))?' Lines you wrote stay as they are.':'');
+  $('aiMood').innerHTML=[['auto',`🎧 Auto (${MOODS[auto].name})`],...Object.entries(MOODS).map(([k,v])=>[k,v.icon+' '+v.name])]
+    .map(([k,t])=>`<button data-m="${k}" class="${k===aiMood?'on':''}">${t}</button>`).join('');
+  document.querySelectorAll('#aiVox button').forEach(b=>b.classList.toggle('on',b.dataset.v===song.vox));
+  $('aiYes').textContent=(song.tracks.vocals||[]).length?'🔁 Write another':'✨ Add a singer';$('aiNo').textContent=offer?'No thanks':'Cancel';
+  $('aiBox').classList.add('show')}
+function maybeOfferSinger(){const S=song,ae=document.activeElement;if(!S||S.asked||T.rec||$('aiBox').classList.contains('show')||ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
+  if(band.net&&S===band.song&&band.inst!=='vocals')return;
+  if((S.tracks.vocals||[]).length||used(S).filter(id=>id!=='vocals').length<3)return;
+  S.asked=true;if(!(band.net&&S===band.song))store.set('jambox-songs',songs);setTimeout(()=>{if(song===S&&$('studio').classList.contains('show'))openAI(true)},700)}
+$('aiMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;aiMood=b.dataset.m;
+  document.querySelectorAll('#aiMood button').forEach(x=>x.classList.toggle('on',x===b))};
+$('aiVox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;song.vox=b.dataset.v;
+  document.querySelectorAll('#aiVox button').forEach(x=>x.classList.toggle('on',x===b));const a=audio();if(a)sing(hz(padMidi('vocals',2,song)[0]),a.currentTime+.02,.3,.5,null,{o:'l',v:'AH',w:-1})};
+$('aiNo').onclick=()=>$('aiBox').classList.remove('show');
+$('aiYes').onclick=()=>{$('aiBox').classList.remove('show');if(band.net&&song===band.song&&band.inst!=='vocals')return say("In a band the AI singer sings for whoever plays the Vocals.");
+  const mood=aiSing(aiMood);if(cur!=='vocals')pickInst('vocals');save();paintLines();drawAll();paintPads();mission('sing');
+  say(`✨ The AI singer wrote a ${MOODS[mood].name.toLowerCase()} song for you and is singing it. Press ✨ AI singer for another, or ↶ to undo.`,'good');
+  if(!T.playing)start()};
+$('aiBtn').onclick=()=>{if(band.net&&song===band.song&&band.inst!=='vocals')return notMine();openAI(false)};
 $('pads').addEventListener('pointerdown',e=>{const el=e.target.closest('.pad');if(!el)return;e.preventDefault();
   try{el.releasePointerCapture(e.pointerId)}catch(_){}padDown(+el.dataset.p,'ptr'+e.pointerId)});
 $('pads').addEventListener('pointerover',e=>{if(!e.buttons&&e.pointerType==='mouse')return;const el=e.target.closest('.pad'),h=held.get('ptr'+e.pointerId);
@@ -762,6 +871,7 @@ for(const ev of['pointerup','pointercancel'])window.addEventListener(ev,()=>{pai
 // the song strip: tap a lane to pick its instrument, tap its name to mute it
 $('strip').onclick=e=>{const r=$('strip').getBoundingClientRect(),L=lanes(),i=Math.floor((e.clientY-r.top-4)/LANE),id=L[i];if(!id)return;
   if(e.clientX-r.left<28){song.mute[id]=!song.mute[id];if(!song.mute[id])delete song.mute[id];save();if(id===cur)paintPads();drawStrip()}else if(id!==cur)pickInst(id)};
+document.addEventListener('focusout',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(()=>{if(song&&$('studio').classList.contains('show'))maybeOfferSinger()},50)});
 $('title').oninput=()=>{const v=maskWords($('title').value.slice(0,40));if(v!==$('title').value)$('title').value=v;song.title=v;save();refreshStage()};
 
 /* ---------- lyrics ---------- */
@@ -903,7 +1013,7 @@ function checkRewards(){if(!song)return;const f=finishState(song);
     if(song.minor)mission('minor');if(song.bpm>=140)mission('fast');if(song.bpm<=85)mission('slow')}
   if(f.inst>=5)mission('five');if(song.bars===8&&f.ly===8)mission('eight');
   if(song.tracks.drums&&new Set(song.tracks.drums.filter(x=>x.s<N()).map(x=>x.p)).size===8)mission('drums');
-  paintGoal()}
+  maybeOfferSinger();paintGoal()}
 function paintGoal(){const g=$('goal');if(!song)return;const f=finishState(song);
   if(song.paid){g.classList.remove('show');return}g.classList.add('show');
   const day=store.get('jambox-day',{}),left=day.d===today()?SONG_DAILY-day.n:SONG_DAILY,ok=(c,t)=>`<span class="${c?'ok':''}">${c?'✓':'○'} ${t}</span>`;

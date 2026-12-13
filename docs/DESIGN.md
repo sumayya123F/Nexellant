@@ -1230,6 +1230,20 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - Owner's word "vocalist is ai": on-device song-writing rules, not a cloud AI, so it works offline and costs
   nothing.
 
+- **AI singer as built (💡):**
+  - The offer opens once per song when it has 3 instruments with notes and no singing, never while you record
+    or type. In a band it is offered only to the Vocals player.
+  - Moods are picked from tempo, major/minor and how busy the drums are: slow minor → Sad, mid minor → Dreamy,
+    fast → Hype, slow major → Chill, otherwise Happy. The dialog shows the guess and lets you pick another mood
+    and the voice.
+  - Lyrics: 5 moods × 4 rhyme families × 4–5 lines (6–9 syllables each). 2 bars = a rhyming couplet; 4 bars =
+    two couplets; 8 bars = two verse couplets then a chorus (hook, line, hook again, last line). The song gets a
+    title from its chorus if it has none. Lines you wrote yourself stay; only the AI's lines are rewritten.
+  - Melody: one note per syllable, so every word is sung. Rhythms are on 8th and 16th notes with a long last
+    note and a breath before the next bar. Notes come from the singer's 8 pads, chosen for: a chord tone from
+    your other instruments on strong beats, small steps, a rise in the middle of a line, home to the key note at
+    the end, and a repeated line sings the same tune. In tests about 5 of every 6 notes landed on the chords.
+  - One ↶ undo takes back the notes, lyrics and title together. ✨ AI singer on the Vocals panel writes another.
 #### Song videos (💡)
 - **🎬 Video** in the studio makes a video of the song, recorded live while the song plays (2 times round
   the loop, about 10–40 seconds), with the song's sound. Saved as a video file to download (WebM, or MP4
@@ -1312,7 +1326,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   |---|---|---|
   | **1. Offline** | Installable app, everything kept on the device, Supabase library in the site | ✅ built |
   | **2. Singer voice** | Female and male, a more human AI singer voice | ✅ built |
-  | **3. AI singer** | The "add a singer?" offer, AI lyrics and melody that fit the music | ❓ |
+  | **3. AI singer** | The "add a singer?" offer, AI lyrics and melody that fit the music | ✅ built |
   | **4. Song videos** | Stage, MV, Lyrics and Visualizer videos | ❓ |
   | **5. Sign-in** | Quick profile with friend code, email accounts, move to another device | ❓ |
   | **6. Friends** | Follow, online friends, invites into game rooms | ❓ |
