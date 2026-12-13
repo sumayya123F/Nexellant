@@ -69,6 +69,17 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
 .box h3{margin:0 0 6px;font-size:24px}.box .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;text-align:left;font-weight:700}
 .big{font-size:44px;line-height:1}
+.topr{display:flex;gap:8px;align-items:center}
+.wallet{font-weight:800;padding:8px 12px;border-radius:99px;background:#ffffff12;white-space:nowrap}body.light .wallet{background:#0000000a}
+.coins{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 64px);display:flex;align-items:center;pointer-events:none}
+.coins .pill{background:#0009;color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;backdrop-filter:blur(4px)}body.light .coins .pill{background:#fff9;color:#3a2418}
+#coinPop{margin-left:8px;color:var(--gold);font-weight:900;font-size:18px;opacity:0;text-shadow:0 2px 6px #0008}body.light #coinPop{color:#b9772e;text-shadow:none}
+#coinPop.go{animation:coinpop 1.3s ease-out}
+@keyframes coinpop{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.lv .tr{font-style:normal;font-size:12px;color:var(--gold);font-weight:700}body.light .lv .tr{color:#b9772e}
+.gems{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.gem{border-radius:14px;padding:10px 6px;text-align:center;background:#ffffff0d;font-size:12px;font-weight:700;color:var(--muted)}body.light .gem{background:#00000008}
+.gem i{display:block;font-style:normal;font-size:28px;line-height:1.2;opacity:.5}.gem.got{color:var(--ink)}.gem.got i{opacity:1;text-shadow:0 0 12px currentColor}
 </style>
 </head>
 <body>
@@ -76,7 +87,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
   <header class="top">
     <a href="../../index.html">← Nexellant</a>
     <div class="brand">GRIDLOCK</div>
-    <button id="themeBtn" aria-label="Switch light and dark"></button>
+    <div class="topr"><span class="wallet" title="Your Nexellant coins">🪙 <b id="walletN">0</b></span><button id="themeBtn" aria-label="Switch light and dark"></button></div>
   </header>
   <section class="screen show" id="levelsScreen">
     <h1>GRID<span>LOCK</span></h1>
@@ -87,6 +98,9 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
     <div class="levels" id="medium"></div>
     <h2>Hard</h2>
     <div class="levels" id="hard"></div>
+    <h2>Gems <small class="muted" id="gemCount" style="font-size:14px"></small></h2>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">Every level hides one gem in its hidden corner, along with treasure chests and coin spots. Coins go into your Nexellant wallet.</p>
+    <div class="gems" id="gems"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
       On a phone, use the arrow and ⤒ jump buttons, swipe to look, and tap the map to open it.</p>
@@ -100,6 +114,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
     <span class="pill" id="clock">0:00</span>
   </div>
   <button class="mini" id="miniMap" aria-label="Open the map (M)"><canvas id="miniCv" width="280" height="280"></canvas></button>
+  <div class="coins"><span class="pill">🪙 <b id="coinN">0</b></span><span id="coinPop"></span></div>
   <div class="hint" id="hint"></div>
   <div class="pad l" id="padL"><button data-k="left" aria-label="Turn left">⟲</button><button data-k="right" aria-label="Turn right">⟳</button></div>
   <div class="pad j" id="padJ"><button data-k="jump" aria-label="Jump">⤒</button></div>
@@ -125,6 +140,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
   <div class="big">🏁</div>
   <h3 id="doneTitle">Level complete!</h3>
   <p class="muted" id="doneInfo"></p>
+  <p id="doneCoins" style="margin:4px 0 0;font-weight:700"></p>
   <div class="row"><button class="primary" id="nextBtn">Next level →</button><button id="againBtn">↻ Play again</button><button id="levelsBtn">All levels</button></div>
 </div></div>
 
@@ -156,8 +172,13 @@ const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function drawLevels(){
   for(const diff of ['Easy','Medium','Hard'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l])=>l.difficulty===diff).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
-      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small></button>`}).join('');
+      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}</button>`}).join('');
+  const n=LEVELS.filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${LEVELS.length}`;
+  $('gems').innerHTML=LEVELS.map((l,i)=>{const [name,col]=gemOf(i),got=!!lvT(l.id).g;
+    return `<div class="gem${got?' got':''}"><i style="color:#${col.toString(16).padStart(6,'0')}">${got?'◆':'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
+  paintWallet();
 }
+const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}</i>`};
 ['easy','medium','hard'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
 
 /* ---------- sound ---------- */
@@ -640,10 +661,11 @@ function buildWorld(lv){
   const ld=W.room?new THREE.Vector3(.12,1,.18).normalize():new THREE.Vector3(W.sunDir[0],Math.max(W.sunDir[1],.6),W.sunDir[2]).normalize();
   lights.sun.position.copy(ld).multiplyScalar(span*1.4);lights.sun.target.position.set(0,0,0);
   Object.assign(lights.sun.shadow.camera,{left:-span*.8,right:span*.8,top:span*.8,bottom:-span*.8,near:1,far:span*3});lights.sun.shadow.camera.updateProjectionMatrix();
+  const tr=buildTreasure(lv,g,cellCenter,solids,(f,r,c)=>!(f?uwall(r,c):wall(r,c)));
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
   world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,under,X,Z,ax,az,ox,oz,
-    solids,decks,ramps,holes,bridges,doors,movers,switches,t:0};
+    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,t:0};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
@@ -689,6 +711,12 @@ function drawMap(cv,radius){
   }
   if((world.exit.y<-1)===U&&exitSeen()){x.strokeStyle='#ffc94a';x.lineWidth=.55;x.beginPath();x.arc(world.exit.x,world.exit.z,1.3,0,Math.PI*2);x.stroke();
     x.fillStyle='#ffe9a855';x.fill()}
+  // treasure: chests (gold, dim once opened), coin spots and the gem
+  const tr=world.tr,here=f=>(f?1:0)===(U?1:0);
+  if(tr){for(const ch of tr.chests)if(here(ch.f)&&seenAt(ch.x,ch.z)){x.fillStyle=ch.open?(L?'#c9a77a':'#6a5a3a'):'#ffc94a';x.fillRect(ch.x-1,ch.z-1,2,2)}
+    for(const sp of tr.spots)if(sp.mesh.visible&&!sp.got&&here(sp.f)&&!(sp.deck&&U)&&seenAt(sp.x,sp.z)){x.fillStyle=L?'#d99a1e':'#ffd24a';x.beginPath();x.arc(sp.x,sp.z,.6,0,Math.PI*2);x.fill()}
+    const gm=tr.gem;if(!gm.found&&here(gm.f)&&seenAt(gm.x,gm.z)){x.fillStyle='#'+gm.col.toString(16).padStart(6,'0');x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=.25;
+      x.beginPath();x.moveTo(gm.x,gm.z-1.3);x.lineTo(gm.x+.9,gm.z);x.lineTo(gm.x,gm.z+1.3);x.lineTo(gm.x-.9,gm.z);x.closePath();x.fill();x.stroke()}}
   // computer balls: a dot in their colour with a little antenna (faint when they're on the other floor)
   for(const a of ais){if(!a.grp.visible)continue;const af=floorOf(a),[r,c]=cellOf(a.x,a.z);if(!(af?seen.U:seen.G)[r*C+c])continue;
     const v=Math.min(2.4,S/140)/k;x.save();x.globalAlpha=(af===(U?1:0)?1:.35)*a.scale;x.translate(a.x,a.z);x.rotate(-ball.yaw);
@@ -720,7 +748,7 @@ function startLevel(i){
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
   Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
-  resetSeen();spawnAI();$('miniMap').style.display='';
+  resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
   showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls. Echo here likes to follow you for a while. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
@@ -821,10 +849,144 @@ function step(dt){
     const k=Math.min(1,dt*3.2);ball.lookYaw+=(0-ball.lookYaw)*k;ball.lookPitch+=(0-ball.lookPitch)*k;
     if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
   if(held!==null)ball.keyLook=true;
-  stepAI(dt);bumpBalls();
+  stepAI(dt);bumpBalls();checkTreasure();
   // the exit (on the floor it's on)
   if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5)finish();        // the ring stays in view as you roll up to it
 }
+/* ---------- coins and treasures ---------- */
+// the shared Nexellant wallet (the same one NONOTUNE uses)
+const COIN_KEY='nexellant-coins';
+const wallet=()=>{try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}};
+let treasure=store.get('gridlock-treasure',{}),spotsAt=store.get('gridlock-spots',{}),run={coins:0,parts:{}};
+const LEVEL_COINS={Easy:10,Medium:25,Hard:50},CHEST_COINS={Easy:5,Medium:8,Hard:12},HIDDEN_COINS=10,SPOT_COINS=1,STOMP_COINS=2;
+const SPOT_REFILL=3600e3,STOMP_WAIT=30e3;          // a coin spot fills up again after an hour; each computer ball pays every 30 seconds at most
+function earn(n,why){if(n<=0)return;try{localStorage.setItem(COIN_KEY,String(wallet()+n))}catch(e){}run.coins+=n;run.parts[why]=(run.parts[why]||0)+n;paintWallet(n)}
+function paintWallet(n){const w=wallet();$('coinN').textContent=w;$('walletN').textContent=w;
+  if(n){const p=$('coinPop');p.textContent=`+${n}`;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}}
+window.addEventListener('storage',e=>{if(e.key===COIN_KEY)paintWallet()});
+const lvT=id=>treasure[id]||(treasure[id]={c:[],g:0});
+// one gem in every level, each a different one, kept in the collection on the menu
+const GEMS=[['Ruby',0xe0115f,'oct'],['Topaz',0xf5a742,'ico'],['Emerald',0x22c46e,'oct'],['Sapphire',0x2e6bff,'dia'],['Amethyst',0x9b59d6,'ico'],
+  ['Moonstone',0xbfdcf5,'oct'],['Garnet',0xb3203d,'dia'],['Aquamarine',0x5fe0d2,'ico'],['Citrine',0xf7cf2a,'oct'],['Opal',0xf2c9ff,'dia'],
+  ['Jade',0x00a86b,'ico'],['Peridot',0xa6d608,'oct'],['Tourmaline',0xff5fa2,'dia'],['Lapis',0x2f55c8,'ico'],['Diamond',0xe8f6ff,'dia']];
+const gemOf=i=>GEMS[i%GEMS.length];
+// where a level's chests, gem and coin spots are: worked out from the maze itself, so they never move
+const LAYOUT={};
+function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
+  const G=lv.map,U=lv.under||null,R=G.length,C=G[0].length,N=R*C,F=U?2:1,grid=f=>f?U:G,open=(f,r,c)=>r>=0&&c>=0&&r<R&&c<C&&!!grid(f)&&grid(f)[r][c]!=='#';
+  const ramp=new Set(),pit=new Set();for(const j of lv.ramps||[])for(let r=j.r0;r<=j.r1;r++)for(let c=j.c0;c<=j.c1;c++){ramp.add(r*C+c);if(j.lo<0)pit.add(r*C+c)}
+  const rc=k=>{const q=k%N;return[k>=N?1:0,Math.floor(q/C),q%C]};
+  const nb=k=>{const [f,r,c]=rc(k),out=[];for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]])if(open(f,r+dr,c+dc))out.push(f*N+(r+dr)*C+c+dc);
+    if(U&&pit.has(k%N))out.push((1-f)*N+k%N);
+    if(!f)for(const j of lv.bridges||[])if(c===j.c){if(r===j.r1+1)out.push((j.r0-1)*C+c);if(r===j.r0-1)out.push((j.r1+1)*C+c)}
+    return out};
+  const bfs=src=>{const d=new Int32Array(F*N).fill(-1),q=[...src];for(const s of src)d[s]=0;for(let i=0;i<q.length;i++)for(const m of nb(q[i]))if(d[m]<0){d[m]=d[q[i]]+1;q.push(m)}return d};
+  const at=(g,ch)=>{const r=g?g.findIndex(row=>row.includes(ch)):-1;return r<0?-1:r*C+g[r].indexOf(ch)};
+  const s=at(G,'S');let e=at(G,'E');if(e<0)e=at(U,'E')+N;
+  const ds=bfs([s]),route=new Set([e]);for(let k=e;k!==s;){k=nb(k).find(m=>ds[m]===ds[k]-1);route.add(k)}
+  const off=bfs([...route]),sw=new Set((lv.switches||[]).map(w=>w.r*C+w.c));
+  const hash=k=>{let h=2166136261;for(const ch of lv.id+':'+k)h=Math.imul(h^ch.charCodeAt(0),16777619);return(h>>>0)/4294967296};
+  const cells=[];for(let f=0;f<F;f++)for(let r=1;r<R;r+=2)for(let c=1;c<C;c+=2){const k=f*N+r*C+c;
+    if(open(f,r,c)&&grid(f)[r][c]===' '&&!ramp.has(r*C+c)&&!(f===0&&sw.has(r*C+c))&&ds[k]>=0)cells.push(k)}
+  const dist=(a,b)=>{const [fa,ra,ca]=rc(a),[fb,rb,cb]=rc(b);return fa!==fb?99:(Math.abs(ra-rb)+Math.abs(ca-cb))/2};
+  const deep=k=>off[k]+ds[k]/3;      // far off the way to the exit, and far from the start
+  const dead=cells.filter(k=>!route.has(k)&&nb(k).length===1).sort((a,b)=>deep(b)-deep(a)||hash(a)-hash(b));
+  // the gem: in the level's hidden corner, the dead end furthest off the way to the exit
+  const gem=dead.find(k=>ds[k]>=6)??dead[0]??cells.filter(k=>!route.has(k)).sort((a,b)=>deep(b)-deep(a))[0]??cells[cells.length-1];
+  // chests: other dead ends well apart (at least one in the tunnels when there are tunnels)
+  const nC={Easy:2,Medium:3,Hard:3}[lv.difficulty]||2,chests=[],far=(k,list,d)=>list.every(m=>dist(k,m)>=d);
+  if(U){const u=dead.find(k=>k>=N&&k!==gem);if(u!=null)chests.push(u)}
+  // small mazes have few dead ends: then quiet side cells, then cells along the way (never at the start or the exit)
+  const quiet=cells.filter(k=>!route.has(k)&&!dead.includes(k)&&nb(k).length<=3).sort((a,b)=>off[b]-off[a]||hash(a)-hash(b)),along=cells.filter(k=>route.has(k)&&ds[k]>=4&&k!==e&&nb(k).length<=2).sort((a,b)=>hash(a)-hash(b));
+  const fl=k=>k>=N?1:0,half=Math.ceil(nC/2),room=k=>!U||chests.filter(m=>fl(m)===fl(k)).length<half;     // with two floors, chests on both
+  for(const list of [dead,quiet,along])for(const k of list)if(chests.length<nC&&k!==gem&&!chests.includes(k)&&room(k)&&far(k,[gem,...chests,s,e],3))chests.push(k);
+  for(const list of [dead,quiet,along])for(const k of list)if(chests.length<nC&&k!==gem&&!chests.includes(k)&&far(k,[gem,...chests,s,e],3))chests.push(k);
+  for(const list of [dead,quiet,along])for(const k of list)if(chests.length<nC&&k!==gem&&k!==s&&k!==e&&!chests.includes(k))chests.push(k);
+  // coin spots: along side ways, spread out; in the Hard levels one more floats over each bridge
+  const nS={Easy:3,Medium:4,Hard:4}[lv.difficulty]||3,spots=[],taken=[gem,...chests,s,e];
+  const side=cells.filter(k=>!taken.includes(k)&&off[k]>=1&&ds[k]>=4).sort((a,b)=>hash(a)-hash(b));
+  for(const k of side)if(spots.length<nS&&far(k,[...spots,...taken],3))spots.push(k);
+  const rest=cells.filter(k=>!taken.includes(k)&&ds[k]>=2).sort((a,b)=>hash(a)-hash(b));
+  for(const k of rest)if(spots.length<nS&&far(k,[...spots,...taken],3))spots.push(k);
+  for(const k of rest)if(spots.length<nS&&!spots.includes(k)&&far(k,[...spots,...taken],1))spots.push(k);
+  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0))};
+  for(const j of lv.bridges||[]){const r=j.span?j.r0+2:Math.round((j.r0+j.r1)/2);out.spots.push([0,r,j.c,1])}     // over a bridge (not on a moving part)
+  return LAYOUT[lv.id]=out}
+// the 3D things: a chest that opens, a spinning gem, gold coins with a star
+let coinGeo=null,coinMats=null;
+function coinParts(){if(coinGeo)return;coinGeo=new THREE.CylinderGeometry(.42,.42,.09,32);coinGeo.userData.keep=true;
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#f6c445';x.fillRect(0,0,128,128);
+  x.strokeStyle='#c98a12';x.lineWidth=8;x.beginPath();x.arc(64,64,54,0,Math.PI*2);x.stroke();
+  x.fillStyle='#fff2b0';x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?17:40;x.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}x.closePath();x.fill();
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.userData.shared=true;
+  const side=new THREE.MeshStandardMaterial({color:0xf2b330,metalness:.3,roughness:.35,emissive:0xc07a00,emissiveIntensity:.55});
+  const face=new THREE.MeshStandardMaterial({map:tex,metalness:.25,roughness:.4,emissive:0xffffff,emissiveIntensity:.55,emissiveMap:tex});
+  side.userData.keep=face.userData.keep=true;coinMats=[side,face,face]}
+function coinMesh(){coinParts();const m=new THREE.Mesh(coinGeo,coinMats);m.rotation.x=Math.PI/2;m.castShadow=true;m.userData.keep=true;return m}
+function gemGeo(kind){if(kind==='ico')return new THREE.IcosahedronGeometry(.36,0);if(kind==='oct')return new THREE.OctahedronGeometry(.42,0);
+  const pts=[[0,-.42],[.36,.02],[.3,.14],[.17,.22],[0,.22]].map(([x,y])=>new THREE.Vector2(x,y));return new THREE.LatheGeometry(pts,8)}
+let glowTex=null;
+function glowTexture(){if(glowTex)return glowTex;const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+  glowTex=new THREE.CanvasTexture(cv);glowTex.userData.shared=true;return glowTex}
+function buildTreasure(lv,g,cellCenter,solids,open){
+  const L=layout(lv),T=lvT(lv.id),li=LEVELS.indexOf(lv),y0=f=>f?-UD:0,now=Date.now(),own_=o=>{o.userData.own=true;return o};
+  const glowDisc=(col,size,op)=>{const m=own_(new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:glowTexture(),color:col,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending})));m.rotation.x=-Math.PI/2;return m};
+  // chests
+  const chests=L.chests.map(([f,r,c],i)=>{const p=cellCenter(r,c,y0(f)),found=T.c.includes(i);
+    // in a dead end it faces the way in; anywhere else it stands against a wall, out of the way
+    const dirs=[[-1,0,0],[1,0,Math.PI],[0,-1,Math.PI/2],[0,1,-Math.PI/2]],opens=dirs.filter(([dr,dc])=>open(f,r+dr,c+dc));let d=opens[0]||dirs[0];
+    if(opens.length>1){const w=dirs.find(([dr,dc])=>!open(f,r+dr,c+dc));if(w){d=dirs.find(([dr,dc])=>dr===-w[0]&&dc===-w[1]);p.x+=w[1]*1.45;p.z+=w[0]*1.45}}
+    const grp=new THREE.Group();grp.position.copy(p);grp.rotation.y=d[2];
+    const woodM=new THREE.MeshStandardMaterial({color:0x8a4f24,roughness:.75,side:THREE.DoubleSide}),goldM=new THREE.MeshStandardMaterial({color:0xf2b632,metalness:.8,roughness:.3,emissive:0xffb020,emissiveIntensity:found?.1:.6});
+    const body=own_(new THREE.Mesh(new THREE.BoxGeometry(1.5,.72,1),woodM));body.position.y=.36;body.castShadow=body.receiveShadow=true;
+    const band=(x)=>{const b=own_(new THREE.Mesh(new THREE.BoxGeometry(.12,.74,1.02),goldM));b.position.set(x,.36,0);return b};
+    const lid=new THREE.Group();lid.position.set(0,.72,.5);
+    const lg=new THREE.CylinderGeometry(.5,.5,1.5,20,1,false,0,Math.PI);const lm=own_(new THREE.Mesh(lg,woodM));lm.rotation.z=Math.PI/2;lm.position.z=-.5;lm.castShadow=true;
+    const lb=own_(new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.12,20,1,false,0,Math.PI),goldM));lb.rotation.z=Math.PI/2;lb.position.set(-.5,0,-.5);
+    const lb2=lb.clone();lb2.position.x=.5;lid.add(lm,lb,lb2);if(found)lid.rotation.x=1.9;
+    const lock=own_(new THREE.Mesh(new THREE.BoxGeometry(.26,.3,.06),goldM));lock.position.set(0,.52,-.53);     // the front (local -z) faces the way in; the hinge is at the back
+    grp.add(body,band(-.5),band(.5),lid,lock);
+    const glow=glowDisc(0xffc94a,3.2,found?0:.55);glow.position.y=.02;grp.add(glow);
+    const inside=own_(new THREE.Mesh(new THREE.BoxGeometry(1.3,.1,.8),new THREE.MeshStandardMaterial({color:0xffd75e,emissive:0xffb020,emissiveIntensity:.9,metalness:.7,roughness:.3})));inside.position.y=.66;inside.visible=!found;grp.add(inside);
+    g.add(grp);
+    // it's solid: you roll up against it
+    const w=d[2]%Math.PI===0?[.75,.5]:[.5,.75];solids.push({x0:p.x-w[0],x1:p.x+w[0],z0:p.z-w[1],z1:p.z+w[1],bot:y0(f),top:y0(f)+.95});
+    return{i,f,x:p.x,z:p.z,y:y0(f),found,open:found?1:0,openAt:0,lid,goldM,glow,inside,grp}});
+  // the gem
+  const [gf,gr,gc]=L.gem,gp=cellCenter(gr,gc,y0(gf)),[gname,gcol,gkind]=gemOf(li),gfound=!!T.g;
+  const gm=own_(new THREE.Mesh(gemGeo(gkind),new THREE.MeshStandardMaterial({color:gcol,emissive:gcol,emissiveIntensity:gfound?.15:.55,metalness:.3,roughness:.12,flatShading:true,transparent:gfound,opacity:gfound?.35:1})));
+  gm.position.set(gp.x,gp.y+1,gp.z);gm.castShadow=!gfound;g.add(gm);
+  const gglow=glowDisc(gcol,2.6,gfound?.1:.6);gglow.position.set(gp.x,gp.y+.02,gp.z);g.add(gglow);
+  const gem={f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
+  // coin spots
+  const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh();m.position.set(p.x,p.y+.95,p.z);
+    const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,ready,got:0}});
+  return{chests,gem,spots}}
+function checkTreasure(){
+  const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
+  for(const ch of tr.chests)if(!ch.open&&(ch.f?1:0)===fl&&Math.abs(ball.y-ch.y)<1.2&&Math.hypot(ball.x-ch.x,ball.z-ch.z)<1.95){
+    ch.open=1;ch.openAt=now;T.c.push(ch.i);store.set('gridlock-treasure',treasure);const n=CHEST_COINS[lv.difficulty]||5;earn(n,'chests');
+    [392,523,659,784,1047].forEach((f,i)=>blip(f,i*.06,.4,.12,'triangle'));blip(1568,.32,.5,.06,'sine');
+    showHint(`A treasure chest! +${n} coins`+(T.c.length===tr.chests.length?' — that\'s every chest in this level.':` (${T.c.length} of ${tr.chests.length} chests here).`))}
+  const gm=tr.gem;if(!gm.found&&gm.f===fl&&Math.abs(ball.y-gm.y)<1.5&&Math.hypot(ball.x-gm.x,ball.z-gm.z)<1.5){
+    gm.found=true;gm.got=now;T.g=1;store.set('gridlock-treasure',treasure);earn(HIDDEN_COINS,'hidden');
+    [659,880,1175,1568].forEach((f,i)=>blip(f,i*.09,.6,.1,'sine'));blip(2093,.4,.8,.05,'sine');
+    showHint(`You found the level's hidden corner, and the ${gm.name}! +${HIDDEN_COINS} coins. It's in your gem collection now.`)}
+  for(const sp of tr.spots)if(sp.ready&&!sp.got&&Math.abs(ball.y-sp.y)<1.4&&Math.hypot(ball.x-sp.x,ball.z-sp.z)<1.3){
+    sp.got=now;(spotsAt[lv.id]=spotsAt[lv.id]||{})[sp.i]=Date.now();store.set('gridlock-spots',spotsAt);earn(SPOT_COINS,'spots');blip(1319,0,.12,.09,'square');blip(1760,.06,.2,.07,'square')}}
+function drawTreasure(t){const tr=world.tr;if(!tr)return;
+  for(const ch of tr.chests){const k=ch.openAt?Math.min(1,(t-ch.openAt)/700):ch.open;const e=1-(1-k)*(1-k);
+    if(ch.openAt)ch.lid.rotation.x=1.9*e;
+    if(!ch.found){const p=.5+.5*Math.sin(t*.004+ch.i);ch.goldM.emissiveIntensity=ch.open?.6*(1-e)+.1:.45+.4*p;ch.glow.material.opacity=ch.open?.55*(1-e):.35+.25*p;
+      if(ch.open&&k>=1)ch.inside.visible=false}}
+  const gm=tr.gem;gm.mesh.rotation.y=t*.0012;
+  if(gm.got){const k=Math.min(1,(t-gm.got)/900);gm.mesh.position.y=gm.y+1+k*1.6;gm.mesh.scale.setScalar(1-k*.9);gm.glow.material.opacity=.6*(1-k);if(k>=1)gm.mesh.visible=false}
+  else gm.mesh.position.y=gm.y+1+Math.sin(t*.002)*.12;
+  for(const sp of tr.spots){if(!sp.mesh.visible)continue;sp.mesh.rotation.z=t*.003+sp.i;
+    if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}
+    else sp.mesh.position.y=sp.y+.95+Math.sin(t*.003+sp.i)*.08}}
+
 /* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
 const AIS={Nova:{col:0xff6b6b,kind:'competitive',spd:1},Pixel:{col:0xffd166,kind:'curious',spd:.85},Orbit:{col:0x4cc9f0,kind:'explorer',spd:.9},
   Echo:{col:0x06d6a0,kind:'friendly',spd:.9},Luma:{col:0xc77dff,kind:'careful',spd:.75}};
@@ -850,7 +1012,8 @@ function buildNav(lv){
   (lv.bridges||[]).forEach((j,i)=>{const b=world.bridges[i],a=id(0,j.r1+1,j.c),o=id(0,j.r0-1,j.c),mv=world.movers.find(m=>m.x0===b.q.x0&&m.z0>=b.q.z0&&m.z1<=b.q.z1);
     const e={w:j.r1-j.r0+2,bridge:j,door:b.door,mv,risky:!j.rails||!!mv};adj[a].push(Object.assign({to:o},e));adj[o].push(Object.assign({to:a},e))});
   const pos=n=>{const f=n>=N?1:0,k=n%N,r=Math.floor(k/C),c=k%C;return{f,r,c,x:X(c)+world.ax.w[c]/2,z:Z(r)+world.az.w[r]/2,ramp:rampCell.has(k)}};
-  const cells=[];for(let f=0;f<F;f++)for(let r=1;r<R;r+=2)for(let c=1;c<C;c+=2)if(open(f,r,c)&&!rampCell.has(r*C+c)&&grid(f)[r][c]!=='B')cells.push(id(f,r,c));
+  const chest=new Set(layout(lv).chests.map(([f,r,c])=>id(f,r,c)));      // chests stand in their cells: nobody heads for them
+  const cells=[];for(let f=0;f<F;f++)for(let r=1;r<R;r+=2)for(let c=1;c<C;c+=2)if(open(f,r,c)&&!rampCell.has(r*C+c)&&grid(f)[r][c]!=='B'&&!chest.has(id(f,r,c)))cells.push(id(f,r,c));
   return{R,C,N,F,id,adj,pos,open,cells,rampCell,br:lv.bridges||[]}}
 function navFrom(B){       // where in the graph a ball is: the cell it's in, or (on a bridge) both ends of it
   const [r,c]=cellOf(B.x,B.z),f=floorOf(B);
@@ -998,10 +1161,12 @@ function bumpBalls(){
     const nx=dh>1e-4?dx/dh:1,nz=dh>1e-4?dz/dh:0,over=2*BR-dh;
     for(const [b,s] of [[A,-.5],[B,.5]]){const [x,z]=collide(b,b.x+nx*over*s,b.z+nz*over*s);b.x=x;b.z=z}
     const va=-Math.sin(A.yaw)*A.speed*nx-Math.cos(A.yaw)*A.speed*nz+A.kx*nx+A.kz*nz,vb=-Math.sin(B.yaw)*B.speed*nx-Math.cos(B.yaw)*B.speed*nz+B.kx*nx+B.kz*nz,close=va-vb;
-    if(close>.3){const k=close*.65;A.kx-=nx*k;A.kz-=nz*k;B.kx+=nx*k;B.kz+=nz*k;A.speed*=.55;B.speed*=.55;
+    if(close>.3){const k=close*.65,soft=b=>b===ball&&b.y>1?.25:1,ka=soft(A),kb=soft(B);     // up on a bridge a computer ball never knocks you off: it takes the bump
+      A.kx-=nx*k*ka;A.kz-=nz*k*ka;B.kx+=nx*k*kb;B.kz+=nz*k*kb;A.speed*=ka<1?.85:.55;B.speed*=kb<1?.85:.55;
       if(close>1.2&&now-(A.bumpAt||0)>250){A.bumpAt=now;near(A===ball?A:B,()=>{blip(160,0,.12,Math.min(.18,.05+close*.02),'triangle');blip(95,0,.15,.12)})}}}}
 // stepping on a computer ball (coins come in section 6)
-function onStomp(a){a.stompAt=performance.now()}
+function onStomp(a){const now=performance.now();a.stompAt=now;
+  if(state==='play'&&now-(a.payAt||-1e9)>STOMP_WAIT){a.payAt=now;earn(STOMP_COINS,'balls');showHint(`Boing! +${STOMP_COINS} coins from ${a.name}.`)}}
 function drawAI(t){
   for(const a of ais){if(!a.grp.visible)continue;
     if(!a.live){const k=Math.min(1,(t-(a.fade||t))/600);a.scale=1-k;if(k>=1)a.grp.visible=false}
@@ -1040,7 +1205,7 @@ function render(t){
   if(S.snow){const a=S.snow.pts.geometry.attributes.position,b=S.snow.base,cx=camera.position.x,cz=camera.position.z,m=(v,n)=>((v%n)+n)%n;
     for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*S.snow.fall,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
     a.needsUpdate=true}if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
-  drawAI(t);
+  drawAI(t);drawTreasure(t);
   world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);mats.gate.emissiveIntensity=1+p*.8;mats.glow.opacity=.22+.18*p;lights.gate.intensity=22+14*p;
   renderer.render(scene,camera);
 }
@@ -1053,9 +1218,12 @@ function loop(now){
 function finish(){
   if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
   const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
-  if(first)progress.done.push(lv.id);if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
+  if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;
   $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last level — you\'ve finished GRIDLOCK!':'');
+  const P=run.parts,names={level:'level',chests:'chests',hidden:'hidden corner',spots:'coin spots',balls:'computer balls'},T=lvT(lv.id),tr=world.tr;
+  $('doneCoins').textContent=(run.coins?`🪙 +${run.coins} this run (${Object.keys(names).filter(k=>P[k]).map(k=>`${names[k]} ${P[k]}`).join(' · ')})`:'🪙 No coins this run')+
+    ` · 🧰 ${T.c.length}/${tr.chests.length} chests · 💎 ${tr.gem.found?tr.gem.name:'gem not found yet'}`;
   $('nextBtn').style.display=levelIdx<LEVELS.length-1?'':'none';$('done').classList.add('show');
 }
 $('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startLevel(levelIdx);$('levelsBtn').onclick=toMenu;
@@ -1102,10 +1270,11 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   seen:seen?seen.G.reduce((a,b)=>a+b,0)+(seen.U?seen.U.reduce((a,b)=>a+b,0):0):0,exitSeen:world?exitSeen():false,floor:world&&below()?'U':'G',
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
-  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced)}},
+  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found)}},
   __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}},
   __place(r,c,yaw,y=0){Object.assign(ball,this.__cellCenter(r,c),{y,vy:0,air:false,speed:0,yaw})},
-  __set(o){Object.assign(ball,o)},__ai(i,o){Object.assign(ais[i],o);if(o.live)ais[i].grp.visible=true}};   // for automated checks only
+  __set(o){Object.assign(ball,o)},__treasure(){const tr=world.tr;return{chests:tr.chests.map(c=>({x:c.x,z:c.z,y:c.y,open:c.open,rot:c.grp.rotation.y})),gem:{x:tr.gem.x,z:tr.gem.z,y:tr.gem.y,found:tr.gem.found},spots:tr.spots.map(q=>({x:q.x,z:q.z,y:q.y,ready:q.ready,got:!!q.got,deck:q.deck}))}},
+  __ai(i,o){Object.assign(ais[i],o);if(o.live)ais[i].grp.visible=true}};   // for automated checks only
 function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}
 
 /* ---------- start ---------- */

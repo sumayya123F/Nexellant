@@ -378,7 +378,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | ✅ built |
   | **4. Bridges, switches and the underground** | Two-level paths above and below: permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges; **underground ways** with ramps; the **5 Hard levels** | ✅ built |
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | ✅ built |
-  | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | later |
+  | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | ✅ built |
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
   | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
 
@@ -518,6 +518,36 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - You can never lose in single-player: Nova reaching the gate first changes nothing.
 - Easy 2, where the first one (Echo) appears, opens with a hint: balls with an antenna are computer balls.
 - Preview: `docs/concepts/gridlock-ai-balls.png`.
+
+### Build section 6 details 💡 (as built, December 2026)
+- **One shared wallet:** coins go into `nexellant-coins`, the same wallet NONOTUNE uses. It shows as 🪙 on the GRIDLOCK
+  menu and under the pause button while you play; every coin you get pops up as "+n" beside it.
+- **The four ways to earn, and how much:**
+  | Way | Coins | How often |
+  |---|---|---|
+  | Finishing a level | Easy 10 · Medium 25 · Hard 50 | The first time only (replays pay the other kinds) |
+  | Treasure chests | Easy 5 · Medium 8 · Hard 12 each | Once per chest, ever |
+  | The hidden corner (where the gem is) | 10 | Once per level, ever |
+  | Coin spots (gold coins with a star, floating and spinning) | 1 each | Each fills up again an hour after you take it |
+  | Landing on a computer ball | 2 | Each ball pays at most every 30 seconds (it still bounces you) |
+  A first run through a level with everything found pays about 33 (Easy), 63 (Medium) or 100 (Hard).
+- **Where things are:** worked out from each maze, so they never move. The **gem** is in the level's **hidden
+  corner**, the dead end furthest off the way to the exit (and not near the start). **Chests** (2 in Easy, 3 in
+  Medium and Hard) are in other dead ends, spread out, with at least one in the tunnels when a level has them; in a
+  small maze a chest may stand against a corridor wall instead, always leaving room to roll past. **Coin spots** (3, 4
+  and 4) are along side ways, and in the Hard levels one more floats over each bridge.
+- **Chests:** wooden with gold bands and a glowing lock, a soft golden glow on the floor around them. Roll into one
+  and the lid swings open with a chime. They're solid (you bump into them) and stay open in later runs.
+- **Gems:** one per level, each different — Ruby, Topaz, Emerald, Sapphire, Amethyst · Moonstone, Garnet,
+  Aquamarine, Citrine, Opal · Jade, Peridot, Tourmaline, Lapis, Diamond — spinning above a glow. Rolling into it
+  plays a sparkle and puts it in the **gem collection** on the menu (15 slots; unfound ones show a "?" in the gem's
+  colour). Once found it shows as a faint ghost in later runs.
+- **Level cards** show chests found (🧰 1/3) and whether the gem is found (💎). The level-complete box adds the
+  coins from the run and what was found. The map shows chests (gold, dim once open), coin spots and the gem where
+  you've been.
+- **Computer balls:** landing on one pays (with "Boing! +2 coins from Echo."), and they never head for a chest's cell.
+  Up on a ramp or a bridge a computer ball takes most of a bump itself, so it can't knock you off.
+- Preview: `docs/concepts/gridlock-treasure.png` (a gem in its corner, a chest, a coin spot, the gem collection).
 
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.
