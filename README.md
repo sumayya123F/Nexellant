@@ -12,7 +12,8 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 
 ## What's playable
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
-- **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch), record them one by one
+- **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch) — including a robot
+  singer (🎤 Vocals) that sings your lyrics — record them one by one
   into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 4 sections are built: the studio; lyrics with
   karaoke, rhymes and song codes; the instrument shop, song coins and missions; and **bands with friends** (a room
   code, one instrument each, one shared song) (see `docs/DESIGN.md`).

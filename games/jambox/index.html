@@ -106,6 +106,7 @@ background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 14%,var(--panel)
 .kline i{position:absolute;top:0;left:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);
 display:none}
 .karaoke.go .kline i{display:block}
+.kline .sung{color:#a7f432;text-shadow:0 0 14px #a7f43299}body.light .kline .sung{color:#3d8b00;text-shadow:none}
 .knext{color:var(--muted);font-weight:700;margin-top:4px;min-height:1.4em}
 .lyricsbox{margin-top:12px}
 .lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
@@ -224,6 +225,7 @@ padding:4px 10px;border-radius:8px}
       <div class="hd">
         <h3 id="instName">Keys</h3>
         <label class="vol">🔉 <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></label>
+        <div class="seg" id="vox"><button data-v="high">High voice</button><button data-v="low">Low voice</button></div>
         <button id="muteBtn">Mute</button>
       </div>
       <div class="pads" id="pads"></div>
@@ -325,6 +327,7 @@ paintCoins();
 const INST={
   keys:     {name:'Keys',      icon:'🎹',kind:'notes', col:'#4cc9f0',price:0,  base:60,len:2},
   drums:    {name:'Drum kit',  icon:'🥁',kind:'drums', col:'#ff5d8f',price:0,  len:1},
+  vocals:   {name:'Vocals',    icon:'🎤',kind:'notes', col:'#a7f432',price:0,  base:60,len:2,hold:1,sing:1},
   bass:     {name:'Bass',      icon:'🔊',kind:'bass',  col:'#8f7bff',price:60, base:36,len:2,hold:1},
   marimba:  {name:'Marimba',   icon:'🪵',kind:'notes', col:'#ff9f43',price:80, base:60,len:1},
   guitar:   {name:'Guitar',    icon:'🎸',kind:'chords',col:'#ffd166',price:100,len:4},
@@ -334,7 +337,7 @@ const INST={
   strings:  {name:'Strings',   icon:'🎻',kind:'chords',col:'#ff6b8b',price:150,len:8,hold:1},
   bells:    {name:'Bells',     icon:'🔔',kind:'notes', col:'#9ee6ff',price:150,base:72,len:1},
   brass:    {name:'Brass',     icon:'🎺',kind:'notes', col:'#f4a259',price:180,base:48,len:2,hold:1},
-  choir:    {name:'Choir',     icon:'🎤',kind:'chords',col:'#f7a8ff',price:200,len:8,hold:1},
+  choir:    {name:'Choir',     icon:'🎼',kind:'chords',col:'#f7a8ff',price:200,len:8,hold:1},
 };
 const ORDER=Object.keys(INST);
 const DRUMS=['Kick','Snare','Hi-hat','Open hat','Clap','Low tom','High tom','Crash'];
@@ -349,7 +352,7 @@ const shift=k=>k>6?k-12:k;                             // keep every key close t
 function padMidi(id,p,S){const I=INST[id],m=S.minor?1:0;
   if(I.kind==='chords'){const d=CHORD_DEG[m][p];let r=48+(S.key+SCALE[m][d])%12;if(r<50)r+=12;
     const q=QUAL[m][d];return[r,r+(q===''?4:3),r+(q==='dim'?6:7)]}
-  const P=PENT[m];return[I.base+shift(S.key)+12*Math.floor(p/5)+P[p%5]]}
+  const P=PENT[m];return[I.base-(I.sing&&S.vox==='low'?12:0)+shift(S.key)+12*Math.floor(p/5)+P[p%5]]}
 function padLabel(id,p,S){const I=INST[id];
   if(I.kind==='drums')return DRUMS[p];
   if(I.kind==='chords'){const m=S.minor?1:0,d=CHORD_DEG[m][p];return NOTE[(S.key+SCALE[m][d])%12]+QUAL[m][d]}
@@ -407,8 +410,55 @@ const DRUM=[
   (t,v,o)=>tom(t,v,o,170),
   (t,v,o)=>noise(t,1.5,filt('highpass',4000,0,envG(t,v*.32,.002,1.3,o))),
 ];
-function sound(id,p,t,len,vol,out){
+/* ---------- the robot singer: a buzzing tone shaped into vowels, with a little consonant in front ---------- */
+const VOWEL={AH:[730,1090,2440],AE:[660,1720,2410],EH:[530,1840,2480],IH:[390,1990,2550],EE:[270,2290,3010],
+  OH:[500,900,2400],AW:[570,840,2410],UH:[640,1190,2390],OO:[300,870,2240]};
+const GLIDE={AY:['EH','EE'],AI:['AH','EE'],OY:['OH','EE'],OW:['AH','OO']};
+// a word → syllables {o: consonants before the vowel, v: vowel sound, w: which word}
+function sylls(line){const out=[];(String(line).toLowerCase().match(/[a-z']+/g)||[]).forEach((word,wi)=>{
+  let w=word.replace(/'/g,''),silent=false;
+  if(/[aeiouy][^aeiouy]e$/.test(w)&&!/le$/.test(w)){w=w.slice(0,-1);silent=true}            // time, like, shine: a long vowel
+  else if(/[^aeiouy]e$/.test(w)&&/[aeiouy]/.test(w.slice(0,-2)))w=w.slice(0,-1);              // dance, house: the e is silent
+  w=w.replace(/igh/g,'I').replace(/^y(?=[aeiou])/,'Y');
+  const g=w.match(/[^aeiouyI]*[aeiouyI]+/g);if(!g){out.push({o:w,v:'UH',w:wi});return}
+  if(g.length===1&&WORDV[word.replace(/'/g,'')]){out.push({o:g[0].match(/^[^aeiouyI]*/)[0].replace('Y','y'),v:WORDV[word.replace(/'/g,'')],w:wi});return}
+  if(g.length===1&&/[^aeiou]y$/.test(w)){out.push({o:w.slice(0,-1),v:'AI',w:wi});return}        // sky, fly, my
+  g.forEach((x,i)=>{const m=x.match(/^([^aeiouyI]*)([aeiouyI]+)$/),o=m[1].replace('Y','y'),vs=m[2],last=i===g.length-1;
+    const next=last?w.slice(g.join('').length):(g[i+1].match(/^[^aeiouyI]*/)[0]);
+    out.push({o,v:vowelOf(vs,next,last&&silent),w:wi})})});return out}
+const WORDV={the:'UH',a:'UH',to:'OO',do:'OO',you:'OO',who:'OO',i:'AI',im:'AI',ive:'AI',ill:'AI',id:'AI',of:'UH',was:'UH',what:'UH',
+  love:'UH',come:'UH',some:'UH',one:'UH',done:'UH',none:'UH',are:'AH',have:'AE',give:'IH',live:'IH',your:'OH',four:'OH',our:'OW',
+  great:'AY',break:'AY',heart:'AH',move:'OO',lose:'OO',eye:'AI',buy:'AI',bye:'AI',friend:'EH',said:'EH',says:'EH',again:'EH'};
+function vowelOf(v,next,silentE){
+  if(v==='ou'&&(!next||next.startsWith('gh')))return'OO';if(v==='ou'&&next.startsWith('r'))return'OH';
+  if(v.includes('I'))return'AI';
+  const D={ee:'EE',ea:'EE',ie:'EE',ey:'EE',oo:'OO',ou:'OW',ow:'OW',ue:'OO',ew:'OO',ui:'OO',ai:'AY',ay:'AY',ei:'AY',oa:'OH',oe:'OH',oi:'OY',oy:'OY',au:'AW',aw:'AW'};
+  if(D[v.slice(0,2)])return D[v.slice(0,2)];const c=v[0];
+  if(silentE)return{a:'AY',e:'EE',i:'AI',o:'OH',u:'OO',y:'AI'}[c]||'AH';
+  if(c==='y')return next?'IH':'EE';
+  if(!next&&c==='e')return'EE';if(!next&&c==='o')return'OH';if(!next&&c==='i')return'EE';if(!next&&c==='a')return'AH';
+  return{a:next.startsWith('r')||next.startsWith('l')?'AH':'AE',e:'EH',i:'IH',o:next.startsWith('r')?'OH':'AW',u:'UH'}[c]||'AH'}
+const LA={o:'l',v:'AH',w:-1};
+function sing(f,t,v,len,out,y){y=y||LA;const g=holdG(t,v*1.1,.03,len,.12,out),T0=t+(y.o?.035:0),A=VOWEL[(GLIDE[y.v]||[y.v])[0]],B=GLIDE[y.v]?VOWEL[GLIDE[y.v][1]]:null;
+  const src=ac.createGain();src.gain.value=1;
+  [[0,1,.11],[1,.55,.09],[2,.3,.08]].forEach(([k,amp,bw])=>{const fl=ac.createBiquadFilter();fl.type='bandpass';fl.Q.value=1/bw;
+    const on=y.o.slice(-1),start=/[mn]/.test(on)?[250,1200,2500][k]:/l/.test(on)?[350,1100,2600][k]:/[rw]/.test(on)?[320,1000,1700][k]:A[k];
+    fl.frequency.setValueAtTime(start,t);fl.frequency.linearRampToValueAtTime(A[k],T0+.06);
+    if(B){fl.frequency.setValueAtTime(A[k],T0+Math.max(.08,len*.45));fl.frequency.linearRampToValueAtTime(B[k],T0+Math.max(.16,len*.85))}
+    const gg=ac.createGain();gg.gain.value=amp*3.2;src.connect(fl);fl.connect(gg);gg.connect(g)});
+  const end=t+Math.max(.03,len)+.25;
+  vib(osc('sawtooth',f,t,end,src),t+.15,5.2,18,len);osc('triangle',f,t,end,filt('lowpass',600,0,envG(t,v*.12,.03,len+.1,out)));
+  const c=y.o.replace(/^.*(sh|ch|th)$/,'$1').slice(-2),one=y.o.slice(-1);       // the consonant: a hiss or a click
+  if(/s|z|c|x/.test(one)&&!/ch/.test(c)||/sh|ch/.test(c))noise(t,.07,filt('highpass',/sh|ch/.test(c)?2500:5000,0,envG(t,v*.35,.004,.06,out)));
+  else if(/f|v|h|th/.test(c)||/[fvh]/.test(one))noise(t,.06,filt('bandpass',/h/.test(one)?1500:3500,.8,envG(t,v*.2,.004,.05,out)));
+  else if(/[ptkbdgqj]/.test(one))noise(t,.025,filt('bandpass',{p:900,b:700,t:4000,d:3000,k:2200,g:1800,q:2200,j:2800}[one],1,envG(t,v*.4,.001,.02,out)))}
+// which syllable a vocal note sings: the notes of a bar sing that bar's lyric line in order
+function syllAt(S,s){const bar=Math.floor(s/16),L=sylls(S.lyrics[bar]||'');if(!L.length)return LA;
+  const steps=new Set();for(const x of S.tracks.vocals||[])if(x.s<s&&Math.floor(x.s/16)===bar)steps.add(x.s);return L[steps.size]||LA}
+let liveSyl=0,liveLine=-1;
+function sound(id,p,t,len,vol,out,y){
   out=out||master;if(id==='drums'){DRUM[p]&&DRUM[p](t,vol,out);return}
+  if(INST[id].sing){sing(hz(padMidi(id,p,song)[0]),t,vol,len,out,y);return}
   const ms=padMidi(id,p,song);if(INST[id].kind==='chords')VOICE[id](ms.map(hz),t,vol,len,out);else VOICE[id](hz(ms[0]),t,vol,len,out)}
 function click(t,accent){const o=osc('square',accent?1760:1320,t,t+.05,envG(t,accent?.16:.1,.001,.03,master))}
 
@@ -421,7 +471,7 @@ function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s
   s.lyrics=(Array.isArray(s.lyrics)?s.lyrics:[]).slice(0,8).map(l=>maskWords(String(l||'').slice(0,60)));
   const vol={},mute={};for(const id in Object(s.vol))if(INST[id]&&isFinite(s.vol[id]))vol[id]=Math.min(1,Math.max(0,+s.vol[id]));
   for(const id in Object(s.mute))if(INST[id]&&s.mute[id])mute[id]=true;s.vol=vol;s.mute=mute;
-  s.paid=!!s.paid;s.band=maskWords(cleanText(s.band).slice(0,24));
+  s.paid=!!s.paid;s.vox=s.vox==='low'?'low':'high';s.band=maskWords(cleanText(s.band).slice(0,24));
   for(const id of Object.keys(s.tracks)){if(!INST[id]||!Array.isArray(s.tracks[id])){delete s.tracks[id];continue}
     s.tracks[id]=s.tracks[id].filter(n=>n&&n.s>=0&&n.s<128&&n.p>=0&&n.p<padCount(id)).map(n=>({s:n.s|0,p:n.p|0,l:Math.max(1,Math.min(32,n.l|0||1))}))}
   return s}
@@ -475,7 +525,9 @@ function play(abs,t){
   if(s%4===0&&prefs.metro)click(t,s%16===0);
   for(const id of ORDER){const tr=song.tracks[id];if(!tr||!tr.length||song.mute[id])continue;
     for(const x of tr)if(x.s===s){if(skip.get(x)===abs){skip.delete(x);continue}
-      sound(id,x.p,t,x.l*sd(),volOf(id)*.4);flashes.push({t,id,p:x.p,l:Math.max(.12,x.l*sd()*.8)})}}}
+      const y=INST[id].sing?syllAt(song,s):null;if(y)sungAt.push({t,s,w:y.w});
+      sound(id,x.p,t,x.l*sd(),volOf(id)*.4,null,y);flashes.push({t,id,p:x.p,l:Math.max(.12,x.l*sd()*.8)})}}}
+let sungAt=[],sungW=null;                              // for the karaoke: which word is being sung
 function setTempo(b){b=Math.min(160,Math.max(70,b));if(b===song.bpm)return;
   if(T.playing){T.anchorS=T.nextS;T.anchorT=T.next}song.bpm=b;if(T.playing)T.next=timeOf(T.nextS);save();paintTransport()}
 
@@ -484,13 +536,16 @@ const held=new Map();                                  // finger / key -> what i
 let recPass=null;                                      // undo is saved once per instrument per time round the loop
 function padDown(p,who){const a=audio();if(!a||p>=padCount(cur)||held.has(who))return;
   if(band.net&&song===band.song){if(band.inst!==cur)return notMine();
-    band.net.send('hit',{i:cur,p,on:1})}
+    if(!INST[cur].sing)band.net.send('hit',{i:cur,p,on:1})}
   const I=INST[cur],out=a.createGain();out.connect(master);
-  sound(cur,p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(cur)*.4,out);
+  let y=null;if(I.sing){if(T.playing&&stepAt(a.currentTime)>=0)y=syllAt(song,Math.round(stepAt(a.currentTime-(a.outputLatency||0)))%N());
+    else{const L=sylls(song.lyrics[lyricAt]||'');if(liveLine!==lyricAt){liveLine=lyricAt;liveSyl=0}y=L.length?L[liveSyl++%L.length]:LA}}
+  if(band.net&&song===band.song&&y)band.net.send('hit',{i:cur,p,on:2,y:{o:y.o,v:y.v}});
+  sound(cur,p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(cur)*.4,out,y);
   const h={p,id:cur,out,t0:a.currentTime,note:null};held.set(who,h);lightPad(p,true);
   if(T.playing&&T.rec){const lat=a.outputLatency||a.baseLatency||0,at=stepAt(a.currentTime-lat),abs=Math.round(at);
     if(abs>=0){const s=abs%N(),pass=cur+':'+Math.floor(abs/N());
-      if(recPass!==pass){pushUndo(cur);recPass=pass}mission('record');
+      if(recPass!==pass){pushUndo(cur);recPass=pass}mission('record');if(I.sing&&song.lyrics[Math.floor(s/16)])mission('sing');
       const tr=track(cur);for(let i=tr.length-1;i>=0;i--)if(tr[i].s===s&&tr[i].p===p)tr.splice(i,1);
       const x={s,p,l:I.hold?1:I.len};tr.push(x);h.note=x;h.at=at;if(abs>=T.nextS)skip.set(x,abs);save();drawStrip();drawGrid()}}}
 function padUp(who){const h=held.get(who);if(!h)return;held.delete(who);if(band.net)band.net.send('hit',{i:h.id,p:h.p,on:0});
@@ -522,7 +577,9 @@ function paintPads(){const I=INST[cur],n=padCount(cur);$('stage').classList.togg
   $('pads').style.setProperty('--cols',n);$('pads').style.setProperty('--mcols',n/2);
   $('pads').innerHTML=Array.from({length:n},(_,p)=>`<div class="pad" data-p="${p}" style="--c:${I.col}"><b>${padLabel(cur,p,song)}</b><kbd>${KEYS[p].toUpperCase()}</kbd></div>`).join('');
   $('vol').value=Math.round(volOf(cur)*100);$('muteBtn').classList.toggle('on',!!song.mute[cur]);$('muteBtn').textContent=song.mute[cur]?'Muted':'Mute';
-  $('beatBtn').style.display=cur==='drums'?'':'none';
+  $('beatBtn').style.display=cur==='drums'?'':'none';$('vox').style.display=INST[cur].sing?'':'none';
+  document.querySelectorAll('#vox button').forEach(b=>b.classList.toggle('on',b.dataset.v===song.vox));
+  if(INST[cur].sing&&!song.lyrics.some(Boolean))say('🎤 The singer sings your lyrics — write some lines in 📝 Lyrics below (without them it sings “la”).');
   $('glabels').innerHTML=Array.from({length:n},(_,i)=>`<div>${padLabel(cur,n-1-i,song)}</div>`).join('')}
 function lanes(){const l=used(song);if(!l.includes(cur))l.push(cur);return ORDER.filter(id=>l.includes(id))}
 const LANE=26,LABEL=104;
@@ -580,6 +637,7 @@ $('key').innerHTML=NOTE.map((k,i)=>`<option value="${i}">Key of ${k}</option>`).
 $('key').onchange=()=>{song.key=+$('key').value;save();paintPads()};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;song.minor=b.dataset.m==='1';save();paintTransport();paintPads()};
 $('bars').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;song.bars=+b.dataset.b;save();paintTransport();paintLines();drawAll()};
+$('vox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!canEdit())return;song.vox=b.dataset.v;save();paintPads()};
 $('vol').oninput=()=>{song.vol[cur]=$('vol').value/100;save()};
 $('muteBtn').onclick=()=>{song.mute[cur]=!song.mute[cur];if(!song.mute[cur])delete song.mute[cur];save();paintPads();drawStrip()};
 $('clearBtn').onclick=()=>{if(!canEdit())return notMine();if(!track(cur).length)return say('This track is already empty.');pushUndo(cur);song.tracks[cur]=[];recPass=null;save();drawAll();say(`${INST[cur].name} cleared — ↶ brings it back.`)};
@@ -693,12 +751,18 @@ $('ideaBtn').onclick=()=>{let i=lyricAt;if(song.lyrics[i])for(let k=0;k<song.bar
   const left=IDEAS.filter(x=>!song.lyrics.includes(x)),v=setLine(i,left[Math.floor(Math.random()*left.length)]||IDEAS[0]);
   lyricAt=i;const el=document.querySelector(`[data-l="${i}"]`);if(el){el.value=v;el.focus()}paintRhymes();paintKaraoke(-1)};
 let kBar=null;
-function paintKaraoke(a){const has=song.lyrics.some(Boolean),k=$('karaoke');k.classList.toggle('show',has);if(!has)return;
-  const go=T.playing&&a>=0,n=N(),bar=go?Math.floor(a%n/16):0;k.classList.toggle('go',go);
-  if(!go||kBar!==bar){kBar=go?bar:null;$('kNow').textContent=song.lyrics[bar]||'♪ ♪ ♪';
+let kState='';
+function paintKaraoke(a){const go=T.playing&&a>=0,n=N(),bar=go?Math.floor(a%n/16):0;let w=null;
+  if(go&&ac){const now=ac.currentTime;while(sungAt.length&&sungAt[0].t<=now){const x=sungAt.shift();sungW={bar:Math.floor(x.s/16),w:x.w}}
+    if(sungW&&sungW.bar===bar)w=sungW.w}else{sungAt=[];sungW=null}
+  const has=song.lyrics.some(Boolean),k=$('karaoke');k.classList.toggle('show',has);if(!has)return;k.classList.toggle('go',go);
+  const line=song.lyrics[bar]||'',key=[go,bar,w,line,song.lyrics[(bar+1)%song.bars]].join('|');
+  if(key!==kState){kState=key;let i=-1;                 // the word being sung lights up
+    $('kNow').innerHTML=line?String(line).split(/([A-Za-z']+)/).map((x,j)=>j%2?(++i===w?`<span class="sung">${esc(x)}</span>`:esc(x)):esc(x)).join(''):'♪ ♪ ♪';
     $('kNext').textContent=go?(song.lyrics[(bar+1)%song.bars]||''):'▶ Play to sing along';
     document.querySelectorAll('.line').forEach(l=>l.classList.toggle('now',go&&+l.dataset.row===bar))}
-  if(go){const f=a%16/4,b=f%1;$('kDot').style.transform=`translate(${f/4*$('kNow').offsetWidth}px,${-Math.sin(b*Math.PI)*10}px)`}}
+  paintDot(a)}
+function paintDot(a){if(T.playing&&a>=0){const f=a%16/4,b=f%1;$('kDot').style.transform=`translate(${f/4*$('kNow').offsetWidth}px,${-Math.sin(b*Math.PI)*10}px)`}}
 document.addEventListener('keydown',e=>{if(!$('studio').classList.contains('show')||e.target.matches('input,textarea,select'))return;
   if(e.metaKey||e.ctrlKey){if(e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}return}if(e.altKey)return;
   const k=e.key.toLowerCase(),p=KEYS.indexOf(k);
@@ -730,6 +794,7 @@ const MISSIONS=[
   ['drums','Use all 8 drums in one song',25],
   ['five','Use 5 instruments in one song',30],
   ['eight','Write lyrics for all 8 bars of a song',30],
+  ['sing','Record the singer singing your lyrics',20],
   ['band','Play in a band with a friend',40],
 ];
 function finishState(S){const inst=used(S).length,need=Math.ceil(S.bars/2),ly=S.lyrics.slice(0,S.bars).filter(l=>l.trim()).length,t=!!S.title.trim();
@@ -793,9 +858,9 @@ function paintSongs(){const L=$('songList');
 // song codes: the whole song in one line of text, to move it to another device without a server
 const packNotes=L=>L.filter(x=>x.s<128).map(x=>(x.s*256+x.p*32+x.l-1).toString(36).padStart(3,'0')).join('');
 function unpackNotes(t){const L=[];t=String(t||'');for(let i=0;i+3<=t.length;i+=3){const v=parseInt(t.substr(i,3),36);if(v>=0)L.push({s:v>>8,p:(v>>5)&7,l:(v&31)+1})}return L}
-function packSong(S){const r={};for(const id of used(S))r[id]=packNotes(S.tracks[id]);return{t:S.title,b:S.bpm,k:S.key,m:S.minor?1:0,n:S.bars,y:S.lyrics,r,g:S.band}}
+function packSong(S){const r={};for(const id of used(S))r[id]=packNotes(S.tracks[id]);return{t:S.title,b:S.bpm,k:S.key,m:S.minor?1:0,n:S.bars,y:S.lyrics,r,g:S.band,o:S.vox}}
 function unpackSong(o){const tracks={};for(const id in Object(o.r))if(INST[id])tracks[id]=unpackNotes(o.r[id]);
-  return fixSong({title:o.t,bpm:o.b,key:o.k,minor:!!o.m,bars:o.n,lyrics:o.y,tracks,vol:o.v,mute:o.x,band:o.g})}
+  return fixSong({title:o.t,bpm:o.b,key:o.k,minor:!!o.m,bars:o.n,lyrics:o.y,tracks,vol:o.v,mute:o.x,band:o.g,vox:o.o})}
 function toCode(S){const bytes=new TextEncoder().encode(JSON.stringify({...packSong(S),v:S.vol,x:S.mute}));
   let bin='';bytes.forEach(c=>bin+=String.fromCharCode(c));return'JAMBOX-'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function fromCode(c){const m=String(c).replace(/\s+/g,'').match(/JAMBOX-([A-Za-z0-9_-]+)/);if(!m)return null;
@@ -903,12 +968,12 @@ function bandRoster(){if(!band.net)return;const before=band.known;band.roster=ba
   if(gone.length&&$('studio').classList.contains('show'))say(gone.length===1?'Someone left the band.':`${gone.length} people left the band.`);
   for(const[k,v]of band.remote)if(!now.has(v.from)){try{v.out.disconnect()}catch(e){}band.remote.delete(k)}
   if(band.song)pickFree();paintBand();paintTransport();if(band.song&&song===band.song){if(cur!==band.inst&&band.inst){cur=band.inst;paintPads()}drawAll()}}
-function snapshot(){const S=band.song,tr={};for(const id of ORDER)tr[id]=packNotes(S.tracks[id]||[]);
+function snapshot(){const S=band.song,tr={};for(const id of ORDER)tr[id]=packNotes(S.tracks[id]||[])+(INST[id].sing?'|'+S.vox:'');
   return{tr,set:JSON.stringify([S.bpm,S.key,S.minor,S.bars,S.title,S.band]),ly:S.lyrics.slice()}}
 function sendFull(to){if(!band.net)return;band.net.send('full',{s:packSong(band.song),to})}       // only to newcomers: it would undo others' edits in flight
 function bandSync(){if(!band.net||!band.song)return;const S=band.song,now=snapshot(),was=band.sent;
-  if(band.inst&&now.tr[band.inst]!==was.tr[band.inst]){band.net.send('tr',{i:band.inst,n:now.tr[band.inst]});
-    if(band.roster.length>1&&now.tr[band.inst])mission('band')}
+  if(band.inst&&now.tr[band.inst]!==was.tr[band.inst]){band.net.send('tr',{i:band.inst,n:now.tr[band.inst].split('|')[0],o:S.vox});
+    if(band.roster.length>1&&now.tr[band.inst].split('|')[0])mission('band')}
   if(isLeader()&&now.set!==was.set)band.net.send('set',{b:S.bpm,k:S.key,m:S.minor?1:0,n:S.bars,t:S.title,g:S.band});
   for(let i=0;i<8;i++)if((now.ly[i]||'')!==(was.ly[i]||''))band.net.send('ly',{l:i,v:now.ly[i]||''});
   band.sent=now}
@@ -916,7 +981,8 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
   if(ev==='want'){if(isLeader())sendFull([p.id]);return}
   if(ev==='hit'){const I=INST[p.i];if(!I||!from||!(p.p>=0&&p.p<padCount(p.i)))return;const k=p.id+':'+p.p,a=audio();if(!a)return;
     const old=band.remote.get(k);if(old&&I.hold){old.out.gain.setTargetAtTime(0,a.currentTime,.07);band.remote.delete(k)}
-    if(p.on){const out=a.createGain();out.connect(master);sound(p.i,p.p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(p.i)*.4,out);band.remote.set(k,{out,from:p.id})}
+    if(p.on){const out=a.createGain();out.connect(master);const y=p.y&&VOWEL[(GLIDE[p.y.v]||[p.y.v])[0]]?{o:String(p.y.o||'').replace(/[^a-z]/g,'').slice(0,4),v:p.y.v,w:-1}:null;
+      sound(p.i,p.p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(p.i)*.4,out,y);band.remote.set(k,{out,from:p.id})}
     return}
   if(ev==='full'){if(p.id!==leaderId()||!p.s||!Array.isArray(p.to)||!p.to.includes(band.net.id))return;const N2=unpackSong(p.s),mine=band.inst&&(S.tracks[band.inst]||[]).length;
     for(const id of ORDER)if(id!==band.inst||!mine)S.tracks[id]=N2.tracks[id]||[];   // keep my own part if I have one
@@ -924,7 +990,8 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
     band.sent=snapshot();if(mine)band.sent.tr[band.inst]=null;                       // …and send it, the leader may not have it
     refreshBandSong();save();return}
   if(ev==='tr'){if(!INST[p.i]||p.i===band.inst||!from)return;S.tracks[p.i]=unpackNotes(p.n).filter(x=>x.p<padCount(p.i));
-    band.sent.tr[p.i]=packNotes(S.tracks[p.i]);drawAll();save();return}
+    if(INST[p.i].sing){S.vox=p.o==='low'?'low':'high';if(cur===p.i)paintPads()}
+    band.sent.tr[p.i]=snapshot().tr[p.i];drawAll();save();return}
   if(ev==='set'){if(p.id!==leaderId())return;const N2=fixSong({bpm:p.b,key:p.k,minor:!!p.m,bars:p.n,title:p.t,band:p.g});
     if(N2.bpm!==S.bpm)setTempo(N2.bpm);Object.assign(S,{key:N2.key,minor:N2.minor,bars:N2.bars,title:N2.title,band:N2.band});
     band.sent.set=snapshot().set;refreshBandSong();save();return}

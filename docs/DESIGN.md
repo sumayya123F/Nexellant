@@ -1146,6 +1146,11 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   consonant at the start), so it sounds like a friendly robot. **High / Low voice** per song.
 - In the karaoke box the syllable being sung lights up.
 - In a band, whoever plays Vocals is **the vocalist** (one instrument each, as before).
+- Built: 🎤 Vocals is free and third in the list (key 3). Words are split into syllables by their vowels, with
+  rules for long vowels ("time", "shine"), "-y" endings ("sky") and about 40 common words ("the", "you", "your",
+  "heart"…). Played live while stopped, the pads sing the lyric line you're on, syllable by syllable; while playing,
+  the syllable that fits that spot in the bar. Friends in a band hear the same syllables. The sung word lights up
+  green in the karaoke box. New mission: "Record the singer singing your lyrics" (+20), so missions total 250.
 
 #### Characters (💡)
 - **3D toy-like figures** made of rounded shapes, drawn with three.js (the copy GRIDLOCK already has).
@@ -1173,7 +1178,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ✅ built |
   | **3. Coins and shop** | Instrument shop, song and mission coins | ✅ built |
   | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ✅ built |
-  | **5. Vocals** | The robot singer: a Vocals part that sings the lyrics | ❓ |
+  | **5. Vocals** | The robot singer: a Vocals part that sings the lyrics | ✅ built |
   | **6. Characters** | 3D character maker, free and bought extras, pictures in the band list | ❓ |
   | **7. Stage** | The 3D stage with the band playing | ❓ |
 
