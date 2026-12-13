@@ -1,0 +1,104 @@
+// Nexellant's own ads: they only ever show Nexellant's games and features — no other companies, no tracking, and they
+// work offline. Four places (the owner chose all four):
+//   banner(el)        a rotating banner (the home page)
+//   slot(el)          a small strip in a game's menu (never during play)
+//   between()         a skippable card between rounds or after a game, at most every few rounds
+//   reward(el, give)  "watch" a 5-second Nexellant promo for bonus coins, a few times a day
+const NX = window.NX, ROOT = window.NX_ROOT;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const HERE = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'JAMBOX' : /nonotune/i.test(p) ? 'NONOTUNE' : /gridlock/i.test(p) ? 'GRIDLOCK' : /uno/i.test(p) ? 'UNO' : /boat/i.test(p) ? 'BOAT' : 'HOME' })();
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+// the ads: [id, emoji, title, line, button, where it goes (a page, or an action), colours]
+const ADS = [
+  { id: 'JAMBOX', e: '🎤', t: 'JAMBOX', l: 'Make a song in minutes. Add an AI singer and turn it into a music video.', b: 'Make a song', u: 'games/jambox/index.html', c: ['#ff5d8f', '#8b5cf6'] },
+  { id: 'NONOTUNE', e: '🎼', t: 'NONOTUNE', l: 'Picture puzzles that play a tune when you solve them. Race your friends.', b: 'Solve a tune', u: 'games/nonotune/index.html', c: ['#f2b544', '#d9577c'] },
+  { id: 'GRIDLOCK', e: '🔵', t: 'GRIDLOCK', l: 'Roll a glossy ball through 3D mazes — or race up to 8 friends.', b: 'Roll in', u: 'games/gridlock/index.html', c: ['#38bdf8', '#4f46e5'] },
+  { id: 'UNO', e: '🃏', t: 'UNO', l: 'The classic card game: match colours and numbers, then shout UNO!', b: 'Deal me in', u: 'games/uno.html', c: ['#ef4444', '#f59e0b'] },
+  { id: 'BOAT', e: '⛵', t: 'Boat Simulation', l: 'Take the wheel, sail the open water and explore.', b: 'Set sail', u: 'games/boat-simulation/index.html', c: ['#22c55e', '#0e7490'] },
+  { id: 'FRIENDS', e: '👥', t: 'Play with friends', l: 'Get your friend code, follow friends, invite them to rooms and call while you play.', b: 'Get my code', a: 'friends', c: ['#a855f7', '#2563eb'] },
+  { id: 'INSTALL', e: '📲', t: 'Nexellant works offline', l: 'Install it like an app: every game keeps working with no internet.', b: 'Install', a: 'install', c: ['#14b8a6', '#1e3a8a'] },
+  { id: 'SOON', e: '✨', t: 'Coming soon to Nexellant', l: 'Chess, Ping Pong, Solitaire, The Kingdom of Shadows and more.', b: 'See all games', u: '', c: ['#64748b', '#312e81'] },
+];
+const pool = () => ADS.filter(a => a.id !== HERE && !(a.id === 'INSTALL' && standalone()) && !(a.id === 'FRIENDS' && NX.hasProfile && NX.hasProfile()));
+let order = null, turn = 0;
+function next() { const p = pool(); if (!order || order.length !== p.length) { order = p.slice().sort(() => Math.random() - .5); turn = 0 } return order[turn++ % order.length] }
+
+function css() { if (document.getElementById('nxAdCss')) return; const s = document.createElement('style'); s.id = 'nxAdCss'; s.textContent = `
+.nx-ad{--a:#ff5d8f;--b:#8b5cf6;position:relative;display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px 18px 16px;color:#fff;
+  background:radial-gradient(120% 140% at 0% 0%,var(--a),transparent 60%),linear-gradient(135deg,var(--a),var(--b));box-shadow:0 14px 40px #0005;
+  font:15px/1.4 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;text-align:left;transition:background .5s}
+.nx-ad .nx-ae{font-size:46px;line-height:1;flex:none;filter:drop-shadow(0 4px 10px #0004)}.nx-ad .nx-ab{flex:1;min-width:0}
+.nx-ad b.nx-at{display:block;font-size:20px;font-weight:800;letter-spacing:.01em}.nx-ad .nx-al{display:block;opacity:.95;margin-top:2px}
+.nx-ad .nx-ago{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 16px;background:#fff;color:#1b1530;cursor:pointer;white-space:nowrap;flex:none}
+.nx-tag{position:absolute;right:12px;top:8px;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;opacity:.8;text-transform:uppercase}
+.nx-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:5px}.nx-dots i{width:6px;height:6px;border-radius:50%;background:#fff6}.nx-dots i.on{background:#fff}
+.nx-ad.sm{padding:10px 12px;gap:10px;border-radius:16px;font-size:13px}.nx-ad.sm .nx-ae{font-size:28px}.nx-ad.sm b.nx-at{font-size:15px}.nx-ad.sm .nx-ago{padding:7px 12px}
+.nx-ad.sm .nx-tag{top:6px;right:10px;font-size:9px}
+@media(max-width:520px){.nx-ad:not(.sm){flex-wrap:wrap;padding-bottom:22px}.nx-ad:not(.sm) .nx-ab{flex:1 1 calc(100% - 70px)}.nx-ad:not(.sm) .nx-ago{margin-left:60px}.nx-ad .nx-ae{font-size:38px}.nx-ad.sm .nx-al{display:none}}
+.nx-adov .nx-ad .nx-ab{flex:none!important}.nx-adov .nx-ad .nx-ago{margin-left:0!important}.nx-adov .nx-ad .nx-ae{font-size:72px!important}
+.nx-adov{position:fixed;inset:0;z-index:2147483150;background:#05060ce6;display:flex;align-items:center;justify-content:center;padding:16px;animation:nxAdIn .25s ease}
+.nx-adov .nx-ad{flex-direction:column;text-align:center;width:min(420px,100%);padding:34px 22px 22px;gap:10px}.nx-adov .nx-ad .nx-ae{font-size:72px}
+.nx-adov .nx-ad b.nx-at{font-size:26px}.nx-adov .nx-ad .nx-ago{margin:6px 0 0}
+.nx-skip{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));font:700 14px Inter,system-ui,sans-serif;color:#fff;background:#ffffff22;border:1px solid #ffffff44;border-radius:999px;padding:8px 14px;cursor:pointer}
+.nx-skip:disabled{opacity:.6;cursor:default}
+.nx-rw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 14px Inter,system-ui,sans-serif}
+.nx-rw button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:9px 14px;background:linear-gradient(135deg,#ffd166,#f59e0b);color:#2a1a00;cursor:pointer}
+.nx-rw button:disabled{opacity:.5;cursor:default}.nx-rw small{opacity:.75}
+@keyframes nxAdIn{from{opacity:0}}`; document.head.appendChild(s) }
+
+function card(ad, small, tagText) { return `<div class="nx-ad${small ? ' sm' : ''}" style="--a:${ad.c[0]};--b:${ad.c[1]}" data-ad="${ad.id}"><span class="nx-tag">${tagText || 'Nexellant ad'}</span>
+  <span class="nx-ae" aria-hidden="true">${ad.e}</span><span class="nx-ab"><b class="nx-at">${esc(ad.t)}</b><span class="nx-al">${esc(ad.l)}</span></span>
+  <button class="nx-ago" data-go="${ad.id}">${esc(ad.b)} →</button></div>` }
+
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e });
+if (NX.installEvt) installEvt = NX.installEvt;
+async function go(id) { const ad = ADS.find(a => a.id === id); if (!ad) return; count('click', id);
+  if (ad.a === 'friends') return NX.openAccount && NX.openAccount();
+  if (ad.a === 'install') { const ev = installEvt || NX.installEvt; if (ev) { ev.prompt(); try { await ev.userChoice } catch (_) {} installEvt = NX.installEvt = null; return }
+    return alert('To install Nexellant: open your browser menu and choose "Install app" or "Add to Home Screen" (on iPhone: the Share button → Add to Home Screen).') }
+  location.href = ROOT + (ad.u || '') }
+// a tiny tally kept on this device only (nothing is sent anywhere): which ads were seen and tapped
+function count(kind, id) { try { const k = 'nexellant-ads', o = JSON.parse(localStorage.getItem(k) || '{}'); o[kind] = o[kind] || {}; o[kind][id] = (o[kind][id] || 0) + 1; localStorage.setItem(k, JSON.stringify(o)) } catch (_) {} }
+document.addEventListener('click', e => { const b = e.target.closest('.nx-ad [data-go]'); if (b) { e.preventDefault(); const ov = b.closest('.nx-adov'); if (ov) ov.remove(); go(b.dataset.go) } });
+
+/* ---------- banner: rotates every 7 seconds, pauses while you point at it ---------- */
+export function banner(el) { if (!el || el.dataset.nxAd) return; el.dataset.nxAd = 'banner'; el.style.position = 'relative'; css(); let hold = false, i = 0;
+  const show = () => { const ad = next(); count('seen', ad.id); const n = pool().length;
+    el.innerHTML = card(ad, false) + `<div class="nx-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === i % n ? 'on' : ''}"></i>`).join('')}</div>`; i++ };
+  show(); el.addEventListener('pointerenter', () => hold = true); el.addEventListener('pointerleave', () => hold = false);
+  setInterval(() => { if (!hold && !document.hidden && el.isConnected) show() }, 7000) }
+
+/* ---------- slot: a small strip in a menu; a new ad each time the menu is drawn, then every 12 seconds ---------- */
+export function slot(el) { if (!el) return; css(); const show = () => { const ad = next(); count('seen', ad.id); el.innerHTML = card(ad, true) };
+  show(); if (!el.dataset.nxAd) { el.dataset.nxAd = 'slot'; setInterval(() => { if (!document.hidden && el.isConnected && el.offsetParent) show() }, 12000) } }
+
+/* ---------- between rounds: a card you can skip after 3 seconds; at most every 3rd round and 3 minutes apart ---------- */
+export function between(opt) { opt = opt || {}; const k = 'nx-ad-between', now = Date.now(); let s;
+  try { s = JSON.parse(sessionStorage.getItem(k) || 'null') } catch (_) {} s = s || { n: 0, last: 0, start: now };
+  s.n++; const due = opt.force || (s.n % 3 === 0 && now - s.last > 180000 && now - s.start > 60000);
+  if (due) s.last = now; sessionStorage.setItem(k, JSON.stringify(s)); if (!due || document.querySelector('.nx-adov')) return false;
+  overlay(3, null); return true }
+function overlay(wait, onEnd) { css(); const ad = next(); count('seen', ad.id);
+  const ov = document.createElement('div'); ov.className = 'nx-adov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Nexellant ad');
+  ov.innerHTML = `<button class="nx-skip" disabled>${onEnd ? 'Wait' : 'Skip in'} ${wait}s</button>${card(ad, false)}${onEnd ? '<button class="nx-skip nx-no" style="top:auto;bottom:calc(18px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%)">No thanks</button>' : ''}`;
+  document.body.appendChild(ov); const no = ov.querySelector('.nx-no'); if (no) no.onclick = () => { clearInterval(t); ov.remove() };
+  const skip = ov.querySelector('.nx-skip'); let left = wait;
+  const t = setInterval(() => { left--; if (left > 0) { skip.textContent = `${onEnd ? 'Wait' : 'Skip in'} ${left}s`; return } clearInterval(t);
+    if (onEnd) { skip.remove(); if (no) no.remove(); onEnd(ov) } else { skip.disabled = false; skip.textContent = 'Skip ✕' } }, 1000);
+  skip.onclick = () => { if (!skip.disabled) ov.remove() };
+  const key = e => { if (e.key === 'Escape' && !skip.disabled && skip.isConnected) { ov.remove(); removeEventListener('keydown', key) } }; addEventListener('keydown', key);
+  return ov }
+
+/* ---------- reward: see a 5-second Nexellant promo for +10 coins, 3 times a day ---------- */
+const RW = { coins: 10, perDay: 3, secs: 5 }, rwKey = 'nexellant-adbonus';
+const today = () => new Date().toISOString().slice(0, 10);
+function rwLeft() { try { const o = JSON.parse(localStorage.getItem(rwKey) || '{}'); return o.d === today() ? Math.max(0, RW.perDay - (o.n || 0)) : RW.perDay } catch (_) { return RW.perDay } }
+function rwUse() { const o = { d: today(), n: RW.perDay - rwLeft() + 1 }; localStorage.setItem(rwKey, JSON.stringify(o)) }
+function addCoins(n) { const k = 'nexellant-coins'; let v = 0; try { v = Math.max(0, Math.floor(+localStorage.getItem(k)) || 0) } catch (_) {} localStorage.setItem(k, String(v + n)) }
+export function reward(el, give) { if (!el) return; css(); el.classList.add('nx-rw');
+  const paint = () => { const n = rwLeft(); el.innerHTML = `<button ${n ? '' : 'disabled'}>🎁 Bonus: +${RW.coins} 🪙</button><small>${n ? `See a ${RW.secs}-second Nexellant ad · ${n} left today` : 'No more bonuses today — come back tomorrow!'}</small>` };
+  paint(); el.onclick = e => { if (!e.target.closest('button') || !rwLeft()) return;
+    overlay(RW.secs, ov => { const b = document.createElement('button'); b.className = 'nx-skip'; b.textContent = `Collect +${RW.coins} 🪙`; ov.appendChild(b);
+      b.onclick = () => { if (!rwLeft()) { ov.remove(); return paint() } rwUse(); if (give) give(RW.coins); else addCoins(RW.coins); ov.remove(); paint(); NX.note && NX.note(`🎁 +${RW.coins} 🪙 — thanks for watching!`) } }) } }

@@ -21,10 +21,10 @@ const GAME = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'J
 /* ---------- the profile ---------- */
 function load() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!p || !CODE_RE.test(p.code)) return null;
   p.name = cleanName(p.name) || 'Player'; p.follows = (Array.isArray(p.follows) ? p.follows : []).filter(f => f && CODE_RE.test(f.code) && f.code !== p.code).slice(0, 50)
-    .map(f => ({ code: f.code, name: cleanName(f.name) || f.code })); p.acct = p.acct && p.acct.email ? { email: String(p.acct.email) } : null; return p } catch (_) { return null } }
+    .map(f => ({ code: f.code, name: cleanName(f.name) || f.code })); p.acct = p.acct && p.acct.email ? { email: String(p.acct.email) } : null; p.allow = ['all', 'follows', 'none'].includes(p.allow) ? p.allow : 'all'; return p } catch (_) { return null } }
 let prof = load();
 function store(p) { prof = p; if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); NX.profileChanged && NX.profileChanged(p) }
-const publicData = p => ({ code: p.code, name: p.name, follows: p.follows });
+const publicData = p => ({ code: p.code, name: p.name, follows: p.follows, allow: p.allow || 'all' });
 let pushT = 0;
 function save(p) { store(p); if (p && p.acct) { clearTimeout(pushT); pushT = setTimeout(pushAccount, 700) } restart() }
 export function profile() { return prof }
@@ -50,7 +50,7 @@ async function pushAccount() { if (!prof || !prof.acct) return; const a = await 
 function adopt(user) { const md = (user.user_metadata || {}).nx, local = prof;
   if (md && CODE_RE.test(md.code || '')) {
     const follows = [...(md.follows || [])]; for (const f of (local && local.code === md.code ? local.follows : [])) if (!follows.some(x => x.code === f.code)) follows.push(f);
-    store({ code: md.code, name: cleanName(md.name) || 'Player', follows: follows.slice(0, 50), acct: { email: user.email } });
+    store({ code: md.code, name: cleanName(md.name) || 'Player', follows: follows.slice(0, 50), acct: { email: user.email }, allow: ['all', 'follows', 'none'].includes(md.allow) ? md.allow : 'all' });
     if (follows.length !== (md.follows || []).length) pushAccount();
   } else { const p = local ? { ...local } : { code: newCode(), name: cleanName((user.email || '').split('@')[0]) || 'Player', follows: [] };
     p.acct = { email: user.email }; store(p); pushAccount() }
@@ -81,7 +81,10 @@ function css() { if (document.getElementById('nxCss')) return; const s = documen
 .nx-dock .nx-b{background:#121829ee;border:1px solid #ffffff2a;box-shadow:0 8px 24px #0007;backdrop-filter:blur(8px)}.nx-dock .nx-b.live{background:#1b8f5a;border-color:#41d887}
 .nx-pop{position:fixed;z-index:2147483050;width:min(340px,calc(100vw - 24px));background:#121829;border:1px solid #ffffff26;border-radius:18px;padding:12px 14px;box-shadow:0 20px 60px #000a;font:14px/1.4 Inter,system-ui,sans-serif;color:#f4f6ff;max-height:70vh;overflow:auto}
 .nx-pop input,.nx-pop select{background:#0b1020;color:#f4f6ff;border:1px solid #ffffff26;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;min-height:34px;box-sizing:border-box}
-.nx-inv{position:fixed;right:12px;top:calc(74px + env(safe-area-inset-top));z-index:2147483200;width:min(340px,calc(100vw - 24px));background:#141d33;border:1px solid #7cc4ff66;border-radius:18px;padding:12px 14px;box-shadow:0 20px 60px #000b;font:14px/1.4 Inter,system-ui,sans-serif;color:#f4f6ff;animation:nxIn .3s ease}
+.nx-ask{position:fixed;inset:0;z-index:2147483200;background:#05060cb3;display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.45 Inter,system-ui,sans-serif;color:#f4f6ff;animation:nxFade .2s ease}
+.nx-askc{width:min(380px,100%);background:#141d33;border:1px solid #7cc4ff66;border-radius:22px;padding:20px 18px 14px;box-shadow:0 30px 80px #000c;text-align:center;animation:nxIn .3s ease}
+.nx-askc h2{margin:4px 0;font-size:19px}.nx-askc p{margin:6px 0}.nx-chk{display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;margin:8px 0;cursor:pointer}
+.nx-chk input{width:18px;height:18px;margin:0}.nx-pn select{cursor:pointer}@keyframes nxFade{from{opacity:0}}
 @keyframes nxIn{from{transform:translateY(-12px);opacity:0}}`; document.head.appendChild(s) }
 const note = t => NX.note && NX.note(t);
 function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild }
@@ -115,7 +118,7 @@ function paintPanel() { const pn = ov.querySelector('.nx-pn'), off = !navigator.
     <div class="nx-msg${msgOk ? ' ok' : ''}">${esc(msg)}</div>`; return }
   const fr = prof.follows.map(f => { const s = friends.get(f.code) || {}, on = s.online, room = s.r && s.u;
     return `<div class="nx-fr"><div class="nx-av">${esc(s.p || '👤')}</div><div class="nx-who"><b>${esc(s.n || f.name)}</b><span class="nx-mut"><span class="nx-dot ${on ? 'on' : ''}"></span>${off ? 'Offline here' : on ? (s.g ? `Playing ${esc(s.g)}${room ? ` · room ${esc(s.r)}` : ''}` : 'Online') : 'Offline'} · ${esc(f.code)}</span></div>
-      ${on && room ? `<button class="nx-b s p" data-join="${esc(f.code)}">Join</button>` : ''}${on && cur ? `<button class="nx-b s" data-inv="${esc(f.code)}">Invite</button>` : ''}
+      ${on && room ? `<button class="nx-b s p" data-join="${esc(f.code)}">Join</button>` : ''}${on && cur ? (([t, dis]) => `<button class="nx-b s" data-inv="${esc(f.code)}" ${dis ? 'disabled' : ''}>${t}</button>`)(invLabel(f.code)) : ''}
       <button class="nx-b s g" data-unf="${esc(f.code)}" aria-label="Unfollow ${esc(f.name)}">✕</button></div>` }).join('');
   pn.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button>
     <div class="nx-me"><div class="nx-av">${esc(myPic())}</div><div><h2>${esc(prof.name)}</h2><div class="nx-mut">${prof.acct ? 'Signed in as ' + esc(prof.acct.email) : 'Quick profile on this device'}</div></div></div>
@@ -125,6 +128,8 @@ function paintPanel() { const pn = ov.querySelector('.nx-pn'), off = !navigator.
     <div class="nx-row"><input id="nxFollow" placeholder="Friend code, like NX-7Q4K-M2" style="flex:1;min-width:160px" autocomplete="off"><button class="nx-b p" data-a="follow">Follow</button></div>
     ${fr || '<p class="nx-mut">No friends yet. Ask a friend for their code and follow them.</p>'}
     <div class="nx-msg${msgOk ? ' ok' : ''}">${esc(msg)}</div>
+    <h3>Who can invite me</h3><select id="nxAllow" aria-label="Who can invite me">${Object.entries(ALLOW).map(([k, n]) => `<option value="${k}" ${allowOf() === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <p class="nx-mut">Every invite asks you first: you choose Accept or Decline.</p>
     <h3>Profile</h3><div class="nx-row"><input id="nxName" maxlength="20" value="${esc(prof.name)}" style="flex:1;min-width:140px"><button class="nx-b" data-a="rename">Save name</button></div>
     <div class="nx-row">${prof.acct ? '' : '<button class="nx-b" data-a="move">Move to another device</button>'}<button class="nx-b g" data-a="signout">Sign out</button></div>
     <div id="nxMove"></div>` }
@@ -164,7 +169,8 @@ document.addEventListener('click', e => { if (!ov || !ov.contains(e.target)) ret
   if (b.dataset.tab) { tab = b.dataset.tab; msg = ''; return paint() } if (b.dataset.a) return act(b.dataset.a);
   if (b.dataset.unf) { save({ ...prof, follows: prof.follows.filter(f => f.code !== b.dataset.unf) }); return paint() }
   if (b.dataset.join) { const s = friends.get(b.dataset.join); if (s && safeUrl(s.u)) location.href = s.u; return }
-  if (b.dataset.inv) return invite(b.dataset.inv, b) });
+  if (b.dataset.inv) return invite(b.dataset.inv) });
+document.addEventListener('change', e => { if (!ov || !prof || e.target.id !== 'nxAllow') return; save({ ...prof, allow: e.target.value }); say(e.target.value === 'none' ? 'Invites are off.' : 'Saved.', true) });
 document.addEventListener('keydown', e => { if (!ov || e.key !== 'Enter') return; const id = e.target && e.target.id;
   if (id === 'nxFollow') act('follow'); else if (id === 'nxPw') act('signin'); else if (id === 'nxName' && !prof) act('quick') });
 
@@ -173,7 +179,7 @@ const friends = new Map(), watch = new Map(); let mine = null, cur = null, start
 const safeUrl = u => { try { const x = new URL(u, location.href); return x.origin === location.origin && x.href.startsWith(ROOT) ? x.href : '' } catch (_) { return '' } };
 function myMeta() { return { n: prof.name, p: myPic(), g: GAME, r: cur ? cur.room : '', u: cur ? cur.url : '', at: Date.now() } }
 function start() { if (!prof || !navigator.onLine || started) return; started = true;
-  mine = channel('nx-u-' + prof.code, { key: TAB, onMsg: (ev, d) => { if (ev === 'invite') gotInvite(d) } }); mine.track(myMeta());
+  mine = channel('nx-u-' + prof.code, { key: TAB, onMsg: (ev, d) => { if (ev === 'invite') gotInvite(d); else if (ev === 'reply') gotReply(d) } }); mine.track(myMeta());
   for (const f of prof.follows) watchFriend(f.code) }
 function watchFriend(code) { if (watch.has(code)) return;
   watch.set(code, channel('nx-u-' + code, { onPresence(list) { const m = list.sort((a, b) => (b.at || 0) - (a.at || 0))[0];
@@ -189,19 +195,52 @@ export function onlineCount() { let n = 0; for (const s of friends.values()) if 
 addEventListener('online', () => { stop(); start(); paint(); paintPop() }); addEventListener('offline', () => { paint(); paintPop() });
 addEventListener('scroll', () => placePop(), true); addEventListener('resize', () => placePop());
 
-/* ---------- invites ---------- */
-const lastInv = new Map();
-function invite(code, btn) { if (!cur || !prof) return; const c = watch.get(code); if (!c) return;
-  c.send('invite', { from: { code: prof.code, name: prof.name, p: myPic() }, g: GAME, r: cur.room, u: cur.url });
-  if (btn) { btn.textContent = 'Sent ✓'; btn.disabled = true } note(`📨 Invite sent to ${(prof.follows.find(f => f.code === code) || {}).name || code}.`) }
-function gotInvite(d) { if (!d || !d.from || !CODE_RE.test(d.from.code || '')) return; const url = safeUrl(d.u); if (!url) return;
+/* ---------- invites: a question to the friend ("Ben invites you … Accept?"), and their answer back ---------- */
+// sent: friend code → {id, state: 'wait' | 'yes' | 'no' | 'off' | 'none', at}; the Invite buttons show it
+const lastInv = new Map(), sent = new Map(), INV_WAIT = 60000;
+const fname = code => ((prof && prof.follows.find(f => f.code === code)) || {}).name || code;
+function invite(code) { if (!cur || !prof) return; const c = watch.get(code); if (!c) return; const s0 = sent.get(code);
+  if (s0 && s0.state === 'wait' && Date.now() - s0.at < INV_WAIT) return;
+  const id = Math.random().toString(36).slice(2, 10); sent.set(code, { id, state: 'wait', at: Date.now() });
+  c.send('invite', { id, from: { code: prof.code, name: prof.name, p: myPic() }, g: GAME, r: cur.room, u: cur.url });
+  setTimeout(() => { const x = sent.get(code); if (x && x.id === id && x.state === 'wait') { x.state = 'none'; paint(); paintPop() } }, INV_WAIT + 2000);
+  note(`📨 Invite sent to ${fname(code)} — waiting for an answer.`); paint(); paintPop() }
+function invLabel(code) { const x = sent.get(code); if (!x) return ['Invite', false];
+  return { wait: ['Waiting…', true], yes: ['Accepted ✓', true], no: ['Declined · retry', false], off: ['Invites off · retry', false], none: ['No answer · retry', false] }[x.state] || ['Invite', false] }
+function gotReply(d) { if (!d || !d.from || !CODE_RE.test(d.from.code || '')) return; const x = sent.get(d.from.code); if (!x || x.id !== d.id) return;
+  x.state = d.ok ? 'yes' : d.why === 'off' ? 'off' : 'no'; const n = cleanName(d.from.name) || fname(d.from.code);
+  note(d.ok ? `✅ ${n} accepted your invite — they're on the way!` : d.why === 'off' ? `${n} isn't taking invites right now.` : `${n} said no thanks this time.`); paint(); paintPop() }
+// answer on the inviter's own channel (watched already if you follow them, otherwise just for this message)
+async function reply(d, ok, why) { if (!prof) return; const msg = { id: d.id, ok: !!ok, why: why || '', from: { code: prof.code, name: prof.name } };
+  const w = watch.get(d.from.code); if (w) { await w.ready; return w.send('reply', msg) }
+  const c = channel('nx-u-' + d.from.code, {}); if (await c.ready === 'ok') c.send('reply', msg); setTimeout(() => c.close(), 1500) }
+const ALLOW = { all: 'Anyone with my friend code', follows: 'Only people I follow', none: 'Nobody (invites off)' };
+const allowOf = () => (prof && ALLOW[prof.allow]) ? prof.allow : 'all';
+let asking = null; const queue = [];
+function gotInvite(d) { if (!d || !d.from || !CODE_RE.test(d.from.code || '') || typeof d.id !== 'string') return; const url = safeUrl(d.u); if (!url) return;
   const now = Date.now(); if (now - (lastInv.get(d.from.code) || 0) < 15000) return; lastInv.set(d.from.code, now);
-  const name = cleanName(d.from.name) || d.from.code, following = prof && prof.follows.some(f => f.code === d.from.code); css();
-  const card = el(`<div class="nx-inv" role="alertdialog" aria-label="Invite"><b>${esc(PICS_OK(d.from.p))} ${esc(name)}</b> invites you to play <b>${esc(String(d.g || 'a game').slice(0, 20))}</b>${d.r ? ` · room ${esc(String(d.r).slice(0, 8))}` : ''}
-    <div class="nx-mut">${esc(d.from.code)}${following ? '' : ' · you don’t follow them'}</div><div class="nx-row"><button class="nx-b p s" data-go>Join</button>${following ? '' : '<button class="nx-b s" data-fb>Follow back</button>'}<button class="nx-b g s" data-no>Not now</button></div></div>`);
-  document.body.appendChild(card); const t = setTimeout(() => card.remove(), 60000);
-  card.onclick = e => { if (e.target.closest('[data-go]')) location.href = url; else if (e.target.closest('[data-fb]')) { save({ ...prof, follows: [...prof.follows, { code: d.from.code, name }] }); e.target.closest('[data-fb]').remove() }
-    else if (e.target.closest('[data-no]')) { clearTimeout(t); card.remove() } } }
+  const following = !!prof && prof.follows.some(f => f.code === d.from.code), allow = allowOf();
+  if (allow === 'none' || (allow === 'follows' && !following)) return reply(d, false, 'off');   // asked not to be invited: say so, quietly
+  d.url = url; d.at = now; if (asking) { if (!queue.some(x => x.from.code === d.from.code)) queue.push(d); return } ask(d) }
+function ask(d) { css(); const name = cleanName(d.from.name) || d.from.code, following = !!prof && prof.follows.some(f => f.code === d.from.code);
+  const box = el(`<div class="nx-ask" role="alertdialog" aria-modal="true" aria-labelledby="nxAskT"><div class="nx-askc">
+    <div class="nx-av" style="margin:0 auto 8px">${esc(PICS_OK(d.from.p))}</div>
+    <h2 id="nxAskT">${esc(name)} invites you to play ${esc(String(d.g || 'a game').slice(0, 20))}</h2>
+    <p class="nx-mut">${d.r ? `Room ${esc(String(d.r).slice(0, 8))} · ` : ''}${esc(d.from.code)}${following ? '' : ' · you don’t follow them'}</p>
+    <p><b>Do you want to join?</b></p>
+    ${following ? '' : '<label class="nx-chk"><input type="checkbox" data-fb> Follow them back</label>'}
+    <div class="nx-row" style="justify-content:center"><button class="nx-b p" data-yes>✅ Accept</button><button class="nx-b" data-no>Decline</button></div>
+    <p class="nx-mut nx-left"></p></div></div>`);
+  asking = { d, box }; document.body.appendChild(box); box.querySelector('[data-yes]').focus();
+  const left = box.querySelector('.nx-left'), tick = setInterval(() => { const s = Math.ceil((d.at + INV_WAIT - Date.now()) / 1000);
+    if (s <= 0) return done(false, 'none'); left.textContent = `This invite ends in ${s}s.` }, 500);
+  const done = async (ok, why) => { if (!asking || asking.d !== d) return; clearInterval(tick); const fb = box.querySelector('[data-fb]');
+    if (fb && fb.checked && prof && !prof.follows.some(f => f.code === d.from.code) && prof.follows.length < 50) save({ ...prof, follows: [...prof.follows, { code: d.from.code, name }] });
+    box.remove(); asking = null; document.removeEventListener('keydown', key);
+    if (why !== 'none') await reply(d, ok); if (ok) { note(`On the way to ${name}…`); setTimeout(() => location.href = d.url, 250); return }
+    const nx = queue.shift(); if (nx && Date.now() - nx.at < INV_WAIT) ask(nx) };
+  const key = e => { if (e.key === 'Escape') done(false) }; document.addEventListener('keydown', key);
+  box.onclick = e => { if (e.target.closest('[data-yes]')) done(true); else if (e.target.closest('[data-no]')) done(false) } }
 
 /* ---------- the room bar: 📨 Invite · 📞 Call, shown while you're in a private game room ---------- */
 let dock = null, pop = null, callCh = null, callH = null, callMod = null, inCall = [];
@@ -223,7 +262,7 @@ function closePop() { if (pop) pop.remove(); pop = null }
 function placePop() { if (!pop || !dock) return; const r = dock.getBoundingClientRect(), up = r.top > innerHeight / 2;
   pop.style.left = Math.max(12, Math.min(innerWidth - pop.offsetWidth - 12, r.left)) + 'px'; pop.style.top = up ? '' : (r.bottom + 8) + 'px'; pop.style.bottom = up ? (innerHeight - r.top + 8) + 'px' : '' }
 function togglePop(kind) { if (pop && pop.dataset.k === kind) return closePop(); closePop(); pop = el(`<div class="nx-pop" data-k="${kind}"></div>`); document.body.appendChild(pop);
-  pop.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.inv) invite(b.dataset.inv, b);
+  pop.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.inv) invite(b.dataset.inv);
     else if (b.dataset.a === 'signin') { closePop(); openAccount() } else if (b.dataset.a === 'link') copy(cur.url, 'Invite link copied — send it to a friend.');
     else if (b.dataset.a === 'close') closePop(); else if (b.dataset.v) { closePop(); joinCall(b.dataset.v === 'video') } }; paintPop() }
 function paintPop() { if (!pop || !cur) return; const k = pop.dataset.k, off = !navigator.onLine;
@@ -231,7 +270,7 @@ function paintPop() { if (!pop || !cur) return; const k = pop.dataset.k, off = !
     ${!prof ? '<p class="nx-mut">Sign in to invite the friends you follow.</p><div class="nx-row"><button class="nx-b p s" data-a="signin">👤 Sign in</button></div>'
     : !prof.follows.length ? '<p class="nx-mut">You don’t follow anyone yet — add friends by their code in 👤 Profile.</p><div class="nx-row"><button class="nx-b s" data-a="signin">👤 Profile</button></div>'
     : prof.follows.map(f => { const s = friends.get(f.code) || {}; return `<div class="nx-fr"><div class="nx-av">${esc(s.p || '👤')}</div><div class="nx-who"><b>${esc(s.n || f.name)}</b><span class="nx-mut"><span class="nx-dot ${s.online ? 'on' : ''}"></span>${s.online ? (s.g ? 'Playing ' + esc(s.g) : 'Online') : 'Offline'}</span></div>
-      <button class="nx-b s p" data-inv="${esc(f.code)}" ${s.online && !off ? '' : 'disabled'}>Invite</button></div>` }).join('')}
+      ${(([t, dis]) => `<button class="nx-b s p" data-inv="${esc(f.code)}" ${s.online && !off && !dis ? '' : 'disabled'}>${t}</button>`)(invLabel(f.code))}</div>` }).join('')}
     <div class="nx-row"><button class="nx-b s" data-a="link">🔗 Copy invite link</button></div>`;
   else pop.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><b>📞 Call with room ${esc(cur.room)}</b>
     <p class="nx-mut">${inCall.length ? `${inCall.map(x => esc(x.n || 'Someone')).join(', ')} ${inCall.length > 1 ? 'are' : 'is'} in the call.` : 'Start a call with everyone in this room.'}

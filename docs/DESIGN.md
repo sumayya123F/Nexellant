@@ -1383,3 +1383,44 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   heard by the other person (silent while muted, clear sound while the AI line plays). **Not tested here:** the
   real Supabase service and real ElevenLabs (this workspace can't reach them), and calls across real networks.
 
+
+## 11. Round 4: one singer voice, invites that ask, Nexellant's own ads
+
+**Owner's points ✅** (December 2026):
+- "The female and male voices goes random not precise." Asked what that sounds like: **"The male and female
+  voices change and not always the same voice."**
+- "The permission": **"There is a q that asks cause there is someone who wants to invite you and you accept or not."**
+- "The website's ads (remember that the ads are only about nexellant's web)." Asked where: **all** of them —
+  a home banner, a card between rounds, a small strip in game menus, and a bonus-coins promo.
+
+### Singer voice (built, 💡 details)
+- The cause: every new song started as ♀ Female whatever you had chosen, so the singer kept switching. Now
+  **♀ Female / ♂ Male is one choice for all your songs** (remembered on the device, and used by the ✨ AI singer
+  too). A band still sings with its vocals player's voice.
+- Each note now has the same vibrato speed and a steady, tiny drift instead of a random one, so it sounds like
+  one singer from note to note.
+
+### Invites ask first (built, 💡 details)
+- An invite is a question in the middle of the screen: **"Ben invites you to play JAMBOX — Do you want to join?
+  ✅ Accept · Decline"**, with **Follow them back** when you don't follow them yet. It ends after 60 seconds;
+  Escape means Decline. Several invites wait their turn.
+- The inviter sees the answer on the Invite button (**Waiting… → Accepted ✓ / Declined / No answer / Invites
+  off**) and in a note ("✅ Ana accepted your invite — they're on the way!"). They can try again later.
+- New setting in 👤 → **Who can invite me**: anyone with my friend code (default) · only people I follow ·
+  nobody. When you've turned invites off, the inviter is told "isn't taking invites right now".
+
+### Nexellant's own ads (built, 💡 details)
+- **Only Nexellant**: JAMBOX, NONOTUNE, GRIDLOCK, UNO, Boat Simulation, *Play with friends* (get your friend
+  code; hidden once you have a profile), *Install — works offline* (hidden once installed) and *Coming soon*.
+  A game never advertises itself. No other companies, no tracking, nothing sent anywhere (a small tally of seen /
+  tapped stays on the device), and they work offline. Each is labelled **NEXELLANT AD**.
+- **Home banner**: under the hero, changes every 7 seconds (pauses while you point at it), with dots.
+- **Menu strip**: a small ad in the menus of JAMBOX (home), NONOTUNE (home), GRIDLOCK (levels) and UNO (setup).
+  Never during play.
+- **Between rounds**: a full-screen card with **Skip in 3s → Skip ✕**, after a GRIDLOCK level, a NONOTUNE
+  tune (never in rooms with friends), a UNO game, or leaving a JAMBOX song. At most every third round, at least
+  3 minutes apart, and never in your first minute.
+- **🎁 Bonus +10 🪙**: on the home page, NONOTUNE's home, the JAMBOX instrument shop and GRIDLOCK's ball shop.
+  A 5-second Nexellant ad, then **Collect +10 🪙** (or **No thanks**). 3 a day. Coins go into the shared
+  Nexellant wallet.
+- Boat Simulation is left unchanged (its copy comes from the boat repository), so it has no ads.

@@ -161,6 +161,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
     <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
     <button class="mine" id="myBall"><img id="myBallImg" alt="Your ball"><span><b>Your ball</b><small id="myBallInfo">Colour, patterns and decorations</small></span><i>🎨</i></button>
     <button class="mine" id="mpBtn"><span class="mpicon">👥</span><span><b>Multiplayer</b><small>Together · Race · Team Challenge — with friends or anyone online</small></span><i>→</i></button>
+    <div id="adSlot" style="margin:10px 0 0"></div>
     <h2>Easy</h2>
     <div class="levels" id="easy"></div>
     <h2>Medium</h2>
@@ -213,6 +214,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
   <section class="screen" id="ballScreen">
     <button id="ballBack" style="margin-top:14px">← All levels</button>
     <h2>Your ball</h2>
+    <div id="adReward" style="margin:0 0 12px"></div>
     <div class="studio">
       <div id="stage3d"><canvas id="ballCv" width="560" height="560"></canvas><p class="muted" id="noStudio" style="display:none;padding:24px">This device can't show the 3D preview, but your choices are still saved.</p><small>Drag to spin it</small></div>
       <div>
@@ -1392,7 +1394,7 @@ function finish(){
   if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
   const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
-  $('doneTitle').textContent=`${lv.name} — complete!`;
+  $('doneTitle').textContent=`${lv.name} — complete!`;if(window.NX&&NX.ads)setTimeout(()=>{if(state==='done')NX.ads.between()},1800);   // a Nexellant ad now and then, after a level
   $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last level — you\'ve finished GRIDLOCK!':'');
   const P=run.parts,names={level:'level',chests:'chests',hidden:'hidden corner',spots:'coin spots',balls:'computer balls'},T=lvT(lv.id),tr=world.tr;
   $('doneCoins').textContent=(run.coins?`🪙 +${run.coins} this run (${Object.keys(names).filter(k=>P[k]).map(k=>`${names[k]} ${P[k]}`).join(' · ')})`:'🪙 No coins this run')+
@@ -1936,6 +1938,7 @@ function roomHash(){const m=/[#&]room=([A-Za-z]{4})\b/.exec(location.hash);if(!m
 window.addEventListener('hashchange',roomHash);
 /* ---------- start ---------- */
 paintTheme();paintMine();roomHash();
+if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),n=>{try{localStorage.setItem(COIN_KEY,String(wallet()+n))}catch(e){}paintWallet(n)})}   // Nexellant's own ads only
 fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d.levels;drawLevels()})
   .catch(()=>{$('easy').innerHTML='<p class="muted">Could not load the levels. Please reload the page.</p>'});
 </script>
