@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;
 background:radial-gradient(ellipse at 18% -8%,#43206a 0,transparent 52%),radial-gradient(ellipse at 86% -8%,#0f3b63 0,transparent 48%),var(--bg)}
-body.light{--bg:#fff6ec;--panel:#ffffff;--panel2:#fdeadb;--ink:#2b1d2e;--muted:#7d6a74;--line:#2b1d2e1c;
+body.light{--green:#0a8f69;--bg:#fff6ec;--panel:#ffffff;--panel2:#fdeadb;--ink:#2b1d2e;--muted:#7d6a74;--line:#2b1d2e1c;
 background:radial-gradient(ellipse at 18% -8%,#ffd2bd 0,transparent 52%),radial-gradient(ellipse at 86% -8%,#ffe7a3 0,transparent 48%),var(--bg)}
 button,select{font:inherit;min-height:44px;cursor:pointer;border:0;border-radius:12px;padding:9px 14px;background:var(--panel2);color:var(--ink);
 font-weight:700;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -98,6 +98,28 @@ transition:background .18s,box-shadow .18s,transform .08s;-webkit-tap-highlight-
 .song .t{flex:1;min-width:0}.song .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
 .song .t small{color:var(--muted);font-weight:600}
 .dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+/* lyrics */
+.karaoke{display:none;margin-top:10px;text-align:center;padding:16px 12px 12px;border-radius:18px;border:1px solid var(--line);
+background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 14%,var(--panel)),color-mix(in srgb,var(--cyan) 14%,var(--panel)))}
+.karaoke.show{display:block}
+.kline{position:relative;display:inline-block;padding-top:18px;font-size:clamp(20px,4.6vw,30px);font-weight:900;letter-spacing:.01em;min-height:1.3em}
+.kline i{position:absolute;top:0;left:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);
+display:none}
+.karaoke.go .kline i{display:block}
+.knext{color:var(--muted);font-weight:700;margin-top:4px;min-height:1.4em}
+.lyricsbox{margin-top:12px}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.line{display:flex;align-items:center;gap:8px;border-radius:14px;padding:4px 4px 4px 10px;background:var(--panel2);border:2px solid transparent}
+.line.now{border-color:var(--gold)}
+.line span{font-size:12px;font-weight:800;color:var(--muted);min-width:38px}
+.line input{flex:1;min-width:0;min-height:40px;border:0;background:transparent;color:var(--ink);font:600 16px system-ui,sans-serif;outline:none}
+.rhymes{margin-top:10px;min-height:24px;color:var(--muted);font-weight:600}
+.rhymes button{min-height:36px;padding:5px 12px;margin:4px 4px 0 0;border-radius:999px;background:color-mix(in srgb,var(--cyan) 22%,var(--panel2))}
+.song .acts{display:flex;gap:6px}
+.song .ly{display:block;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){.song{flex-wrap:wrap}.song .t{flex-basis:100%}.song .acts{flex:1}.song .acts button:first-child{flex:1}}
+.box textarea{width:100%;min-height:110px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+padding:10px;font:13px/1.35 ui-monospace,monospace;word-break:break-all;resize:vertical}
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .overlay.show{display:flex}
 .box{background:var(--panel);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #0008}
@@ -152,6 +174,7 @@ transition:background .18s,box-shadow .18s,transform .08s;-webkit-tap-highlight-
       </div>
       <span class="sep"></span><span class="pos" id="pos">Bar 1 · 1</span>
     </div>
+    <div class="karaoke" id="karaoke"><div class="kline"><span id="kNow"></span><i id="kDot"></i></div><div class="knext" id="kNext"></div></div>
     <div class="stripwrap"><canvas id="strip"></canvas></div>
     <div class="chips" id="chips"></div>
     <div class="stage" id="stage">
@@ -172,15 +195,30 @@ transition:background .18s,box-shadow .18s,transform .08s;-webkit-tap-highlight-
         <kbd>Space</kbd> play/stop · <kbd>R</kbd> record · <kbd>M</kbd> click · <kbd>1</kbd>–<kbd>9</kbd> instrument.</span>
         Every note fits the key, so nothing sounds wrong — try anything!</div>
     </div>
+    <div class="stage lyricsbox">
+      <div class="hd"><h3>📝 Lyrics</h3><button id="ideaBtn">✨ Idea</button></div>
+      <p class="muted" style="margin:-6px 0 10px">One line for each bar. When the song plays, its line lights up — sing along!</p>
+      <div class="lines" id="lines"></div>
+      <div class="rhymes" id="rhymes"></div>
+    </div>
   </section>
 
   <!-- songs -->
   <section class="screen" id="songsScreen">
-    <div class="songhead"><button id="songsBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">📒 My songs</h2><button class="primary" id="newSong">＋ New song</button></div>
+    <div class="songhead"><button id="songsBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">📒 My songs</h2><button class="primary" id="newSong">＋ New</button></div>
+    <p><button id="pasteBtn">📋 Add a song from a code</button></p>
     <div class="songs" id="songList"></div>
   </section>
 </div>
 
+<div class="overlay" id="codeBox"><div class="box"><h3>🔗 Song code</h3>
+  <p class="muted">Copy this code and paste it into JAMBOX on another device (📒 My songs → Add a song from a code).</p>
+  <textarea id="codeOut" readonly></textarea>
+  <div class="row"><button class="primary" id="codeCopy">Copy</button><button id="codeClose">Close</button></div></div></div>
+<div class="overlay" id="pasteBox"><div class="box"><h3>📋 Add a song</h3>
+  <p class="muted">Paste a song code that starts with JAMBOX-</p>
+  <textarea id="codeIn" placeholder="JAMBOX-…"></textarea><div class="msg" id="pasteMsg"></div>
+  <div class="row"><button class="primary" id="pasteAdd">Add song</button><button id="pasteClose">Cancel</button></div></div></div>
 <div class="overlay" id="confirm"><div class="box"><h3 id="cfTitle"></h3><p class="muted" id="cfText"></p>
   <div class="row"><button class="primary" id="cfYes">Yes</button><button id="cfNo">Cancel</button></div></div></div>
 
@@ -191,6 +229,9 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 try{if(localStorage.getItem('nexellant-theme')==='light')document.body.classList.add('light')}catch(e){}
+const BAD=['fuck','shit','bitch','asshole','cunt','dick','nigger','nigga','faggot','slut','whore','bastard'];
+const BAD_RE=new RegExp(`(?<![a-z])(?:${BAD.join('|')})(?:ty|y|s|er|ers|ing|ed)?(?![a-z])`,'gi');
+const maskWords=s=>String(s).replace(BAD_RE,m=>'*'.repeat(m.length));
 const light=()=>document.body.classList.contains('light');
 
 /* ---------- coins: one wallet shared by every Nexellant game ---------- */
@@ -298,7 +339,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function newSong(){return{id:uid(),title:'',bpm:100,key:0,minor:false,bars:4,tracks:{},vol:{},mute:{},lyrics:[],made:Date.now(),upd:Date.now()}}
 function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s:{});
   s.bpm=Math.min(160,Math.max(70,Math.round(+s.bpm)||100));s.key=((Math.round(+s.key)||0)%12+12)%12;s.minor=!!s.minor;
-  s.bars=[2,4,8].includes(+s.bars)?+s.bars:4;s.title=String(s.title||'').slice(0,40);
+  s.bars=[2,4,8].includes(+s.bars)?+s.bars:4;s.title=maskWords(String(s.title||'').slice(0,40));
+  s.lyrics=(Array.isArray(s.lyrics)?s.lyrics:[]).slice(0,8).map(l=>maskWords(String(l||'').slice(0,60)));
+  const vol={},mute={};for(const id in Object(s.vol))if(INST[id]&&isFinite(s.vol[id]))vol[id]=Math.min(1,Math.max(0,+s.vol[id]));
+  for(const id in Object(s.mute))if(INST[id]&&s.mute[id])mute[id]=true;s.vol=vol;s.mute=mute;
   for(const id of Object.keys(s.tracks)){if(!INST[id]||!Array.isArray(s.tracks[id])){delete s.tracks[id];continue}
     s.tracks[id]=s.tracks[id].filter(n=>n&&n.s>=0&&n.s<128&&n.p>=0&&n.p<padCount(id)).map(n=>({s:n.s|0,p:n.p|0,l:Math.max(1,Math.min(32,n.l|0||1))}))}
   return s}
@@ -337,7 +381,7 @@ let flashes=[];                                        // pads to light up: {t,i
 function start(countIn){const a=audio();if(!a)return;if(T.playing)return;
   T.playing=true;T.nextS=countIn?-16:0;T.next=a.currentTime+.1;T.anchorS=T.nextS;T.anchorT=T.next;
   T.timer=setInterval(tick,25);tick();paintTransport();requestAnimationFrame(frame)}
-function stop(){if(!T.playing)return;T.playing=false;T.rec=false;clearInterval(T.timer);flashes=[];recPass=null;
+function stop(){if(!T.playing)return;T.playing=false;T.rec=false;clearInterval(T.timer);flashes=[];recPass=null;paintKaraoke(-1);
   document.querySelectorAll('.pad.hit').forEach(p=>p.classList.remove('hit'));paintTransport();drawAll()}
 function tick(){if(!T.playing)return;const ahead=ac.currentTime+.12;
   while(T.next<ahead){play(T.nextS,T.next);T.nextS++;T.next=timeOf(T.nextS)}}
@@ -427,7 +471,7 @@ function frame(){if(!T.playing||!ac)return;const now=ac.currentTime;
     if(f.id===cur){const el=$('pads').children[f.p];if(el){el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>{if(!el.classList.contains('down'))el.classList.remove('hit')},f.l*1000)}}}}
   const a=stepAt(now-(ac.outputLatency||0));
   $('pos').textContent=a<0?`Count in… ${Math.floor((a+16)/4)+1}`:`Bar ${Math.floor(a%N()/16)+1} · ${Math.floor(a%16/4)+1}${T.rec?' ●':''}`;
-  drawStrip();drawGrid();requestAnimationFrame(frame)}
+  paintKaraoke(a);drawStrip();drawGrid();requestAnimationFrame(frame)}
 
 /* ---------- studio controls ---------- */
 function pickInst(id){if(!owned(id)){say(`${INST[id].icon} ${INST[id].name} costs ${INST[id].price} 🪙 — the shop is coming soon.`);return}
@@ -443,7 +487,7 @@ $('bpmDown').onclick=()=>setTempo(song.bpm-5);$('bpmUp').onclick=()=>setTempo(so
 $('key').innerHTML=NOTE.map((k,i)=>`<option value="${i}">Key of ${k}</option>`).join('');
 $('key').onchange=()=>{song.key=+$('key').value;save();paintPads()};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;song.minor=b.dataset.m==='1';save();paintTransport();paintPads()};
-$('bars').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;song.bars=+b.dataset.b;save();paintTransport();drawAll()};
+$('bars').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;song.bars=+b.dataset.b;save();paintTransport();paintLines();drawAll()};
 $('vol').oninput=()=>{song.vol[cur]=$('vol').value/100;save()};
 $('muteBtn').onclick=()=>{song.mute[cur]=!song.mute[cur];if(!song.mute[cur])delete song.mute[cur];save();paintPads();drawStrip()};
 $('clearBtn').onclick=()=>{if(!track(cur).length)return say('This track is already empty.');pushUndo(cur);song.tracks[cur]=[];recPass=null;save();drawAll();say(`${INST[cur].name} cleared — ↶ brings it back.`)};
@@ -479,7 +523,90 @@ for(const ev of['pointerup','pointercancel'])window.addEventListener(ev,()=>{pai
 // the song strip: tap a lane to pick its instrument, tap its name to mute it
 $('strip').onclick=e=>{const r=$('strip').getBoundingClientRect(),L=lanes(),i=Math.floor((e.clientY-r.top-4)/LANE),id=L[i];if(!id)return;
   if(e.clientX-r.left<28){song.mute[id]=!song.mute[id];if(!song.mute[id])delete song.mute[id];save();if(id===cur)paintPads();drawStrip()}else if(id!==cur)pickInst(id)};
-$('title').oninput=()=>{song.title=$('title').value.slice(0,40);save()};
+$('title').oninput=()=>{const v=maskWords($('title').value.slice(0,40));if(v!==$('title').value)$('title').value=v;song.title=v;save()};
+
+/* ---------- lyrics ---------- */
+const RHYMES=`night light bright tight fight sight flight right white kite bite might
+day way play stay say away today okay gray sway may ray
+sun fun run one done begun everyone someone won
+heart start part apart art chart smart
+love above dove glove of
+fire higher desire wire choir
+dream team seem stream gleam beam scream cream
+star far are car guitar bar jar
+sky high fly why try cry goodbye by eye
+rain again plain train brain chain lane
+home alone phone own stone zone tone known
+go know show slow flow glow snow below
+free me see be sea we tree key three
+time rhyme climb chime
+sound around ground found bound
+beat feet street sweet heat meet seat complete
+song long strong along belong wrong
+friend end send bend spend pretend
+dance chance glance
+sing ring thing bring king wing spring
+fall all call tall wall ball small
+hand band stand land understand grand
+town down crown brown
+mind find kind behind blind
+shine line mine fine sign
+cold gold old hold told bold
+blue true you through new do too who
+rock clock knock sock
+moon soon tune june balloon noon
+bed head said red ahead
+cool school pool rule
+back track black pack
+clap snap tap map
+drum come some
+more door floor before four
+ocean motion emotion
+together forever weather never ever
+alive five drive
+smile mile while style
+wave brave save
+dark spark park
+face place space race base chase
+name game same flame came
+up cup
+wild child
+rise eyes skies surprise`.split('\n').map(l=>l.split(' '));
+const IDEAS=['Under the city lights','We dance until the morning','Turn it up and let it play','I hear the rhythm in my heart',
+  'Running with the stars tonight','Hey hey, here we go','Every beat brings me home','Sunshine on my face','We are the band from nowhere',
+  'Sing it loud, sing it proud','Dreaming in the summer rain','Clap your hands and stomp your feet','One more time around',
+  'The ocean calls my name','Friends forever, side by side','Hold on to the melody','Jump up, touch the sky','Lost in the sound'];
+function rhymesFor(w){w=String(w||'').toLowerCase().replace(/[^a-z]/g,'');if(!w)return[];
+  const fam=RHYMES.find(f=>f.includes(w));if(fam)return fam.filter(x=>x!==w);
+  for(const n of[3]){if(w.length<=n)continue;const end=w.slice(-n),all=[...new Set(RHYMES.flat().filter(x=>x!==w&&x.endsWith(end)))];if(all.length)return all.slice(0,14)}
+  return[]}
+const lastWord=t=>(String(t).match(/[A-Za-z']+(?=[^A-Za-z']*$)/)||[''])[0];
+let lyricAt=0;
+function paintLines(){const n=song.bars;$('lines').innerHTML=Array.from({length:n},(_,i)=>
+  `<label class="line" data-row="${i}"><span>Bar ${i+1}</span><input data-l="${i}" maxlength="60" autocomplete="off" placeholder="${i?'':'Your first line…'}" value="${esc(song.lyrics[i]||'')}"></label>`).join('');
+  lyricAt=Math.min(lyricAt,n-1);paintRhymes();paintKaraoke(-1)}
+function paintRhymes(){const i=lyricAt,above=i>0?lastWord(song.lyrics[i-1]||''):'',w=above||lastWord(song.lyrics[i]||'');
+  if(!w){$('rhymes').textContent=`Tip: tap ✨ Idea for a first line, then find a rhyme for it here.`;return}
+  const r=rhymesFor(w);
+  $('rhymes').innerHTML=r.length?`Rhymes with “${esc(w)}” — tap one to add it to bar ${i+1}:<br>`+r.map(x=>`<button data-w="${x}">${x}</button>`).join('')
+    :`No rhymes found for “${esc(w)}” in the word list — try ending with another word.`}
+function setLine(i,v){v=maskWords(String(v).slice(0,60));while(song.lyrics.length<=i)song.lyrics.push('');song.lyrics[i]=v;
+  while(song.lyrics.length&&!song.lyrics[song.lyrics.length-1])song.lyrics.pop();save();return v}
+$('lines').addEventListener('input',e=>{const el=e.target.closest('[data-l]');if(!el)return;const i=+el.dataset.l,v=setLine(i,el.value);
+  if(v!==el.value)el.value=v;lyricAt=i;paintRhymes();paintKaraoke(-1)});
+$('lines').addEventListener('focusin',e=>{const el=e.target.closest('[data-l]');if(!el)return;lyricAt=+el.dataset.l;paintRhymes()});
+$('rhymes').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=lyricAt,old=(song.lyrics[i]||'').trimEnd(),
+  v=setLine(i,(old?old+' ':'')+b.dataset.w),el=document.querySelector(`[data-l="${i}"]`);if(el){el.value=v;el.focus()}paintRhymes();paintKaraoke(-1)};
+$('ideaBtn').onclick=()=>{let i=lyricAt;if(song.lyrics[i])for(let k=0;k<song.bars;k++)if(!song.lyrics[k]){i=k;break}
+  const left=IDEAS.filter(x=>!song.lyrics.includes(x)),v=setLine(i,left[Math.floor(Math.random()*left.length)]||IDEAS[0]);
+  lyricAt=i;const el=document.querySelector(`[data-l="${i}"]`);if(el){el.value=v;el.focus()}paintRhymes();paintKaraoke(-1)};
+let kBar=null;
+function paintKaraoke(a){const has=song.lyrics.some(Boolean),k=$('karaoke');k.classList.toggle('show',has);if(!has)return;
+  const go=T.playing&&a>=0,n=N(),bar=go?Math.floor(a%n/16):0;k.classList.toggle('go',go);
+  if(!go||kBar!==bar){kBar=go?bar:null;$('kNow').textContent=song.lyrics[bar]||'♪ ♪ ♪';
+    $('kNext').textContent=go?(song.lyrics[(bar+1)%song.bars]||''):'▶ Play to sing along';
+    document.querySelectorAll('.line').forEach(l=>l.classList.toggle('now',go&&+l.dataset.row===bar))}
+  if(go){const f=a%16/4,b=f%1;$('kDot').style.transform=`translate(${f/4*$('kNow').offsetWidth}px,${-Math.sin(b*Math.PI)*10}px)`}}
 document.addEventListener('keydown',e=>{if(!$('studio').classList.contains('show')||e.target.matches('input,textarea,select'))return;
   if(e.metaKey||e.ctrlKey){if(e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}return}if(e.altKey)return;
   const k=e.key.toLowerCase(),p=KEYS.indexOf(k);
@@ -496,7 +623,7 @@ window.addEventListener('pagehide',saveNow);
 /* ---------- screens ---------- */
 function show(id){if(id!=='studio')stop();document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
 function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||newSong();cur=owned(prefs.inst)?prefs.inst:'keys';
-  $('title').value=song.title;show('studio');paintTransport();paintPads();drawAll();say('');saveNow()}
+  $('title').value=song.title;show('studio');lyricAt=0;paintTransport();paintPads();paintLines();drawAll();say('');saveNow()}
 function paintHome(){$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs';
   $('lights').innerHTML=ORDER.slice(0,8).map((id,i)=>`<i style="--c:${INST[id].col};--n:${i}"></i>`).join('')}
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
@@ -504,12 +631,37 @@ function paintSongs(){const L=$('songList');
   if(!songs.length){L.innerHTML='<p class="muted">No songs yet — press ＋ New song.</p>';return}
   L.innerHTML=songs.slice().sort((a,b)=>b.upd-a.upd).map(s=>`<div class="song${song&&s.id===song.id?' cur':''}"><div class="t"><b>${esc(title(s))}</b>
     <small>${s.bpm} bpm · ${NOTE[s.key]} ${s.minor?'minor':'major'} · ${s.bars} bars · ${ago(s.upd)}</small>
-    <span class="dots">${used(s).map(id=>`<i style="--c:${INST[id].col}" title="${INST[id].name}"></i>`).join('')}</span></div>
-    <button class="primary" data-open="${s.id}">Open</button><button data-del="${s.id}" aria-label="Delete">🗑</button></div>`).join('')}
+    <span class="dots">${used(s).map(id=>`<i style="--c:${INST[id].col}" title="${INST[id].name}"></i>`).join('')}</span>
+    ${s.lyrics.find(Boolean)?`<small class="ly">“${esc(s.lyrics.find(Boolean))}”</small>`:''}</div>
+    <div class="acts"><button class="primary" data-open="${s.id}">Open</button><button data-copy="${s.id}" title="Make a copy">⧉ Copy</button>
+    <button data-code="${s.id}" title="Song code">🔗 Code</button><button data-del="${s.id}" aria-label="Delete">🗑</button></div></div>`).join('')}
+// song codes: the whole song in one line of text, to move it to another device without a server
+function toCode(S){const r={};for(const id of used(S))r[id]=S.tracks[id].filter(x=>x.s<128).map(x=>(x.s*256+x.p*32+x.l-1).toString(36).padStart(3,'0')).join('');
+  const bytes=new TextEncoder().encode(JSON.stringify({t:S.title,b:S.bpm,k:S.key,m:S.minor?1:0,n:S.bars,y:S.lyrics,r,v:S.vol,x:S.mute}));
+  let bin='';bytes.forEach(c=>bin+=String.fromCharCode(c));return'JAMBOX-'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function fromCode(c){const m=String(c).replace(/\s+/g,'').match(/JAMBOX-([A-Za-z0-9_-]+)/);if(!m)return null;
+  try{let b=m[1].replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+    const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),ch=>ch.charCodeAt(0))));if(!o||typeof o!=='object')return null;
+    const tracks={};for(const id in Object(o.r)){if(!INST[id])continue;const t=String(o.r[id]);tracks[id]=[];
+      for(let i=0;i+3<=t.length;i+=3){const v=parseInt(t.substr(i,3),36);if(v>=0)tracks[id].push({s:v>>8,p:(v>>5)&7,l:(v&31)+1})}}
+    const S=fixSong({title:o.t,bpm:o.b,key:o.k,minor:!!o.m,bars:o.n,lyrics:o.y,tracks,vol:o.v,mute:o.x});return hasStuff(S)?S:null}catch(e){return null}}
+function copyText(t,btn){const done=()=>{btn.textContent='Copied ✓';setTimeout(()=>btn.textContent='Copy',1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>{$('codeOut').select();document.execCommand('copy');done()});
+  else{$('codeOut').select();document.execCommand('copy');done()}}
+$('codeCopy').onclick=()=>copyText($('codeOut').value,$('codeCopy'));
+$('codeClose').onclick=()=>$('codeBox').classList.remove('show');
+$('pasteBtn').onclick=()=>{$('codeIn').value='';$('pasteMsg').textContent='';$('pasteBox').classList.add('show');$('codeIn').focus()};
+$('pasteClose').onclick=()=>$('pasteBox').classList.remove('show');
+$('pasteAdd').onclick=()=>{const S=fromCode($('codeIn').value);
+  if(!S){$('pasteMsg').textContent='That doesn’t look like a whole JAMBOX song code.';$('pasteMsg').className='msg bad';return}
+  $('pasteBox').classList.remove('show');songs.unshift(S);store.set('jambox-songs',songs);openStudio(S);say(`📋 “${title(S)}” added to your songs.`,'good')};
 function ask(t,x,yes){$('cfTitle').textContent=t;$('cfText').textContent=x;$('confirm').classList.add('show');
   $('cfYes').onclick=()=>{$('confirm').classList.remove('show');yes()}}
 $('cfNo').onclick=()=>$('confirm').classList.remove('show');
-$('songList').onclick=e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');
+$('songList').onclick=e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]'),cp=e.target.closest('[data-copy]'),cd=e.target.closest('[data-code]');
+  if(cp){const S=fixSong(JSON.parse(JSON.stringify(songs.find(s=>s.id===cp.dataset.copy))));S.id=uid();S.made=S.upd=Date.now();
+    S.title=(title(S)+' (copy)').slice(0,40);songs.unshift(S);store.set('jambox-songs',songs);paintSongs()}
+  if(cd){$('codeOut').value=toCode(songs.find(s=>s.id===cd.dataset.code));$('codeCopy').textContent='Copy';$('codeBox').classList.add('show')}
   if(o)openStudio(songs.find(s=>s.id===o.dataset.open));
   if(d){const s=songs.find(x=>x.id===d.dataset.del);ask('Delete this song?',`“${title(s)}” will be gone for good.`,()=>{
     songs=songs.filter(x=>x!==s);store.set('jambox-songs',songs);if(song===s){song=null;prefs.cur=null;savePrefs()}paintSongs()})}};

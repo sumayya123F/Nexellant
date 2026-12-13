@@ -1076,12 +1076,26 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   instrument, metronome, instruments owned). **My songs** lists songs with open and delete.
 - JAMBOX is now **Available** on the site.
 
+### Section 2 — Lyrics and songs (built, 💡 details)
+
+- **📝 Lyrics** card under the instruments: one line per bar (up to 60 letters). While the song plays, the line of
+  the bar being played is outlined, and a **karaoke box** above the song strip shows it big with the next line
+  under it and a gold dot hopping on every beat.
+- **Rhyme helper:** under the lines it lists words that rhyme with the **last word of the line above** (so the
+  line you're writing can rhyme with it); tap one to add it. About 50 rhyme families built in; other words are
+  matched by their last three letters.
+- **✨ Idea** puts a ready-made line (18 of them) into the line you're on, or the next empty one.
+- Word filter on titles and lyrics (`****`), the same list as GRIDLOCK's chat.
+- **My songs:** Open · ⧉ Copy · 🔗 Code · 🗑, with the first lyric line shown. **Song codes** start with `JAMBOX-`
+  (the song packed into one line, about 300–1,500 letters); **📋 Add a song from a code** adds it. A song made with
+  instruments you don't own plays fine, but you can only change its tracks once you own them.
+
 ### Build plan (💡)
 
   | Section | What | Status |
   |---|---|---|
   | **1. Studio** | Instruments, pads, the loop, recording, tracks, step grid, metronome, saving | ✅ built |
-  | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ❓ |
+  | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ✅ built |
   | **3. Coins and shop** | Instrument shop, song and mission coins | ❓ |
   | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ❓ |
 

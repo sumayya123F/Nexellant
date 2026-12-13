@@ -13,8 +13,8 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 ## What's playable
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
 - **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch), record them one by one
-  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. Section 1 of 4 is built (the studio); lyrics,
-  the instrument shop and bands with friends come next (see `docs/DESIGN.md`).
+  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. Sections 1–2 of 4 are built (the studio; lyrics with
+  karaoke, rhymes and song codes); the instrument shop and bands with friends come next (see `docs/DESIGN.md`).
 - **NONOTUNE** (`games/nonotune/`) — a music nonogram: every row is a note, every column a beat. Includes:
   - 13 stages over four difficulties, hearts, hints, Cross out, zoom and the colour reveal with its tune;
   - coins (one wallet shared by every Nexellant game), instruments in the instrument box, play-along, guess the picture;
