@@ -377,7 +377,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **2. Mini-map** | Small and expanded maps, rotating with you, explored areas only, exit hidden until seen | ✅ built |
   | **3. Jumps and pads** | Jump (Space / jump button), blocks to jump over or onto, bounce pads, the **5 Medium levels** | ✅ built |
   | **4. Bridges, switches and the underground** | Two-level paths above and below: permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges; **underground ways** with ramps; the **5 Hard levels** | ✅ built |
-  | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | later |
+  | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | ✅ built |
   | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | later |
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
   | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
@@ -489,6 +489,35 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   Preview: `docs/concepts/gridlock-hard-levels.png` (ground floor on top, underground below; bridges orange, moving
   parts green, ramps grey, ways down green, switches pink) and `docs/concepts/gridlock-hard.png`.
 - Each Hard level's first hint explains what's new. Space still jumps; the ⤒ button only shows in levels with blocks.
+
+### Build section 5 details 💡 (as built, December 2026)
+- **Five computer balls, one per personality** (Luma is new, for the fifth):
+  | Ball | Colour | Personality | What it does |
+  |---|---|---|---|
+  | **Nova** | red | Competitive | Races you to the exit from the start, setting off when you do. It finds and presses the switches it needs on the way. When it gets there it slips into the gate ("Nova reached the gate first — keep going, there's no losing here!", once), and a few seconds later starts a new race from the start. |
+  | **Pixel** | yellow | Curious | Visits switches (unpressed ones only after the first 45 seconds, so you get the first go at the puzzle), ramps, bridges, pads and blocks, and now and then rolls over to you and does a few happy hops before going off again. |
+  | **Orbit** | blue | Explorer | Rolls to far-off places it hasn't been yet, trying different ways. |
+  | **Echo** | green | Friendly | Follows you (or another computer ball) for 10–15 seconds, a few metres behind, hopping when it's close; then goes its own way for at least 20 seconds. |
+  | **Luma** | purple | Careful | Slowest; keeps away from you, and avoids open-sided and moving bridges when there's another way. |
+- **How many** (never too many): none in Easy 1, so you learn the controls alone · 1 in the rest of Easy · 2 in Medium
+  and Hard 1–3 · 3 in Hard 4–5. They start somewhere else in the maze (Nova at the start); which one appears where
+  is set per level. **Pause → Computer balls** turns them off.
+- **Same rules as you:** the same rolling, turning, top speed, jumping, pads, ramps and bridges. They find their way
+  on the floors you can reach (bridges, ways down), jump low blocks with a run-up, take bounce pads onto tall blocks,
+  wait at the top of a ramp until a moving bridge lines up long enough to cross, and press switches by rolling over
+  them (the hint says so: "Nova rolled over a switch. A bridge has appeared."). If they're stuck they back up and
+  find another way; if they fall off a bridge they carry on from where they land.
+- **Looks:** glossy, in their colour, with a light stripe and spots so you can see them roll; a thin, slightly
+  zigzag dark antenna with a softly pulsing glowing tip. It stays upright, leans a little when they speed up or
+  slow down, and wobbles after a bounce. No faces or name tags.
+- **Meeting them:** balls bump each other (both are pushed apart and slow down, with a soft knock). **Land on top of
+  one** and you bounce up with a "boing" while it squishes — this is where the coins for stepping on AI balls go in
+  section 6. Their sounds get quieter with distance.
+- **Map:** each one is a dot in its colour with a little antenna, where you've explored; faint when it's on the
+  other floor.
+- You can never lose in single-player: Nova reaching the gate first changes nothing.
+- Easy 2, where the first one (Echo) appears, opens with a hint: balls with an antenna are computer balls.
+- Preview: `docs/concepts/gridlock-ai-balls.png`.
 
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.

@@ -80,7 +80,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
   </header>
   <section class="screen show" id="levelsScreen">
     <h1>GRID<span>LOCK</span></h1>
-    <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next.</p>
+    <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
     <h2>Easy</h2>
     <div class="levels" id="easy"></div>
     <h2>Medium</h2>
@@ -117,6 +117,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
   <h3>Paused</h3>
   <label class="toggle">Sound <input type="checkbox" id="setSound"></label>
   <label class="toggle">Touch buttons <input type="checkbox" id="setPad"></label>
+  <label class="toggle">Computer balls <input type="checkbox" id="setAI"></label>
   <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button></div>
 </div></div>
 
@@ -132,7 +133,7 @@ import * as THREE from './vendor/three.min.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
-let settings=Object.assign({sound:true,pad:null},store.get('gridlock-settings',{}));
+let settings=Object.assign({sound:true,pad:null,ai:true},store.get('gridlock-settings',{}));
 let LEVELS=[];
 
 /* ---------- maze sizes (world units) ---------- */
@@ -162,10 +163,12 @@ function drawLevels(){
 /* ---------- sound ---------- */
 let ac=null;
 function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
-function blip(f,t0,len,vol,type='sine'){const a=audio();if(!a||!settings.sound)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
+let VOLK=1;            // sounds from a computer ball are quieter the further away it is
+function blip(f,t0,len,vol,type='sine'){const a=audio();if(!a||!settings.sound||VOLK<=0)return;vol*=VOLK;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);
   o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.05)}
 const thud=v=>blip(70+v*6,0,.18,Math.min(.25,.05+v*.03));
+const near=(b,fn)=>{if(b===ball)return fn();const k=Math.max(0,1-Math.hypot(b.x-ball.x,b.z-ball.z,b.y-ball.y)/24)*.8;if(k<.05)return;VOLK=k;try{fn()}finally{VOLK=1}};
 const fanfare=()=>[523,659,784,1047].forEach((f,i)=>blip(f,i*.12,.5,.16,'triangle'));
 
 /* ---------- the 3D world ---------- */
@@ -686,6 +689,12 @@ function drawMap(cv,radius){
   }
   if((world.exit.y<-1)===U&&exitSeen()){x.strokeStyle='#ffc94a';x.lineWidth=.55;x.beginPath();x.arc(world.exit.x,world.exit.z,1.3,0,Math.PI*2);x.stroke();
     x.fillStyle='#ffe9a855';x.fill()}
+  // computer balls: a dot in their colour with a little antenna (faint when they're on the other floor)
+  for(const a of ais){if(!a.grp.visible)continue;const af=floorOf(a),[r,c]=cellOf(a.x,a.z);if(!(af?seen.U:seen.G)[r*C+c])continue;
+    const v=Math.min(2.4,S/140)/k;x.save();x.globalAlpha=(af===(U?1:0)?1:.35)*a.scale;x.translate(a.x,a.z);x.rotate(-ball.yaw);
+    x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=1.1*v;x.beginPath();x.moveTo(0,-3.6*v);x.lineTo(1.2*v,-5.6*v);x.lineTo(-.6*v,-7.2*v);x.lineTo(.4*v,-8.6*v);x.stroke();
+    x.fillStyle='#'+new THREE.Color(a.col).getHexString();x.beginPath();x.arc(.4*v,-9.2*v,1.4*v,0,Math.PI*2);x.fill();
+    x.beginPath();x.arc(0,0,4.2*v,0,Math.PI*2);x.fill();x.lineWidth=1.2*v;x.stroke();x.restore()}
   x.restore();
   // your ball, always in the middle, pointing up
   x.save();x.translate(S/2,S/2);const u=Math.min(2.4,S/140);
@@ -705,16 +714,16 @@ $('miniMap').onclick=e=>{e.stopPropagation();openMap()};$('mapClose').onclick=cl
 $('bigMap').addEventListener('click',e=>{if(e.target.id==='bigMap')closeMap()});
 
 /* ---------- the ball ---------- */
-const ball={x:0,z:0,y:0,vy:0,air:false,jumpAt:0,yaw:0,speed:0,turnV:0,lookYaw:0,lookPitch:0,dragging:false,lastDrag:0};
+const ball={x:0,z:0,y:0,vy:0,air:false,jumpAt:0,yaw:0,speed:0,turnV:0,kx:0,kz:0,lookYaw:0,lookPitch:0,dragging:false,lastDrag:0};
 let keys={},state='menu',levelIdx=0,clock=0,moved=false,raf=0,last=0;
 function startLevel(i){
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
-  levelIdx=i;const lv=LEVELS[i];buildWorld(lv);
-  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,lookYaw:0,lookPitch:0,dragging:false});
-  resetSeen();$('miniMap').style.display='';
+  levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
+  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
+  resetSeen();spawnAI();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls. Echo here likes to follow you for a while. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall blocks? Roll onto the pad in front — it bounces you up.',
@@ -729,8 +738,9 @@ function toMenu(){state='menu';cancelAnimationFrame(raf);$('stage').classList.re
 
 // collision: the ball is a circle; walls are boxes. Pushing out along the nearest point makes it slide along walls.
 // Everything has a height: walls, blocks, rails and ramps only stop a ball at their level (so you roll over walls on a bridge).
-function collide(px,pz){
-  let x=px,z=pz;const y=ball.y,head=y+2*BR,tol=ball.air?CLIP:.06;
+// The same rules work for every ball: yours and the computer's.
+function collide(B,px,pz){
+  let x=px,z=pz;const y=B.y,head=y+2*BR,tol=B.air?CLIP:.06;
   for(let it=0;it<3;it++){let hit=false;
     for(const b of world.solids){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1||head<=b.bot||(b.on&&!b.on()))continue;
       const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1));
@@ -745,42 +755,65 @@ function collide(px,pz){
   return[x,z];
 }
 const inside=(d,x,z,o=0)=>x>d.x0+o&&x<d.x1+o&&z>d.z0&&z<d.z1;
-function groundAt(x,z){
-  const y=ball.y,tol=ball.air?CLIP:.06;
+function groundAt(B,x,z){
+  const y=B.y,tol=B.air?CLIP:.06;
   let h=world.under&&(y<-.45||world.holes.some(q=>inside(q,x,z)))?-UD:0;     // the ground floor, or the tunnels' floor
   for(const b of world.blocks)if(inside(b,x,z)&&y>=b.top-tol)h=Math.max(h,b.top);
   for(const d of world.ramps)if(inside(d,x,z)){const a=d.at(x,z);if(a<=y+.45)h=Math.max(h,a)}
-  for(const d of world.decks)if((!d.on||d.on())&&inside(d,x,z,d.mv?d.mv.off:0)&&BH<=y+(ball.air?CLIP:.45))h=Math.max(h,BH);
+  for(const d of world.decks)if((!d.on||d.on())&&inside(d,x,z,d.mv?d.mv.off:0)&&BH<=y+(B.air?CLIP:.45))h=Math.max(h,BH);
   return h}
 // moving bridges: in line for a while, slide out (leaving a gap), and slide back
 function moverOff(mv,t){const c=(t+mv.ph)%10,e=k=>k*k*(3-2*k);return mv.dx*(c<5?0:c<6.2?e((c-5)/1.2):c<8.8?1:1-e((c-8.8)/1.2))}
 function moveBridges(dt){world.t+=dt;
   for(const mv of world.movers){const o=moverOff(mv,world.t),d=o-mv.off;if(!d)continue;
-    if(!ball.air&&Math.abs(ball.y-BH)<.12&&inside(mv,ball.x,ball.z,mv.off))ball.x+=d;     // it carries you with it
+    for(const B of balls())if(!B.air&&Math.abs(B.y-BH)<.12&&inside(mv,B.x,B.z,mv.off))B.x+=d;     // it carries every ball on it
     if(mv.off===0&&Math.hypot(ball.x-(mv.x0+mv.x1)/2,ball.z-(mv.z0+mv.z1)/2)<22){blip(140,0,.5,.06,'sawtooth');blip(110,.1,.5,.05,'sawtooth')}
     mv.off=o;for(const r of mv.rails){r.x0=r.bx+o;r.x1=r.bx+.12+o}}}
-function pressSwitch(sw){
+function pressSwitch(sw,B){
   sw.on=true;sw.mat.color.set(0x5fd39a);sw.mat.emissive.set(0x5fd39a);sw.at=performance.now();
-  [523,659,784,1047,1319].forEach((f,i)=>blip(f,i*.07,.35,.12,'triangle'));blip(90,0,.3,.2);
+  near(B,()=>{[523,659,784,1047,1319].forEach((f,i)=>blip(f,i*.07,.35,.12,'triangle'));blip(90,0,.3,.2)});
   let what='';for(const door of world.doors)if(!door.open&&door.sw.includes(sw.i)){door.open=true;door.openAt=performance.now();what=door.what}
-  showHint(what==='bridge'?'Click! A bridge has appeared.':what==='way'?'Click! A way down has opened.':'Click!')}
+  const by=B===ball?'Click!':`${B.name} rolled over a switch.`;
+  if(state==='play')showHint(what==='bridge'?`${by} A bridge has appeared.`:what==='way'?`${by} A way down has opened.`:by)}
+// one ball for one frame. inp: fwd, back, turn (-1 right … 1 left), cap (top speed). The same for you and the computer balls.
+function simulate(B,inp,dt){
+  const cap=inp.cap==null?VMAX:inp.cap;
+  // speed: hold to speed up, let go and it rolls on and slows down
+  if(B.air){}
+  else if(inp.fwd&&!inp.back){if(B.speed>cap)B.speed=Math.max(cap,B.speed-FRICTION*dt);else B.speed=Math.min(cap,B.speed+(B.speed<0?ACC*2:ACC)*dt)}
+  else if(inp.back&&!inp.fwd)B.speed=Math.max(-VBACK,B.speed-(B.speed>0?ACC*2:ACC)*dt);
+  else{const s=Math.sign(B.speed);B.speed-=s*FRICTION*dt;if(Math.sign(B.speed)!==s)B.speed=0}
+  // turning eases in and out so it never jerks
+  const tv=(inp.turn||0)*TURN;B.turnV+=(tv-B.turnV)*Math.min(1,dt*12);B.yaw+=B.turnV*dt;
+  // move in small steps against the walls
+  let bump=0;const x0=B.x,z0=B.z;
+  if(B.speed){const dist=B.speed*dt,n=Math.max(1,Math.ceil(Math.abs(dist)/.2)),fx=-Math.sin(B.yaw),fz=-Math.cos(B.yaw);let moved_=0;
+    for(let k=0;k<n;k++){const tx=B.x+fx*dist/n,tz=B.z+fz*dist/n,[x,z]=collide(B,tx,tz);moved_+=Math.hypot(x-B.x,z-B.z);B.x=x;B.z=z}
+    const keep=moved_/Math.abs(dist);                         // how much of the move the walls allowed
+    if(keep<.3){const before=Math.abs(B.speed);B.speed*=keep;if(before>2.2)bump=before}   // head-on: a gentle stop, no bounce
+    else if(keep<.99&&!B.air)B.speed*=1-(1-keep)*Math.min(1,dt*3)}       // in the air you slide along without slowing; at an angle: slide along with a little drag
+  // a knock from another ball: slides you a little way and fades
+  if(B.kx||B.kz){const n=Math.max(1,Math.ceil(Math.hypot(B.kx,B.kz)*dt/.2));
+    for(let k=0;k<n;k++){const [x,z]=collide(B,B.x+B.kx*dt/n,B.z+B.kz*dt/n);B.x=x;B.z=z}
+    const f=Math.exp(-dt*5);B.kx*=f;B.kz*=f;if(Math.hypot(B.kx,B.kz)<.05)B.kx=B.kz=0}
+  B.roll=(B.roll||0)+Math.hypot(B.x-x0,B.z-z0)*(B.speed<0?-1:1);
+  // up and down: jumping, pads, landing on blocks and rolling off them
+  let gh=groundAt(B,B.x,B.z);const now=performance.now();
+  if(!B.air&&(B.y<gh||B.y-gh<.35))B.y=gh;            // stick to ramps (up and down) instead of flying off them
+  if(!B.air&&B.jumpAt&&now-B.jumpAt<150){B.vy=JUMP;B.air=true;B.jumpAt=0;near(B,()=>{blip(330,0,.12,.08,'triangle');blip(520,.05,.12,.06,'triangle')})}
+  if(!B.air&&B.y<.05)for(const p of world.pads)if(B.x>p.x0&&B.x<p.x1&&B.z>p.z0&&B.z<p.z1){
+    B.vy=world.padV;B.air=true;if(B.speed>=0)B.speed=Math.max(B.speed,VMAX);near(B,()=>[392,523,659].forEach((f,i)=>blip(f,i*.05,.18,.09,'square')));break}
+  B.landed=0;
+  if(B.air||B.y>gh){B.vy-=GRAV*dt;B.y+=B.vy*dt;B.air=true;B.peak=Math.max(B.peak==null?B.y:B.peak,B.y);
+    if(B.y<=gh){if(B.vy<-7)near(B,()=>thud(Math.min(6,-B.vy*.4)));B.landed=(B.peak||gh)-gh;B.peak=null;B.y=gh;B.vy=0;B.air=false}}
+  // switches: roll over one to press it
+  if(!B.air&&B.y<.3&&B.y>-.3)for(const sw of world.switches)if(!sw.on&&Math.hypot(B.x-sw.x,B.z-sw.z)<1.6)pressSwitch(sw,B);
+  return bump}
 function step(dt){
   moveBridges(dt);
   const f=keys.fwd||keys.KeyW||keys.ArrowUp,bk=keys.back||keys.KeyS||keys.ArrowDown,lt=keys.left||keys.KeyA||keys.ArrowLeft,rt=keys.right||keys.KeyD||keys.ArrowRight;
-  // speed: hold to speed up, let go and it rolls on and slows down
-  if(ball.air){}
-  else if(f&&!bk)ball.speed=Math.min(VMAX,ball.speed+(ball.speed<0?ACC*2:ACC)*dt);
-  else if(bk&&!f)ball.speed=Math.max(-VBACK,ball.speed-(ball.speed>0?ACC*2:ACC)*dt);
-  else{const s=Math.sign(ball.speed);ball.speed-=s*FRICTION*dt;if(Math.sign(ball.speed)!==s)ball.speed=0}
-  // turning eases in and out so it never jerks
-  const tv=(lt&&!rt?1:rt&&!lt?-1:0)*TURN;ball.turnV+=(tv-ball.turnV)*Math.min(1,dt*12);ball.yaw+=ball.turnV*dt;
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
-  // move in small steps against the walls
-  if(ball.speed){const dist=ball.speed*dt,n=Math.max(1,Math.ceil(Math.abs(dist)/.2)),fx=-Math.sin(ball.yaw),fz=-Math.cos(ball.yaw);let moved_=0;
-    for(let k=0;k<n;k++){const tx=ball.x+fx*dist/n,tz=ball.z+fz*dist/n,[x,z]=collide(tx,tz);moved_+=Math.hypot(x-ball.x,z-ball.z);ball.x=x;ball.z=z}
-    const keep=moved_/Math.abs(dist);                         // how much of the move the walls allowed
-    if(keep<.3){const before=Math.abs(ball.speed);ball.speed*=keep;if(before>2.2)thud(before)}   // head-on: a gentle stop, no bounce
-    else if(keep<.99&&!ball.air)ball.speed*=1-(1-keep)*Math.min(1,dt*3)}       // in the air you slide along without slowing                                   // at an angle: slide along with a little drag
+  const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump)thud(bump);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=keys.KeyZ?1.5:keys.KeyX?-1.5:keys.KeyB?Math.PI:null;
   if(held!==null){ball.lookYaw+=(held-ball.lookYaw)*Math.min(1,dt*10)}
@@ -788,19 +821,198 @@ function step(dt){
     const k=Math.min(1,dt*3.2);ball.lookYaw+=(0-ball.lookYaw)*k;ball.lookPitch+=(0-ball.lookPitch)*k;
     if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
   if(held!==null)ball.keyLook=true;
-  // up and down: jumping, pads, landing on blocks and rolling off them
-  let gh=groundAt(ball.x,ball.z);const now=performance.now();
-  if(!ball.air&&(ball.y<gh||ball.y-gh<.35))ball.y=gh;            // stick to ramps (up and down) instead of flying off them
-  if(!ball.air&&ball.jumpAt&&now-ball.jumpAt<150){ball.vy=JUMP;ball.air=true;ball.jumpAt=0;blip(330,0,.12,.08,'triangle');blip(520,.05,.12,.06,'triangle')}
-  if(!ball.air&&ball.y<.05)for(const p of world.pads)if(ball.x>p.x0&&ball.x<p.x1&&ball.z>p.z0&&ball.z<p.z1){
-    ball.vy=world.padV;ball.air=true;if(ball.speed>=0)ball.speed=Math.max(ball.speed,VMAX);[392,523,659].forEach((f,i)=>blip(f,i*.05,.18,.09,'square'));break}
-  if(ball.air||ball.y>gh){ball.vy-=GRAV*dt;ball.y+=ball.vy*dt;ball.air=true;
-    if(ball.y<=gh){if(ball.vy<-7)thud(Math.min(6,-ball.vy*.4));ball.y=gh;ball.vy=0;ball.air=false}}
-  // switches: roll over one to press it
-  if(!ball.air&&ball.y<.3&&ball.y>-.3)for(const sw of world.switches)if(!sw.on&&Math.hypot(ball.x-sw.x,ball.z-sw.z)<1.6)pressSwitch(sw);
+  stepAI(dt);bumpBalls();
   // the exit (on the floor it's on)
   if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5)finish();        // the ring stays in view as you roll up to it
 }
+/* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
+const AIS={Nova:{col:0xff6b6b,kind:'competitive',spd:1},Pixel:{col:0xffd166,kind:'curious',spd:.85},Orbit:{col:0x4cc9f0,kind:'explorer',spd:.9},
+  Echo:{col:0x06d6a0,kind:'friendly',spd:.9},Luma:{col:0xc77dff,kind:'careful',spd:.75}};
+// how many and who: never too many, and none in the very first level, so you learn the controls alone
+const AI_LEVELS={'easy-2':['Echo'],'easy-3':['Orbit'],'easy-4':['Luma'],'easy-5':['Pixel'],
+  'medium-1':['Nova','Echo'],'medium-2':['Orbit','Pixel'],'medium-3':['Luma','Nova'],'medium-4':['Pixel','Echo'],'medium-5':['Orbit','Nova'],
+  'hard-1':['Pixel','Orbit'],'hard-2':['Echo','Luma'],'hard-3':['Pixel','Nova'],'hard-4':['Orbit','Luma','Nova'],'hard-5':['Pixel','Echo','Nova']};
+let ais=[],nav=null;
+const balls=()=>ais.length?[ball,...ais.filter(a=>a.live)]:[ball];
+const floorOf=B=>world.under&&B.y<-1.5?1:0;
+// the maze as a graph: every open cell on each floor, plus bridges (over the walls) and ways down (between the floors)
+function buildNav(lv){
+  const map=world.map,under=world.under,R=map.length,C=map[0].length,N=R*C,F=under?2:1,id=(f,r,c)=>f*N+r*C+c;
+  const grid=f=>f?under:map,open=(f,r,c)=>r>=0&&c>=0&&r<R&&c<C&&grid(f)[r][c]!=='#';
+  const adj=Array.from({length:F*N},()=>[]),pit=new Map(),rampCell=new Set(),X=world.X,Z=world.Z;
+  (lv.ramps||[]).forEach((j,k)=>{for(let r=j.r0;r<=j.r1;r++)for(let c=j.c0;c<=j.c1;c++){rampCell.add(r*C+c);if(j.lo<0)pit.set(r*C+c,world.ramps[k])}});
+  for(let f=0;f<F;f++)for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(open(f,r,c))for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=c+dc;if(!open(f,rr,cc))continue;
+    const t=grid(f)[rr][cc];if(t==='B'&&!(map[r-dr]&&map[r-dr][c-dc]==='P'))continue;     // a tall block: only from its bounce pad
+    const e={to:id(f,rr,cc),w:t==='h'||t==='b'?1.6:1};
+    const pa=pit.get(r*C+c),pb=pit.get(rr*C+cc);if(f===0&&pa!==pb&&(pa||pb)&&(pa||pb).door)e.door=(pa||pb).door;   // the gate at the top of a way down
+    adj[id(f,r,c)].push(e)}
+  for(const [k,d] of pit)if(F===2){adj[k].push({to:N+k,w:.01});adj[N+k].push({to:k,w:.01})}
+  (lv.bridges||[]).forEach((j,i)=>{const b=world.bridges[i],a=id(0,j.r1+1,j.c),o=id(0,j.r0-1,j.c),mv=world.movers.find(m=>m.x0===b.q.x0&&m.z0>=b.q.z0&&m.z1<=b.q.z1);
+    const e={w:j.r1-j.r0+2,bridge:j,door:b.door,mv,risky:!j.rails||!!mv};adj[a].push(Object.assign({to:o},e));adj[o].push(Object.assign({to:a},e))});
+  const pos=n=>{const f=n>=N?1:0,k=n%N,r=Math.floor(k/C),c=k%C;return{f,r,c,x:X(c)+world.ax.w[c]/2,z:Z(r)+world.az.w[r]/2,ramp:rampCell.has(k)}};
+  const cells=[];for(let f=0;f<F;f++)for(let r=1;r<R;r+=2)for(let c=1;c<C;c+=2)if(open(f,r,c)&&!rampCell.has(r*C+c)&&grid(f)[r][c]!=='B')cells.push(id(f,r,c));
+  return{R,C,N,F,id,adj,pos,open,cells,rampCell,br:lv.bridges||[]}}
+function navFrom(B){       // where in the graph a ball is: the cell it's in, or (on a bridge) both ends of it
+  const [r,c]=cellOf(B.x,B.z),f=floorOf(B);
+  if(B.y>1.5)for(const j of nav.br)if(j.c===c&&r>=j.r0-1&&r<=j.r1+1)
+    return[[nav.id(0,j.r1+1,c),Math.abs(r-j.r1-1)*.5],[nav.id(0,j.r0-1,c),Math.abs(r-j.r0+1)*.5]];
+  if(nav.open(f,r,c))return[[nav.id(f,r,c),0]];
+  let best=null;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(nav.open(f,r+dr,c+dc)){const p=nav.pos(nav.id(f,r+dr,c+dc)),d=Math.hypot(p.x-B.x,p.z-B.z);if(!best||d<best[1])best=[nav.id(f,r+dr,c+dc),d]}
+  return best?[[best[0],0]]:[]}
+function dijkstra(starts,careful){
+  const n=nav.adj.length,dist=new Float64Array(n).fill(Infinity),prev=new Int32Array(n).fill(-1),via=new Array(n),done=new Uint8Array(n),q=[];
+  for(const [s,d] of starts){dist[s]=d;q.push([d,s])}
+  while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[bi][0])bi=i;const [d,u]=q[bi];q[bi]=q[q.length-1];q.pop();
+    if(done[u])continue;done[u]=1;
+    for(const e of nav.adj[u]){if(e.door&&!e.door.open)continue;const nd=d+e.w*(careful&&e.risky?4:1);
+      if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]=u;via[e.to]=e;q.push([nd,e.to])}}}
+  return{dist,prev,via}}
+function routeTo(D,goal){        // the waypoints: cell centres along the way, with what each step needs
+  if(!isFinite(D.dist[goal]))return null;const ids=[];for(let u=goal;u>=0;u=D.prev[u])ids.push(u);ids.reverse();
+  const out=[];ids.forEach((u,i)=>{const p=nav.pos(u),e=D.via[u];
+    if(e&&e.bridge&&out.length){const q=out[out.length-1];if(q.id!==ids[i-1]){const pp=nav.pos(ids[i-1]);out.push(Object.assign(pp,{id:ids[i-1]}))}}
+    if(i===0||i===ids.length-1||(p.r%2&&p.c%2)||(e&&e.bridge))out.push(Object.assign(p,{id:u,mv:e&&e.mv,deck:!!(e&&e.bridge)}))});
+  return out}
+function makeAI(name){
+  const P=AIS[name],a={name,...P,x:0,z:0,y:0,vy:0,air:false,jumpAt:0,yaw:0,speed:0,turnV:0,kx:0,kz:0,roll:0,live:false,
+    path:null,wp:0,mode:'',timer:0,visits:new Map(),stuckT:0,lastP:[0,0],backT:0,squish:0,sway:[0,0],scale:1};
+  // the ball: glossy, with a stripe around it so you can see it roll
+  const cv=document.createElement('canvas');cv.width=256;cv.height=128;const x=cv.getContext('2d'),col=new THREE.Color(P.col);
+  x.fillStyle='#'+col.getHexString();x.fillRect(0,0,256,128);
+  x.fillStyle='#'+col.clone().lerp(new THREE.Color(0xffffff),.55).getHexString();x.fillRect(0,56,256,16);
+  x.fillStyle='#'+col.clone().multiplyScalar(.6).getHexString();for(let i=0;i<4;i++){x.beginPath();x.arc(32+i*64,28,9,0,Math.PI*2);x.fill();x.beginPath();x.arc(i*64,100,9,0,Math.PI*2);x.fill()}
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const grp=new THREE.Group(),body=own(new THREE.Mesh(new THREE.SphereGeometry(BR,40,24),new THREE.MeshPhysicalMaterial({map:tex,roughness:.25,clearcoat:1,clearcoatRoughness:.08,metalness:.05})));
+  body.castShadow=body.receiveShadow=true;grp.add(body);
+  // the antenna: thin, a little zigzag, with a softly glowing round tip. It stays upright while the ball rolls.
+  const ant=new THREE.Group();ant.position.y=BR*.9;
+  const pts=[[0,0],[.05,.16],[-.045,.31],[.05,.46],[0,.6]].map(([u,v])=>new THREE.Vector3(u,v,0));
+  const tube=own(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.15),48,.022,6),new THREE.MeshStandardMaterial({color:0x2a2f3a,metalness:.6,roughness:.35})));
+  const tipMat=new THREE.MeshStandardMaterial({color:P.col,emissive:P.col,emissiveIntensity:1.4,roughness:.3}),tip=own(new THREE.Mesh(new THREE.SphereGeometry(.075,16,10),tipMat));tip.position.y=.62;
+  const halo=own(new THREE.Mesh(new THREE.SphereGeometry(.15,16,10),new THREE.MeshBasicMaterial({color:P.col,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false})));halo.position.y=.62;
+  const foot=own(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.06,12),tube.material.clone()));
+  ant.add(tube,tip,halo,foot);grp.add(ant);grp.visible=false;world.group.add(grp);
+  Object.assign(a,{grp,body,ant,tipMat,halo});return a}
+function placeAI(a,n){const p=nav.pos(n);Object.assign(a,{x:p.x,z:p.z,y:p.f?-UD:0,vy:0,air:false,speed:0,turnV:0,kx:0,kz:0,path:null,wait:false,live:true,scale:1,gone:0,timer:.3+Math.random()});
+  a.yaw=Math.random()*Math.PI*2;a.grp.visible=true}
+function spawnAI(){
+  clearAI();if(!settings.ai)return;const lv=LEVELS[levelIdx],names=AI_LEVELS[lv.id]||[];if(!names.length)return;
+  nav=nav||buildNav(lv);const D=dijkstra(navFrom(ball)),used=[];
+  for(const name of names){const a=makeAI(name);ais.push(a);if(a.kind==='competitive'){a.mode='waiting';continue}    // the racer starts with you
+    const ok=nav.cells.filter(n=>isFinite(D.dist[n])&&D.dist[n]>=8&&!world.switches.some(sw=>n===nav.id(0,sw.r,sw.c))&&used.every(u=>{const p=nav.pos(u),q=nav.pos(n);return Math.hypot(p.x-q.x,p.z-q.z)>9||p.f!==q.f}));
+    const n=ok.length?ok[Math.floor(Math.random()*ok.length)]:null;if(n==null)continue;used.push(n);placeAI(a,n)}}
+function clearAI(){for(const a of ais){a.grp.removeFromParent();a.grp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}})}ais=[]}
+// what each personality wants next
+function pickGoal(a){
+  const D=dijkstra(navFrom(a),a.kind==='careful'),reach=nav.cells.filter(n=>isFinite(D.dist[n]));
+  const far=(n,k)=>D.dist[n]>=k,wander=(minD)=>{let best=null,bs=-1;for(const n of reach){if(!far(n,minD))continue;const v=a.visits.get(n)||0,p=nav.pos(n);
+      let s=Math.random()/(1+v);if(a.kind==='careful')s*=Math.min(1,Math.hypot(p.x-ball.x,p.z-ball.z)/18);if(s>bs){bs=s;best=n}}return best};
+  let goal=null,mode='roam';
+  if(a.kind==='competitive'){const ex=world.exit,ef=ex.y<-1?1:0,[r,c]=cellOf(ex.x,ex.z),e=nav.id(ef,r,c);
+    if(isFinite(D.dist[e])){goal=e;mode='race'}
+    else{let best=null;for(const sw of world.switches)if(!sw.on){const n=nav.id(0,sw.r,sw.c);if(isFinite(D.dist[n])&&(best==null||D.dist[n]<D.dist[best]))best=n}if(best!=null){goal=best;mode='switch'}}}
+  else if(a.kind==='curious'){
+    const near_=Math.hypot(ball.x-a.x,ball.z-a.z)<16&&Math.abs(ball.y-a.y)<1.5;
+    if(near_&&Math.random()<.35&&performance.now()-(a.metAt||0)>15000){mode='visit';goal=navFrom(ball)[0]?.[0]}
+    else{const pts=[];for(const sw of world.switches)if(sw.on||clock>45)pts.push(nav.id(0,sw.r,sw.c));     // you get the first go at a switch puzzlefor(const e of nav.adj.flat())if(e.bridge)pts.push(e.to);
+      for(const p of world.pads){const [r,c]=cellOf(p.x,p.z);pts.push(nav.id(0,r,c))}for(const b of world.blocks){const [r,c]=cellOf((b.x0+b.x1)/2,(b.z0+b.z1)/2);if(r%2&&c%2)pts.push(nav.id(0,r,c))}
+      const ok=pts.filter(n=>isFinite(D.dist[n])&&D.dist[n]>=4&&(a.visits.get(n)||0)<2);if(ok.length&&Math.random()<.7){goal=ok[Math.floor(Math.random()*ok.length)];mode='look'}}}
+  else if(a.kind==='friendly'&&performance.now()>(a.restUntil||0)){
+    const others=ais.filter(o=>o!==a&&o.live),lead=Math.random()<.7||!others.length?ball:others[Math.floor(Math.random()*others.length)];
+    const ln=navFrom(lead)[0];if(ln&&isFinite(D.dist[ln[0]])){a.lead=lead;a.followUntil=performance.now()+10000+Math.random()*5000;mode='follow';goal=ln[0]}}
+  if(goal==null)goal=wander(a.kind==='explorer'?12:7);
+  a.mode=mode;a.goal=goal;a.path=goal==null?null:routeTo(D,goal);a.wp=a.path&&a.path.length>1?1:0;a.wait=false;a.replanT=0;
+  if(!a.path)a.timer=1}
+// steering: turn towards the next waypoint, slow down for corners, jump low blocks, wait for moving bridges
+const wrapA=v=>((v+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+function thinkAI(a,dt){
+  const inp={fwd:false,back:false,turn:0,cap:VMAX*a.spd},now=performance.now();
+  const face=(x,z)=>{const d=wrapA(Math.atan2(-(x-a.x),-(z-a.z))-a.yaw);inp.turn=Math.max(-1,Math.min(1,d*2.2));return d};
+  if(a.backT>0){a.backT-=dt;inp.back=true;inp.turn=a.backTurn;return inp}
+  if(a.timer>0){a.timer=Math.max(0,a.timer-dt);if(a.lead&&a.mode==='follow')face(a.lead.x,a.lead.z);return inp}
+  // following: keep a few metres behind, bounce happily now and then
+  if(a.mode==='follow'){const L=a.lead;
+    if(now>a.followUntil||!L||(L!==ball&&!L.live)){a.mode='';a.lead=null;a.restUntil=now+20000;a.timer=.5;return inp}
+    const dl=Math.hypot(L.x-a.x,L.z-a.z);
+    if(dl<3.6&&Math.abs(L.y-a.y)<1.2){face(L.x,L.z);if(a.speed>.5)inp.back=true;
+      if(L===ball&&!a.air&&now-(a.hopAt||0)>1800+Math.random()*2000){a.jumpAt=now;a.hopAt=now}return inp}
+    if((a.replanT-=dt)<=0){const D=dijkstra(navFrom(a)),ln=navFrom(L)[0];a.path=ln?routeTo(D,ln[0]):null;a.wp=a.path&&a.path.length>1?1:0;a.replanT=1;a.wait=false;if(!a.path){a.mode='';a.timer=1;return inp}}}
+  // a curious ball, close to you: a few playful hops, then off again
+  if(a.mode==='visit'&&Math.hypot(ball.x-a.x,ball.z-a.z)<4&&Math.abs(ball.y-a.y)<1.2){face(ball.x,ball.z);if(a.speed>.5)inp.back=true;
+    if(!a.air&&now-(a.hopAt||0)>700){a.jumpAt=now;a.hopAt=now;a.hops=(a.hops||0)+1}
+    if(a.hops>=3){a.hops=0;a.metAt=now;a.mode='';a.path=null;a.timer=.8}return inp}
+  // the careful one keeps out of your way
+  if(a.kind==='careful'&&Math.hypot(ball.x-a.x,ball.z-a.z)<5&&Math.abs(ball.y-a.y)<1.5&&now-(a.fledAt||0)>4000){a.fledAt=now;a.path=null}
+  if(!a.path){if(a.mode==='follow')return inp;pickGoal(a);return inp}
+  const W=a.path,t=W[a.wp],prevW=W[a.wp-1],nx=W[a.wp+1];
+  // a moving bridge: wait at the top of the ramp until it lines up, then go
+  if(t.mv&&!a.go){const d=Math.hypot(prevW.x-a.x,prevW.z-a.z);
+    if(d>1.1)face(prevW.x,prevW.z),inp.fwd=true,inp.cap=Math.min(inp.cap,1.5+d*.8);
+    else{const dd=face(t.x,t.z);if(a.speed>.3)inp.back=true;
+      // will it still be in line all the way across? (time to reach the moving part, and to leave it)
+      const v=VMAX*a.spd,est=d=>d/v+v/(2*ACC),mv=t.mv,d1=Math.min(Math.abs(a.z-mv.z0),Math.abs(a.z-mv.z1)),d2=Math.max(Math.abs(a.z-mv.z0),Math.abs(a.z-mv.z1));
+      const s=world.t+mv.ph,t1=s+est(d1)-.3,t2=s+est(d2)+.5;if(Math.floor(t1/10)===Math.floor(t2/10)&&t1%10<5&&t2%10<5&&Math.abs(dd)<.12)a.go=true}
+    return inp}
+  const dist=Math.hypot(t.x-a.x,t.z-a.z),fl=floorOf(a);
+  let turnAt=0;if(nx){const a1=Math.atan2(t.x-(prevW?prevW.x:a.x),t.z-(prevW?prevW.z:a.z)),a2=Math.atan2(nx.x-t.x,nx.z-t.z);turnAt=Math.abs(wrapA(a2-a1))}
+  const reach=turnAt<.3&&nx?2.2:1.3;
+  if(dist<reach&&(t.ramp||t.deck||t.f===fl)){a.visits.set(t.id,(a.visits.get(t.id)||0)+1);a.wp++;a.go=false;
+    if(a.wp>=W.length){a.path=null;if(a.mode==='follow')a.replanT=0;else if(a.mode!=='race')a.timer=a.kind==='explorer'?.2:.4+Math.random()*1.5}return inp}
+  const d=face(t.x,t.z);inp.fwd=true;
+  if(Math.abs(d)>1.1)inp.cap=Math.min(inp.cap,1.2);else if(Math.abs(d)>.5)inp.cap=Math.min(inp.cap,3);
+  if(turnAt>.6&&dist<5)inp.cap=Math.min(inp.cap,2.6+dist*.55);
+  if(!t.mv&&!a.go&&(t.deck||(prevW&&prevW.deck&&dist>2)))inp.cap=Math.min(inp.cap,a.kind==='careful'?3.5:5.5);
+  // low blocks and bars ahead: jump (with a run-up)
+  if(!a.air&&a.speed>2.6){const fx=-Math.sin(a.yaw),fz=-Math.cos(a.yaw);
+    for(const b of world.blocks)if(b.top<1&&a.y<b.top-.1)for(const k of [1.25,1.7,2.15])if(inside(b,a.x+fx*k,a.z+fz*k)){a.jumpAt=now;break}}
+  return inp}
+function stepAI(dt){
+  if(!ais.length)return;const now=performance.now();
+  for(const a of ais){
+    if(a.mode==='waiting'){if(moved){a.since=(a.since||0)+dt;            // the racer sets off from the start once you do
+        const d=Math.hypot(ball.x-world.start.x,ball.z-world.start.z);if(d>3||a.since>2.5){let n=navFrom({x:world.start.x,z:world.start.z,y:0})[0][0];
+          if(d<2.2){const ok=nav.adj[n].map(e=>e.to).flatMap(m=>nav.adj[m].map(e=>e.to)).filter(m=>m!==n&&!nav.adj[n].some(e=>e.to===m));if(ok.length)n=ok[0]}
+          placeAI(a,n);a.yaw=world.startYaw;a.mode='';a.timer=0;a.since=0}}continue}
+    if(a.gone){a.gone-=dt;if(a.gone<=0&&a.kind==='competitive'){a.mode='waiting';a.gone=0}continue}
+    if(!a.live)continue;
+    const inp=thinkAI(a,dt),sp=a.speed;simulate(a,inp,dt);a.accel=(a.speed-sp)/Math.max(dt,1e-3);
+    if(a.landed>1.6){a.path=null;a.timer=.3}                           // fell off something: think again
+    // stuck against something? back up a little and find another way
+    a.stuckT+=dt;if(a.stuckT>1.3){const mv=Math.hypot(a.x-a.lastP[0],a.z-a.lastP[1]);
+      if(mv<.5&&inp.fwd&&a.timer<=0&&!a.air){a.backT=.6;a.backTurn=Math.random()<.5?1:-1;a.path=null;a.stuck=(a.stuck||0)+1}
+      a.stuckT=0;a.lastP=[a.x,a.z]}
+    // the racer reached the gate
+    if(a.kind==='competitive'&&Math.hypot(a.x-world.exit.x,a.z-world.exit.z)<1.6&&Math.abs(a.y-world.exit.y)<1.5){
+      a.live=false;a.gone=8;a.fade=now;a.path=null;near(a,()=>[784,1047].forEach((f,i)=>blip(f,i*.1,.3,.1,'triangle')));
+      if(!world.raced&&state==='play'){world.raced=true;showHint(`${a.name} reached the gate first — keep going, there's no losing here!`)}}}
+}
+// balls meeting balls: a bump pushes both apart; landing on top bounces you up
+function bumpBalls(){
+  const L=balls();if(L.length<2)return;const now=performance.now();
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dx=B.x-A.x,dz=B.z-A.z,dy=B.y-A.y,dh=Math.hypot(dx,dz),d=Math.hypot(dh,dy);
+    if(d>=2*BR-.02)continue;
+    if(Math.abs(dy)>.85){const up=dy>0?B:A,lo=dy>0?A:B;if(up.vy>0)continue;     // landed on top of another ball: boing!
+      up.vy=7.2;up.air=true;up.peak=null;lo.squish=now;
+      near(up,()=>{blip(220,0,.25,.13,'sine');blip(440,.04,.2,.09,'sine');blip(660,.1,.18,.06,'triangle')});
+      if(up===ball&&lo.name)onStomp(lo);continue}
+    const nx=dh>1e-4?dx/dh:1,nz=dh>1e-4?dz/dh:0,over=2*BR-dh;
+    for(const [b,s] of [[A,-.5],[B,.5]]){const [x,z]=collide(b,b.x+nx*over*s,b.z+nz*over*s);b.x=x;b.z=z}
+    const va=-Math.sin(A.yaw)*A.speed*nx-Math.cos(A.yaw)*A.speed*nz+A.kx*nx+A.kz*nz,vb=-Math.sin(B.yaw)*B.speed*nx-Math.cos(B.yaw)*B.speed*nz+B.kx*nx+B.kz*nz,close=va-vb;
+    if(close>.3){const k=close*.65;A.kx-=nx*k;A.kz-=nz*k;B.kx+=nx*k;B.kz+=nz*k;A.speed*=.55;B.speed*=.55;
+      if(close>1.2&&now-(A.bumpAt||0)>250){A.bumpAt=now;near(A===ball?A:B,()=>{blip(160,0,.12,Math.min(.18,.05+close*.02),'triangle');blip(95,0,.15,.12)})}}}}
+// stepping on a computer ball (coins come in section 6)
+function onStomp(a){a.stompAt=performance.now()}
+function drawAI(t){
+  for(const a of ais){if(!a.grp.visible)continue;
+    if(!a.live){const k=Math.min(1,(t-(a.fade||t))/600);a.scale=1-k;if(k>=1)a.grp.visible=false}
+    const sq=a.squish?Math.max(0,1-(t-a.squish)/350):0,sy=1-.35*Math.sin(sq*Math.PI)*(sq>0?1:0),sx=1+.18*Math.sin(sq*Math.PI)*(sq>0?1:0);
+    a.grp.position.set(a.x,a.y+BR*sy*a.scale,a.z);a.grp.scale.set(sx*a.scale,sy*a.scale,sx*a.scale);
+    const fx=-Math.sin(a.yaw),fz=-Math.cos(a.yaw),dr=a.roll-(a.lastRoll||0);a.lastRoll=a.roll;
+    if(dr)a.body.rotateOnWorldAxis(new THREE.Vector3(-fz,0,fx).normalize(),-dr/BR);
+    // the antenna leans a little against speed changes and wobbles after a bounce
+    a.sway[0]+=(Math.max(-.35,Math.min(.35,(a.accel||0)*.05))-a.sway[0])*.12;
+    const wob=sq>0?Math.sin(t*.04)*.25*sq:0;a.ant.rotation.set(a.sway[0]*Math.cos(a.yaw)+wob,0,-a.sway[0]*Math.sin(a.yaw)+wob*.6);
+    const p=.5+.5*Math.sin(t*.003+a.name.length);a.tipMat.emissiveIntensity=1.1+.9*p;a.halo.material.opacity=.1+.14*p}}
 function render(t){
   if(state==='done'&&world.doneAt){
     // level complete: the camera rises above the maze and slowly circles it, so the whole world shows
@@ -828,11 +1040,13 @@ function render(t){
   if(S.snow){const a=S.snow.pts.geometry.attributes.position,b=S.snow.base,cx=camera.position.x,cz=camera.position.z,m=(v,n)=>((v%n)+n)%n;
     for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*S.snow.fall,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
     a.needsUpdate=true}if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
+  drawAI(t);
   world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);mats.gate.emissiveIntensity=1+p*.8;mats.glow.opacity=.22+.18*p;lights.gate.intensity=22+14*p;
   renderer.render(scene,camera);
 }
 function loop(now){
   raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(state==='done'&&ais.length){stepAI(dt);bumpBalls()}
   if(state==='play'){step(dt);if(moved)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;lookAround()}drawMap($('miniCv'),15)}
   render(now);
 }
@@ -876,19 +1090,22 @@ function paintPad(){const on=settings.pad===null?coarse():settings.pad;$('padL')
 
 /* ---------- pause ---------- */
 function pause(){if(state!=='play')return;state='paused';keys={};document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
-  $('setSound').checked=settings.sound;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('pause').classList.add('show')}
+  $('setSound').checked=settings.sound;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
 function resume(){$('pause').classList.remove('show');state='play';last=performance.now()}
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>startLevel(levelIdx);$('quitBtn').onclick=toMenu;
 $('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings)};
+$('setAI').onchange=e=>{settings.ai=e.target.checked;store.set('gridlock-settings',settings);if(world){if(settings.ai){nav=null;spawnAI()}else clearAI()}};
 $('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad()};
 
 // read-only state for automated checks
 window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,y:ball.y,air:ball.air,
   seen:seen?seen.G.reduce((a,b)=>a+b,0)+(seen.U?seen.U.reduce((a,b)=>a+b,0):0):0,exitSeen:world?exitSeen():false,floor:world&&below()?'U':'G',
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
-  exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z)}},
+  exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
+  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced)}},
   __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}},
-  __place(r,c,yaw,y=0){Object.assign(ball,this.__cellCenter(r,c),{y,vy:0,air:false,speed:0,yaw})}};   // for automated checks only
+  __place(r,c,yaw,y=0){Object.assign(ball,this.__cellCenter(r,c),{y,vy:0,air:false,speed:0,yaw})},
+  __set(o){Object.assign(ball,o)},__ai(i,o){Object.assign(ais[i],o);if(o.live)ais[i].grp.visible=true}};   // for automated checks only
 function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}
 
 /* ---------- start ---------- */

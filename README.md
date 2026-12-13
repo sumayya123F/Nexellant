@@ -18,13 +18,15 @@ The Nexellant logo intro appears first, followed by the Home Screen.
   - Daily Tune with streaks, a 40×40 giant mural, and the Songbook;
   - Make your own tune: a drawing editor that checks the puzzle and shares it as a link;
   - **Play with friends:** Race (2–8 players) and Duet (2 players) rooms with 4-letter room codes.
-- **GRIDLOCK** (`games/gridlock/`) — a 3D maze seen through your glossy ball's eyes (sections 1–4 of 8 are built):
+- **GRIDLOCK** (`games/gridlock/`) — a 3D maze seen through your glossy ball's eyes (sections 1–5 of 8 are built):
   - hold to roll faster, A/D or ←/→ to turn, drag or Z/X/B to look around; walls stop you gently or let you slide;
   - a small map that turns with you and an expanded map (M or tap) showing only what you've seen;
   - 5 Easy, 5 Medium and 5 Hard levels that unlock in order, with best times;
   - jump (Space or ⤒) over low blocks; flat bounce pads launch you over tall ones;
   - Hard: ramps up to see-through bridges over the walls (permanent, built by a glowing switch, or moving) and ramps
     down into lamp-lit tunnels, where the exit can be; the map shows the floor you're on;
+  - computer balls with glowing antennas (Nova races you, Pixel is curious, Orbit explores, Echo follows, Luma is
+    careful) roll the maze by the same rules; bump them or land on top to bounce (Pause → Computer balls turns them off);
   - most levels are outside in their own world with its own sky (meadow, beach, desert sunset, night garden, snowy
     mountains, pine forest, lake at dusk, autumn hills, sky islands, blossom garden, city at night, northern lights),
     and a few are rooms (a hall, a gallery, a library); the maze itself keeps the Classic look of the site theme (Neon in dark, Terracotta in light);
@@ -52,5 +54,5 @@ Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexella
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms and Boat Simulation's multiplayer are the online features.
 - Friends, accounts, chat and profile syncing are not built yet.
-- GRIDLOCK needs WebGL; it has no AI balls, coins, treasures or multiplayer yet (sections 5–8).
+- GRIDLOCK needs WebGL; it has no coins, treasures, ball looks or multiplayer yet (sections 6–8).
 - Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.
