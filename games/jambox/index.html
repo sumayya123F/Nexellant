@@ -259,7 +259,7 @@ body.light .stagebox{background:#ffe9dc}
       <div class="hd">
         <h3 id="instName">Keys</h3>
         <label class="vol">🔉 <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></label>
-        <div class="seg" id="vox"><button data-v="high">High voice</button><button data-v="low">Low voice</button></div>
+        <div class="seg" id="vox" title="The singer's voice"><button data-v="female">♀ Female</button><button data-v="male">♂ Male</button></div>
         <button id="muteBtn">Mute</button>
       </div>
       <div class="pads" id="pads"></div>
@@ -401,7 +401,7 @@ const shift=k=>k>6?k-12:k;                             // keep every key close t
 function padMidi(id,p,S){const I=INST[id],m=S.minor?1:0;
   if(I.kind==='chords'){const d=CHORD_DEG[m][p];let r=48+(S.key+SCALE[m][d])%12;if(r<50)r+=12;
     const q=QUAL[m][d];return[r,r+(q===''?4:3),r+(q==='dim'?6:7)]}
-  const P=PENT[m];return[I.base-(I.sing&&S.vox==='low'?12:0)+shift(S.key)+12*Math.floor(p/5)+P[p%5]]}
+  const P=PENT[m];return[I.base-(I.sing&&S.vox==='male'?12:0)+shift(S.key)+12*Math.floor(p/5)+P[p%5]]}
 function padLabel(id,p,S){const I=INST[id];
   if(I.kind==='drums')return DRUMS[p];
   if(I.kind==='chords'){const m=S.minor?1:0,d=CHORD_DEG[m][p];return NOTE[(S.key+SCALE[m][d])%12]+QUAL[m][d]}
@@ -459,7 +459,7 @@ const DRUM=[
   (t,v,o)=>tom(t,v,o,170),
   (t,v,o)=>noise(t,1.5,filt('highpass',4000,0,envG(t,v*.32,.002,1.3,o))),
 ];
-/* ---------- the robot singer: a buzzing tone shaped into vowels, with a little consonant in front ---------- */
+/* ---------- the singer's vowels and how words split into syllables ---------- */
 const VOWEL={AH:[730,1090,2440],AE:[660,1720,2410],EH:[530,1840,2480],IH:[390,1990,2550],EE:[270,2290,3010],
   OH:[500,900,2400],AW:[570,840,2410],UH:[640,1190,2390],OO:[300,870,2240]};
 const GLIDE={AY:['EH','EE'],AI:['AH','EE'],OY:['OH','EE'],OW:['AH','OO']};
@@ -488,19 +488,58 @@ function vowelOf(v,next,silentE){
   if(!next&&c==='e')return'EE';if(!next&&c==='o')return'OH';if(!next&&c==='i')return'EE';if(!next&&c==='a')return'AH';
   return{a:next.startsWith('r')||next.startsWith('l')?'AH':'AE',e:'EH',i:'IH',o:next.startsWith('r')?'OH':'AW',u:'UH'}[c]||'AH'}
 const LA={o:'l',v:'AH',w:-1};
-function sing(f,t,v,len,out,y){y=y||LA;const g=holdG(t,v*1.1,.03,len,.12,out),T0=t+(y.o?.035:0),A=VOWEL[(GLIDE[y.v]||[y.v])[0]],B=GLIDE[y.v]?VOWEL[GLIDE[y.v][1]]:null;
-  const src=ac.createGain();src.gain.value=1;
-  [[0,1,.11],[1,.55,.09],[2,.3,.08]].forEach(([k,amp,bw])=>{const fl=ac.createBiquadFilter();fl.type='bandpass';fl.Q.value=1/bw;
-    const on=y.o.slice(-1),start=/[mn]/.test(on)?[250,1200,2500][k]:/l/.test(on)?[350,1100,2600][k]:/[rw]/.test(on)?[320,1000,1700][k]:A[k];
-    fl.frequency.setValueAtTime(start,t);fl.frequency.linearRampToValueAtTime(A[k],T0+.06);
-    if(B){fl.frequency.setValueAtTime(A[k],T0+Math.max(.08,len*.45));fl.frequency.linearRampToValueAtTime(B[k],T0+Math.max(.16,len*.85))}
-    const gg=ac.createGain();gg.gain.value=amp*3.2;src.connect(fl);fl.connect(gg);gg.connect(g)});
-  const end=t+Math.max(.03,len)+.25;
-  vib(osc('sawtooth',f,t,end,src),t+.15,5.2,18,len);osc('triangle',f,t,end,filt('lowpass',600,0,envG(t,v*.12,.03,len+.1,out)));
-  const c=y.o.replace(/^.*(sh|ch|th)$/,'$1').slice(-2),one=y.o.slice(-1);       // the consonant: a hiss or a click
-  if(/s|z|c|x/.test(one)&&!/ch/.test(c)||/sh|ch/.test(c))noise(t,.07,filt('highpass',/sh|ch/.test(c)?2500:5000,0,envG(t,v*.35,.004,.06,out)));
-  else if(/f|v|h|th/.test(c)||/[fvh]/.test(one))noise(t,.06,filt('bandpass',/h/.test(one)?1500:3500,.8,envG(t,v*.2,.004,.05,out)));
-  else if(/[ptkbdgqj]/.test(one))noise(t,.025,filt('bandpass',{p:900,b:700,t:4000,d:3000,k:2200,g:1800,q:2200,j:2800}[one],1,envG(t,v*.4,.001,.02,out)))}
+/* ---------- the AI singer: a breathy, human-like voice (female or male) shaped into sung vowels ----------
+   A glottal-pulse tone with breath noise goes through five vowel formants. Notes scoop in or glide from the last
+   note, vibrato grows on long notes, the pitch drifts a hair like a real voice, and a little reverb finishes it. */
+const FORM={   // sung-vowel formants [Hz, dB, bandwidth] for a soprano (f) and a tenor (m)
+  f:{a:[[800,0,80],[1150,-6,90],[2900,-32,120],[3900,-20,130],[4950,-50,140]],e:[[350,0,60],[2000,-20,100],[2800,-15,120],[3600,-40,150],[4950,-56,200]],
+     i:[[270,0,60],[2140,-12,90],[2950,-26,100],[3900,-26,120],[4950,-44,120]],o:[[450,0,70],[800,-11,80],[2830,-22,100],[3800,-22,130],[4950,-50,135]],
+     u:[[325,0,50],[700,-16,60],[2700,-35,170],[3800,-40,180],[4950,-60,200]]},
+  m:{a:[[650,0,80],[1080,-6,90],[2650,-7,120],[2900,-8,130],[3250,-22,140]],e:[[400,0,70],[1700,-14,80],[2600,-12,100],[3200,-14,120],[3580,-20,120]],
+     i:[[290,0,40],[1870,-15,90],[2800,-18,100],[3250,-20,120],[3540,-30,120]],o:[[400,0,40],[800,-10,80],[2600,-12,100],[2800,-12,120],[3000,-26,120]],
+     u:[[350,0,40],[600,-20,60],[2700,-17,100],[2900,-14,120],[3300,-26,120]]}};
+const VMIX={AH:['a'],AE:['a','e',.45],EH:['e'],IH:['e','i',.5],EE:['i'],OH:['o'],AW:['a','o',.5],UH:['a','e',.4],OO:['u']};
+function formants(g,v){const[x,y,k]=VMIX[v]||VMIX.AH,A=FORM[g][x],B=FORM[g][y||x];
+  return A.map((r,i)=>r.map((n,j)=>n+(B[i][j]-n)*(k||0)-(g==='m'&&j===1&&i>1?5:0)))}   // a darker, warmer top for the male voice
+let voxAc=null,voxWave={},voxRev=null,lastSung=null;
+function voxSetup(){if(voxAc===ac)return;voxAc=ac;voxWave={};lastSung=null;
+  for(const g of['f','m']){const N=48,re=new Float32Array(N+1),im=new Float32Array(N+1);       // glottal pulse: harmonics falling off
+    for(let n=1;n<=N;n++)im[n]=Math.pow(n,g==='f'?-1.5:-1.4)*(n===1?1.5:1);voxWave[g]=ac.createPeriodicWave(re,im)}
+  const sr=ac.sampleRate,len=Math.floor(sr*2.2),ir=ac.createBuffer(2,len,sr);                     // a small hall
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=Math.floor(sr*.02);i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-3.2*i/len)}
+  voxRev=ac.createConvolver();voxRev.buffer=ir;const w=ac.createGain();w.gain.value=.22;voxRev.connect(w);w.connect(master)}
+// how loud a vowel comes out at a pitch (harmonics × formant filters), so every vowel and note sings at one loudness
+function voxNorm(G,A,f){const p=G==='f'?1.5:1.4;let e=0;for(let n=1;n*f<7000&&n<=48;n++){const h=n*f,a=Math.pow(n,-p)*(n===1?1.5:1);
+    let m=0;for(const[fr,db,bw]of A){const Q=fr/bw,x=h/fr-fr/h;m+=Math.pow(10,db/20)/Math.sqrt(1+Q*Q*x*x)}
+    const lp=.3/Math.sqrt(1+Math.pow(h/(f*1.6),4));e+=Math.pow(a*(m+lp),2)}return .68/Math.sqrt(e)}
+function sing(f,t,v,len,out,y){y=y||LA;out=out||master;voxSetup();
+  const G=song&&song.vox==='male'?'m':'f',L=Math.max(.08,len),end=t+L+.4;
+  const voiced=!y.o||/[mnlrwyvzbdgj]$/.test(y.o),C0=Math.max(ac.currentTime,t-.04),T0=voiced?t:Math.max(t,C0+.05);
+  const amp=ac.createGain();                                                     // a soft swell in, a slight lift, a gentle fade
+  amp.gain.setValueAtTime(0,t);amp.gain.setValueAtTime(0,T0);amp.gain.linearRampToValueAtTime(v*.8,T0+.07);
+  amp.gain.linearRampToValueAtTime(v*.9,Math.max(T0+.08,t+L));amp.gain.exponentialRampToValueAtTime(.0001,Math.max(T0+.08,t+L)+.22);amp.connect(out);
+  if(out!==master)out.connect(voxRev);else amp.connect(voxRev);
+  const o=ac.createOscillator();o.setPeriodicWave(voxWave[G]);                  // pitch: glide from the last note, or a small scoop up
+  const prev=lastSung&&t>lastSung.t&&t-lastSung.end<.12?lastSung.f:0;
+  o.frequency.setValueAtTime(prev||f*Math.pow(2,-.5/12),t);o.frequency.exponentialRampToValueAtTime(f,T0+(prev?.1:.07));
+  lastSung={f,t,end:t+L};
+  const lfo=ac.createOscillator(),lg=ac.createGain(),vs=T0+Math.min(.3,L*.5);lfo.frequency.value=5.2+Math.random()*.6;   // vibrato grows on long notes
+  lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,vs);lg.gain.linearRampToValueAtTime(L>.4?34:12,Math.max(vs+.05,t+L));lfo.connect(lg);lg.connect(o.detune);lfo.start(t);lfo.stop(end);
+  const wg=ac.createGain();wg.gain.value=450;wg.connect(o.detune);noise(t,L+.4,filt('lowpass',6,0,wg));   // a hair of natural drift
+  const bus=ac.createGain();o.connect(bus);o.start(t);o.stop(end);
+  const br=ac.createGain();br.gain.value=G==='f'?.12:.08;br.connect(bus);noise(t,L+.4,filt('highpass',700,0,br));   // breath
+  const A=formants(G,(GLIDE[y.v]||[y.v])[0]),B=GLIDE[y.v]?formants(G,GLIDE[y.v][1]):null,on=y.o.slice(-1);
+  const NAS=/[mn]/.test(on)?[250,1200,2500,3300,4200]:/l/.test(on)?[350,1100,2600,3300,4200]:/[rw]/.test(on)?[320,1000,1700,3000,4000]:null;
+  const K=voxNorm(G,A,f);
+  A.forEach(([fr,db,bw],k)=>{const fl=ac.createBiquadFilter();fl.type='bandpass';fl.Q.value=fr/bw;
+    fl.frequency.setValueAtTime(NAS?NAS[k]:fr,t);fl.frequency.linearRampToValueAtTime(fr,T0+.07);
+    if(B){fl.frequency.setValueAtTime(fr,T0+Math.max(.1,L*.45));fl.frequency.linearRampToValueAtTime(B[k][0],T0+Math.max(.2,L*.85))}
+    const gg=ac.createGain();gg.gain.value=Math.pow(10,db/20)*K;bus.connect(fl);fl.connect(gg);gg.connect(amp)});
+  const body=ac.createGain();body.gain.value=.3*K;bus.connect(filt('lowpass',f*1.6,0,body));body.connect(amp);   // warmth
+  const cv=v*.6,c=y.o.replace(/^.*(sh|ch|th)$/,'$1').slice(-2),one=on;                    // soft consonants, just before the beat
+  if(/s|z|c|x/.test(one)&&!/ch/.test(c)||/sh|ch/.test(c))noise(C0,.08,filt('highpass',/sh|ch/.test(c)?2500:5500,0,envG(C0,cv*.32,.012,.06,out)));
+  else if(/f|v|h|th/.test(c)||/[fvh]/.test(one))noise(C0,.07,filt('bandpass',/h/.test(one)?1500:3800,.8,envG(C0,cv*.22,.01,.05,out)));
+  else if(/[ptkbdgqj]/.test(one))noise(C0,.03,filt('bandpass',{p:900,b:700,t:4000,d:3000,k:2200,g:1800,q:2200,j:2800}[one],1,envG(C0,cv*.3,.002,.02,out)))}
 // which syllable a vocal note sings: the notes of a bar sing that bar's lyric line in order
 function syllAt(S,s){const bar=Math.floor(s/16),L=sylls(S.lyrics[bar]||'');if(!L.length)return LA;
   const steps=new Set();for(const x of S.tracks.vocals||[])if(x.s<s&&Math.floor(x.s/16)===bar)steps.add(x.s);return L[steps.size]||LA}
@@ -520,7 +559,7 @@ function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s
   s.lyrics=(Array.isArray(s.lyrics)?s.lyrics:[]).slice(0,8).map(l=>maskWords(String(l||'').slice(0,60)));
   const vol={},mute={};for(const id in Object(s.vol))if(INST[id]&&isFinite(s.vol[id]))vol[id]=Math.min(1,Math.max(0,+s.vol[id]));
   for(const id in Object(s.mute))if(INST[id]&&s.mute[id])mute[id]=true;s.vol=vol;s.mute=mute;
-  s.paid=!!s.paid;s.vox=s.vox==='low'?'low':'high';s.band=maskWords(cleanText(s.band).slice(0,24));
+  s.paid=!!s.paid;s.vox=s.vox==='male'||s.vox==='low'?'male':'female';s.band=maskWords(cleanText(s.band).slice(0,24));
   for(const id of Object.keys(s.tracks)){if(!INST[id]||!Array.isArray(s.tracks[id])){delete s.tracks[id];continue}
     s.tracks[id]=s.tracks[id].filter(n=>n&&n.s>=0&&n.s<128&&n.p>=0&&n.p<padCount(id)).map(n=>({s:n.s|0,p:n.p|0,l:Math.max(1,Math.min(32,n.l|0||1))}))}
   return s}
@@ -1124,7 +1163,7 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
     band.sent=snapshot();if(mine)band.sent.tr[band.inst]=null;                       // …and send it, the leader may not have it
     refreshBandSong();save();return}
   if(ev==='tr'){if(!INST[p.i]||p.i===band.inst||!from)return;S.tracks[p.i]=unpackNotes(p.n).filter(x=>x.p<padCount(p.i));
-    if(INST[p.i].sing){S.vox=p.o==='low'?'low':'high';if(cur===p.i)paintPads()}
+    if(INST[p.i].sing){S.vox=p.o==='male'||p.o==='low'?'male':'female';if(cur===p.i)paintPads()}
     band.sent.tr[p.i]=snapshot().tr[p.i];drawAll();save();return}
   if(ev==='set'){if(p.id!==leaderId())return;const N2=fixSong({bpm:p.b,key:p.k,minor:!!p.m,bars:p.n,title:p.t,band:p.g});
     if(N2.bpm!==S.bpm)setTempo(N2.bpm);Object.assign(S,{key:N2.key,minor:N2.minor,bars:N2.bars,title:N2.title,band:N2.band});

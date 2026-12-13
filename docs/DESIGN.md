@@ -1222,6 +1222,11 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   source, smooth slides between notes, natural vibrato that grows on long notes, tiny pitch wobble, breath
   noise, soft consonants, and a touch of reverb. It is still a computer voice; it just no longer sounds
   like a robot.
+- **Voice as built (💡):** a glottal-pulse tone plus breath noise through five sung-vowel formants (soprano tables
+  for ♀ Female, tenor for ♂ Male, an octave lower). Each note scoops up half a semitone, or glides from the note
+  before when they touch; vibrato starts after about a quarter second and grows on long notes; a slow random drift
+  of a few cents; consonants come just before the beat so the vowel lands on it; a small hall reverb. Every vowel is
+  balanced to one loudness at every pitch. Old songs with High/Low voice open as Female/Male.
 - Owner's word "vocalist is ai": on-device song-writing rules, not a cloud AI, so it works offline and costs
   nothing.
 
@@ -1306,7 +1311,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | Section | What | Status |
   |---|---|---|
   | **1. Offline** | Installable app, everything kept on the device, Supabase library in the site | ✅ built |
-  | **2. Singer voice** | Female and male, a more human AI singer voice | ❓ |
+  | **2. Singer voice** | Female and male, a more human AI singer voice | ✅ built |
   | **3. AI singer** | The "add a singer?" offer, AI lyrics and melody that fit the music | ❓ |
   | **4. Song videos** | Stage, MV, Lyrics and Visualizer videos | ❓ |
   | **5. Sign-in** | Quick profile with friend code, email accounts, move to another device | ❓ |
