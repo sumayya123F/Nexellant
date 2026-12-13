@@ -1126,6 +1126,45 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - Uses the shared live service (`games/realtime-config.js`, channels `jb-room-CODE`); `?net=local` runs bands
   between tabs of one browser for testing. Picture: `docs/concepts/jambox-band.png`.
 
+### Vocalist and characters (round 2)
+
+- ✅ **Players can choose characters** (owner: "You could choose your characters too").
+- ✅ **There is a vocalist** (owner: "There should also be a vocalist").
+- ✅ **The vocalist is a robot singer** — no microphone: a synth voice sings the song's lyrics.
+- ✅ **Characters are optional.** A player who hasn't chosen one shows a **human symbol** instead.
+- ✅ **Characters are 3D-shaped.**
+- ✅ **Coins: a free pick, extras cost coins.**
+- ✅ **Characters appear on a stage and in the band list** (owner: "Both").
+- 💡 Kinds: a **mix** of people, animals and robots (the owner didn't pick one; this was the suggested option).
+
+#### Vocals (💡)
+- A new free part, **🎤 Vocals**, played like any instrument (8 pads of the scale), so a band of friends with only
+  the free parts already has a drummer, a keyboard player and a singer.
+- **It sings the lyrics:** the notes in a bar sing that bar's lyric line, one syllable per note in order
+  (more notes than syllables → "la"; no lyrics → "la la"). Change the words and the song sings the new ones.
+- The voice is made with Web Audio (a buzzing tone shaped into vowels — "ah", "ee", "oh", "oo", "eh" — with a short
+  consonant at the start), so it sounds like a friendly robot. **High / Low voice** per song.
+- In the karaoke box the syllable being sung lights up.
+- In a band, whoever plays Vocals is **the vocalist** (one instrument each, as before).
+
+#### Characters (💡)
+- **3D toy-like figures** made of rounded shapes, drawn with three.js (the copy GRIDLOCK already has).
+- **Kinds:** Person, Cat and Robot are **free**; Fox 60, Bear 60, Bunny 80, Owl 80, Alien 100, Monster 120.
+- **Free choices:** body/fur colour, shirt colour; for people also skin tone and hair (short, long, curly, bun, none).
+- **Extras bought with coins** (kept forever): hats — cap 20, beanie 30, party hat 30, headphones 40, cowboy hat 50,
+  crown 120; glasses — round 30, sunglasses 40, star glasses 60; outfits — hoodie 40, jacket 60, sparkle suit 120.
+- **No character chosen → a grey human symbol** (a plain figure on stage, 👤 in lists). "No character" can be
+  picked again any time.
+- Saved on the device (`jambox-char`) and sent with your presence in a band so friends see it.
+
+#### Stage (💡)
+- A 3D **stage** above the song strip (can be hidden): spotlights in the instruments' colours, each band member's
+  character standing at their instrument (keyboard, drum kit, guitar, mic stand…), **bouncing on the beat** and
+  playing when their part plays; the vocalist at the mic in front.
+- Playing alone, your character stands at the instrument you're on, and the other instruments with notes stand on
+  stage with no one at them, lighting up when they play.
+- The band list shows each player's character as a small picture (or 👤).
+
 ### Build plan (💡)
 
   | Section | What | Status |
@@ -1134,6 +1173,9 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ✅ built |
   | **3. Coins and shop** | Instrument shop, song and mission coins | ✅ built |
   | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ✅ built |
+  | **5. Vocals** | The robot singer: a Vocals part that sings the lyrics | ❓ |
+  | **6. Characters** | 3D character maker, free and bought extras, pictures in the band list | ❓ |
+  | **7. Stage** | The 3D stage with the band playing | ❓ |
 
 ## 9. Other games
 
