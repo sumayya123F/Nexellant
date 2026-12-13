@@ -106,6 +106,11 @@ body.light .item{background:#00000008}
 #tryBar .row{display:flex;gap:8px;flex-wrap:wrap}
 #tryBar{margin-top:14px;padding:12px 14px;border-radius:16px;background:#ffffff0d}body.light #tryBar{background:#00000008}
 #doneBall img{width:88px;height:88px;display:block;margin:-6px auto 0}
+.aikinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.aik{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:#ffffff0d;color:var(--muted)}body.light .aik{background:#00000008}
+.aik span{display:flex;flex-direction:column;color:var(--ink)}.aik .t{font-style:normal}.aik small{color:var(--muted);font-weight:600;font-size:12px}
+.aik .kw{color:var(--k)}body.light .aik .kw{color:color-mix(in srgb,var(--k) 60%,#000)}
+.aikinds.small{grid-template-columns:1fr;gap:6px;margin-top:10px;text-align:left}.aikinds.small .aik{padding:4px 10px}.aikinds.small:empty{display:none}
 /* multiplayer */
 .mine .mpicon{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:34px;border-radius:50%;background:#ffffff12}body.light .mine .mpicon{background:#0000000a}
 #modeCards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.lv.mode{min-height:150px}.lv.mode small{font-weight:500;margin-top:6px}
@@ -163,6 +168,9 @@ body.light #mpBar{background:#fff9;color:#3a2418}
     <h2>Gems <small class="muted" id="gemCount" style="font-size:14px"></small></h2>
     <p class="muted" style="margin:0 0 10px;font-size:13px">Every level hides one gem in its hidden corner, along with treasure chests and coin spots. Coins go into your Nexellant wallet.</p>
     <div class="gems" id="gems"></div>
+    <h2>Computer balls</h2>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">Balls with an antenna are computer balls. Their colour tells you their personality:</p>
+    <div class="aikinds" id="aiKinds"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
       On a phone, use the arrow and ⤒ jump buttons, swipe to look, and tap the map to open it.</p>
@@ -244,6 +252,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
   <label class="toggle">Sound <input type="checkbox" id="setSound"></label>
   <label class="toggle">Touch buttons <input type="checkbox" id="setPad"></label>
   <label class="toggle">Computer balls <input type="checkbox" id="setAI"></label>
+  <div class="aikinds small" id="pauseKinds"></div>
   <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
 </div></div>
 
@@ -301,7 +310,7 @@ function drawLevels(){
   const n=LEVELS.filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${LEVELS.length}`;
   $('gems').innerHTML=LEVELS.map((l,i)=>{const [name,col]=gemOf(i),got=!!lvT(l.id).g;
     return `<div class="gem${got?' got':''}"><i style="color:#${col.toString(16).padStart(6,'0')}">${got?'◆':'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
-  paintWallet();
+  paintWallet();paintKinds();
 }
 const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}</i>`};
 ['easy','medium','hard'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
@@ -886,7 +895,8 @@ function startLevel(i,inMatch){
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls. Echo here likes to follow you for a while. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
+  if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
   $('mpBar').style.display='none';$('chatBtn').style.display='none';$('mpDone').classList.remove('show');$('chatLog').innerHTML='';if(inMatch)setupMatch();
 }
@@ -1129,8 +1139,27 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
     else sp.mesh.position.y=sp.y+.95+Math.sin(t*.003+sp.i)*.08}}
 
 /* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
-const AIS={Nova:{col:0xff6b6b,kind:'competitive',spd:1},Pixel:{col:0xffd166,kind:'curious',spd:.85},Orbit:{col:0x4cc9f0,kind:'explorer',spd:.9},
-  Echo:{col:0x06d6a0,kind:'friendly',spd:.9},Luma:{col:0xc77dff,kind:'careful',spd:.75}};
+// a computer ball's colour tells you its personality (owner: yellow is the curious one)
+const KINDS={competitive:{col:0xff5d5d,word:'Red',label:'Competitive',about:'races you to the gate'},
+  curious:{col:0xffd166,word:'Yellow',label:'Curious',about:'pokes at switches, bridges and pads, and rolls over to say hi'},
+  explorer:{col:0x4cc9f0,word:'Blue',label:'Explorer',about:'rolls off down the ways nobody has tried yet'},
+  friendly:{col:0x06d6a0,word:'Green',label:'Friendly',about:'likes to follow you around for a while'},
+  careful:{col:0xc77dff,word:'Purple',label:'Careful',about:'keeps away from risky bridges, and from you'}};
+const AIS={Nova:{kind:'competitive',spd:1},Pixel:{kind:'curious',spd:.85},Orbit:{kind:'explorer',spd:.9},Echo:{kind:'friendly',spd:.9},Luma:{kind:'careful',spd:.75}};
+for(const n in AIS)AIS[n].col=KINDS[AIS[n].kind].col;
+const hex6=n=>'#'+n.toString(16).padStart(6,'0');
+// a little picture of a computer ball (menu and pause): its colour, and the antenna with its glowing tip
+function aiPic(kind,size=40){const c=hex6(KINDS[kind].col),d=hexOf(rgbOf(c).map(v=>v*.62)),id='k'+kind+size;
+  return `<svg viewBox="0 0 40 52" width="${size}" height="${size*1.3}" aria-hidden="true"><defs><radialGradient id="${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".22" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>
+    <polyline points="20,19 22.5,13.5 18.5,9 21.5,5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><circle cx="21.5" cy="4" r="4" fill="${c}" opacity=".35"/><circle cx="21.5" cy="4" r="2.4" fill="${c}"/>
+    <circle cx="20" cy="35" r="16" fill="url(#${id})"/></svg>`}
+function paintKinds(){$('aiKinds').innerHTML=Object.entries(KINDS).map(([k,K])=>`<div class="aik">${aiPic(k)}<span><i class="t"><b class="kw" style="--k:${hex6(K.col)}">${K.word}</b> · <b>${K.label}</b></i><small>${Object.keys(AIS).filter(n=>AIS[n].kind===k).join(', ')} ${K.about}.</small></span></div>`).join('')}
+// the first time you come near each personality, a hint says what its colour means
+let met=new Set(store.get('gridlock-met',[]));
+function introduceAI(){if(state!=='play'||!$('hint').classList.contains('gone'))return;
+  for(const a of ais){if(!a.live||!a.grp.visible||met.has(a.kind)||Math.abs(a.y-ball.y)>1.5||Math.hypot(a.x-ball.x,a.z-ball.z)>14)continue;
+    const [r,c]=cellOf(a.x,a.z),sn=floorOf(a)?seen.U:seen.G;if(!sn||!sn[r*world.map[0].length+c])continue;
+    const K=KINDS[a.kind];met.add(a.kind);store.set('gridlock-met',[...met]);showHint(`${K.word} ball: ${a.name}, ${a.kind==='explorer'?'the explorer':`the ${K.label.toLowerCase()} one`}. It ${K.about}.`);return}}
 // how many and who: never too many, and none in the very first level, so you learn the controls alone
 const AI_LEVELS={'easy-2':['Echo'],'easy-3':['Orbit'],'easy-4':['Luma'],'easy-5':['Pixel'],
   'medium-1':['Nova','Echo'],'medium-2':['Orbit','Pixel'],'medium-3':['Luma','Nova'],'medium-4':['Pixel','Echo'],'medium-5':['Orbit','Nova'],
@@ -1354,7 +1383,7 @@ function loop(now){
   raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
   if(state==='done'&&ais.length&&(!mp.match||isLeader())){stepAI(dt);bumpBalls()}
   if(mp.match){mpFrame(dt,now);if(state==='count')drawMap($('miniCv'),15);if(mp.mapOpen&&now-(mp.mapT||0)>250){mp.mapT=now;drawMap($('bigMapCv'),mapRadius())}}
-  if(state==='play'){step(dt);if(moved||mp.match)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;lookAround()}drawMap($('miniCv'),15)}
+  if(state==='play'){step(dt);if(moved||mp.match)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;lookAround();introduceAI()}drawMap($('miniCv'),15)}
   render(now);
 }
 function finish(){
@@ -1404,7 +1433,8 @@ function paintPad(){const on=settings.pad===null?coarse():settings.pad;$('padL')
 /* ---------- pause ---------- */
 function pause(){if(state!=='play'||mp.paused)return;if(mp.match)mp.paused=true;else state='paused';keys={};
   $('restartBtn').style.display=mp.match?'none':'';$('quitBtn').textContent=mp.match?'Leave match':'All levels';$('setAI').parentElement.style.display=mp.match?'none':'';
-  $('endBtn').style.display=mp.match&&mp.match.mode==='together'&&isLeader()?'':'none';document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
+  $('endBtn').style.display=mp.match&&mp.match.mode==='together'&&isLeader()?'':'none';
+  $('pauseKinds').innerHTML=ais.map(a=>{const K=KINDS[a.kind];return `<div class="aik">${aiPic(a.kind,24)}<span><i class="t"><b>${a.name}</b> · <b class="kw" style="--k:${hex6(K.col)}">${K.word.toLowerCase()}</b>, ${K.label.toLowerCase()}</i><small>It ${K.about}.</small></span></div>`}).join('');document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
   $('setSound').checked=settings.sound;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
 function resume(){$('pause').classList.remove('show');if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
 $('endBtn').onclick=()=>{const m=mp.match;if(!m||!isLeader())return;const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)};

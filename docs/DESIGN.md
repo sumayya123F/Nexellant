@@ -280,6 +280,12 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **The antenna:** every AI ball has a thin, **slightly zigzagging / bent antenna** with a **small round tip
   that glows gently**, visible from every angle. **No robot face.** Human balls have **no antenna**.
 - **No name tags, labels or badges above any ball** — AI or human. The antenna alone marks an AI ball.
+- ✅ **A computer ball's colour tells you its personality** (owner, December 2026): **yellow = Curious** (owner).
+  💡 The rest: **red = Competitive** (Nova), **blue = Explorer** (Orbit), **green = Friendly** (Echo),
+  **purple = Careful** (Luma). The colour belongs to the personality, not the name, so any future ball with the same
+  personality has the same colour. It's taught three ways: a "Computer balls" legend on the menu, a hint the first
+  time you come near each personality ("Yellow ball: Pixel, the curious one…", once ever, saved as `gridlock-met`),
+  and the pause menu listing the balls in the current maze. The antenna tip glows in the same colour.
 - 💡 Name them Nova, Pixel, Orbit, Echo (like UNO's computer players).
 - 💡 The antenna stays upright while the ball rolls; it can never be bought; AI balls get a matching
   mini-map marker.

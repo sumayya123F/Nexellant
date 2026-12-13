@@ -25,8 +25,8 @@ The Nexellant logo intro appears first, followed by the Home Screen.
   - jump (Space or ⤒) over low blocks; flat bounce pads launch you over tall ones;
   - Hard: ramps up to see-through bridges over the walls (permanent, built by a glowing switch, or moving) and ramps
     down into lamp-lit tunnels, where the exit can be; the map shows the floor you're on;
-  - computer balls with glowing antennas (Nova races you, Pixel is curious, Orbit explores, Echo follows, Luma is
-    careful) roll the maze by the same rules; bump them or land on top to bounce (Pause → Computer balls turns them off);
+  - computer balls with glowing antennas whose colour shows their personality (red Nova races you, yellow Pixel is
+    curious, blue Orbit explores, green Echo follows, purple Luma is careful) roll the maze by the same rules; bump them or land on top to bounce (Pause → Computer balls turns them off);
   - coins in the shared Nexellant wallet (finishing levels, treasure chests, coin spots, landing on computer balls) and
     one gem per level in a hidden corner, kept in a gem collection on the menu;
   - "Your ball": any colour for free, plus patterns, decorations and finishes bought with coins, with a 3D preview
@@ -56,7 +56,7 @@ Supabase project, change those two lines. Without a working config or connection
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
 `nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
-`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball` and `gridlock-mp`. There are no accounts and nothing is synced between devices.
+`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`. There are no accounts and nothing is synced between devices.
 
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer and Boat Simulation's multiplayer are the online features.
