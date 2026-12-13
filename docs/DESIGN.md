@@ -1061,11 +1061,26 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - Everyone can write lyric lines; the band can save the finished song to every member's Songbook.
 - Uses the shared live service (`games/realtime-config.js`), like NONOTUNE and GRIDLOCK.
 
+### Section 1 — Studio (built, 💡 details)
+
+- `games/jambox/index.html`, one file, sounds made with Web Audio (no sound files). Keys and Drum kit play; the
+  other instruments show their price with a 🔒 until the shop (section 3).
+- Top bar: ▶ Play / ■ Stop · ● Rec (4 clicks to count in when stopped) · ↶ Undo · Click (metronome) · tempo −/+ in
+  steps of 5 · key · Major/Minor · 2/4/8 bars · where the loop is ("Bar 2 · 3").
+- **Song strip:** every instrument with notes is a lane with a playhead; tap a lane to switch to it, tap 🔈 to mute it.
+- **Edit notes:** the step grid for the current instrument; tap (or drag with a mouse) to add or remove notes.
+- **✨ Starter beat** (Drum kit only): Rock, Hip-hop, Dance or Reggae drums to start from; press again for the next.
+- Held instruments (Bass, Synth, Strings, Brass, Choir) sound as long as the pad is held, and record that length.
+- Recording takes the sound delay of the device into account, and a note you just played isn't played twice.
+- Songs save by themselves (`jambox-songs`); an empty song isn't kept. Settings: `jambox` (current song and
+  instrument, metronome, instruments owned). **My songs** lists songs with open and delete.
+- JAMBOX is now **Available** on the site.
+
 ### Build plan (💡)
 
   | Section | What | Status |
   |---|---|---|
-  | **1. Studio** | Instruments, pads, the loop, recording, tracks, step grid, metronome, saving | ❓ |
+  | **1. Studio** | Instruments, pads, the loop, recording, tracks, step grid, metronome, saving | ✅ built |
   | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ❓ |
   | **3. Coins and shop** | Instrument shop, song and mission coins | ❓ |
   | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ❓ |
