@@ -180,6 +180,13 @@ background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--pink) 35%
 .mem{white-space:nowrap}
 @media(max-width:700px){.bandbar .members{flex-basis:100%;order:3}.bandbar #bbLeave{margin-left:auto;min-height:38px;padding:6px 12px}}
 .stage.listen .pads,.stage.listen #clearBtn,.stage.listen #beatBtn{opacity:.4}
+/* stage */
+.stagebox{display:none;position:relative;margin-top:10px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0d0a1c}
+body.light .stagebox{background:#ffe9dc}
+.stagebox.show{display:block}#stageCv{display:block;width:100%;height:280px}
+@media(max-width:700px){#stageCv{height:190px}}
+#stageHide{position:absolute;top:8px;right:8px;min-height:34px;padding:4px 10px;font-size:13px;background:#0008;color:#fff}
+.stageshow{display:none;margin-top:10px;min-height:38px;padding:6px 12px}.stageshow.show{display:inline-block}
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .overlay.show{display:flex}
 .box{background:var(--panel);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #0008}
@@ -242,6 +249,8 @@ background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--pink) 35%
     <div class="bandbar" id="bandBar"><b id="bbName"></b><span class="code" id="bbRoom" title="Room code — friends join with it"></span>
       <span class="members" id="bbMembers"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
     <div class="goal" id="goal"></div>
+    <div class="stagebox" id="stageBox"><canvas id="stageCv"></canvas><button id="stageHide" title="Hide the stage">✕ Stage</button></div>
+    <button id="stageShow" class="stageshow">🎭 Show the stage</button>
     <div class="karaoke" id="karaoke"><div class="kline"><span id="kNow"></span><i id="kDot"></i></div><div class="knext" id="kNext"></div></div>
     <div class="stripwrap"><canvas id="strip"></canvas></div>
     <div class="chips" id="chips"></div>
@@ -515,7 +524,7 @@ function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s
     s.tracks[id]=s.tracks[id].filter(n=>n&&n.s>=0&&n.s<128&&n.p>=0&&n.p<padCount(id)).map(n=>({s:n.s|0,p:n.p|0,l:Math.max(1,Math.min(32,n.l|0||1))}))}
   return s}
 let songs=(store.get('jambox-songs',[])||[]).map(fixSong);
-const prefs=Object.assign({cur:null,inst:'keys',metro:true,owned:[],missions:[],band:''},store.get('jambox',{}));
+const prefs=Object.assign({cur:null,inst:'keys',metro:true,owned:[],missions:[],band:'',stage:true},store.get('jambox',{}));
 if(!Array.isArray(prefs.owned))prefs.owned=[];if(!Array.isArray(prefs.missions))prefs.missions=[];
 const owned=id=>INST[id].price===0||prefs.owned.includes(id);
 if(!INST[prefs.inst]||!owned(prefs.inst))prefs.inst='keys';
@@ -581,7 +590,7 @@ function padDown(p,who){const a=audio();if(!a||p>=padCount(cur)||held.has(who))r
     else{const L=sylls(song.lyrics[lyricAt]||'');if(liveLine!==lyricAt){liveLine=lyricAt;liveSyl=0}y=L.length?L[liveSyl++%L.length]:LA}}
   if(band.net&&song===band.song&&y)band.net.send('hit',{i:cur,p,on:2,y:{o:y.o,v:y.v}});
   sound(cur,p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(cur)*.4,out,y);
-  const h={p,id:cur,out,t0:a.currentTime,note:null};held.set(who,h);lightPad(p,true);
+  const h={p,id:cur,out,t0:a.currentTime,note:null};held.set(who,h);lightPad(p,true);if(stageV)stageV.hit(cur);
   if(T.playing&&T.rec){const lat=a.outputLatency||a.baseLatency||0,at=stepAt(a.currentTime-lat),abs=Math.round(at);
     if(abs>=0){const s=abs%N(),pass=cur+':'+Math.floor(abs/N());
       if(recPass!==pass){pushUndo(cur);recPass=pass}mission('record');if(I.sing&&song.lyrics[Math.floor(s/16)])mission('sing');
@@ -651,9 +660,10 @@ function drawGrid(){if(!song||!$('gridwrap').classList.contains('show'))return;c
     c.beginPath();c.roundRect?c.roundRect(x.s*CW+2,y+3,Math.min(x.l,n-x.s)*CW-4,CH-6,6):c.rect(x.s*CW+2,y+3,Math.min(x.l,n-x.s)*CW-4,CH-6);c.fill()}
   const ps=playStep();if(ps>=0){c.fillStyle=lt?'#2b1d2ecc':'#ffffffcc';c.fillRect(ps*CW,18,2,pc*CH);
     const sc=$('gscroll'),x=ps*CW;if(x<sc.scrollLeft||x>sc.scrollLeft+sc.clientWidth-20)sc.scrollLeft=Math.max(0,x-20)}}
-function drawAll(){paintChips();drawStrip();drawGrid()}
+function drawAll(){paintChips();drawStrip();drawGrid();refreshStage()}
 function frame(){if(!T.playing||!ac)return;const now=ac.currentTime;
   for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];if(f.t<=now){flashes.splice(i,1);
+    if(stageV)stageV.hit(f.id);
     if(f.id===cur){const el=$('pads').children[f.p];if(el){el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>{if(!el.classList.contains('down'))el.classList.remove('hit')},f.l*1000)}}}}
   const a=stepAt(now-(ac.outputLatency||0));
   $('pos').textContent=a<0?`Count in… ${Math.floor((a+16)/4)+1}`:`Bar ${Math.floor(a%N()/16)+1} · ${Math.floor(a%16/4)+1}${T.rec?' ●':''}`;
@@ -712,7 +722,7 @@ for(const ev of['pointerup','pointercancel'])window.addEventListener(ev,()=>{pai
 // the song strip: tap a lane to pick its instrument, tap its name to mute it
 $('strip').onclick=e=>{const r=$('strip').getBoundingClientRect(),L=lanes(),i=Math.floor((e.clientY-r.top-4)/LANE),id=L[i];if(!id)return;
   if(e.clientX-r.left<28){song.mute[id]=!song.mute[id];if(!song.mute[id])delete song.mute[id];save();if(id===cur)paintPads();drawStrip()}else if(id!==cur)pickInst(id)};
-$('title').oninput=()=>{const v=maskWords($('title').value.slice(0,40));if(v!==$('title').value)$('title').value=v;song.title=v;save()};
+$('title').oninput=()=>{const v=maskWords($('title').value.slice(0,40));if(v!==$('title').value)$('title').value=v;song.title=v;save();refreshStage()};
 
 /* ---------- lyrics ---------- */
 const RHYMES=`night light bright tight fight sight flight right white kite bite might
@@ -970,7 +980,7 @@ function unpaid(c){const u=[];if(c.kind&&!ownsC('kind',c.kind))u.push(['kind',c.
   for(const k of['hat','glasses','outfit'])if(c.kind&&!ownsC(k,c[k]))u.push([k,c[k],EXTRAS[k][c[k]][2],EXTRAS[k][c[k]][0]]);return u}
 function commitChar(){const keep={...charTry};for(const[k]of unpaid(charTry)){keep[k]=myChar[k];if(k==='kind')Object.assign(keep,{body:myChar.body})}
   const had=!!myChar.kind;myChar={...keep,owned:myChar.owned};if(!myChar.kind)myChar={kind:null,owned:myChar.owned};
-  store.set('jambox-char',myChar);if(myChar.kind&&!had)mission('char');if(band.net)band.net.track(myMeta())}
+  store.set('jambox-char',myChar);refreshStage();if(myChar.kind&&!had)mission('char');if(band.net)band.net.track(myMeta())}
 async function openChar(){charTry={...(myChar.kind?myChar:{kind:null}),...okChar(myChar)};delete charTry.owned;show('charScreen');paintCharScreen();
   const C=await chars();if(!$('charScreen').classList.contains('show'))return;
   if(!C){$('charHint').textContent='3D isn’t available on this device — your choices still work.';return}
@@ -998,6 +1008,21 @@ $('charTry').onclick=e=>{if(e.target.id==='charOff'){charTry={...(okChar(myChar)
     for(const x of u)if(!myChar.owned.includes(x[1]))myChar.owned.push(x[1]);commitChar();toast(`🎉 ${u.map(x=>x[3]).join(', ')} — yours!`);paintCharScreen()}};
 function closeChar(){charTry=null;if(band.net&&band.song)openStudio(band.song);else{paintHome();show('home')}}
 $('charBack').onclick=closeChar;$('charBtnHome').onclick=openChar;$('bbChar').onclick=openChar;$('formCharBtn').onclick=openChar;
+
+/* ---------- the stage: everyone's character at their instrument ---------- */
+let stageV=null,stageLoading=false;
+function stageMembers(){
+  if(band.net&&song===band.song)return byJoin(band.roster).map(p=>{const me=p.id===band.net.id,inst=me?band.inst:p.inst;
+    return{cfg:me?charPublic():p.ch,inst,col:inst?INST[inst].col:'#9aa0b4',name:me?'You':p.name,me}});
+  const list=[{cfg:charPublic(),inst:cur,col:INST[cur].col,me:true}];                 // alone: you, plus the other parts with notes
+  for(const id of used(song))if(id!==cur)list.push({empty:1,inst:id,col:INST[id].col});return list}
+function refreshStage(){const on=prefs.stage&&!!song;$('stageBox').classList.toggle('show',on&&C3D!==false);$('stageShow').classList.toggle('show',!prefs.stage);
+  if(!on||!$('studio').classList.contains('show'))return;
+  if(!stageV){if(stageLoading||C3D===false)return;stageLoading=true;chars().then(C=>{stageLoading=false;if(!C){refreshStage();return}
+    stageV=C.stage($('stageCv'),()=>T.playing&&ac?{on:true,a:stepAt(ac.currentTime-(ac.outputLatency||0))}:{on:false});refreshStage()});return}
+  stageV.theme(light());stageV.set(stageMembers(),{sign:band.net&&song===band.song?(song.band||'JAMBOX'):(song.title.trim()||song.band||'JAMBOX'),names:!!band.net&&song===band.song})}
+$('stageHide').onclick=()=>{prefs.stage=false;savePrefs();refreshStage()};
+$('stageShow').onclick=()=>{prefs.stage=true;savePrefs();refreshStage()};
 
 /* ---------- bands: play with friends ---------- */
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
@@ -1088,6 +1113,7 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
   if(ev==='want'){if(isLeader())sendFull([p.id]);return}
   if(ev==='hit'){const I=INST[p.i];if(!I||!from||!(p.p>=0&&p.p<padCount(p.i)))return;const k=p.id+':'+p.p,a=audio();if(!a)return;
     const old=band.remote.get(k);if(old&&I.hold){old.out.gain.setTargetAtTime(0,a.currentTime,.07);band.remote.delete(k)}
+    if(p.on&&stageV)stageV.hit(p.i);
     if(p.on){const out=a.createGain();out.connect(master);const y=p.y&&VOWEL[(GLIDE[p.y.v]||[p.y.v])[0]]?{o:String(p.y.o||'').replace(/[^a-z]/g,'').slice(0,4),v:p.y.v,w:-1}:null;
       sound(p.i,p.p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(p.i)*.4,out,y);band.remote.set(k,{out,from:p.id})}
     return}
@@ -1107,7 +1133,7 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
     const el=document.querySelector(`[data-l="${i}"]`);if(el&&document.activeElement!==el)el.value=v;paintKaraoke(-1);paintRhymes();save()}}
 function refreshBandSong(){if(song!==band.song)return;if($('title')!==document.activeElement)$('title').value=song.title;
   paintTransport();paintPads();paintLines();drawAll();paintBand()}
-function paintBand(){const on=!!band.net&&song===band.song;$('bandBar').classList.toggle('show',on);$('keepBtn').style.display=on?'':'none';
+function paintBand(){refreshStage();const on=!!band.net&&song===band.song;$('bandBar').classList.toggle('show',on);$('keepBtn').style.display=on?'':'none';
   $('songsBtn').style.display=on?'none':'';if(!on)return;
   $('bbName').textContent='🎸 '+(band.song.band||'Band');$('bbRoom').textContent=band.room;const L=byJoin(band.roster),lead=leaderId();
   for(const p of L)if(p.id===band.net.id)p.inst=band.inst;                         // my own entry may lag behind

@@ -148,3 +148,114 @@ export function preview(canvas){
     r.render(s,cam)}
   loop();
   return{set(cfg){if(fig)s.remove(fig);fig=buildChar(cfg);s.add(fig)},stop(){cancelAnimationFrame(raf)}}}
+
+/* ---------- the stage: the band's characters at their instruments, bouncing on the beat ---------- */
+const HELD={guitar:1,bass:1,strings:1,brass:1,kalimba:1};
+function keyboard(col,synth){const g=new THREE.Group(),dark=M('#1c1a26',{roughness:.4});
+  part(box(1.5,.1,.5),M(synth?col:'#22202e',{roughness:.35}),0,.98,.55,g);
+  for(let i=0;i<14;i++)part(box(.095,.03,.3),M('#f7f7f7'),-.66+i*.102,1.045,.62,g);
+  for(const i of[0,1,3,4,5,7,8,10,11,12])part(box(.06,.04,.17),dark,-.61+i*.102,1.07,.55,g);
+  if(synth)for(let i=0;i<5;i++)part(cyl(.035,.035,.04,12),M('#ffffff'),-.55+i*.12,1.05,.41,g);
+  for(const s of[-1,1]){const l=part(box(.05,.95,.05),dark,s*.4,.5,.55,g);l.rotation.z=s*.45;const m=part(box(.05,.95,.05),dark,s*.4,.5,.55,g);m.rotation.z=-s*.45}
+  return g}
+function guitar(col,big){const g=new THREE.Group(),k=big?1.15:1,m=M(col,{roughness:.3,metalness:.1});
+  part(sphere(.2*k),m,0,0,0,g).scale.set(1,1,.35);part(sphere(.15*k),m,0,.2*k,0,g).scale.set(1,1,.35);
+  part(cyl(.05,.05,.02,16),M('#14101c'),0,.06,.07,g).rotation.x=Math.PI/2;part(box(.07,.75*k,.04),M('#5a3b22'),0,.6*k,0,g);
+  part(box(.11,.14,.05),M('#2b1d14'),0,1.02*k,0,g);g.rotation.z=.95;g.position.set(.05,1.02,.42);return g}
+function violin(col){const g=guitar(col,false);g.scale.setScalar(.62);g.rotation.set(-.3,0,-1.25);g.position.set(-.35,1.5,.32);return g}
+function trumpet(col){const g=new THREE.Group(),gold=M('#ffd166',{metalness:.85,roughness:.2});
+  const t=part(cyl(.035,.035,.6,12),gold,0,0,.3,g);t.rotation.x=Math.PI/2;const b=part(cone(.13,.22,24,true),gold,0,0,.66,g);b.rotation.x=-Math.PI/2;
+  for(let i=0;i<3;i++)part(cyl(.025,.025,.12,8),gold,-.03+i*.035,.07,.25,g);g.position.set(0,1.82,.35);return g}
+function mic(col){const g=new THREE.Group(),dark=M('#1c1a26',{metalness:.6,roughness:.3});
+  part(cyl(.18,.22,.04,24),dark,0,.02,.62,g);part(cyl(.02,.02,1.4,10),dark,0,.72,.62,g);     // the mic sits at chin height so the singer's face shows
+  part(cyl(.035,.03,.22,12),dark,0,1.44,.55,g).rotation.x=.9;part(sphere(.07),M('#c9d1dc',{metalness:.8,roughness:.35}),0,1.53,.47,g);
+  part(torus(.075,.012),M(col,{emissive:new THREE.Color(col).multiplyScalar(.6)}),0,1.5,.5,g).rotation.x=-.65;return g}
+function drums(col){const g=new THREE.Group(),shell=M(col,{roughness:.25,metalness:.15}),head=M('#f4f1ea',{roughness:.6}),chrome=M('#c9d1dc',{metalness:.9,roughness:.2});
+  const kick=part(cyl(.38,.38,.32,28),shell,0,.4,.85,g);kick.rotation.x=Math.PI/2;part(cyl(.33,.33,.01,28),head,0,.4,1.02,g).rotation.x=Math.PI/2;
+  for(const[x,y,z,r]of[[-.48,.82,.62,.2],[.42,.95,.55,.17],[.12,1.02,.6,.15]]){part(cyl(r,r,.16,24),shell,x,y,z,g);part(cyl(r*.98,r*.98,.01,24),head,x,y+.085,z,g);
+    part(cyl(.015,.015,y,8),chrome,x,y/2,z,g)}
+  for(const[x,y]of[[.78,1.38],[-.82,1.25]]){part(cyl(.015,.015,y,8),chrome,x,y/2,.4,g);const c=part(cyl(.28,.02,.02,28),M('#e8c35a',{metalness:.9,roughness:.25}),x,y,.4,g);c.rotation.x=.15}
+  part(cyl(.2,.2,.08,16),M('#22202e'),0,.55,-.1,g);part(cyl(.03,.03,.5,8),chrome,0,.27,-.1,g);return g}
+function bars(col,metal){const g=new THREE.Group(),wood=M('#6b4423',{roughness:.6});
+  for(let i=0;i<8;i++)part(box(.14,.04,.5-i*.035),metal?M('#dfe6ee',{metalness:.85,roughness:.25}):M('#b5743a',{roughness:.5}),-.6+i*.17,.98,.6,g);
+  for(const z of[.42,.78])part(box(1.45,.05,.04),M(col),0,.94,z,g);for(const x of[-.65,.65])for(const z of[.42,.78])part(cyl(.025,.025,.94,8),wood,x,.47,z,g);return g}
+function pan(col){const g=new THREE.Group(),chrome=M('#dfe6ee',{metalness:.9,roughness:.2});
+  part(cyl(.42,.4,.22,32),chrome,0,.98,.62,g);part(cyl(.38,.38,.01,32),M('#c4ccd6',{metalness:.7,roughness:.35}),0,1.06,.62,g);
+  part(torus(.41,.02),M(col),0,1.09,.62,g).rotation.x=Math.PI/2;for(const s of[-1,1])part(cyl(.02,.02,.95,8),M('#1c1a26'),s*.3,.48,.62,g);return g}
+function kalimba(col){const g=new THREE.Group();part(box(.36,.06,.26),M('#a0673a',{roughness:.5}),0,0,0,g);
+  for(let i=0;i<7;i++)part(box(.025,.01,.16-Math.abs(i-3)*.02),M('#e6e6e6',{metalness:.9,roughness:.2}),-.12+i*.04,.04,.02,g);
+  part(torus(.04,.008),M(col),0,.035,-.07,g).rotation.x=Math.PI/2;g.position.set(0,1.0,.42);g.rotation.x=.5;return g}
+export function propFor(inst,col){switch(inst){
+  case'keys':return keyboard(col,false);case'synth':return keyboard(col,true);case'drums':return drums(col);
+  case'vocals':case'choir':return mic(col);case'guitar':return guitar(col,false);case'bass':return guitar(col,true);
+  case'strings':return violin(col);case'brass':return trumpet(col);case'marimba':return bars(col,false);case'bells':return bars(col,true);
+  case'steeldrum':return pan(col);case'kalimba':return kalimba(col);default:return keyboard(col,false)}}
+function label(text,col){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');
+  x.font='bold 30px system-ui,sans-serif';const w=Math.min(240,x.measureText(text).width+28);x.fillStyle='rgba(13,10,28,.75)';
+  x.beginPath();x.roundRect?x.roundRect(128-w/2,10,w,44,22):x.rect(128-w/2,10,w,44);x.fill();x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(text,128,33);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));sp.scale.set(1.4,.35,1);return sp}
+function sign(text){const c=document.createElement('canvas');c.width=1024;c.height=160;const x=c.getContext('2d');
+  x.font='900 104px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ff5d8f';x.shadowBlur=30;x.fillStyle='#ffe3ee';
+  x.fillText(text.toUpperCase().slice(0,22),512,84);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(9,1.4),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));return m}
+
+export function stage(canvas,getBeat){
+  const r=new THREE.WebGLRenderer({canvas,antialias:true});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,2,.1,80);
+  const hemi=new THREE.HemisphereLight(0xffffff,0x5a3d6e,1.1);s.add(hemi);const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(3,7,6);
+  key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-9,right:9,top:6,bottom:-4});s.add(key);
+  const rim=new THREE.DirectionalLight(0x88ccff,.6);rim.position.set(-2,4,-5);s.add(rim);
+  const floorM=new THREE.MeshStandardMaterial({color:0x1b1530,roughness:.8,metalness:0});const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,30),floorM);
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.32;floor.receiveShadow=true;s.add(floor);
+  const deckM=new THREE.MeshStandardMaterial({color:0x2a2148,roughness:.45,metalness:.1});const deck=new THREE.Mesh(new THREE.BoxGeometry(20,.3,7.5),deckM);
+  deck.position.set(0,-.15,-.6);deck.receiveShadow=true;s.add(deck);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(20,.05,.06),new THREE.MeshBasicMaterial({color:0xff5d8f}));edge.position.set(0,-.02,3.16);s.add(edge);
+  const wallM=new THREE.MeshStandardMaterial({color:0x17122b,roughness:.9});const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,14),wallM);wall.position.set(0,5,-4.4);s.add(wall);
+  let signM=null,slots=[],key0='',lightTheme=false,t0=performance.now(),raf=0,frameN=0;
+  function clear(){for(const x of slots){s.remove(x.root)}slots=[]}
+  function set(list,o={}){const k=JSON.stringify([list,o.sign,o.names]);if(k===key0)return;key0=k;clear();
+    if(signM)s.remove(signM);signM=sign(o.sign||'JAMBOX');signM.position.set(0,4.15,-4.35);s.add(signM);
+    // the singer stands in front in the middle; everyone else in a curve behind
+    const front=list.filter(x=>x.inst==='vocals'),back=list.filter(x=>x.inst&&x.inst!=='vocals'),side=list.filter(x=>!x.inst);
+    const mi=back.findIndex(x=>x.me);if(mi>=0){const me=back.splice(mi,1)[0];back.splice(Math.floor(back.length/2),0,me)}   // you in the middle
+    // with a singer in front, leave the middle of the back row free so nobody hides behind them
+    const m=back.length+(front.length&&back.length%2?1:0),place=[];back.forEach((x,i)=>{const u=m<2?0:i/(m-1)-.5;place.push([x,u*Math.min(10.5,3.3*(m-1)),-1.2+Math.abs(u)*.9,-u*.45])});
+    front.forEach((x,i)=>place.push([x,(i-(front.length-1)/2)*2,1.15,0]));
+    side.forEach((x,i)=>place.push([x,(i%2?1:-1)*(5.6+Math.floor(i/2)*1.3),1.9,(i%2?-1:1)*.5]));
+    for(const[x,px,pz,ry]of place){const root=new THREE.Group();root.position.set(px,0,pz);root.rotation.y=ry;s.add(root);
+      const col=x.col||'#ffffff',glow=new THREE.Mesh(new THREE.CircleGeometry(.75,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.18,depthWrite:false}));
+      glow.rotation.x=-Math.PI/2;glow.position.y=.01;root.add(glow);
+      let fig=null,prop=null;if(!x.empty){fig=buildChar(x.cfg);fig.traverse(m=>{if(m.isMesh)m.castShadow=true});root.add(fig)}
+      if(x.inst){prop=propFor(x.inst,col);prop.traverse(m=>{if(m.isMesh)m.castShadow=true});(HELD[x.inst]&&fig?fig:root).add(prop);
+        if(HELD[x.inst]&&!fig){prop.rotation.set(-.15,0,.12);prop.position.set(0,x.inst==='brass'||x.inst==='kalimba'?.55:.45,.2);     // waiting on a stand
+          const st=M('#1c1a26',{metalness:.5,roughness:.4});for(const a of[-1,1]){const l=part(cyl(.02,.02,.6,8),st,a*.14,.27,.25,root);l.rotation.z=a*.35}}}
+      if(fig&&o.names&&x.name){const lb=label(x.name,col);lb.position.set(0,3.05,0);root.add(lb)}
+      slots.push({root,fig,prop,glow,inst:x.inst,hitT:-9,hits:0,seed:Math.random()*6})}
+    resize(true)}
+  function hit(inst){const now=performance.now()/1000;for(const x of slots)if(x.inst===inst){x.hitT=now;x.hits++}}
+  function theme(lt){if(lt===lightTheme)return;lightTheme=lt;r.setClearColor(lt?0xffe9dc:0x0d0a1c);floorM.color.set(lt?0xf3d6c6:0x1b1530);
+    deckM.color.set(lt?0xfff4ec:0x2a2148);wallM.color.set(lt?0xffd9c7:0x17122b);hemi.intensity=lt?1.6:1.1}
+  r.setClearColor(0x0d0a1c);
+  let lw=0,lh=0;function resize(force){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;if(!force&&w===lw&&h===lh)return;lw=w;lh=h;
+    r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));r.setSize(w,h,false);cam.aspect=w/h;
+    const xs=slots.map(x=>Math.abs(x.root.position.x)),half=Math.max(1.8,...xs)+1.5;let d=Math.max(5.6,half/(Math.tan(cam.fov*Math.PI/360)*cam.aspect));
+    // step back until the neon sign (top 4.55, at the wall) and the front feet both fit, then aim between them
+    const hv=cam.fov*Math.PI/360,front=slots.some(x=>x.root.position.z>.5)?1.9:.2;let cy,cz,top,bot;
+    for(let k=0;k<30;k++){cy=1.9+d*.12;cz=d+.6;top=Math.atan2(4.55-cy,cz+4.35);bot=Math.atan2(-cy,cz-front);if(top-bot<2*hv-.06)break;d+=.3}
+    const pitch=Math.min(bot+hv-.02,Math.max(Math.atan2(1.25-cy,cz+.2),Math.min(top-hv+.03,(top+bot)/2)));cam.position.set(0,cy,cz);
+    cam.lookAt(0,cy+Math.tan(pitch)*(cz+.2),-.2);cam.updateProjectionMatrix()}
+  function loop(){raf=requestAnimationFrame(loop);if(!canvas.isConnected||!canvas.offsetParent)return;if(++frameN%2)return;resize();
+    const now=performance.now()/1000,b=getBeat?getBeat():{on:false},ph=b.on?((b.a%4)+4)%4/4:((now-t0)*.5)%1,bounce=Math.abs(Math.sin(ph*Math.PI));
+    for(const x of slots){const since=now-x.hitT,h=Math.max(0,1-since/.28);x.glow.material.opacity=.16+h*.5;
+      if(!x.fig){if(x.prop)x.prop.position.y=h*.05;continue}
+      const{head,armL,armR}=x.fig.userData,amp=b.on?1:.35;x.fig.position.y=bounce*.07*amp;head.rotation.z=Math.sin((ph+x.seed)*Math.PI*2)*.07*amp;
+      head.rotation.x=x.inst==='vocals'||x.inst==='choir'?-.12-h*.15:0;
+      const reach={keys:-1,synth:-1,drums:-.95,marimba:-1,bells:-1,steeldrum:-1,kalimba:-.95,brass:-1.35,guitar:-.7,bass:-.7,strings:-.9,vocals:-.25,choir:-.25}[x.inst];
+      if(reach===undefined){const c=Math.sin(now*9+x.seed);armL.rotation.set(-.9,0,.5+c*.25);armR.rotation.set(-.9,0,-.5-c*.25);continue}   // listeners clap
+      let l=reach,rr=reach;if(x.inst==='drums'){if(x.hits%2)l+=h*.45;else rr+=h*.45}else if(x.inst==='guitar'||x.inst==='bass'){rr=-.45+h*.5;l=-.95}
+      else if(x.inst==='strings'){l=-1.6;rr=-.7+Math.sin(now*6)*h*.4}else if(x.inst!=='vocals'&&x.inst!=='choir'){l+=h*.25;rr+=h*.25}
+      else{rr=-.3-h*.9}
+      armL.rotation.x=l;armR.rotation.x=rr;armL.rotation.z=-.28*(x.inst==='guitar'||x.inst==='bass'?-1:1)*(reach<-.5?.2:1);armR.rotation.z=.28*(reach<-.5?.2:1)}
+    r.render(s,cam)}
+  loop();
+  return{set,hit,theme,stop(){cancelAnimationFrame(raf)}}}

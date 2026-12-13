@@ -1175,6 +1175,18 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - Playing alone, your character stands at the instrument you're on, and the other instruments with notes stand on
   stage with no one at them, lighting up when they play.
 - The band list shows each player's character as a small picture (or 👤).
+- **As built (💡):**
+  - The song's title (or the band name in a band) glows as a neon sign on the back wall.
+  - The singer stands in front at a chin-height mic so their face shows. Everyone else stands in a curve behind,
+    with the middle left free when someone is singing, and you in the middle when you're on a back instrument.
+  - In a band, each player has a small name tag over their head ("You" for you).
+  - Instruments with no one at them stand on their own; held ones (guitar, bass, violin, trumpet, kalimba) wait
+    on a little stand.
+  - Everyone bounces on the beat, and a player's arms move when their part plays a note, including notes your
+    bandmates play live.
+  - The camera steps back on wide, short screens so the sign and everyone's feet always fit.
+  - The stage follows the light and dark themes. **✕ Stage** hides it and **🎭 Show the stage** brings it back; the
+    choice is remembered. Without 3D in the browser the stage simply doesn't show.
 
 ### Build plan (💡)
 
@@ -1186,7 +1198,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ✅ built |
   | **5. Vocals** | The robot singer: a Vocals part that sings the lyrics | ✅ built |
   | **6. Characters** | 3D character maker, free and bought extras, pictures in the band list | ✅ built |
-  | **7. Stage** | The 3D stage with the band playing | ❓ |
+  | **7. Stage** | The 3D stage with the band playing | ✅ built |
 
 ## 9. Other games
 

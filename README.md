@@ -14,10 +14,11 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
 - **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch) — including a robot
   singer (🎤 Vocals) that sings your lyrics — record them one by one
-  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 4 sections are built: the studio; lyrics with
-  karaoke, rhymes and song codes; the instrument shop, song coins and missions; and **bands with friends** (a room
-  code, one instrument each, one shared song). Players can pick an optional 3D character (`games/jambox/chars.js`,
-  using GRIDLOCK's copy of three.js) (see `docs/DESIGN.md`).
+  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 7 sections are built: the studio; lyrics with
+  karaoke, rhymes and song codes; the instrument shop, song coins and missions; **bands with friends** (a room
+  code, one instrument each, one shared song); the robot singer; an optional 3D character maker; and a 3D stage
+  where everyone's character plays their instrument on the beat (`games/jambox/chars.js`, using GRIDLOCK's copy of
+  three.js) (see `docs/DESIGN.md`).
 - **NONOTUNE** (`games/nonotune/`) — a music nonogram: every row is a note, every column a beat. Includes:
   - 13 stages over four difficulties, hearts, hints, Cross out, zoom and the colour reveal with its tune;
   - coins (one wallet shared by every Nexellant game), instruments in the instrument box, play-along, guess the picture;
