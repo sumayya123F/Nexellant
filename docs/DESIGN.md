@@ -980,7 +980,97 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
 
 ---
 
-## 8. Other games
+## 8. JAMBOX — Music
+
+A music studio game: **play instruments to make songs and write their lyrics**, alone or as a band with friends.
+
+- ✅ **The game** (owner): "A game where you play instruments to create songs and lyrics. Or multiplayer, you
+  create a band name and create songs and buying more instruments for more people".
+- ✅ **Two ways to play:** **Play** (alone) or **Play with friends**.
+- ✅ **Coins: earn and spend**, in the shared Nexellant wallet (`nexellant-coins`).
+- ✅ **Look:** owner left it to Claude ("Your choice").
+- 💡 **Look: a neon stage at night.** Glowing pads in each instrument's colour light up when played; a "song
+  strip" shows every track as coloured notes with a playhead sweeping across. In the light theme it becomes a
+  warm daytime studio (cream and peach) with the same colours.
+
+### How it plays (💡)
+
+- **The loop.** A song is a loop of **2, 4 or 8 bars** at a chosen **tempo** (70–160 beats a minute) in a
+  chosen **key** (major or minor). Each bar has 16 steps.
+- **It always sounds good.** Note pads play only notes of the key's **pentatonic scale** (as in NONOTUNE), and
+  chord pads play the key's own chords, so anything you play fits.
+- **Instruments.** Each has **8 pads**, played by tapping or with the keys **A S D F G H J K**.
+  - **Note instruments** (Keys, Marimba, Synth, Bells…) — 8 notes going up the scale.
+  - **Chord instruments** (Guitar, Strings) — 6 chords of the key.
+  - **Bass** — low notes of the scale.
+  - **Drum kit** — kick, snare, hi-hat, open hat, clap, two toms and a crash.
+- **Recording.** Press ● Record: one bar of clicks counts you in, then the loop plays and everything you play is
+  written into that instrument's track, lined up to the nearest step. Recording keeps going round, so you can
+  add more each time (overdub). **Undo** takes back the last pass; **Clear** empties the track.
+- **Every instrument is a track.** Alone, you build a song by recording one instrument after another. Each
+  track can be muted or turned down.
+- **Fixing notes.** A step grid for the current track: tap a cell to add or remove a note.
+- **Metronome** on/off. **Space** plays/stops, **R** records.
+
+### Lyrics and songs (💡)
+
+- Every song has a **title** and **lyrics: one line per bar**. During playback the line for the bar being played
+  lights up (karaoke style), with a bouncing dot on the beat.
+- **Rhyme helper:** tap a word to see words that rhyme with it, from a small built-in word list.
+- **Songbook:** songs are saved on the device, with play, rename, copy and delete.
+- **Song codes:** a song can be copied as a short code and pasted on another device (no server needed).
+- Word filter on titles, lyrics and band names (the same rules as GRIDLOCK's chat).
+
+### Coins and shop (💡)
+
+- **Free to start:** **Keys** and **Drum kit**.
+- **Shop** — instruments bought with coins and kept forever:
+
+  | Instrument | Kind | Price |
+  |---|---|---|
+  | Bass | bass | 60 |
+  | Marimba | notes | 80 |
+  | Guitar | chords | 100 |
+  | Kalimba | notes | 100 |
+  | Synth | notes | 120 |
+  | Steel drum | notes | 120 |
+  | Strings | chords | 150 |
+  | Bells | notes | 150 |
+  | Brass | notes | 180 |
+  | Choir ("ooh") | chords | 200 |
+
+- **Earning:**
+  - **Finishing a song** (at least 3 instruments with notes, a title, and lyrics on at least half the bars):
+    **+20**, up to **3 songs a day**.
+  - **Missions**, paid once each (15–40): e.g. "Make a song in a minor key", "Use 5 instruments in one song",
+    "Write lyrics for all 8 bars", "Play in a band with a friend".
+- Everything in the shop costs about 1,260 coins in total.
+
+### Band and multiplayer (💡)
+
+- **Band name:** you choose one (filtered, up to 24 letters); it is shown on your songs. Solo players are a
+  one-person band.
+- **Play with friends:** a **room code** (as in GRIDLOCK and NONOTUNE). Everyone shares **one song**; the
+  player who made the room sets the tempo, key and length.
+- **One instrument per person.** Each member picks an instrument **they own** that **no one else in the room is
+  playing**. Everyone owns the two free ones, so two friends can always play; **buying more instruments makes room
+  for more people** — this is how the owner's "buying more instruments for more people" works. Up to **6 players**.
+- **No lag problems:** what you play is heard by your friends right away (slightly late over the internet) and is
+  written into the shared song lined up to the beat, so from the next time round the loop it is exactly in time
+  for everyone.
+- Everyone can write lyric lines; the band can save the finished song to every member's Songbook.
+- Uses the shared live service (`games/realtime-config.js`), like NONOTUNE and GRIDLOCK.
+
+### Build plan (💡)
+
+  | Section | What | Status |
+  |---|---|---|
+  | **1. Studio** | Instruments, pads, the loop, recording, tracks, step grid, metronome, saving | ❓ |
+  | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ❓ |
+  | **3. Coins and shop** | Instrument shop, song and mission coins | ❓ |
+  | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ❓ |
+
+## 9. Other games
 
 - **Boat Simulation** (Simulation) — ✅ it is the owner's own boat game, repository **sumayya123F/boat-simulation**
   (owner: "This is the boat simulation I was talking about"). Its design notes are `boat.md` in that repository.
@@ -990,4 +1080,4 @@ A nonogram (fill grid cells using the row and column number clues to reveal a hi
 - **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
   **The Library** (Escape Room) — ❓ design to come.
 - **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?
-- **The Kingdom of Shadows, Battle Tower, JAMBOX** — ❓ design to come.
+- **The Kingdom of Shadows, Battle Tower** — ❓ design to come. (JAMBOX: see section 8.)
