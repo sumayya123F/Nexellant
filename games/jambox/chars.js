@@ -199,8 +199,9 @@ function sign(text){const c=document.createElement('canvas');c.width=1024;c.heig
   x.fillText(text.toUpperCase().slice(0,22),512,84);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(9,1.4),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));return m}
 
-export function stage(canvas,getBeat){
-  const r=new THREE.WebGLRenderer({canvas,antialias:true});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+// opt.size [w,h]: a fixed size (for videos); opt.manual: no loop of its own, call frame() to draw; opt.mv: music-video scenes
+export function stage(canvas,getBeat,opt={}){
+  const r=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:!!opt.manual});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
   const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,2,.1,80);
   const hemi=new THREE.HemisphereLight(0xffffff,0x5a3d6e,1.1);s.add(hemi);const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(3,7,6);
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-9,right:9,top:6,bottom:-4});s.add(key);
@@ -236,15 +237,16 @@ export function stage(canvas,getBeat){
   function theme(lt){if(lt===lightTheme)return;lightTheme=lt;r.setClearColor(lt?0xffe9dc:0x0d0a1c);floorM.color.set(lt?0xf3d6c6:0x1b1530);
     deckM.color.set(lt?0xfff4ec:0x2a2148);wallM.color.set(lt?0xffd9c7:0x17122b);hemi.intensity=lt?1.6:1.1}
   r.setClearColor(0x0d0a1c);
-  let lw=0,lh=0;function resize(force){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;if(!force&&w===lw&&h===lh)return;lw=w;lh=h;
-    r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));r.setSize(w,h,false);cam.aspect=w/h;
+  let lw=0,lh=0;function resize(force){const w=opt.size?opt.size[0]:canvas.clientWidth,h=opt.size?opt.size[1]:canvas.clientHeight;if(!w||!h)return;if(!force&&w===lw&&h===lh)return;lw=w;lh=h;
+    r.setPixelRatio(opt.size?1:Math.min(1.5,devicePixelRatio||1));r.setSize(w,h,false);cam.aspect=w/h;
     const xs=slots.map(x=>Math.abs(x.root.position.x)),half=Math.max(1.8,...xs)+1.5;let d=Math.max(5.6,half/(Math.tan(cam.fov*Math.PI/360)*cam.aspect));
     // step back until the neon sign (top 4.55, at the wall) and the front feet both fit, then aim between them
     const hv=cam.fov*Math.PI/360,front=slots.some(x=>x.root.position.z>.5)?1.9:.2;let cy,cz,top,bot;
     for(let k=0;k<30;k++){cy=1.9+d*.12;cz=d+.6;top=Math.atan2(4.55-cy,cz+4.35);bot=Math.atan2(-cy,cz-front);if(top-bot<2*hv-.06)break;d+=.3}
     const pitch=Math.min(bot+hv-.02,Math.max(Math.atan2(1.25-cy,cz+.2),Math.min(top-hv+.03,(top+bot)/2)));cam.position.set(0,cy,cz);
     cam.lookAt(0,cy+Math.tan(pitch)*(cz+.2),-.2);cam.updateProjectionMatrix()}
-  function loop(){raf=requestAnimationFrame(loop);if(!canvas.isConnected||!canvas.offsetParent)return;if(++frameN%2)return;resize();
+  function loop(){raf=requestAnimationFrame(loop);if(!canvas.isConnected||!canvas.offsetParent)return;if(++frameN%2)return;frame()}
+  function frame(){resize();
     const now=performance.now()/1000,b=getBeat?getBeat():{on:false},ph=b.on?((b.a%4)+4)%4/4:((now-t0)*.5)%1,bounce=Math.abs(Math.sin(ph*Math.PI));
     for(const x of slots){const since=now-x.hitT,h=Math.max(0,1-since/.28);x.glow.material.opacity=.16+h*.5;
       if(!x.fig){if(x.prop)x.prop.position.y=h*.05;continue}
@@ -256,6 +258,73 @@ export function stage(canvas,getBeat){
       else if(x.inst==='strings'){l=-1.6;rr=-.7+Math.sin(now*6)*h*.4}else if(x.inst!=='vocals'&&x.inst!=='choir'){l+=h*.25;rr+=h*.25}
       else{rr=-.3-h*.9}
       armL.rotation.x=l;armR.rotation.x=rr;armL.rotation.z=-.28*(x.inst==='guitar'||x.inst==='bass'?-1:1)*(reach<-.5?.2:1);armR.rotation.z=.28*(reach<-.5?.2:1)}
+    if(mv)mv.frame(now,b);
     r.render(s,cam)}
-  loop();
-  return{set,hit,theme,stop(){cancelAnimationFrame(raf)}}}
+  const mv=opt.mv?musicVideo(s,cam,{hemi,key,rim,hide:[floor,deck,edge,wall],r,slots:()=>slots,sign:()=>signM,size:()=>[lw,lh]}):null;
+  if(!opt.manual)loop();
+  return{set,hit,theme,frame,stop(){cancelAnimationFrame(raf)},dispose(){cancelAnimationFrame(raf);r.dispose()}}}
+
+/* ---------- music video: the band in changing scenes, the camera cutting on the bar ---------- */
+function gradTex(stops,w=16,h=256){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,h);
+  for(const[o,col]of stops)g.addColorStop(o,col);x.fillStyle=g;x.fillRect(0,0,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function dome(stops){return new THREE.Mesh(new THREE.SphereGeometry(70,32,16),new THREE.MeshBasicMaterial({map:gradTex(stops),side:THREE.BackSide,depthWrite:false}))}
+function windowsTex(){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,128);
+  for(let i=0;i<4;i++)for(let j=0;j<8;j++)if(Math.random()<.45){x.fillStyle=['#ffd27a','#fff1c4','#9fd8ff'][Math.floor(Math.random()*3)];x.fillRect(6+i*15,6+j*15,8,9)}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function musicVideo(s,cam,o){
+  for(const m of o.hide)m.visible=false;
+  const sets={},add=(name,g)=>{g.visible=false;s.add(g);sets[name]=g;return g};
+  // city at night
+  {const g=add('city',new THREE.Group());g.add(dome([[0,'#0b0f2e'],[.5,'#2b1d5c'],[.56,'#6a3b8f'],[1,'#0b0f2e']]));
+    const tex=windowsTex();for(let i=0;i<28;i++){const w=1.6+Math.random()*2.2,h=3+Math.random()*10,t=tex.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(w/1.4)),Math.max(1,Math.round(h/1.8)));
+      const b=new THREE.Mesh(box(w,h,w),new THREE.MeshStandardMaterial({color:0x141833,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.85,roughness:.8}));
+      b.position.set(-26+i*1.9+Math.random(),h/2-.3,-9-Math.random()*12);g.add(b)}
+    const road=new THREE.Mesh(new THREE.PlaneGeometry(90,40),new THREE.MeshStandardMaterial({color:0x17192b,roughness:.6}));road.rotation.x=-Math.PI/2;road.position.y=-.3;road.receiveShadow=true;g.add(road);
+    for(let i=0;i<10;i++){const l=new THREE.Mesh(box(1.4,.02,.14),new THREE.MeshBasicMaterial({color:0xffd27a}));l.position.set(-18+i*4,-.28,4.2);g.add(l)}
+    const moon=new THREE.Mesh(new THREE.CircleGeometry(2.4,40),new THREE.MeshBasicMaterial({color:0xfff4d6}));moon.position.set(16,18,-50);g.add(moon);
+    g.userData={hemi:[0x8fa2ff,0x2a1d4d,1.2],key:2.2,fog:0x120f2e}}
+  // beach at sunset
+  {const g=add('beach',new THREE.Group());g.add(dome([[0,'#2a1b5e'],[.36,'#c2457a'],[.47,'#ff8a5b'],[.5,'#ffd27a'],[1,'#ffd27a']]));
+    const sun=new THREE.Mesh(new THREE.CircleGeometry(5,48),new THREE.MeshBasicMaterial({color:0xffe9a8}));sun.position.set(0,2.5,-60);g.add(sun);
+    const sea=new THREE.Mesh(new THREE.PlaneGeometry(220,90),new THREE.MeshStandardMaterial({color:0x2d5d93,roughness:.25,metalness:.35}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-.36,-40);g.add(sea);
+    const sand=new THREE.Mesh(new THREE.PlaneGeometry(140,40),new THREE.MeshStandardMaterial({color:0xe7c58c,roughness:.95}));sand.rotation.x=-Math.PI/2;sand.position.set(0,-.3,4);sand.receiveShadow=true;g.add(sand);
+    const trunk=M('#8a5a36'),leaf=M('#2f9e5b');for(const[x,z,lean]of[[-8,-3,.15],[-10.5,0,-.1],[8.5,-2.5,-.18],[11,.5,.12]]){const p=new THREE.Group();
+      const t=part(cyl(.16,.26,4.6,10),trunk,0,2.3,0,p);t.rotation.z=lean;for(let k=0;k<7;k++){const l=part(box(2.2,.05,.5),leaf,0,0,0,p);l.position.set(Math.sin(lean)*-2.3,4.6,0);
+        l.rotation.set(0,k/7*Math.PI*2,-.45);l.translateX(1)}p.position.set(x,-.3,z);g.add(p)}
+    g.userData={hemi:[0xffd2a8,0x7a4a6e,1.5],key:2.6,fog:0xff9e7a}}
+  // space
+  {const g=add('space',new THREE.Group());const n=1600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(55);pos.set([v.x,v.y,v.z],i*3)}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));g.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0xffffff,size:.18})));
+    const planet=part(sphere(7),M('#6b5bd6',{roughness:.7}),-16,9,-38,g);planet.castShadow=false;
+    const ring=new THREE.Mesh(torus(10.5,.35),M('#d9ccff',{emissive:new THREE.Color('#6b5bd6'),emissiveIntensity:.4}));ring.position.copy(planet.position);ring.rotation.set(1.25,.3,0);g.add(ring);
+    const plat=new THREE.Mesh(cyl(6.5,6,.5,48),M('#262338',{roughness:.6}));plat.position.y=-.55;plat.receiveShadow=true;g.add(plat);
+    const edgeR=new THREE.Mesh(torus(6.5,.06),new THREE.MeshBasicMaterial({color:0x3ad7ff}));edgeR.rotation.x=Math.PI/2;edgeR.position.y=-.3;g.add(edgeR);
+    g.userData={hemi:[0xb9b2ff,0x120f2e,1.1],key:2,fog:null,spin:ring}}
+  // neon club
+  {const g=add('club',new THREE.Group());g.add(dome([[0,'#05040c'],[1,'#120a26']]));const tiles=[];
+    for(let i=-6;i<=6;i++)for(let j=-3;j<=2;j++){const m=new THREE.MeshStandardMaterial({color:0x111018,emissive:new THREE.Color().setHSL(((i*3+j*5)%12+12)%12/12,.9,.5),emissiveIntensity:.15,roughness:.4});
+      const t=new THREE.Mesh(box(1.9,.1,1.9),m);t.position.set(i*2,-.35,j*2);t.receiveShadow=true;g.add(t);tiles.push(t)}
+    const ball=part(sphere(.75),M('#e8e8f0',{metalness:1,roughness:.15}),0,6.2,-1.5,g);
+    const beams=[];for(const[col,x]of[[0xff5d8f,-5],[0x3ad7ff,0],[0xa7f432,5]]){const c=new THREE.Mesh(new THREE.ConeGeometry(1.6,9,24,1,true),
+      new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+      c.position.set(x,4.2,-1);g.add(c);beams.push(c)}
+    g.userData={hemi:[0xc9a7ff,0x1a0f2e,.7],key:1.3,fog:null,tiles,ball,beams}}
+  const order=['city','beach','space','club'],SHOTS=[0,1,3,2,1,4,0,3];let curSet=null;
+  function lead(){const L=o.slots();const v=L.find(x=>x.inst==='vocals'&&x.fig)||L.find(x=>x.fig)||L[0];return v?v.root.position:new THREE.Vector3()}
+  function frame(now,b){const bar=b.on?Math.max(0,Math.floor(b.a/16)):Math.floor(now/2),u=b.on?((b.a%16)+16)%16/16:(now/2)%1,beat=b.on?((b.a%4)+4)%4/4:0;
+    const name=order[Math.floor(bar/2)%order.length];if(name!==curSet){if(curSet)sets[curSet].visible=false;curSet=name;const g=sets[name];g.visible=true;
+      const[h1,h2,hi]=g.userData.hemi;o.hemi.color.set(h1);o.hemi.groundColor.set(h2);o.hemi.intensity=hi;o.key.intensity=g.userData.key;
+      s.fog=g.userData.fog?new THREE.Fog(g.userData.fog,30,90):null;const sg=o.sign();if(sg)sg.visible=name==='club'}
+    const g=sets[curSet],d=g.userData,pulse=Math.pow(1-beat,3);
+    if(d.tiles)d.tiles.forEach((t,i)=>{t.material.emissiveIntensity=.12+(((i+Math.floor(b.a||0))%5)===0?pulse*.9:0)});
+    if(d.ball)d.ball.rotation.y=now*.8;if(d.beams)d.beams.forEach((c,i)=>{c.rotation.z=Math.sin(now*.9+i*2)*.5;c.rotation.x=Math.cos(now*.7+i)*.25});
+    if(d.spin)d.spin.rotation.z=now*.05;
+    // the camera: a new shot every bar
+    const[w,h]=o.size(),asp=w/(h||1),far=Math.max(1,1.25/asp),L=lead(),shot=SHOTS[bar%SHOTS.length],t=new THREE.Vector3();
+    if(shot===0){cam.position.set(0,2.4,(9.5-u*1.4)*far);t.set(0,1.4,0)}
+    else if(shot===1){cam.position.set(L.x+1.1-u*1.4,2.1,L.z+4.8*far);t.set(L.x,1.55,L.z)}
+    else if(shot===2){cam.position.set((-6.5+u*2.5)*far,.9,5.5*far);t.set(0,1.7,0)}
+    else if(shot===3){const a=-.9+u*1.8;cam.position.set(Math.sin(a)*8.5*far,3.2,Math.cos(a)*8.5*far);t.set(0,1.3,0)}
+    else{cam.position.set(0,7.5-u,(7.5-u)*far);t.set(0,.9,0)}
+    cam.fov=34;cam.aspect=asp;cam.updateProjectionMatrix();cam.lookAt(t)}
+  return{frame}}

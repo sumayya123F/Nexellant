@@ -1255,6 +1255,21 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   - **Lyrics**: big words that pop in as they're sung on a colour background that changes with the chords.
   - **Visualizer**: bars and rings that move with the music in the instruments' colours, with the title.
 - Size: **Wide** (1280×720) or **Phone** (720×1280).
+- **As built (💡):**
+  - **🎬 Video** sits next to 📒 Songs. While it records, the picture shows in the dialog with a progress bar;
+    Cancel (or Esc) stops. When it's done there's a player with **⬇ Download** and **🎬 Make another**.
+  - Every video opens with a title card (title, "by" the band name) and ends with "Made with JAMBOX ·
+    Nexellant". A small JAMBOX mark sits in the corner, and the Stage, MV and Visualizer videos show karaoke
+    subtitles with the sung word in green.
+  - MV scenes change every 2 bars (city at night with lit windows and a moon; beach at sunset with palms and sea;
+    space with stars and a ringed planet; neon club with light beams, a disco ball and a floor that pulses on the
+    beat). The camera cuts every bar: wide, close-up on the singer (or you), low side, a slow orbit, high.
+  - Lyrics video: the background colour follows each bar's chord; each word pops in green as it's sung.
+  - Visualizer: 96 bars in a ring move with the music in the song's instrument colours, and a ring flashes
+    when an instrument plays.
+  - The file is H.264 MP4 where the browser can record it (Chrome, Edge, Safari), otherwise WebM. The metronome
+    click is left out of videos. New mission: **Make a video of a song** (+20 🪙; missions now total 280).
+  - Needs the tab to stay open while it records. Stage and MV need 3D; without it, they're greyed out.
 
 ## 9. Other games
 
@@ -1327,7 +1342,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **1. Offline** | Installable app, everything kept on the device, Supabase library in the site | ✅ built |
   | **2. Singer voice** | Female and male, a more human AI singer voice | ✅ built |
   | **3. AI singer** | The "add a singer?" offer, AI lyrics and melody that fit the music | ✅ built |
-  | **4. Song videos** | Stage, MV, Lyrics and Visualizer videos | ❓ |
+  | **4. Song videos** | Stage, MV, Lyrics and Visualizer videos | ✅ built |
   | **5. Sign-in** | Quick profile with friend code, email accounts, move to another device | ❓ |
   | **6. Friends** | Follow, online friends, invites into game rooms | ❓ |
   | **7. Calls** | Voice and video calls in game rooms | ❓ |
