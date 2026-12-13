@@ -37,7 +37,7 @@ animation:blink 1.6s infinite;animation-delay:calc(var(--n)*.2s)}
 .how li:before{content:counter(h);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;margin-bottom:8px;
 background:linear-gradient(135deg,var(--pink),#9b5de5);color:#fff;font-weight:900}
 .how b{display:block;font-size:17px}.how span{color:var(--muted);font-size:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:12px;margin-top:22px}
 .card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px;border-radius:20px;text-align:left;min-height:110px;background:var(--panel);
 border:1px solid var(--line)}
 .card big{font-size:22px}.card small{color:var(--muted);font-weight:600}
@@ -148,7 +148,30 @@ background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 24%,var(--panel)
 padding:4px 10px;border-radius:8px}
 .members{display:flex;gap:6px;flex-wrap:wrap;flex:1}
 .mem{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--panel);font-weight:700;font-size:13px}
-.mem i{width:9px;height:9px;border-radius:50%;background:var(--c,#888)}.mem.me{outline:2px solid var(--gold)}
+.mem i{width:9px;height:9px;border-radius:50%;background:var(--c,#888)}
+.av{width:26px;height:26px;border-radius:50%;object-fit:cover;background:color-mix(in srgb,var(--c,#888) 30%,var(--panel2));vertical-align:middle;
+display:inline-grid;place-items:center;font-size:15px;flex:0 0 auto}
+.mem .av{width:24px;height:24px;margin:-2px 0 -2px -6px}
+.card .av{width:54px;height:54px;font-size:30px;margin-bottom:4px}
+/* character maker */
+.charwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-top:12px}
+@media(max-width:760px){.charwrap{grid-template-columns:1fr}}
+.charview{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--pink) 35%,transparent),transparent 60%),radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--cyan) 25%,var(--panel)),var(--panel) 70%)}
+#charCv{display:block;width:100%;height:420px;touch-action:none;cursor:grab}
+@media(max-width:760px){#charCv{height:320px}}
+.charview .muted{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;font-weight:700}
+.tabs{flex-wrap:wrap}
+.citems{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}
+.citem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;background:var(--panel);border:2px solid transparent;min-height:96px}
+.citem big{font-size:30px;line-height:1.1}.citem small{color:var(--muted);font-weight:700}
+.citem.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--panel));color:var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.sw button{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;background:var(--c);border:3px solid transparent}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--gold)}
+.sw.txt button{width:auto;border-radius:12px;padding:6px 12px;background:var(--panel2)}
+.trybar{display:none;margin-top:12px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--gold) 16%,var(--panel));border:1px dashed var(--gold)}
+.trybar.show{display:block}.trybar .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mem.me{outline:2px solid var(--gold)}
 .form{display:grid;gap:12px;max-width:520px}
 .form label{display:grid;gap:4px;font-weight:700}
 .form input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 12px;font:600 17px system-ui,sans-serif}
@@ -180,6 +203,7 @@ padding:4px 10px;border-radius:8px}
       <button class="card" id="playBtnHome"><big>🎸 Play</big><small>Make a song on your own</small></button>
       <button class="card" id="friendsBtn"><big>👥 Play with friends</big><small>Start a band and make a song together</small></button>
       <button class="card" id="songsBtnHome"><big>📒 My songs</big><small id="songCount">Your saved songs</small></button>
+      <button class="card" id="charBtnHome"><span class="av" id="homeAv">👤</span><big>Your character</big><small id="charName">Optional — pick one!</small></button>
       <button class="card" id="shopBtnHome"><big>🛒 Instrument shop</big><small id="shopCount">More instruments for your band</small></button>
     </div>
     <h2>How it works</h2>
@@ -216,7 +240,7 @@ padding:4px 10px;border-radius:8px}
       <span class="sep"></span><span class="pos" id="pos">Bar 1 · 1</span>
     </div>
     <div class="bandbar" id="bandBar"><b id="bbName"></b><span class="code" id="bbRoom" title="Room code — friends join with it"></span>
-      <span class="members" id="bbMembers"></span><button id="bbLeave">Leave band</button></div>
+      <span class="members" id="bbMembers"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
     <div class="goal" id="goal"></div>
     <div class="karaoke" id="karaoke"><div class="kline"><span id="kNow"></span><i id="kDot"></i></div><div class="knext" id="kNext"></div></div>
     <div class="stripwrap"><canvas id="strip"></canvas></div>
@@ -248,12 +272,27 @@ padding:4px 10px;border-radius:8px}
     </div>
   </section>
 
+  <!-- character -->
+  <section class="screen" id="charScreen">
+    <div class="songhead"><button id="charBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">🧑‍🎤 Your character</h2></div>
+    <div class="charwrap">
+      <div class="charview"><canvas id="charCv"></canvas><div class="muted" id="charHint">Drag to turn</div></div>
+      <div>
+        <div class="seg tabs" id="charTabs"><button data-t="kind">Character</button><button data-t="col">Colours</button><button data-t="hat">Hats</button>
+          <button data-t="glasses">Glasses</button><button data-t="outfit">Outfits</button></div>
+        <div id="charItems"></div>
+        <div class="trybar" id="charTry"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- band -->
   <section class="screen" id="bandScreen">
     <div class="songhead"><button id="bandBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">👥 Play with friends</h2></div>
     <div class="stage form">
       <label>Your name<input id="nameIn" maxlength="16" autocomplete="off" placeholder="Nickname"></label>
       <label>Band name<input id="bandIn" maxlength="24" autocomplete="off" placeholder="The Night Owls"></label>
+      <div class="row" style="align-items:center"><span class="av" id="formAv">👤</span><span class="muted" style="flex:1" id="formChar">No character — friends see 👤</span><button id="formCharBtn">🧑‍🎤 Character</button></div>
       <button class="primary" id="makeBand">🎸 Start a band</button>
       <div class="row"><input id="joinCode" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Room code"><button id="joinBand">Join a band</button></div>
       <div class="msg" id="bandMsg"></div>
@@ -777,7 +816,7 @@ window.addEventListener('resize',()=>{if(song)drawStrip()});
 window.addEventListener('pagehide',saveNow);
 
 /* ---------- screens ---------- */
-function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
+function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
 function freshSong(){const S=newSong();S.band=prefs.band;return S}
 function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();cur=owned(prefs.inst)?prefs.inst:'keys';
   if(band.net&&song===band.song)cur=band.inst||cur;
@@ -786,6 +825,7 @@ function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();
 const SONG_COINS=20,SONG_DAILY=3;
 const MISSIONS=[
   ['record','Record your first notes',15],
+  ['char','Pick your character',10],
   ['buy','Buy your first instrument',15],
   ['share','Share a song code',15],
   ['minor','Finish a song in a minor key',20],
@@ -844,7 +884,7 @@ $('buyListen').onclick=()=>demo(buying);
 $('buyNo').onclick=()=>$('buyBox').classList.remove('show');
 $('shopBtnHome').onclick=()=>{paintShop();show('shopScreen')};
 $('shopBack').onclick=()=>{paintHome();show('home')};
-function paintHome(){paintMissions();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs';
+function paintHome(){paintMissions();paintCharCards();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs';
   $('lights').innerHTML=ORDER.slice(0,8).map((id,i)=>`<i style="--c:${INST[id].col};--n:${i}"></i>`).join('')}
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
 function paintSongs(){const L=$('songList');
@@ -892,6 +932,73 @@ $('songsBtnHome').onclick=$('songsBtn').onclick=()=>{saveNow();paintSongs();show
 $('newSong').onclick=()=>openStudio(freshSong());
 $('songsBack').onclick=()=>{if(song)openStudio(song);else{paintHome();show('home')}};
 $('studioBack').onclick=()=>{if(band.net)return ask('Leave the band?','You can save a copy of the song first with 💾 Save a copy.',()=>leaveBand());saveNow();paintHome();show('home')};
+/* ---------- characters (3D, optional): a free pick, extras bought with coins ---------- */
+const CHARS={person:{name:'Person',icon:'🧑',price:0,body:'#3b2a20'},cat:{name:'Cat',icon:'🐱',price:0,body:'#f4a259'},
+  robot:{name:'Robot',icon:'🤖',price:0,body:'#9aa7b8'},fox:{name:'Fox',icon:'🦊',price:60,body:'#ff7b2e'},bear:{name:'Bear',icon:'🐻',price:60,body:'#8b5a3c'},
+  bunny:{name:'Bunny',icon:'🐰',price:80,body:'#f1e9f5'},owl:{name:'Owl',icon:'🦉',price:80,body:'#9c7a5b'},alien:{name:'Alien',icon:'👽',price:100,body:'#7bd389'},
+  monster:{name:'Monster',icon:'👾',price:120,body:'#9b5de5'}};
+const EXTRAS={hat:{none:['No hat','✖',0],cap:['Cap','🧢',20],beanie:['Beanie','🧶',30],party:['Party hat','🥳',30],phones:['Headphones','🎧',40],cowboy:['Cowboy hat','🤠',50],crown:['Crown','👑',120]},
+  glasses:{none:['No glasses','✖',0],round:['Round glasses','👓',30],sun:['Sunglasses','🕶️',40],star:['Star glasses','⭐',60]},
+  outfit:{tee:['T-shirt','👕',0],hoodie:['Hoodie','🧥',40],jacket:['Jacket','🥼',60],sparkle:['Sparkle suit','✨',120]}};
+const SKINS=['#ffdbc4','#f1c3a0','#d9a27a','#b87a52','#8d5a3b','#5c3a28'];
+const HAIRS={short:'Short',long:'Long',curly:'Curly',bun:'Bun',none:'No hair'};
+const PAL=['#14101c','#3b2a20','#8b5a3c','#d4a017','#f4a259','#ff7b2e','#ef476f','#ff5d8f','#f7a8ff','#c77dff','#9b5de5','#4361ee','#4cc9f0',
+  '#2ec4b6','#06d6a0','#7bd389','#ffd166','#f1e9f5','#9aa7b8','#ffffff'];
+const hex6=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
+function okChar(c){if(!c||typeof c!=='object'||!CHARS[c.kind])return null;const d=CHARS[c.kind];
+  return{kind:c.kind,body:hex6(c.body)?c.body.toLowerCase():d.body,shirt:hex6(c.shirt)?c.shirt.toLowerCase():'#4cc9f0',skin:SKINS.includes(c.skin)?c.skin:SKINS[1],
+    hair:HAIRS[c.hair]?c.hair:'short',hat:EXTRAS.hat[c.hat]?c.hat:'none',glasses:EXTRAS.glasses[c.glasses]?c.glasses:'none',outfit:EXTRAS.outfit[c.outfit]?c.outfit:'tee'}}
+let myChar=(()=>{const c=store.get('jambox-char',{});return{...(okChar(c)||{kind:null}),owned:Array.isArray(c.owned)?c.owned.filter(x=>typeof x==='string'):[]}})();
+const charPublic=()=>okChar(myChar);
+const priceOf=(slot,id)=>slot==='kind'?(CHARS[id]?CHARS[id].price:0):(EXTRAS[slot]&&EXTRAS[slot][id]?EXTRAS[slot][id][2]:0);
+const ownsC=(slot,id)=>!priceOf(slot,id)||myChar.owned.includes(id);
+let C3D=null,chLoading=null;const chWait=[];
+function chars(){if(C3D!==null)return Promise.resolve(C3D);if(!chLoading)chLoading=import('./chars.js').then(m=>{
+    try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))throw 0;C3D=m}catch(e){C3D=false}return C3D},()=>C3D=false)
+    .then(r=>{chWait.splice(0).forEach(f=>f());return r});return chLoading}
+// a little picture of a character, or 👤 when there is none (redrawn once the 3D code has loaded)
+function avatar(c,again){c=okChar(c);if(!c)return'<span class="av">👤</span>';
+  if(C3D){try{return`<img class="av" alt="${CHARS[c.kind].name}" src="${C3D.picture(c)}">`}catch(e){}}
+  else if(C3D===null&&again){if(!chWait.includes(again))chWait.push(again);chars()}
+  return`<span class="av">${CHARS[c.kind].icon}</span>`}
+function paintCharCards(){const c=charPublic();$('homeAv').outerHTML=avatar(c,paintCharCards).replace('class="av"','class="av" id="homeAv"');
+  $('charName').textContent=c?CHARS[c.kind].name+' — tap to change':'Optional — pick one!';
+  $('formAv').outerHTML=avatar(c,paintCharCards).replace('class="av"','class="av" id="formAv"');
+  $('formChar').textContent=c?`You play as the ${CHARS[c.kind].name.toLowerCase()}`:'No character — friends see 👤'}
+let charTry=null,charTab='kind',charView=null;
+function unpaid(c){const u=[];if(c.kind&&!ownsC('kind',c.kind))u.push(['kind',c.kind,CHARS[c.kind].price,CHARS[c.kind].name]);
+  for(const k of['hat','glasses','outfit'])if(c.kind&&!ownsC(k,c[k]))u.push([k,c[k],EXTRAS[k][c[k]][2],EXTRAS[k][c[k]][0]]);return u}
+function commitChar(){const keep={...charTry};for(const[k]of unpaid(charTry)){keep[k]=myChar[k];if(k==='kind')Object.assign(keep,{body:myChar.body})}
+  const had=!!myChar.kind;myChar={...keep,owned:myChar.owned};if(!myChar.kind)myChar={kind:null,owned:myChar.owned};
+  store.set('jambox-char',myChar);if(myChar.kind&&!had)mission('char');if(band.net)band.net.track(myMeta())}
+async function openChar(){charTry={...(myChar.kind?myChar:{kind:null}),...okChar(myChar)};delete charTry.owned;show('charScreen');paintCharScreen();
+  const C=await chars();if(!$('charScreen').classList.contains('show'))return;
+  if(!C){$('charHint').textContent='3D isn’t available on this device — your choices still work.';return}
+  if(!charView)charView=C.preview($('charCv'));charView.set(charTry)}
+function paintCharScreen(){const c=charTry,box=$('charItems');
+  document.querySelectorAll('#charTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===charTab));
+  const item=(slot,id,icon,name,price)=>{const on=(slot==='kind'?c.kind||'':c[slot])===id,own=slot==='kind'&&!id?true:ownsC(slot,id);
+    return`<button class="citem${on?' on':''}" data-s="${slot}" data-id="${id}"><big>${icon}</big><b>${name}</b><small>${own?(price?'✓ Yours':'Free'):'🪙 '+price}</small></button>`};
+  if(charTab==='kind')box.innerHTML='<div class="citems">'+item('kind','','👤','No character',0)+Object.entries(CHARS).map(([id,x])=>item('kind',id,x.icon,x.name,x.price)).join('')+'</div>';
+  else if(!c.kind)box.innerHTML='<p class="muted">Pick a character first (or keep none — friends then see 👤).</p>';
+  else if(charTab==='col'){const sw=(slot,list,label)=>`<b>${label}</b><div class="sw">`+list.map(x=>`<button data-s="${slot}" data-id="${x}" class="${c[slot]===x?'on':''}" style="--c:${x}" aria-label="${x}"></button>`).join('')+'</div>';
+    box.innerHTML=(c.kind==='person'?sw('skin',SKINS,'Skin')+`<b>Hair</b><div class="sw txt">`+Object.entries(HAIRS).map(([k,v])=>`<button data-s="hair" data-id="${k}" class="${c.hair===k?'on':''}">${v}</button>`).join('')+'</div>'+sw('body',PAL,'Hair colour')
+      :sw('body',PAL,c.kind==='robot'?'Metal colour':c.kind==='alien'||c.kind==='monster'?'Skin colour':'Fur colour'))+sw('shirt',PAL,'Clothes colour')}
+  else box.innerHTML='<div class="citems">'+Object.entries(EXTRAS[charTab]).map(([id,[n,ic,pr]])=>item(charTab,id,ic,n,pr)).join('')+'</div>';
+  const u=unpaid(c),total=u.reduce((a,x)=>a+x[2],0),short=total-coins(),tb=$('charTry');tb.classList.toggle('show',!!u.length);
+  if(u.length)tb.innerHTML=`<b>Trying on: ${u.map(x=>x[3]).join(', ')}</b><div class="muted">${short>0?`It costs ${total} 🪙 — you need ${short} more. Finish songs and missions to earn coins.`:`Keep ${u.length>1?'them':'it'} for ${total} 🪙? You have ${coins()} 🪙.`}</div>
+    <div class="row"><button class="primary" id="charBuy" ${short>0?'disabled':''}>Buy for ${total} 🪙</button><button id="charOff">Take ${u.length>1?'them':'it'} off</button></div>`}
+$('charTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;charTab=b.dataset.t;paintCharScreen()};
+$('charItems').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const slot=b.dataset.s,id=b.dataset.id;
+  if(slot==='kind'){if(!id)charTry={kind:null};else{const was=charTry.kind;charTry={...(okChar({...charTry,kind:id}))};if(was!==id)charTry.body=CHARS[id].body}}
+  else charTry[slot]=id;
+  commitChar();paintCharScreen();if(charView)charView.set(charTry)};
+$('charTry').onclick=e=>{if(e.target.id==='charOff'){charTry={...(okChar(myChar)||{kind:null})};paintCharScreen();if(charView)charView.set(charTry);return}
+  if(e.target.id==='charBuy'){const u=unpaid(charTry),total=u.reduce((a,x)=>a+x[2],0);if(!spend(total))return;
+    for(const x of u)if(!myChar.owned.includes(x[1]))myChar.owned.push(x[1]);commitChar();toast(`🎉 ${u.map(x=>x[3]).join(', ')} — yours!`);paintCharScreen()}};
+function closeChar(){charTry=null;if(band.net&&band.song)openStudio(band.song);else{paintHome();show('home')}}
+$('charBack').onclick=closeChar;$('charBtnHome').onclick=openChar;$('bbChar').onclick=openChar;$('formCharBtn').onclick=openChar;
+
 /* ---------- bands: play with friends ---------- */
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
 const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/+esm';
@@ -924,7 +1031,7 @@ function makeNet(h){
     send(ev,p){if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
     roster(){const list=[];if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
       else if(ch){for(const[k,ms]of Object.entries(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push({...m,id:k})}}
-      return list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',at:+p.at||0,inst:INST[p.inst]?p.inst:null,band:maskWords(cleanText(p.band).slice(0,24))}))},
+      return list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',at:+p.at||0,inst:INST[p.inst]?p.inst:null,band:maskWords(cleanText(p.band).slice(0,24)),ch:okChar(p.ch)}))},
     async leave(){alive=false;clearInterval(beat);if(bc){post('bye',{});bc.close();bc=null}if(ch){const c=ch;ch=null;try{await sbClient.removeChannel(c)}catch(e){}}}}}
 const band={name:'',net:null,room:null,me:0,roster:[],inst:null,song:null,solo:null,sent:null,syncT:0,remote:new Map(),known:new Set()};
 const byJoin=L=>[...L].sort((a,b)=>(a.at-b.at)||(a.id<b.id?-1:a.id>b.id?1:0));
@@ -932,10 +1039,10 @@ const leaderId=()=>{const L=byJoin(band.roster);return L.length?L[0].id:null};
 const isLeader=()=>!!band.net&&leaderId()===band.net.id;
 const takenBy=id=>band.net?band.roster.find(p=>p.inst===id&&p.id!==band.net.id)||null:null;
 const myName=()=>{try{return cleanName(localStorage.getItem('nexellant-name')||'')}catch(e){return''}};
-const myMeta=()=>({name:band.name||myName(),at:band.me,inst:band.inst,band:prefs.band});
+const myMeta=()=>({name:band.name||myName(),at:band.me,inst:band.inst,band:prefs.band,ch:charPublic()});
 const roomCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let r='';for(let i=0;i<4;i++)r+=A[Math.floor(Math.random()*A.length)];return r};
 function bandSay(t,cls){$('bandMsg').textContent=t;$('bandMsg').className='msg'+(cls?' '+cls:'')}
-function openBandScreen(){$('nameIn').value=myName();$('bandIn').value=prefs.band;bandSay('');show('bandScreen')}
+function openBandScreen(){paintCharCards();$('nameIn').value=myName();$('bandIn').value=prefs.band;bandSay('');show('bandScreen')}
 function saveForm(){const n=cleanName($('nameIn').value),b=maskWords(cleanText($('bandIn').value).slice(0,24));$('nameIn').value=n;$('bandIn').value=b;
   try{localStorage.setItem('nexellant-name',n)}catch(e){}prefs.band=b;savePrefs();return n}
 async function joinBand(room,create){band.name=saveForm();if(!band.name)return bandSay('Pick a nickname first.','bad'),$('nameIn').focus();
@@ -1004,7 +1111,7 @@ function paintBand(){const on=!!band.net&&song===band.song;$('bandBar').classLis
   $('songsBtn').style.display=on?'none':'';if(!on)return;
   $('bbName').textContent='🎸 '+(band.song.band||'Band');$('bbRoom').textContent=band.room;const L=byJoin(band.roster),lead=leaderId();
   for(const p of L)if(p.id===band.net.id)p.inst=band.inst;                         // my own entry may lag behind
-  $('bbMembers').innerHTML=L.map(p=>`<span class="mem${p.id===band.net.id?' me':''}" style="--c:${p.inst?INST[p.inst].col:'#888'}"><i></i>${p.id===lead?'⭐ ':''}${esc(p.name)}${p.id===band.net.id?' (you)':''} · ${p.inst?INST[p.inst].name:'listening'}</span>`).join('')}
+  $('bbMembers').innerHTML=L.map(p=>`<span class="mem${p.id===band.net.id?' me':''}" style="--c:${p.inst?INST[p.inst].col:'#888'}">${avatar(p.id===band.net.id?charPublic():p.ch,paintBand)}${p.id===lead?'⭐ ':''}${esc(p.name)}${p.id===band.net.id?' (you)':''} · ${p.inst?INST[p.inst].name:'listening'}</span>`).join('')}
 async function leaveBand(quiet){const net=band.net;if(!net)return;stop();band.net=null;clearTimeout(band.syncT);
   for(const v of band.remote.values())try{v.out.disconnect()}catch(e){}band.remote.clear();await net.leave();
   const back=band.solo;band.song=null;band.roster=[];band.inst=null;song=back||null;paintBand();

@@ -1161,6 +1161,12 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - **No character chosen → a grey human symbol** (a plain figure on stage, 👤 in lists). "No character" can be
   picked again any time.
 - Saved on the device (`jambox-char`) and sent with your presence in a band so friends see it.
+- Built: **🧑‍🎤 Your character** (home card, the band form and the band bar) opens the maker: a turning 3D preview
+  (drag to turn) and tabs Character · Colours · Hats · Glasses · Outfits. Anything not yet bought can be **tried on**;
+  a bar offers "Buy for N 🪙" or "Take it off", and leaving the maker takes off anything not bought. Free changes
+  are kept straight away. The 3D code is its own file (`games/jambox/chars.js`) and loads only when a character is
+  shown; without WebGL the kind's emoji is shown instead. New mission: "Pick your character" (+10), so missions
+  total 260. Picture of all kinds: `docs/concepts/jambox-characters.png`.
 
 #### Stage (💡)
 - A 3D **stage** above the song strip (can be hidden): spotlights in the instruments' colours, each band member's
@@ -1179,7 +1185,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **3. Coins and shop** | Instrument shop, song and mission coins | ✅ built |
   | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ✅ built |
   | **5. Vocals** | The robot singer: a Vocals part that sings the lyrics | ✅ built |
-  | **6. Characters** | 3D character maker, free and bought extras, pictures in the band list | ❓ |
+  | **6. Characters** | 3D character maker, free and bought extras, pictures in the band list | ✅ built |
   | **7. Stage** | The 3D stage with the band playing | ❓ |
 
 ## 9. Other games
