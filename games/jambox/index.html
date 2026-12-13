@@ -545,9 +545,9 @@ function sing(f,t,v,len,out,y){y=y||LA;out=out||master;voxSetup();
   const prev=lastSung&&t>lastSung.t&&t-lastSung.end<.12?lastSung.f:0;
   o.frequency.setValueAtTime(prev||f*Math.pow(2,-.5/12),t);o.frequency.exponentialRampToValueAtTime(f,T0+(prev?.1:.07));
   lastSung={f,t,end:t+L};
-  const lfo=ac.createOscillator(),lg=ac.createGain(),vs=T0+Math.min(.3,L*.5);lfo.frequency.value=5.2+Math.random()*.6;   // vibrato grows on long notes
+  const lfo=ac.createOscillator(),lg=ac.createGain(),vs=T0+Math.min(.3,L*.5);lfo.frequency.value=G==='f'?5.6:5.2;   // vibrato grows on long notes (the same on every note: one voice)
   lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,vs);lg.gain.linearRampToValueAtTime(L>.4?34:12,Math.max(vs+.05,t+L));lfo.connect(lg);lg.connect(o.detune);lfo.start(t);lfo.stop(end);
-  const wg=ac.createGain();wg.gain.value=450;wg.connect(o.detune);noise(t,L+.4,filt('lowpass',6,0,wg));   // a hair of natural drift
+  const dr=ac.createOscillator(),dg=ac.createGain();dr.frequency.value=.9;dg.gain.value=4;dr.connect(dg);dg.connect(o.detune);dr.start(t);dr.stop(end);   // a hair of steady, natural drift
   const bus=ac.createGain();o.connect(bus);o.start(t);o.stop(end);
   const br=ac.createGain();br.gain.value=G==='f'?.12:.08;br.connect(bus);noise(t,L+.4,filt('highpass',700,0,br));   // breath
   const A=formants(G,(GLIDE[y.v]||[y.v])[0]),B=GLIDE[y.v]?formants(G,GLIDE[y.v][1]):null,on=y.o.slice(-1);
@@ -574,7 +574,10 @@ function click(t,accent){const o=osc('square',accent?1760:1320,t,t+.05,envG(t,ac
 
 /* ---------- songs ---------- */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function newSong(){return{id:uid(),title:'',bpm:100,key:0,minor:false,bars:4,tracks:{},vol:{},mute:{},lyrics:[],paid:false,band:'',made:Date.now(),upd:Date.now()}}
+function newSong(){return{id:uid(),title:'',bpm:100,key:0,minor:false,bars:4,tracks:{},vol:{},mute:{},lyrics:[],paid:false,band:'',vox:myVox(),made:Date.now(),upd:Date.now()}}
+// your singer's voice: one choice for all your songs (a band sings with its vocals player's voice)
+function myVox(){try{return prefs.vox==='male'?'male':'female'}catch(e){return'female'}}
+function setVox(v){prefs.vox=v==='male'?'male':'female';savePrefs();if(song&&!(band.net&&song===band.song))song.vox=prefs.vox}
 function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s:{});
   s.bpm=Math.min(160,Math.max(70,Math.round(+s.bpm)||100));s.key=((Math.round(+s.key)||0)%12+12)%12;s.minor=!!s.minor;
   s.bars=[2,4,8].includes(+s.bars)?+s.bars:4;s.title=maskWords(String(s.title||'').slice(0,40));
@@ -587,6 +590,7 @@ function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s
   return s}
 let songs=(store.get('jambox-songs',[])||[]).map(fixSong);
 const prefs=Object.assign({cur:null,inst:'keys',metro:true,owned:[],missions:[],band:'',stage:true},store.get('jambox',{}));
+if(prefs.vox!=='male'&&prefs.vox!=='female'){const c=(store.get('jambox-songs',[])||[]).find(x=>x&&x.id===prefs.cur);prefs.vox=c&&(c.vox==='male'||c.vox==='low')?'male':'female'}   // first time: keep the voice of the song you had open
 if(!Array.isArray(prefs.owned))prefs.owned=[];if(!Array.isArray(prefs.missions))prefs.missions=[];
 const owned=id=>INST[id].price===0||prefs.owned.includes(id);
 if(!INST[prefs.inst]||!owned(prefs.inst))prefs.inst='keys';
@@ -749,7 +753,7 @@ $('key').innerHTML=NOTE.map((k,i)=>`<option value="${i}">Key of ${k}</option>`).
 $('key').onchange=()=>{song.key=+$('key').value;save();paintPads()};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;song.minor=b.dataset.m==='1';save();paintTransport();paintPads()};
 $('bars').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;song.bars=+b.dataset.b;save();paintTransport();paintLines();drawAll()};
-$('vox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!canEdit())return;song.vox=b.dataset.v;save();paintPads()};
+$('vox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!canEdit())return;song.vox=b.dataset.v;if(!(band.net&&song===band.song))setVox(b.dataset.v);save();paintPads()};
 $('vol').oninput=()=>{song.vol[cur]=$('vol').value/100;save()};
 $('muteBtn').onclick=()=>{song.mute[cur]=!song.mute[cur];if(!song.mute[cur])delete song.mute[cur];save();paintPads();drawStrip()};
 $('clearBtn').onclick=()=>{if(!canEdit())return notMine();if(!track(cur).length)return say('This track is already empty.');pushUndo(cur);song.tracks[cur]=[];recPass=null;save();drawAll();say(`${INST[cur].name} cleared — ↶ brings it back.`)};
@@ -852,7 +856,7 @@ function maybeOfferSinger(){const S=song,ae=document.activeElement;if(!S||S.aske
   S.asked=true;if(!(band.net&&S===band.song))store.set('jambox-songs',songs);setTimeout(()=>{if(song===S&&$('studio').classList.contains('show'))openAI(true)},700)}
 $('aiMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;aiMood=b.dataset.m;
   document.querySelectorAll('#aiMood button').forEach(x=>x.classList.toggle('on',x===b))};
-$('aiVox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;song.vox=b.dataset.v;
+$('aiVox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;song.vox=b.dataset.v;if(!(band.net&&song===band.song))setVox(b.dataset.v);
   document.querySelectorAll('#aiVox button').forEach(x=>x.classList.toggle('on',x===b));const a=audio();if(a)sing(hz(padMidi('vocals',2,song)[0]),a.currentTime+.02,.3,.5,null,{o:'l',v:'AH',w:-1})};
 $('aiNo').onclick=()=>$('aiBox').classList.remove('show');
 $('aiYes').onclick=()=>{$('aiBox').classList.remove('show');if(band.net&&song===band.song&&band.inst!=='vocals')return say("In a band the AI singer sings for whoever plays the Vocals.");
@@ -1082,7 +1086,7 @@ window.addEventListener('pagehide',saveNow);
 /* ---------- screens ---------- */
 function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
 function freshSong(){const S=newSong();S.band=prefs.band;return S}
-function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();cur=owned(prefs.inst)?prefs.inst:'keys';
+function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();if(!(band.net&&song===band.song))song.vox=myVox();cur=owned(prefs.inst)?prefs.inst:'keys';
   if(band.net&&song===band.song)cur=band.inst||cur;
   $('title').value=song.title;show('studio');lyricAt=0;paintGoal();paintTransport();paintPads();paintLines();drawAll();say('');saveNow()}
 /* ---------- coins: finished songs, missions, the shop ---------- */
