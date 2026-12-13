@@ -221,6 +221,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
       <button class="card" id="charBtnHome"><span class="av" id="homeAv">👤</span><big>Your character</big><small id="charName">Optional — pick one!</small></button>
       <button class="card" id="shopBtnHome"><big>🛒 Instrument shop</big><small id="shopCount">More instruments for your band</small></button>
     </div>
+    <div id="adSlot" style="margin:16px 0 0"></div>
     <h2>How it works</h2>
     <ol class="how">
       <li><b>Pick an instrument</b><span>Keys and Drum kit are free. Every pad fits the song's key, so nothing sounds wrong.</span></li>
@@ -328,6 +329,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
     <div class="songhead"><button id="shopBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">🛒 Instrument shop</h2></div>
     <p class="muted">Every instrument you buy is yours forever, in every song — and in a band, each friend plays a different instrument,
       so more instruments means room for more friends.</p>
+    <div id="adReward" style="margin:0 0 14px"></div>
     <div class="shop" id="shop"></div>
   </section>
 
@@ -1151,9 +1153,9 @@ function openBuy(id){const I=INST[id],short=I.price-coins();buying=id;$('buyTitl
 $('buyYes').onclick=()=>{const id=buying;$('buyBox').classList.remove('show');if(buy(id)){pickInst(id)}};
 $('buyListen').onclick=()=>demo(buying);
 $('buyNo').onclick=()=>$('buyBox').classList.remove('show');
-$('shopBtnHome').onclick=()=>{paintShop();show('shopScreen')};
+$('shopBtnHome').onclick=()=>{paintShop();if(window.NX&&NX.ads)NX.ads.reward($('adReward'),n=>{addCoins(n);paintShop()});show('shopScreen')};
 $('shopBack').onclick=()=>{paintHome();show('home')};
-function paintHome(){paintMissions();paintCharCards();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs';
+function paintHome(){if(window.NX&&NX.ads)NX.ads.slot($('adSlot'));paintMissions();paintCharCards();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs';
   $('lights').innerHTML=ORDER.slice(0,8).map((id,i)=>`<i style="--c:${INST[id].col};--n:${i}"></i>`).join('')}
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
 function paintSongs(){const L=$('songList');
@@ -1200,7 +1202,7 @@ $('playBtnHome').onclick=()=>openStudio(song);
 $('songsBtnHome').onclick=$('songsBtn').onclick=()=>{saveNow();paintSongs();show('songsScreen')};
 $('newSong').onclick=()=>openStudio(freshSong());
 $('songsBack').onclick=()=>{if(song)openStudio(song);else{paintHome();show('home')}};
-$('studioBack').onclick=()=>{if(band.net)return ask('Leave the band?','You can save a copy of the song first with 💾 Save a copy.',()=>leaveBand());saveNow();paintHome();show('home')};
+$('studioBack').onclick=()=>{if(band.net)return ask('Leave the band?','You can save a copy of the song first with 💾 Save a copy.',()=>leaveBand());saveNow();paintHome();show('home');if(window.NX&&NX.ads&&song&&hasStuff(song))NX.ads.between()};   // a Nexellant ad now and then, after a song
 /* ---------- characters (3D, optional): a free pick, extras bought with coins ---------- */
 const CHARS={person:{name:'Person',icon:'🧑',price:0,body:'#3b2a20'},cat:{name:'Cat',icon:'🐱',price:0,body:'#f4a259'},
   robot:{name:'Robot',icon:'🤖',price:0,body:'#9aa7b8'},fox:{name:'Fox',icon:'🦊',price:60,body:'#ff7b2e'},bear:{name:'Bear',icon:'🐻',price:60,body:'#8b5a3c'},

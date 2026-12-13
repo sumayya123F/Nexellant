@@ -22,6 +22,7 @@ header{height:70px;position:sticky;top:0;z-index:20;display:flex;align-items:cen
 <main>
 <section class="page active" id="home">
 <div class="hero"><div class="eyebrow">YOUR NEXT GAME STARTS HERE</div><h1>Play beyond<br>the ordinary.</h1><p>A place for quick games, clever challenges, and memorable rounds. Choose a game and make it yours.</p><button class="primary" id="explore">Explore games　→</button></div>
+<div class="section"><div id="adBanner" aria-label="Nexellant ad"></div><div id="adReward" style="margin-top:12px"></div></div>
 <div class="section"><div class="section-head"><h2>Explore categories</h2><span class="muted" id="categoryCount"></span></div><div class="categories" id="categories"></div></div>
 <div class="section"><div class="section-head"><h2>Available now</h2><span class="muted">Start playing</span></div><div class="games" id="featured"></div></div>
 <div class="note">Nexellant is being built in stages. UNO, NONOTUNE, GRIDLOCK, JAMBOX and Boat Simulation are playable; other titles are previews for future updates.</div>
@@ -62,4 +63,5 @@ $('acctBtn').onclick=()=>NX.openAccount();
 NX.friendsChanged=n=>{$('acctDot').textContent=n||'';$('acctDot').classList.toggle('on',n>0);$('acctBtn').title=n?n+' friend'+(n>1?'s':'')+' online':'Sign in · friends'};
 $('searchBtn').onclick=()=>{let q=prompt('Search games');if(!q)return;let matches=data.flatMap(c=>c.games.filter(g=>g[0].toLowerCase().includes(q.toLowerCase())).map(g=>({g,c})));if(matches.length===1&&PLAY[matches[0].g[0]]){location.href=PLAY[matches[0].g[0]];return}if(matches.length)listPage('Search results',matches);else alert('No games found.')};
 render();
+if(NX.ads){NX.ads.banner($('adBanner'));NX.ads.reward($('adReward'))}   // Nexellant's own ads only
 </script></body></html>

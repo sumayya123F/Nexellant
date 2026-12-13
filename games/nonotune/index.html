@@ -247,6 +247,8 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
       </button>
       <span class="muted">Tap the box to open your instruments</span>
     </div>
+    <div id="adReward" style="margin:18px 0 10px"></div>
+    <div id="adSlot"></div>
   </section>
 
   <section id="stagesScreen" class="screen">
@@ -899,7 +901,7 @@ function win(fromPartner){
   $('rewardLine').textContent=lines.join(' · ');
   reveal(()=>showSolvedBar());
 }
-function showSolvedBar(){
+function showSolvedBar(){if(window.NX&&NX.ads&&!P.mp)setTimeout(()=>NX.ads.between(),1800);   // a Nexellant ad now and then, after a solved tune (never in rooms)
   $('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');paintAlongBtn();paintChips($('instChips'));
   $('alongBtn').style.display=P.mp?'none':'';
   const ps=byDiff(P.difficulty),more=(ctx==='stage'||ctx==='mural')&&ps.indexOf(P)<ps.length-1;
@@ -1734,6 +1736,7 @@ document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{
 
 /* ---------- start ---------- */
 paintCoins();
+if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),addCoins)}   // Nexellant's own ads only
 function handleHash(){                     // a friend's tune link or a room invite, opened on load or pasted into an open tab
   if(/[#&]tune=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);
     if(MP.code)return;                       // don't drop out of a room for a tune link

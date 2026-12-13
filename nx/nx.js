@@ -49,6 +49,11 @@
     enter(info) { pending.room = info; social().then(m => { if (pending.room === info) m.roomEnter(info) }) },
     leave() { pending.room = null; if (socialP) socialP.then(m => m.roomLeave()) },
     place(slot, mini) { if (pending.room) { pending.room.slot = slot; pending.room.mini = mini } if (socialP) socialP.then(m => m.roomPlace(slot, mini)) } };   // move the bar
+  // Part 3 — Nexellant's own ads (nx/ads.js, loaded when a page asks for one): only Nexellant's games and features.
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); NX.installEvt = e });   // kept for the "Install" ad
+  let adsP = null; const ads = () => adsP || (adsP = import(ROOT + 'nx/ads.js'));
+  NX.ads = { banner: el => ads().then(m => m.banner(el)), slot: el => ads().then(m => m.slot(el)),
+    between: o => ads().then(m => m.between(o)), reward: (el, give) => ads().then(m => m.reward(el, give)) };
   if (NX.hasProfile() || /access_token=|type=recovery|error_description=/.test(location.hash))
     addEventListener('load', () => setTimeout(social, /access_token|type=recovery/.test(location.hash) ? 0 : 600));
 })();

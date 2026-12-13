@@ -87,6 +87,16 @@ Playing with friends needs the internet; everything else works offline.
 - **🗣️ AI voice** in calls: type a line and an ElevenLabs voice says it to everyone in the call, through the Vercel
   function `api/voice.js`. The key is never in the website.
 
+- Invites ask first: the friend gets **Accept / Decline** and the inviter sees the answer. 👤 → *Who can invite me*
+  (anyone with my code, only people I follow, nobody).
+
+## Nexellant's own ads
+`nx/ads.js` shows ads for Nexellant's own games and features only (no ad network, no tracking, works offline): a
+rotating banner on the home page, a small strip in game menus, a skippable card between rounds (at most every third
+round, 3 minutes apart) and a 🎁 *Bonus +10 🪙* for a 5-second Nexellant ad (3 a day). Pages call
+`NX.ads.banner(el)`, `NX.ads.slot(el)`, `NX.ads.between()` and `NX.ads.reward(el, give)`. To change the ads, edit
+the `ADS` list at the top of `nx/ads.js`.
+
 **Setup for the owner:**
 1. **AI voice:** in Vercel → the project → Settings → Environment Variables, add `ELEVENLABS_API_KEY` with your
    ElevenLabs API key (Production), then redeploy. Optional: `ELEVENLABS_VOICES` = `voiceId:Name,voiceId:Name` to
@@ -103,7 +113,7 @@ Playing with friends needs the internet; everything else works offline.
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
 `nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
-`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox`, `jambox-day` and `jambox-char`, and the profile in `nexellant-profile` (an email account's sign-in is kept by Supabase under `nexellant-auth`). Only the profile (name, friend code, who you follow) is kept on an email account; coins, progress and songs stay on the device.
+`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox`, `jambox-day` and `jambox-char`, the profile in `nexellant-profile`, the ad bonus count in `nexellant-adbonus` and an ad seen/tapped tally in `nexellant-ads` (an email account's sign-in is kept by Supabase under `nexellant-auth`). Only the profile (name, friend code, who you follow) is kept on an email account; coins, progress and songs stay on the device.
 
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer, JAMBOX's bands and Boat Simulation's multiplayer are the online features.
