@@ -1090,13 +1090,27 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   (the song packed into one line, about 300–1,500 letters); **📋 Add a song from a code** adds it. A song made with
   instruments you don't own plays fine, but you can only change its tracks once you own them.
 
+### Section 3 — Coins and shop (built, 💡 details)
+
+- **🛒 Instrument shop** (home): every instrument with ▶ Listen (a short tune in the song's key) and its price;
+  ones you can't afford yet say how many more coins you need. Tapping a 🔒 instrument in the studio opens the same
+  choice (Buy · ▶ Listen · Not now). Bought instruments are kept in `jambox`.
+- **Finishing a song:** a "🏁 Finish this song for +20 🪙" bar in the studio ticks off instruments 3/3, a title and
+  lyric lines; paid once per song, up to 3 songs a day (`jambox-day`). Copies of a paid song and songs added from a
+  code don't pay again.
+- **Missions** (home, paid once): record your first notes 15 · buy your first instrument 15 · share a song code 15 ·
+  finish a song in a minor key 20 · finish one at 140 bpm or faster 20 · at 85 bpm or slower 20 · use all 8 drums
+  in one song 25 · use 5 instruments in one song 30 · lyrics on all 8 bars 30 · play in a band with a friend 40
+  (section 4). Together 230 coins.
+- Coin messages pop up at the bottom of the screen.
+
 ### Build plan (💡)
 
   | Section | What | Status |
   |---|---|---|
   | **1. Studio** | Instruments, pads, the loop, recording, tracks, step grid, metronome, saving | ✅ built |
   | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ✅ built |
-  | **3. Coins and shop** | Instrument shop, song and mission coins | ❓ |
+  | **3. Coins and shop** | Instrument shop, song and mission coins | ✅ built |
   | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ❓ |
 
 ## 9. Other games

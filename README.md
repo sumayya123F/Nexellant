@@ -13,8 +13,8 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 ## What's playable
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
 - **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch), record them one by one
-  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. Sections 1–2 of 4 are built (the studio; lyrics with
-  karaoke, rhymes and song codes); the instrument shop and bands with friends come next (see `docs/DESIGN.md`).
+  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. Sections 1–3 of 4 are built (the studio; lyrics with
+  karaoke, rhymes and song codes; the instrument shop, song coins and missions); bands with friends come next (see `docs/DESIGN.md`).
 - **NONOTUNE** (`games/nonotune/`) — a music nonogram: every row is a note, every column a beat. Includes:
   - 13 stages over four difficulties, hearts, hints, Cross out, zoom and the colour reveal with its tune;
   - coins (one wallet shared by every Nexellant game), instruments in the instrument box, play-along, guess the picture;
@@ -59,7 +59,7 @@ Supabase project, change those two lines. Without a working config or connection
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
 `nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
-`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs` and `jambox`. There are no accounts and nothing is synced between devices.
+`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox` and `jambox-day`. There are no accounts and nothing is synced between devices.
 
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer and Boat Simulation's multiplayer are the online features.
