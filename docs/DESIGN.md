@@ -359,9 +359,9 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Joining a match that has already started:** **not allowed in any mode** — newcomers wait until the
   current match finishes (like Sunday Driver's game rooms). Keeps races and challenges fair.
 
-### Still open ❓ (grilling round 3)
-- Players beyond the small map's area; shared explored areas. Multiplayer mazes; AI balls per mode; coins in
-  multiplayer. (To settle before section 8, multiplayer.)
+### Was open (grilling round 3) — settled for section 8 💡
+- These were settled by Claude while building section 8 (see "Build section 8 details"); the owner can change any of them:
+  players beyond the small map's area · shared explored areas · multiplayer mazes · AI balls per mode · coins in multiplayer.
 - ❌ An older table fragment that stood here was replaced by later decisions: "one speed" → **hold to speed up**
   (round 2); "bridges have low edges" → **mixed edges** (round 2); "coins GRIDLOCK-only?" → **one shared Nexellant
   wallet** (owner, in NONOTUNE's coin decisions — this replaces round 1's "GRIDLOCK-only for now").
@@ -380,7 +380,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | ✅ built |
   | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | ✅ built |
   | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | ✅ built |
-  | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
+  | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | ✅ built |
 
 ### Build section 1 details 💡 (as built)
 - **Where:** `games/gridlock/` (page, `levels.json`, three.js 0.187.0 in `vendor/`, MIT licence kept). Linked from
@@ -575,6 +575,48 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   colour is too close to an earlier one; section 8 uses it, for that match only.
 - Saved on the device as `gridlock-ball` (colours, what you wear, what you own).
 - Preview: `docs/concepts/gridlock-ball-looks.png` (the Your ball screen and ten example looks).
+
+### Build section 8 details 💡 (as built, December 2026)
+- **Service:** Supabase Realtime (Broadcast + Presence only: no tables, nothing stored), through the site's shared
+  `games/realtime-config.js`, as NONOTUNE's rooms use. The nickname is the site's own (`nexellant-name`). Without a
+  connection the lobby says it can't reach the service and the rest of GRIDLOCK works as before.
+  For testing on one computer, `?net=local` links tabs of one browser instead.
+- **Getting in:** menu → **Multiplayer** → three mode cards → that mode's lobby. Pick a nickname (with a safety tip),
+  then **▶ Play** (a public lobby; when a copy is full or already playing you go to "Public lobby 2, 3…") or
+  **👥 Play with Friends** (create a room with a 4-letter code, or type one in). A room keeps the host's mode, so
+  friends can join from any mode's lobby.
+- **Lobby:** each player's ball, name and Ready state, a Mute button for everyone else, and chat. In a room the
+  **host** (whoever made it) picks the maze from all 15 levels and presses **Start** once everyone is Ready. A public
+  lobby starts by itself when everyone is Ready, or **20 seconds** after enough players are Ready (then without the
+  others), on a random maze. A 3-2-1 countdown starts every match. Late arrivals wait for the next match.
+- **In the maze:** you see the other players' balls (their own looks; a too-similar colour gets another shade for the
+  match), bump gently (pushes move a little at a time, so nobody goes through a wall), bounce when you land on
+  someone (no coins), and see switches flipped by anyone. Pause and the big map **don't** stop the match.
+  Everyone starts side by side in the start cell. A bar at the bottom shows who has reached the gate.
+- **Modes:** **Together** ends when everyone has reached the gate (each gets a ✓ and can keep rolling), or when the
+  host ends it from the pause menu. **Race:** the first to the gate wins, the others get 30 seconds for places, then
+  results. **Team Challenge:** the gate is **sealed** (dimmed) until the team has pressed all the **gold gate
+  switches** (2–4, one per player, spread far apart in the maze, chosen the same for everyone), then every player has to
+  reach it. Each mode ends with a results card (places and times) and **Back to the lobby**.
+- **Settled questions 💡:**
+  - *Players beyond the small map:* a smaller dot pinned to the edge of the small map in their direction; the big
+    map shows everyone with their name.
+  - *Explored areas:* **shared** in Together and Team Challenge (what anyone has seen shows on everyone's map);
+    your own in Race.
+  - *Mazes:* the 15 single-player levels (no new ones yet); you don't need to have unlocked them.
+  - *Computer balls:* in **Together** only, the level's usual ones, moved by the host's game and copied to everyone;
+    none in Race (fair) or Team Challenge (the team's own job).
+  - *Coins:* coin spots, chests, gems and computer balls work as in single-player (your own save). A match pays
+    Together **10** for reaching the gate, Race **30 / 20 / 10** by place, Team Challenge **25** each when complete,
+    for up to **10 matches a day** (`gridlock-mp`). No first-finish level coins and no unlocking in multiplayer.
+- **Chat (as in Sunday Driver):** typed messages up to 140 characters, quick phrases (Hi!, Follow me, This way!,
+  Found a switch!, Wait for me, Thanks!, Good game!), a word filter, a 1.5-second gap between messages, Mute per
+  player, Chat on/off. In the maze press **T** / Enter or 💬; the last few lines fade at the bottom left. Events show
+  with the player's colour dot ("Ben pressed a gate switch!", "Ana reached the gate! ✓").
+- Preview: `docs/concepts/gridlock-multiplayer.png` (a room lobby, another player's ball and chat, race results,
+  the big map with names).
+- Not tested against the live Supabase service from the build machine (no network access there); tested with two
+  and three players through `?net=local`.
 
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.

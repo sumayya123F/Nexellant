@@ -106,6 +106,40 @@ body.light .item{background:#00000008}
 #tryBar .row{display:flex;gap:8px;flex-wrap:wrap}
 #tryBar{margin-top:14px;padding:12px 14px;border-radius:16px;background:#ffffff0d}body.light #tryBar{background:#00000008}
 #doneBall img{width:88px;height:88px;display:block;margin:-6px auto 0}
+/* multiplayer */
+.mine .mpicon{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:34px;border-radius:50%;background:#ffffff12}body.light .mine .mpicon{background:#0000000a}
+#modeCards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.lv.mode{min-height:150px}.lv.mode small{font-weight:500;margin-top:6px}
+#lobbyJoin label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text]{font:inherit;min-height:44px;border-radius:12px;border:2px solid #ffffff22;background:#ffffff0d;color:var(--ink);padding:8px 12px;width:100%;max-width:320px}
+body.light input[type=text]{border-color:#0000001a;background:#fff}
+.joinrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.joinrow input{max-width:130px;text-transform:uppercase;letter-spacing:.2em;font-weight:800}
+.card2{padding:14px 16px;border-radius:18px;background:#ffffff0d;margin-top:14px}body.light .card2{background:#00000008}
+.roomhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.roomhead b{font-size:22px;letter-spacing:.04em}
+#roster{display:grid;gap:8px;margin-top:10px}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:#ffffff0a}body.light .pl{background:#ffffff}
+.pl.me{outline:2px solid var(--accent)}.pl img{width:44px;height:44px}.pl b{flex:1}.pl em{font-style:normal;font-weight:700;font-size:13px;color:var(--muted)}.pl em.ready{color:var(--green)}
+.pl .mute{min-height:34px;padding:4px 10px;font-size:13px}
+#lobbyRoom .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+select{font:inherit;min-height:44px;border-radius:12px;padding:8px;background:#ffffff0d;color:var(--ink);border:2px solid #ffffff22;max-width:100%}body.light select{background:#fff;border-color:#0000001a}
+select option{color:#111}
+.chatlog{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:14px;background:#00000026}body.light .chatlog{background:#0000000a}
+.cm{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.cm.ev{color:var(--muted);font-style:italic}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0;box-shadow:0 0 0 1.5px #fff8}
+.chatform{margin-top:8px}.chatform .phr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chatform .phr button{min-height:34px;padding:4px 10px;font-size:13px}
+.chatform .send{display:flex;gap:8px}.chatform input{flex:1;max-width:none}.chatform .note{font-size:12px;color:var(--muted);min-height:16px;margin-top:2px}
+#count{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:96px;font-weight:900;color:#fff;text-shadow:0 6px 30px #000a;display:none;pointer-events:none}#count.show{display:block}
+#mpBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);background:#0009;color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;white-space:nowrap;backdrop-filter:blur(4px);pointer-events:none}
+body.light #mpBar{background:#fff9;color:#3a2418}
+@media (max-width:640px){#mpBar{bottom:calc(env(safe-area-inset-bottom) + 100px)}}
+#chatBtn{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 112px);background:#000a;color:#fff;backdrop-filter:blur(4px)}body.light #chatBtn{background:#fffb;color:#3a2418}
+#chatLog{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 104px);width:min(60vw,360px);display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#chatLog .cm{background:#0008;color:#fff;padding:4px 10px;border-radius:10px;width:fit-content;max-width:100%}body.light #chatLog .cm{background:#fffc;color:#3a2418}
+#chatPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(94vw,440px);z-index:25;display:none}#chatPanel.show{display:block}
+#chatPanel .box{max-width:none;text-align:left;padding:14px}
+#mpDone{background:linear-gradient(#0000 30%,#0008);align-items:flex-end;padding-bottom:max(5vh,16px)}
+#mpDoneList{list-style:none;padding:0;margin:10px 0 0;text-align:left;display:grid;gap:6px}
+#mpDoneList li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#ffffff0d}body.light #mpDoneList li{background:#0000000a}#mpDoneList li.me{outline:2px solid var(--accent)}
+#mpDoneList span{width:38px;font-weight:900}#mpDoneList b{flex:1}#mpDoneList em{font-style:normal;color:var(--muted);font-weight:700}
 </style>
 </head>
 <body>
@@ -119,6 +153,7 @@ body.light .item{background:#00000008}
     <h1>GRID<span>LOCK</span></h1>
     <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
     <button class="mine" id="myBall"><img id="myBallImg" alt="Your ball"><span><b>Your ball</b><small id="myBallInfo">Colour, patterns and decorations</small></span><i>🎨</i></button>
+    <button class="mine" id="mpBtn"><span class="mpicon">👥</span><span><b>Multiplayer</b><small>Together · Race · Team Challenge — with friends or anyone online</small></span><i>→</i></button>
     <h2>Easy</h2>
     <div class="levels" id="easy"></div>
     <h2>Medium</h2>
@@ -131,6 +166,39 @@ body.light .item{background:#00000008}
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
       On a phone, use the arrow and ⤒ jump buttons, swipe to look, and tap the map to open it.</p>
+  </section>
+  <section class="screen" id="modesScreen">
+    <button id="modesBack" style="margin-top:14px">← All levels</button>
+    <h2>Multiplayer</h2>
+    <p class="muted">Choose a mode. Then press <b>Play</b> to join whoever is online, or <b>Play with Friends</b> for a private room with a code.</p>
+    <div class="levels" id="modeCards"></div>
+  </section>
+  <section class="screen" id="lobbyScreen">
+    <button id="lobbyBack" style="margin-top:14px">← Modes</button>
+    <h2 id="lobbyTitle">Together</h2>
+    <p class="muted" id="lobbyTag"></p>
+    <div id="lobbyJoin">
+      <label for="nameIn">Your nickname</label>
+      <input type="text" id="nameIn" maxlength="16" placeholder="e.g. RollingStar" autocomplete="off">
+      <p class="muted" style="font-size:13px;margin:6px 0 0">🛡️ Use a nickname, never your real name. Don't share where you live, your school or other personal details in chat.</p>
+      <div class="joinrow"><button class="primary" id="playBtn">▶ Play</button><span class="muted">join a public lobby, no code</span></div>
+      <div class="card2"><b>👥 Play with Friends</b>
+        <div class="joinrow"><button id="createBtn">Create a room</button><span class="muted">or join one:</span><input type="text" id="codeIn" maxlength="4" placeholder="CODE" aria-label="Room code"><button id="joinBtn">Join</button></div></div>
+      <p id="lobbyMsg" style="font-weight:700"></p>
+    </div>
+    <div id="lobbyRoom" style="display:none">
+      <div class="card2">
+        <div class="roomhead"><b id="roomName"></b><span class="muted" id="roomCount"></span></div>
+        <p class="muted" id="roomHint" style="margin:2px 0 0;font-size:13px"></p>
+        <div id="roster"></div>
+        <div id="lvRow" style="margin-top:12px"><label class="muted" for="lvPick" style="font-weight:700;font-size:13px">Maze (the host chooses)</label><br><select id="lvPick"></select></div>
+        <p id="lobbyStatus" style="font-weight:700;margin:12px 0 0"></p>
+        <div class="row"><button class="primary" id="readyBtn">Ready</button><button class="primary" id="startBtn">Start</button><button id="leaveBtn">Leave</button></div>
+      </div>
+      <h3 style="margin:18px 0 8px">Chat <label class="muted" style="font-size:13px;font-weight:600;margin-left:8px"><input type="checkbox" id="chatToggle"> on</label></h3>
+      <div class="chatlog" id="lobbyChat"></div>
+      <form class="chatform" autocomplete="off"><div class="phr"></div><div class="send"><input type="text" id="chatIn1" maxlength="140" placeholder="Type a message" aria-label="Chat message"><button type="submit">Send</button></div><div class="note"></div></form>
+    </div>
   </section>
   <section class="screen" id="ballScreen">
     <button id="ballBack" style="margin-top:14px">← All levels</button>
@@ -155,6 +223,10 @@ body.light .item{background:#00000008}
   <button class="mini" id="miniMap" aria-label="Open the map (M)"><canvas id="miniCv" width="280" height="280"></canvas></button>
   <div class="coins"><span class="pill">🪙 <b id="coinN">0</b></span><span id="coinPop"></span></div>
   <div class="hint" id="hint"></div>
+  <button id="chatBtn" style="display:none" aria-label="Chat (T)">💬</button>
+  <div id="chatLog"></div>
+  <div id="mpBar" style="display:none"></div>
+  <div id="count"></div>
   <div class="pad l" id="padL"><button data-k="left" aria-label="Turn left">⟲</button><button data-k="right" aria-label="Turn right">⟳</button></div>
   <div class="pad j" id="padJ"><button data-k="jump" aria-label="Jump">⤒</button></div>
   <div class="pad r" id="padR"><button data-k="fwd" aria-label="Roll forward">▲</button><button data-k="back" aria-label="Roll back">▼</button></div>
@@ -162,7 +234,7 @@ body.light .item{background:#00000008}
 
 <div class="overlay" id="bigMap"><div class="box">
   <h2 style="margin:0">Map</h2>
-  <p class="muted" style="margin:4px 0 0;font-size:13px"><b id="mapFloor"></b>Only what you've seen · ▲ is the way you're facing · paused</p>
+  <p class="muted" style="margin:4px 0 0;font-size:13px"><b id="mapFloor"></b>Only what you've seen · ▲ is the way you're facing<span id="mapPaused"> · paused</span></p>
   <div class="mapwrap"><canvas id="bigMapCv" width="800" height="800"></canvas></div>
   <button class="primary" id="mapClose">Back to the maze (M)</button>
 </div></div>
@@ -172,7 +244,20 @@ body.light .item{background:#00000008}
   <label class="toggle">Sound <input type="checkbox" id="setSound"></label>
   <label class="toggle">Touch buttons <input type="checkbox" id="setPad"></label>
   <label class="toggle">Computer balls <input type="checkbox" id="setAI"></label>
-  <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button></div>
+  <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
+</div></div>
+
+<div id="chatPanel"><div class="box">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>Chat</b><button id="chatClose" aria-label="Close chat" style="min-height:36px;padding:4px 12px">✕</button></div>
+  <div class="chatlog" id="chatPanelLog" style="margin-top:8px;max-height:140px"></div>
+  <form class="chatform" autocomplete="off"><div class="phr"></div><div class="send"><input type="text" id="chatIn2" maxlength="140" placeholder="Type a message" aria-label="Chat message"><button type="submit">Send</button></div><div class="note"></div></form>
+  <p class="muted" style="font-size:12px;margin:4px 0 0">Be kind. Never share personal details. Mute someone from the lobby.</p>
+</div></div>
+<div class="overlay" id="mpDone"><div class="box">
+  <h3 id="mpDoneTitle">Match over</h3>
+  <ol id="mpDoneList"></ol>
+  <p id="mpDoneCoins" style="margin:10px 0 0;font-weight:700"></p>
+  <div class="row"><button class="primary" id="mpAgain">Back to the lobby</button><button id="mpLeave">Leave</button></div>
 </div></div>
 
 <div class="overlay" id="done"><div class="box">
@@ -183,12 +268,13 @@ body.light .item{background:#00000008}
   <div class="row"><button class="primary" id="nextBtn">Next level →</button><button id="againBtn">↻ Play again</button><button id="levelsBtn">All levels</button></div>
 </div></div>
 
+<script src="../realtime-config.js"></script>
 <script type="module">
 import * as THREE from './vendor/three.min.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
-let settings=Object.assign({sound:true,pad:null,ai:true},store.get('gridlock-settings',{}));
+let settings=Object.assign({sound:true,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));
 let LEVELS=[];
 
 /* ---------- maze sizes (world units) ---------- */
@@ -745,7 +831,7 @@ function drawMap(cv,radius){
     for(const d of world.decks){const ok=[.15,.5,.85].some(f=>seenAt((d.x0+d.x1)/2,d.z0+(d.z1-d.z0)*f));if(!ok)continue;const o=d.mv?d.mv.off:0;
       if(d.on&&!d.on()){x.setLineDash([.8,.6]);x.strokeStyle='#ff4fd8';x.lineWidth=.3;x.strokeRect(d.x0+o+.3,d.z0,d.x1-d.x0-.6,d.z1-d.z0);x.setLineDash([])}
       else{x.fillStyle=d.mv?(L?'#5fbf9fd0':'#4ff0c0b0'):(L?'#f0a060d0':'#ffb45ac0');x.fillRect(d.x0+o+.3,d.z0,d.x1-d.x0-.6,d.z1-d.z0)}}
-    for(const sw of world.switches)if(seenAt(sw.x,sw.z)){x.fillStyle=sw.on?'#5fd39a':'#ff4fd8';x.beginPath();x.arc(sw.x,sw.z,1.2,0,Math.PI*2);x.fill()}
+    for(const sw of world.switches)if(seenAt(sw.x,sw.z)){x.fillStyle=sw.on?'#5fd39a':sw.team?'#ffc94a':'#ff4fd8';x.beginPath();x.arc(sw.x,sw.z,1.2,0,Math.PI*2);x.fill()}
     for(const door of world.doors)if(!door.open&&door.what==='way')for(const [x0,z0,x1,z1] of door.bar)if(seenAt((x0+x1)/2,(z0+z1)/2)){x.strokeStyle='#ff4fd8';x.lineWidth=.6;x.beginPath();x.moveTo(x0,z0);x.lineTo(x1,z1);x.stroke()}
   }
   if((world.exit.y<-1)===U&&exitSeen()){x.strokeStyle='#ffc94a';x.lineWidth=.55;x.beginPath();x.arc(world.exit.x,world.exit.z,1.3,0,Math.PI*2);x.stroke();
@@ -762,6 +848,14 @@ function drawMap(cv,radius){
     x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=1.1*v;x.beginPath();x.moveTo(0,-3.6*v);x.lineTo(1.2*v,-5.6*v);x.lineTo(-.6*v,-7.2*v);x.lineTo(.4*v,-8.6*v);x.stroke();
     x.fillStyle='#'+new THREE.Color(a.col).getHexString();x.beginPath();x.arc(.4*v,-9.2*v,1.4*v,0,Math.PI*2);x.fill();
     x.beginPath();x.arc(0,0,4.2*v,0,Math.PI*2);x.fill();x.lineWidth=1.2*v;x.stroke();x.restore()}
+  // other players: always shown, in their ball's colour (at the edge of the small map when they're further away)
+  if(mp.match){const big=cv.id==='bigMapCv',v=Math.min(2.4,S/140)/k;for(const pr of mp.peers.values()){if(!pr.mesh.visible)continue;
+    let px=pr.x,pz=pr.z;const dx=px-ball.x,dz=pz-ball.z,d=Math.hypot(dx,dz),lim=radius-7*v,out=d>lim;if(out){px=ball.x+dx/d*lim;pz=ball.z+dz/d*lim}
+    x.save();x.globalAlpha=(pr.y<-1?1:0)===(U?1:0)?1:.45;x.translate(px,pz);x.rotate(-ball.yaw);x.fillStyle=colOf(pr.id);x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=1.3*v;
+    x.beginPath();x.arc(0,0,(out?3.4:4.6)*v,0,Math.PI*2);x.fill();x.stroke();
+    if(pr.fin){x.fillStyle=lum(colOf(pr.id))>.55?'#1b1b1f':'#ffffff';x.font=`900 ${Math.round(6*v*10)/10}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('✓',0,.3*v)}
+    if(big){x.font=`800 ${7*v}px system-ui,sans-serif`;x.textAlign='left';x.textBaseline='middle';x.lineWidth=3*v;x.strokeStyle=L?'#fffaf4':'#040817';x.strokeText(pr.name,6.5*v,0);x.fillStyle=L?'#3a2418':'#ffffff';x.fillText(pr.name,6.5*v,0)}
+    x.restore()}}
   x.restore();
   // your ball, always in the middle, pointing up
   x.save();x.translate(S/2,S/2);const u=Math.min(2.4,S/140);
@@ -776,16 +870,16 @@ function drawMap(cv,radius){
   x.strokeStyle=U?'#b98cff88':(L?'#c8673f88':'#46b4ff88');x.lineWidth=2*u;x.beginPath();x.arc(S/2,S/2,S/2-u,0,Math.PI*2);x.stroke();
 }
 function mapRadius(){let m=0;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const cx=world.ox+a*world.ax.len,cz=world.oz+b*world.az.len;m=Math.max(m,Math.hypot(cx-ball.x,cz-ball.z))}return m+2}
-function openMap(){if(state!=='play')return;state='map';keys={};document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
+function openMap(){if(state!=='play')return;if(mp.match)mp.mapOpen=true;else state='map';keys={};$('mapPaused').style.display=mp.match?'none':'';document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
   $('mapFloor').textContent=world.under?(below()?'Underground · ':'Ground floor · '):'';drawMap($('bigMapCv'),mapRadius());$('bigMap').classList.add('show')}
-function closeMap(){if(state!=='map')return;$('bigMap').classList.remove('show');state='play';last=performance.now()}
+function closeMap(){if(state!=='map'&&!mp.mapOpen)return;$('bigMap').classList.remove('show');if(mp.mapOpen){mp.mapOpen=false;return}state='play';last=performance.now()}
 $('miniMap').onclick=e=>{e.stopPropagation();openMap()};$('mapClose').onclick=closeMap;
 $('bigMap').addEventListener('click',e=>{if(e.target.id==='bigMap')closeMap()});
 
 /* ---------- the ball ---------- */
 const ball={x:0,z:0,y:0,vy:0,air:false,jumpAt:0,yaw:0,speed:0,turnV:0,kx:0,kz:0,lookYaw:0,lookPitch:0,dragging:false,lastDrag:0};
 let keys={},state='menu',levelIdx=0,clock=0,moved=false,raf=0,last=0;
-function startLevel(i){
+function startLevel(i,inMatch){
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
   Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
@@ -794,6 +888,7 @@ function startLevel(i){
   $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
   showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls. Echo here likes to follow you for a while. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  $('mpBar').style.display='none';$('chatBtn').style.display='none';$('mpDone').classList.remove('show');$('chatLog').innerHTML='';if(inMatch)setupMatch();
 }
 const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall blocks? Roll onto the pad in front — it bounces you up.',
   'hard-1':'New: bridges! Roll up a ramp to cross high above the walls. Some bridges have no rails, so mind the edge.',
@@ -802,7 +897,7 @@ const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall
   'hard-4':'Moving bridges slide out of line and back. Wait until the way lines up, then roll across.',
   'hard-5':'Switches in order: each one opens the next way. The exit is somewhere below.'};
 function showHint(t){const h=$('hint');h.textContent=t;h.classList.remove('gone');clearTimeout(showHint.t);showHint.t=setTimeout(()=>h.classList.add('gone'),t.length>40?7000:2500)}
-function toMenu(){state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
+function toMenu(){if(mp.match){leaveMatch();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
   $('menu').style.display='';drawLevels();window.scrollTo(0,0)}
 
 // collision: the ball is a circle; walls are boxes. Pushing out along the nearest point makes it slide along walls.
@@ -842,6 +937,9 @@ function pressSwitch(sw,B){
   sw.on=true;sw.mat.color.set(0x5fd39a);sw.mat.emissive.set(0x5fd39a);sw.at=performance.now();
   near(B,()=>{[523,659,784,1047,1319].forEach((f,i)=>blip(f,i*.07,.35,.12,'triangle'));blip(90,0,.3,.2)});
   let what='';for(const door of world.doors)if(!door.open&&door.sw.includes(sw.i)){door.open=true;door.openAt=performance.now();what=door.what}
+  if(mp.match&&mp.net&&!B.peer&&(B===ball||isLeader()))mp.net.send('g',{t:'sw',i:sw.i,by:B===ball?mp.net.id:null,ai:B===ball?null:B.name});
+  if(sw.team){const left=teamLeft(),all=world.switches.filter(s=>s.team).length;if(!left)world.sealed=false;
+    if(state==='play')showHint(left?`${B===ball?'Gate switch on!':B.name+' pressed a gate switch.'} ${all-left} of ${all} — find the rest.`:'All gate switches are on — the gate is open! Everyone to the gate.');paintBar();return}
   const by=B===ball?'Click!':`${B.name} rolled over a switch.`;
   if(state==='play')showHint(what==='bridge'?`${by} A bridge has appeared.`:what==='way'?`${by} A way down has opened.`:by)}
 // one ball for one frame. inp: fwd, back, turn (-1 right … 1 left), cap (top speed). The same for you and the computer balls.
@@ -879,20 +977,20 @@ function simulate(B,inp,dt){
   if(!B.air&&B.y<.3&&B.y>-.3)for(const sw of world.switches)if(!sw.on&&Math.hypot(B.x-sw.x,B.z-sw.z)<1.6)pressSwitch(sw,B);
   return bump}
 function step(dt){
-  moveBridges(dt);
-  const f=keys.fwd||keys.KeyW||keys.ArrowUp,bk=keys.back||keys.KeyS||keys.ArrowDown,lt=keys.left||keys.KeyA||keys.ArrowLeft,rt=keys.right||keys.KeyD||keys.ArrowRight;
+  moveBridges(dt);const K=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show')?{}:keys;
+  const f=K.fwd||K.KeyW||K.ArrowUp,bk=K.back||K.KeyS||K.ArrowDown,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
   const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump)thud(bump);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
-  const held=keys.KeyZ?1.5:keys.KeyX?-1.5:keys.KeyB?Math.PI:null;
+  const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
   if(held!==null){ball.lookYaw+=(held-ball.lookYaw)*Math.min(1,dt*10)}
   else if(!ball.dragging&&(Math.abs(ball.speed)>.4||ball.keyLook)&&performance.now()-ball.lastDrag>(ball.keyLook?0:1000)){
     const k=Math.min(1,dt*3.2);ball.lookYaw+=(0-ball.lookYaw)*k;ball.lookPitch+=(0-ball.lookPitch)*k;
     if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
   if(held!==null)ball.keyLook=true;
-  stepAI(dt);bumpBalls();checkTreasure();
+  if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();
   // the exit (on the floor it's on)
-  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5)finish();        // the ring stays in view as you roll up to it
+  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5)(mp.match?mpFinish:finish)();        // the ring stays in view as you roll up to it
 }
 /* ---------- coins and treasures ---------- */
 // the shared Nexellant wallet (the same one NONOTUNE uses)
@@ -950,7 +1048,9 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   const rest=cells.filter(k=>!taken.includes(k)&&ds[k]>=2).sort((a,b)=>hash(a)-hash(b));
   for(const k of rest)if(spots.length<nS&&far(k,[...spots,...taken],3))spots.push(k);
   for(const k of rest)if(spots.length<nS&&!spots.includes(k)&&far(k,[...spots,...taken],1))spots.push(k);
-  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0))};
+  const tk=cells.filter(k=>k<N&&!taken.includes(k)&&!spots.includes(k)&&ds[k]>=3),team=[];
+  while(team.length<4){let best=null,bs=-1;for(const k of tk){if(team.includes(k))continue;const m=Math.min(...[...team,s,e].map(q=>dist(q,k)))+hash(k)*.01;if(m>bs){bs=m;best=k}}if(best==null)break;team.push(best)}
+  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc)};
   for(const j of lv.bridges||[]){const r=j.span?j.r0+2:Math.round((j.r0+j.r1)/2);out.spots.push([0,r,j.c,1])}     // over a bridge (not on a moving part)
   return LAYOUT[lv.id]=out}
 // the 3D things: a chest that opens, a spinning gem, gold coins with a star
@@ -1247,13 +1347,14 @@ function render(t){
     for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*S.snow.fall,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
     a.needsUpdate=true}if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
   drawAI(t);drawTreasure(t);
-  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);mats.gate.emissiveIntensity=1+p*.8;mats.glow.opacity=.22+.18*p;lights.gate.intensity=22+14*p;
+  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const sl=world.sealed?.15:1;mats.gate.color.set(world.sealed?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
   renderer.render(scene,camera);
 }
 function loop(now){
   raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(state==='done'&&ais.length){stepAI(dt);bumpBalls()}
-  if(state==='play'){step(dt);if(moved)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;lookAround()}drawMap($('miniCv'),15)}
+  if(state==='done'&&ais.length&&(!mp.match||isLeader())){stepAI(dt);bumpBalls()}
+  if(mp.match){mpFrame(dt,now);if(state==='count')drawMap($('miniCv'),15);if(mp.mapOpen&&now-(mp.mapT||0)>250){mp.mapT=now;drawMap($('bigMapCv'),mapRadius())}}
+  if(state==='play'){step(dt);if(moved||mp.match)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;lookAround()}drawMap($('miniCv'),15)}
   render(now);
 }
 function finish(){
@@ -1273,8 +1374,10 @@ $('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startL
 /* ---------- input ---------- */
 const KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyZ','KeyX','KeyB','Space'];
 window.addEventListener('keydown',e=>{
-  if(e.code==='Escape'){if(state==='map')closeMap();else if(state==='play')pause();else if(state==='paused')resume();return}
-  if(e.code==='KeyM'&&!e.repeat){if(state==='play')openMap();else if(state==='map')closeMap();return}
+  const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'){if(e.code==='Escape')closeChat();return}
+  if(e.code==='Escape'){if($('chatPanel').classList.contains('show'))closeChat();else if(state==='map'||mp.mapOpen)closeMap();else if(state==='paused'||mp.paused)resume();else if(state==='play')pause();return}
+  if(mp.match&&state==='play'&&(e.code==='KeyT'||e.code==='Enter')&&!e.repeat&&settings.chat){e.preventDefault();openChat();return}
+  if(e.code==='KeyM'&&!e.repeat){if(state==='play'&&!mp.mapOpen)openMap();else if(state==='map'||mp.mapOpen)closeMap();return}
   if(state!=='play'||!KEYS.includes(e.code))return;e.preventDefault();if(e.code==='Space'&&!e.repeat)ball.jumpAt=performance.now();keys[e.code]=true;audio()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 window.addEventListener('blur',()=>{keys={};if(state==='play')pause()});  // the map already pauses
@@ -1299,9 +1402,12 @@ function paintPad(){const on=settings.pad===null?coarse():settings.pad;$('padL')
   $('padJ').classList.toggle('show',on&&!!world&&world.hasJumps)}
 
 /* ---------- pause ---------- */
-function pause(){if(state!=='play')return;state='paused';keys={};document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
+function pause(){if(state!=='play'||mp.paused)return;if(mp.match)mp.paused=true;else state='paused';keys={};
+  $('restartBtn').style.display=mp.match?'none':'';$('quitBtn').textContent=mp.match?'Leave match':'All levels';$('setAI').parentElement.style.display=mp.match?'none':'';
+  $('endBtn').style.display=mp.match&&mp.match.mode==='together'&&isLeader()?'':'none';document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
   $('setSound').checked=settings.sound;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
-function resume(){$('pause').classList.remove('show');state='play';last=performance.now()}
+function resume(){$('pause').classList.remove('show');if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
+$('endBtn').onclick=()=>{const m=mp.match;if(!m||!isLeader())return;const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)};
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>startLevel(levelIdx);$('quitBtn').onclick=toMenu;
 $('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings)};
 $('setAI').onchange=e=>{settings.ai=e.target.checked;store.set('gridlock-settings',settings);if(world){if(settings.ai){nav=null;spawnAI()}else clearAI()}};
@@ -1312,7 +1418,8 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   seen:seen?seen.G.reduce((a,b)=>a+b,0)+(seen.U?seen.U.reduce((a,b)=>a+b,0):0):0,exitSeen:world?exitSeen():false,floor:world&&below()?'U':'G',
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
-  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab}},
+  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
+  __teamSwitches(){return world.switches.filter(s=>s.team).map(s=>({x:s.x,z:s.z,on:s.on}))},
   __shade:(c,t)=>shadeApart(c,t),__snap:(sz,sh)=>snap(wearing(),sz,sh),__snapL:(L,sz)=>snap(Object.assign({},look,L),sz),
   __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}},
   __place(r,c,yaw,y=0){Object.assign(ball,this.__cellCenter(r,c),{y,vy:0,air:false,speed:0,yaw})},
@@ -1490,6 +1597,306 @@ const dragOff=()=>{if(studio&&studio.drag){studio.drag=null;studio.dragEnd=perfo
 $('stage3d').addEventListener('pointerup',dragOff);$('stage3d').addEventListener('pointercancel',dragOff);
 window.addEventListener('storage',e=>{if(e.key===COIN_KEY){paintWallet();if(ballOpen)paintTab()}});
 
+/* ---------- multiplayer: Together, Race and Team Challenge ---------- */
+// Supabase Realtime (Broadcast + Presence only, no tables), the site's live-rooms service from games/realtime-config.js,
+// as NONOTUNE's rooms use: no server of our own. ?net=local swaps it for BroadcastChannel between tabs of one browser
+// (for testing on one computer).
+const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
+const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/+esm';
+const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
+const MODES={together:{name:'Together',tag:'Explore together',min:2,max:8,about:'Everyone explores the same maze. No winner and no timer: help each other find the way. It ends when every ball has reached the gate.'},
+  race:{name:'Race',tag:'Reach the exit first',min:2,max:6,about:'The first ball to the gate wins. Everyone else then has 30 seconds to finish for places.'},
+  team:{name:'Team Challenge',tag:'Solve challenges together',min:2,max:4,about:'The gate is sealed by gold gate switches hidden around the maze. Split up, find them all, then everyone has to reach the gate.'}};
+const SEND_MS=150,SILENT_MS=5000,WAIT_S=20,RACE_TAIL=30,CHAT_MAX=140,CHAT_RATE=1500;
+const PHRASES=['Hi!','Follow me','This way!','Found a switch!','Wait for me','Thanks!','Good game!'];
+const MP_COINS={together:10,race:[30,20,10],team:25},MP_DAILY=10;
+const cleanText=s=>String(s??'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g,' ').replace(/\s+/g,' ').trim().slice(0,CHAT_MAX);
+const BAD=['fuck','shit','bitch','asshole','cunt','dick','nigger','nigga','faggot','slut','whore','bastard'];
+const BAD_RE=new RegExp(`(?<![a-z])(?:${BAD.join('|')})(?:ty|y|s|er|ers|ing|ed)?(?![a-z])`,'gi');
+const maskWords=s=>String(s).replace(BAD_RE,m=>'*'.repeat(m.length));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+
+// the connection: join one channel, see who is there (presence), send and receive messages
+let sbClient=null;
+const loadSupabase=()=>import(SDK_URL);
+function makeNet(h){
+  const id=uid();let ch=null,bc=null,beat=0,meta=null,others=new Map(),alive=false;
+  const post=(ev,p)=>{try{bc&&bc.postMessage({ev,p:{...p,id}})}catch(e){}};
+  return{id,
+    async join(name,m){meta=m;alive=true;
+      if(NET_KIND==='local'){others=new Map();bc=new BroadcastChannel('gridlock-'+name);
+        bc.onmessage=e=>{const {ev,p}=e.data||{};if(!p||p.id===id)return;
+          if(ev==='hi'||ev==='beat'){const was=others.get(p.id);others.set(p.id,{...p.meta,id:p.id,seen:Date.now()});if(ev==='hi')post('beat',{meta});
+            if(!was||JSON.stringify(was.st+was.lv+was.mode+was.name+JSON.stringify(was.look))!==JSON.stringify(p.meta.st+p.meta.lv+p.meta.mode+p.meta.name+JSON.stringify(p.meta.look)))h.onRoster()}
+          else if(ev==='bye'){others.delete(p.id);h.onRoster()}else h.onMsg(ev,p)};
+        post('hi',{meta});beat=setInterval(()=>{post('beat',{meta});let gone=false;for(const [k,v] of others)if(Date.now()-v.seen>2*SILENT_MS){others.delete(k);gone=true}if(gone)h.onRoster()},1000);
+        await new Promise(r=>setTimeout(r,700));h.onRoster();return'ok'}
+      try{if(!RT_OK)return'error';if(!sbClient){const S=await loadSupabase();sbClient=S.createClient(RT.url,RT.key,{realtime:{params:{eventsPerSecond:20}},auth:{persistSession:false,autoRefreshToken:false}})}}catch(e){return'error'}
+      const c=sbClient.channel(name,{config:{broadcast:{self:false},presence:{key:id}}});ch=c;
+      c.on('presence',{event:'sync'},()=>{if(ch===c)h.onRoster()});
+      for(const ev of ['p','g','c','e','a'])c.on('broadcast',{event:ev},({payload})=>{if(ch===c&&payload&&payload.id&&payload.id!==id)h.onMsg(ev,payload)});
+      return new Promise(res=>{let done=false;const end=r=>{if(!done){done=true;res(r)}};setTimeout(()=>end('error'),12000);
+        c.subscribe(async s=>{if(ch!==c)return end('error');
+          if(s==='SUBSCRIBED'&&!done){try{await c.track(meta)}catch(e){return end('error')}setTimeout(()=>{h.onRoster();end('ok')},700)}
+          else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){if(!done)end('error');else if(alive)h.onDrop()}})})},
+    track(m){meta=m;if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
+    send(ev,p){if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
+    roster(){const list=[];if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
+      else if(ch){for(const [k,ms] of Object.entries(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push({...m,id:k})}}
+      return list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',look:okLook(p.look),at:+p.at||0,st:['lobby','ready','play'].includes(p.st)?p.st:'lobby',mode:MODES[p.mode]?p.mode:null,lv:Number.isInteger(p.lv)?p.lv:null}))},
+    async leave(){alive=false;clearInterval(beat);if(bc){post('bye',{});bc.close();bc=null}if(ch){const c=ch;ch=null;try{await sbClient.removeChannel(c)}catch(e){}}}}}
+const cleanName=s=>cleanText(s).slice(0,16);
+function okLook(L){L=L&&typeof L==='object'?L:{};const o={...LOOK0};for(const k of ['col','col2'])if(/^#[0-9a-f]{6}$/i.test(L[k]))o[k]=L[k];
+  for(const k of ['pat','deco','fin'])if(ITEMS[L[k]]&&ITEMS[L[k]].kind===k)o[k]=L[k];delete o.owned;return o}
+
+// the session: which mode and room, who is here, the match being played
+const mp={mode:'together',net:null,status:'off',room:null,copy:0,me:null,st:'lobby',roster:[],names:new Map(),cols:new Map(),lv:2,
+  match:null,peers:new Map(),chat:[],muted:new Set(),lastChat:-1e9,waitEnd:0,waitSent:false,matchOn:false,mapOpen:false,paused:false,lastSend:0,lastAI:0,lastEx:0,sentSeen:null,finAt:0,sealT:0};
+// the nickname is the site's own (NONOTUNE's rooms use the same one)
+let myName=(()=>{try{return cleanName(localStorage.getItem('nexellant-name')||'')}catch(e){return''}})();
+const saveName=n=>{try{localStorage.setItem('nexellant-name',n)}catch(e){}};
+const byJoin=list=>[...list].sort((a,b)=>(a.at-b.at)||(a.id<b.id?-1:a.id>b.id?1:0));
+const leaderId=()=>{const L=byJoin(mp.roster);return L.length?L[0].id:null};
+const isLeader=()=>!!mp.net&&leaderId()===mp.net.id;
+const nameOf=id=>mp.names.get(id)||'Someone',colOf=id=>mp.cols.get(id)||'#ffffff';
+const myMeta=()=>({name:myName,look:okLook(look),at:mp.me,st:mp.st,mode:mp.mode,lv:mp.room?mp.lv:null});
+function setSt(st){mp.st=st;if(mp.net)mp.net.track(myMeta());paintLobby()}
+
+function onRoster(){if(!mp.net)return;const before=new Set(mp.roster.map(p=>p.id));mp.roster=mp.net.roster();
+  // names: the same name twice becomes "Sam #2"; colours: a later ball too close to an earlier one gets another shade
+  const seenN=new Map(),taken=[];mp.names=new Map();mp.cols=new Map();
+  for(const p of byJoin(mp.roster)){const k=p.name.toLowerCase(),n=(seenN.get(k)||0)+1;seenN.set(k,n);mp.names.set(p.id,n===1?p.name:`${p.name} #${n}`);
+    const c=shadeApart(p.look.col,taken);taken.push(c);mp.cols.set(p.id,c)}
+  const now=new Set(mp.roster.map(p=>p.id));
+  if(mp.status==='online'){for(const id of now)if(!before.has(id)&&id!==mp.net.id)addEvent(`${nameOf(id)} joined.`,id);
+    for(const id of before)if(!now.has(id)){addEvent(`${mp.lastNames&&mp.lastNames.get(id)||'Someone'} left.`,null);const pr=mp.peers.get(id);if(pr)pr.gone=true}}
+  mp.lastNames=new Map(mp.names);
+  // a room takes the host's mode and level
+  if(mp.room){const L=byJoin(mp.roster)[0];if(L&&L.id!==mp.net.id){if(L.mode&&L.mode!==mp.mode){mp.mode=L.mode;mp.net.track(myMeta())}if(L.lv!=null)mp.lv=L.lv}}
+  mp.matchOn=mp.roster.some(p=>p.st==='play'&&p.id!==mp.net.id);
+  if(mp.match)for(const [id,pr] of mp.peers){pr.name=nameOf(id);if(!mp.roster.some(q=>q.id===id&&q.st==='play'))pr.gone=true}
+  paintLobby()}
+
+function onMsg(ev,p){
+  if(ev==='p'){const pr=mp.match&&mp.peers.get(p.id);if(pr&&[p.x,p.y,p.z,p.w].every(Number.isFinite)){Object.assign(pr,{tx:p.x,ty:p.y,tz:p.z,tw:p.w,sp:+p.s||0,air:!!p.a,last:performance.now(),gone:false});if(!pr.seenOnce){pr.seenOnce=true;pr.x=p.x;pr.y=p.y;pr.z=p.z;pr.yaw=p.w}}return}
+  if(ev==='c'){if(!settings.chat||mp.muted.has(p.id))return;const t=Number.isInteger(p.q)?PHRASES[p.q]:typeof p.t==='string'?maskWords(cleanText(p.t)):'';if(t)pushChat({id:p.id,text:t});return}
+  if(ev==='e'){if(!mp.match||mp.match.mode==='race'||!seen)return;for(const i of p.G||[])if(i>=0&&i<seen.G.length)seen.G[i]=1;if(seen.U)for(const i of p.U||[])if(i>=0&&i<seen.U.length)seen.U[i]=1;return}
+  if(ev==='a'){if(!mp.match||isLeader()||!Array.isArray(p.l))return;p.l.forEach((v,i)=>{const a=ais[i];if(!a||!Array.isArray(v))return;
+      const [x,y,z,w,live,roll]=v;if(!a.got){a.got=1;a.x=x;a.y=y;a.z=z;a.yaw=w}if(a.live&&!live)a.fade=performance.now();Object.assign(a,{tx:x,ty:y,tz:z,tw:w,troll:roll,live:!!live});if(live){a.grp.visible=true;a.scale=1}});return}
+  if(ev!=='g')return;
+  if(p.t==='wait'){mp.waitEnd=p.left==null?0:performance.now()+p.left*1000;paintLobby();return}
+  if(p.t==='start'){if(p.id!==leaderId())return;if(Array.isArray(p.ids)&&p.ids.includes(mp.net.id)&&!mp.match)beginMatch(p);else{mp.matchOn=true;paintLobby()}return}
+  const m=mp.match;if(!m)return;
+  if(p.t==='sw'){const sw=world&&world.switches[p.i];if(sw&&!sw.on){pressSwitch(sw,{name:p.by?nameOf(p.by):p.ai,x:sw.x,y:0,z:sw.z,peer:true});
+      addEvent(sw.team?`${p.by?nameOf(p.by):p.ai} pressed a gate switch!`:`${p.by?nameOf(p.by):p.ai} flipped a switch!`,p.by||null)}return}
+  if(p.t==='fin'){if(!m.fin.has(p.id)&&Number.isFinite(p.time)){m.fin.set(p.id,p.time);const pr=mp.peers.get(p.id);if(pr)pr.fin=true;onFinished(p.id)}return}
+  if(p.t==='end'){if(p.id===leaderId())endMatch(p.res)}}
+
+function addEvent(text,id){pushChat({id,text,ev:true})}
+function pushChat(m){m.at=performance.now();mp.chat.push(m);if(mp.chat.length>50)mp.chat.splice(0,mp.chat.length-50);paintChat()}
+function sendChat(msg){if(!mp.net||mp.status!=='online'||!settings.chat)return'offline';const now=performance.now();if(now-mp.lastChat<CHAT_RATE)return'cooldown';
+  let p;if(Number.isInteger(msg.q)){if(!PHRASES[msg.q])return'empty';p={q:msg.q}}else{const t=cleanText(msg.t);if(!t)return'empty';p={t}}
+  mp.lastChat=now;mp.net.send('c',p);pushChat({id:mp.net.id,text:p.q!=null?PHRASES[p.q]:maskWords(p.t)});return'ok'}
+const dot=id=>`<i class="dot" style="background:${id?colOf(id):'#9fb0d8'}"></i>`;
+function chatHTML(list){return list.map(m=>`<div class="cm${m.ev?' ev':''}">${dot(m.id)}${m.ev?'':`<b>${esc(nameOf(m.id))}</b> `}${esc(m.text)}</div>`).join('')}
+function paintChat(){
+  const L=$('lobbyChat');if(L){L.innerHTML=settings.chat?chatHTML(mp.chat.slice(-30))||'<p class="muted" style="margin:0;font-size:13px">No messages yet. Say hi!</p>':'<p class="muted" style="margin:0;font-size:13px">Chat is off.</p>';L.scrollTop=L.scrollHeight}
+  const now=performance.now(),vis=settings.chat?mp.chat.filter(m=>now-m.at<8000).slice(-5):[];$('chatLog').innerHTML=chatHTML(vis);
+  const P=$('chatPanelLog');if(P){P.innerHTML=chatHTML(mp.chat.slice(-20));P.scrollTop=P.scrollHeight}}
+
+// joining: Play (a public lobby, with more copies when one is full or playing) or a room code
+async function connect(room,create){
+  if(!myName){$('lobbyMsg').textContent='Pick a nickname first.';$('nameIn').focus();return}
+  await disconnect();mp.status='connecting';mp.room=room;mp.me=Date.now();mp.st='lobby';mp.chat=[];mp.waitEnd=0;paintLobby();
+  const net=makeNet({onRoster,onMsg,onDrop}),cap=()=>MODES[mp.mode].max;mp.net=net;
+  for(let n=1;n<=(room?1:20);n++){const r=await net.join(room?`gl-room-${room}`:`gl-${mp.mode}-${n}`,myMeta());if(mp.net!==net)return;
+    if(r!=='ok'){mp.status='error';await net.leave();mp.net=null;paintLobby();return}
+    mp.roster=net.roster();const L=byJoin(mp.roster),rank=L.findIndex(p=>p.id===net.id);
+    if(room){if(!create&&L.length===1){mp.status='empty'}
+      else if(rank>=(MODES[(L[0]&&L[0].mode)||mp.mode]||MODES[mp.mode]).max){mp.status='full';await net.leave();mp.net=null;paintLobby();return}
+      mp.copy=0;break}
+    if(rank<cap()&&!mp.roster.some(p=>p.st==='play'&&p.id!==net.id)){mp.copy=n;break}
+    await net.leave()}
+  if(mp.status==='connecting')mp.status='online';else if(mp.status==='empty')mp.status='online';
+  onRoster();addEvent(room?`You're in room ${room}.`:`You're in the ${MODES[mp.mode].name} lobby.`,null);paintLobby()}
+async function disconnect(){const n=mp.net;mp.net=null;mp.status='off';mp.roster=[];mp.room=null;mp.match=null;mp.waitEnd=0;mp.waitSent=false;if(n)await n.leave();paintLobby()}
+function onDrop(){if(!mp.net)return;const room=mp.room;if(mp.match)showHint('Connection lost. Trying to reconnect…');addEvent('Connection lost. Trying again…',null);
+  setTimeout(()=>{if(mp.net&&mp.status==='online'&&!mp.match)connect(room,false)},4000)}
+window.addEventListener('pagehide',()=>{if(mp.net)mp.net.leave()});
+
+// the lobby: everyone presses Ready; the host (the first player in) starts, or a public lobby starts by itself
+const roomCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
+function lobbyTick(){
+  if(!mp.net||mp.status!=='online'||mp.match)return;paintCount();
+  if(!isLeader()||mp.matchOn)return;
+  const M=MODES[mp.mode],here=mp.roster.filter(p=>p.st!=='play'),ready=here.filter(p=>p.st==='ready');
+  if(mp.room)return;                                    // in a room the host presses Start
+  if(ready.length>=M.min&&ready.length===here.length){startMatch(ready.slice(0,M.max));return}
+  if(ready.length>=M.min){if(!mp.waitSent){mp.waitSent=true;mp.waitEnd=performance.now()+WAIT_S*1000;mp.net.send('g',{t:'wait',left:WAIT_S});paintLobby()}
+    else if(performance.now()>=mp.waitEnd)startMatch(byJoin(ready).slice(0,M.max))}
+  else if(mp.waitSent){mp.waitSent=false;mp.waitEnd=0;mp.net.send('g',{t:'wait',left:null});paintLobby()}}
+setInterval(lobbyTick,500);
+function startMatch(players){
+  const M=MODES[mp.mode];if(players.length<M.min)return;
+  let lv=mp.lv;if(!mp.room){const pool=LEVELS.map((l,i)=>i).filter(i=>i!==mp.lastLv);lv=pool[Math.floor(Math.random()*pool.length)]}
+  const msg={t:'start',lv,mode:mp.mode,ids:byJoin(players).map(p=>p.id),delay:3500};mp.waitSent=false;mp.waitEnd=0;mp.net.send('g',msg);beginMatch({...msg,id:mp.net.id})}
+function beginMatch(p){
+  if(!LEVELS[p.lv])return;mp.lastLv=p.lv;
+  mp.match={lv:p.lv,mode:MODES[p.mode]?p.mode:mp.mode,ids:p.ids,fin:new Map(),startAt:performance.now()+(p.delay||3500),first:null,tailEnd:0,ended:false,teamN:Math.max(2,Math.min(4,p.ids.length))};
+  mp.peers=new Map();mp.paused=false;mp.mapOpen=false;setSt('play');
+  startLevel(p.lv,true)}
+// called by startLevel for a match: other balls, team switches, the countdown
+function setupMatch(){
+  const m=mp.match;for(const id of m.ids)if(id!==mp.net.id){const r=mp.roster.find(q=>q.id===id),L=Object.assign({},r?r.look:LOOK0,{col:colOf(id)});
+    const mesh=makeBallMesh(L);mesh.visible=false;world.group.add(mesh);mp.peers.set(id,{id,mesh,name:nameOf(id),x:0,y:0,z:0,yaw:0,tx:0,ty:0,tz:0,tw:0,sp:0,last:0,fin:false,gone:false})}
+  // everyone starts in the start cell, side by side
+  const k=Math.max(0,m.ids.indexOf(mp.net.id)),rx=Math.cos(world.startYaw),rz=-Math.sin(world.startYaw),fx=-Math.sin(world.startYaw),fz=-Math.cos(world.startYaw),a=((k%3)-1)*1.3,b=[0,1.3,-1.3][Math.floor(k/3)%3];
+  for(let i=0;i<4;i++){const [x,z]=collide(ball,world.start.x+rx*a+fx*b,world.start.z+rz*a+fz*b);ball.x=x;ball.z=z}
+  if(m.mode!=='together')clearAI();else if(!isLeader())for(const a of ais){a.grp.visible=false;a.live=false}
+  if(m.mode==='team')addTeamSwitches(m.teamN);
+  mp.sentSeen={G:new Uint8Array(seen.G.length),U:seen.U?new Uint8Array(seen.U.length):null};
+  state='count';$('count').classList.add('show');$('chatBtn').style.display=settings.chat?'':'none';$('mpBar').style.display='';
+  $('lvName').textContent=`${MODES[m.mode].name} · ${LEVELS[m.lv].name}`;
+  showHint(m.mode==='race'?'Race! First ball to the glowing gate wins.':m.mode==='team'?`Find the ${m.teamN} gold gate switches together, then everyone to the gate!`:'Explore together. Everyone who reaches the gate gets a ✓.');paintBar()}
+function addTeamSwitches(n){
+  const lv=LEVELS[levelIdx],cells=(layout(lv).team||[]).slice(0,n),base=world.switches.length;world.sealed=true;
+  cells.forEach(([f,r,c],k)=>{const p={x:world.X(c)+world.ax.w[c]/2,y:0,z:world.Z(r)+world.az.w[r]/2},mat=new THREE.MeshStandardMaterial({color:0xffc94a,emissive:0xffb020,emissiveIntensity:1,roughness:.4});
+    const grp=new THREE.Group();grp.position.set(p.x,0,p.z);
+    const plate=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.2,.08,36),mat);plate.position.y=.04;
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(.6,24,12,0,Math.PI*2,0,Math.PI/2),mat);dome.scale.y=.35;dome.position.y=.08;
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.07,8,48),mat);ring.rotation.x=Math.PI/2;ring.position.y=.06;
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,10,20,1,true),new THREE.MeshBasicMaterial({color:0xffc94a,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    beam.position.y=5;grp.add(plate,dome,ring,beam);world.group.add(grp);world.switches.push({x:p.x,z:p.z,r,c,i:base+k,on:false,mat,beam,grp,team:true})})}
+const teamLeft=()=>world.switches.filter(s=>s.team&&!s.on).length;
+
+// every frame of a match
+function mpFrame(dt,now){
+  const m=mp.match;if(!m||!world)return;
+  if(state==='count'){const s=Math.ceil((m.startAt-now)/1000);$('count').textContent=s>0?s:'Go!';
+    if(now>=m.startAt){state='play';clock=0;world.t=0;last=now;blip(880,0,.25,.12,'triangle');setTimeout(()=>$('count').classList.remove('show'),600)}
+    else if(s!==m.lastCount){m.lastCount=s;blip(440,0,.15,.08,'triangle')}}
+  // other players' balls: glide towards where they said they are (a little ahead, by their speed)
+  for(const pr of mp.peers.values()){const live=pr.seenOnce&&!pr.gone&&now-pr.last<SILENT_MS;pr.mesh.visible=live;if(!live)continue;
+    const age=Math.min(.25,(now-pr.last)/1000),fx=-Math.sin(pr.tw),fz=-Math.cos(pr.tw),k=Math.min(1,dt*10);
+    const ox=pr.x,oz=pr.z;pr.x+=(pr.tx+fx*pr.sp*age-pr.x)*k;pr.z+=(pr.tz+fz*pr.sp*age-pr.z)*k;pr.y+=(pr.ty-pr.y)*Math.min(1,dt*14);
+    let dw=pr.tw-pr.yaw;dw=Math.atan2(Math.sin(dw),Math.cos(dw));pr.yaw+=dw*k;
+    pr.mesh.position.set(pr.x,pr.y+BR,pr.z);const dr=Math.hypot(pr.x-ox,pr.z-oz)*(pr.sp<0?-1:1);
+    if(dr)pr.mesh.rotateOnWorldAxis(new THREE.Vector3(-Math.cos(pr.yaw),0,Math.sin(pr.yaw)).normalize(),-dr/BR)}
+  // computer balls in Together: the host moves them, everyone else follows
+  if(!isLeader())for(const a of ais)if(a.got){const k=Math.min(1,dt*10);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;a.y+=(a.ty-a.y)*k;let dw=a.tw-a.yaw;dw=Math.atan2(Math.sin(dw),Math.cos(dw));a.yaw+=dw*k;a.roll+=(a.troll-a.roll)*k}
+  if(state!=='play'&&state!=='done')return;
+  // send: where I am (about 7 times a second), what I've explored, the computer balls (host)
+  if(now-mp.lastSend>SEND_MS&&state==='play'){mp.lastSend=now;mp.net.send('p',{x:+ball.x.toFixed(2),y:+ball.y.toFixed(2),z:+ball.z.toFixed(2),w:+ball.yaw.toFixed(3),s:+ball.speed.toFixed(2),a:ball.air?1:0})}
+  if(isLeader()&&ais.length&&now-mp.lastAI>SEND_MS){mp.lastAI=now;mp.net.send('a',{l:ais.map(a=>[+a.x.toFixed(2),+a.y.toFixed(2),+a.z.toFixed(2),+a.yaw.toFixed(3),a.live?1:0,+(a.roll||0).toFixed(2)])})}
+  if(m.mode!=='race'&&now-mp.lastEx>1000){mp.lastEx=now;const nw=k=>{const a=seen[k],b=mp.sentSeen[k],o=[];if(a)for(let i=0;i<a.length;i++)if(a[i]&&!b[i]){b[i]=1;o.push(i)}return o},G=nw('G'),U=nw('U');
+    if(G.length||U.length)mp.net.send('e',{G,U})}
+  // the end: the host decides, so everyone sees the same result
+  if(isLeader()&&!m.ended&&now>m.startAt+3000){const here=m.ids.filter(id=>id===mp.net.id||mp.roster.some(p=>p.id===id&&p.st==='play')),all=here.every(id=>m.fin.has(id));
+    if(all||(m.mode==='race'&&m.tailEnd&&now>=m.tailEnd)){const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)}}
+  paintBar()}
+function resultsOf(m){return byJoin(m.ids.map(id=>mp.roster.find(p=>p.id===id)||{id,at:0})).map(p=>({id:p.id,name:nameOf(p.id),col:colOf(p.id),time:m.fin.has(p.id)?m.fin.get(p.id):null}))
+  .sort((a,b)=>(a.time==null)-(b.time==null)||(a.time||0)-(b.time||0))}
+// reaching the gate in a match: a ✓, and you can keep rolling around
+function mpFinish(){const m=mp.match;if(!m||m.fin.has(mp.net.id))return;
+  if(m.mode==='team'&&teamLeft()){const now=performance.now();if(now-mp.sealT>4000){mp.sealT=now;showHint(`The gate is sealed: ${teamLeft()} gold gate switch${teamLeft()>1?'es':''} still to press.`)}return}
+  const t=Math.round(clock*10)/10;m.fin.set(mp.net.id,t);mp.net.send('g',{t:'fin',time:t});fanfare();onFinished(mp.net.id)}
+function onFinished(id){const m=mp.match,n=m.fin.size,me=id===mp.net.id,who=me?'You':nameOf(id);
+  if(m.mode==='race'&&!m.first){m.first=id;m.tailEnd=performance.now()+RACE_TAIL*1000;addEvent(`${me?'You win':nameOf(id)+' wins'} the race!`,id);
+    showHint(me?`You win the race! The others have ${RACE_TAIL} seconds to finish.`:`${nameOf(id)} wins the race! ${RACE_TAIL} seconds left to finish for a place.`)}
+  else{addEvent(`${who} reached the gate! ✓`,id);if(me)showHint(m.mode==='race'?`You finished ${place(n)}! ✓`:'You reached the gate! ✓ Roll around or watch while the others finish.')}
+  paintBar()}
+const place=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+function endMatch(res){const m=mp.match;if(!m||m.ended)return;m.ended=true;m.res=res;
+  // coins: for taking part well (a few matches a day count)
+  const mine=res.findIndex(r=>r.id===mp.net.id),fin=mine>=0&&res[mine].time!=null,day=new Date().toDateString(),D=store.get('gridlock-mp',{});if(D.d!==day){D.d=day;D.n=0}
+  let coins=0,why='';if(fin&&D.n<MP_DAILY){if(m.mode==='race'){coins=MP_COINS.race[Math.min(2,mine)];why=`${place(mine+1)} place`}
+    else if(m.mode==='team'){coins=MP_COINS.team;why='team challenge'}else{coins=MP_COINS.together;why='reached the gate'}}
+  if(coins){D.n++;store.set('gridlock-mp',D);earn(coins,'match')}
+  state='done';world.doneAt=performance.now();keys={};lookAround();$('miniMap').style.display='none';$('chatBtn').style.display='none';closeChat();$('pause').classList.remove('show');$('bigMap').classList.remove('show');mp.mapOpen=false;
+  const win=res[0]&&res[0].time!=null?res[0]:null;
+  $('mpDoneTitle').textContent=m.mode==='race'?(win?(win.id===mp.net.id?'You win the race!':`${win.name} wins!`):'Race over'):m.mode==='team'?'Team Challenge complete!':res.every(r=>r.time!=null)?'Everyone made it!':'Match over';
+  $('mpDoneList').innerHTML=res.map((r,i)=>`<li${r.id===mp.net.id?' class="me"':''}><span>${m.mode==='race'&&r.time!=null?place(i+1):r.time!=null?'✓':'–'}</span>${dot(r.id)}<b>${esc(r.name)}</b><em>${r.time!=null?fmt(r.time):m.mode==='race'?'did not finish':'not there yet'}</em></li>`).join('');
+  $('mpDoneCoins').textContent=coins?`🪙 +${coins} (${why})`:fin?(D.n>=MP_DAILY?'🪙 No more match coins today — come back tomorrow.':''):'';
+  $('mpDone').classList.add('show');setSt('lobby')}
+function leaveMatch(){mp.match=null;mp.peers.clear();state='menu';cancelAnimationFrame(raf);
+  for(const id of ['stage','pause','done','mpDone','bigMap'])$(id).classList.remove('show');$('count').classList.remove('show');closeChat();$('mpBar').style.display='none';$('chatBtn').style.display='none';
+  $('menu').style.display='';if(mp.st==='play')setSt('lobby');showScreen('lobbyScreen');paintLobby()}
+
+// gentle pushes between people; landing on someone bounces you (no coins for that)
+function bumpPeers(){if(!mp.match)return;const now=performance.now();
+  for(const pr of mp.peers.values()){if(!pr.mesh.visible)continue;const dx=ball.x-pr.x,dz=ball.z-pr.z,dy=ball.y-pr.y,dh=Math.hypot(dx,dz);if(Math.hypot(dh,dy)>=2*BR-.02)continue;
+    if(dy>.85){if(ball.vy<=0){ball.vy=7.2;ball.air=true;ball.peak=null;blip(220,0,.25,.13);blip(440,.04,.2,.09)}continue}
+    if(dy<-.85)continue;
+    const tie=mp.net.id<pr.id?1:-1,nx=dh>1e-3?dx/dh:tie,nz=dh>1e-3?dz/dh:0,over=Math.min(.25,2*BR-dh),[x,z]=collide(ball,ball.x+nx*over,ball.z+nz*over);ball.x=x;ball.z=z;     // a little at a time, so nobody is ever pushed through a wall
+    const v=-Math.sin(ball.yaw)*ball.speed*nx-Math.cos(ball.yaw)*ball.speed*nz;if(v<-.3){ball.speed*=.6;if(now-(pr.bumpAt||0)>300){pr.bumpAt=now;blip(160,0,.12,.08,'triangle')}}
+    const pv=-Math.sin(pr.yaw)*pr.sp*nx-Math.cos(pr.yaw)*pr.sp*nz;if(pv>.3){const k=Math.min(3,pv*.5)*(ball.y>1?.3:1);ball.kx+=nx*k;ball.kz+=nz*k}}}
+
+// the match bar at the top
+function paintBar(){const m=mp.match;if(!m)return;const n=m.ids.filter(id=>id===mp.net.id||m.fin.has(id)||mp.roster.some(p=>p.id===id&&p.st==='play')).length,f=m.fin.size;let t=`✓ ${f}/${n} at the gate`;
+  if(m.mode==='team'){const all=world.switches.filter(s=>s.team).length;t=`Gate switches ${all-teamLeft()}/${all} · ${t}`}
+  if(m.mode==='race'&&m.tailEnd&&!m.ended)t+=` · ⏱ ${Math.max(0,Math.ceil((m.tailEnd-performance.now())/1000))} s`;
+  if($('mpBar').textContent!==t)$('mpBar').textContent=t}
+
+// screens
+function showScreen(id){for(const s of document.querySelectorAll('#menu .screen'))s.classList.toggle('show',s.id===id);window.scrollTo(0,0)}
+const lookThumbs=new Map();const thumbOf=L=>{const k=lookKey(L);if(!lookThumbs.has(k))lookThumbs.set(k,snap(L,64)||'');return lookThumbs.get(k)};
+function paintModes(){$('modeCards').innerHTML=Object.entries(MODES).map(([k,M])=>`<button class="lv mode" data-mode="${k}"><big>${M.name}</big><span>${M.tag}</span><em>${M.min}–${M.max} players</em><small>${M.about}</small></button>`).join('')}
+function openLobby(mode){mp.mode=mode;showScreen('lobbyScreen');$('nameIn').value=myName;paintLobby()}
+function paintLobby(){
+  if(!$('lobbyScreen'))return;const M=MODES[mp.mode],on=!!mp.net&&mp.status==='online';
+  $('lobbyTitle').textContent=M.name;$('lobbyTag').textContent=M.about;
+  $('lobbyJoin').style.display=on?'none':'';$('lobbyRoom').style.display=on?'':'none';
+  const msg={off:'',connecting:'Connecting…',error:'Can\'t reach the multiplayer service right now. Check your connection, then try again.',full:'That room is full.'}[mp.status]||'';
+  if(!on){$('lobbyMsg').textContent=msg;$('playBtn').disabled=$('createBtn').disabled=$('joinBtn').disabled=mp.status==='connecting';return}
+  $('roomName').textContent=mp.room?`Room ${mp.room}`:`Public lobby${mp.copy>1?' '+mp.copy:''}`;$('roomHint').textContent=mp.room?'Friends join with this code, from any mode.':'Anyone who presses Play joins here.';
+  $('roomCount').textContent=`${mp.roster.length}/${M.max} players`;const lid=leaderId();
+  $('roster').innerHTML=byJoin(mp.roster).map(p=>{const me=p.id===mp.net.id,L=Object.assign({},p.look,{col:colOf(p.id)});
+    return `<div class="pl${me?' me':''}"><img alt="" src="${thumbOf(L)}"><b>${esc(nameOf(p.id))}${me?' (you)':''}${p.id===lid&&mp.room?' · host':''}</b>
+      <em class="${p.st}">${p.st==='ready'?'✓ Ready':p.st==='play'?'Playing':'Not ready'}</em>${me?'':`<button class="mute" data-mute="${p.id}">${mp.muted.has(p.id)?'Unmute':'Mute'}</button>`}</div>`}).join('');
+  $('readyBtn').textContent=mp.st==='ready'?'Not ready':'Ready';$('readyBtn').classList.toggle('primary',mp.st!=='ready');
+  const host=mp.room&&lid===mp.net.id,here=mp.roster.filter(p=>p.st!=='play'),allReady=here.length>=M.min&&here.every(p=>p.st==='ready');
+  $('lvPick').innerHTML=LEVELS.map((l,i)=>`<option value="${i}"${i===mp.lv?' selected':''}>${l.difficulty} ${num(i)} · ${l.name}</option>`).join('');
+  $('lvPick').disabled=!host;$('lvRow').style.display=mp.room?'':'none';
+  $('startBtn').style.display=host?'':'none';$('startBtn').disabled=!allReady||mp.matchOn||here.length>M.max;
+  let st='';if(mp.matchOn)st='A match is being played. You\'ll play in the next one.';
+  else if(here.length<M.min)st=`Waiting for players: ${M.name} needs at least ${M.min}.`;
+  else if(mp.room)st=allReady?(host?'Everyone is ready. Press Start!':'Everyone is ready. Waiting for the host to start.'):'Waiting for everyone to press Ready.';
+  else st=allReady?'Starting…':mp.waitEnd?'':'Press Ready. The match starts when everyone is ready.';
+  $('lobbyStatus').dataset.base=st;paintCount();$('chatToggle').checked=settings.chat;paintChat()}
+function paintCount(){const el=$('lobbyStatus');if(!el)return;let t=el.dataset.base||'';
+  if(mp.waitEnd&&!mp.match&&!mp.room){const s=Math.max(0,Math.ceil((mp.waitEnd-performance.now())/1000));t=`Starting in ${s} s with the players who are ready.`}if(el.textContent!==t)el.textContent=t}
+
+// chat in the maze
+function openChat(){if(!settings.chat)return;$('chatPanel').classList.add('show');keys={};paintChat();setTimeout(()=>$('chatIn2').focus(),50)}
+function closeChat(){$('chatPanel').classList.remove('show');const a=document.activeElement;if(a&&a.blur)a.blur()}
+function chatForm(form){const inp=form.querySelector('input[type=text]'),r=sendChat({t:inp.value});
+  const note=form.querySelector('.note');if(r==='ok'){inp.value='';if(note)note.textContent=''}else if(note)note.textContent=r==='cooldown'?'Wait a moment before sending again.':r==='offline'?'Not connected.':''}
+function phraseBar(){return PHRASES.map((t,i)=>`<button type="button" data-q="${i}">${t}</button>`).join('')}
+
+// wiring
+$('mpBtn').onclick=()=>{paintModes();showScreen('modesScreen')};$('modesBack').onclick=()=>showScreen('levelsScreen');
+$('modeCards').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)openLobby(b.dataset.mode)});
+$('lobbyBack').onclick=async()=>{await disconnect();showScreen('modesScreen')};
+$('nameIn').addEventListener('change',e=>{const n=cleanName(e.target.value);if(n&&maskWords(n)!==n){$('lobbyMsg').textContent='Please pick a different nickname.';return}
+  myName=n;saveName(n);e.target.value=n;$('lobbyMsg').textContent=''});
+const takeName=()=>{const n=cleanName($('nameIn').value);if(!n||maskWords(n)!==n){$('lobbyMsg').textContent=n?'Please pick a different nickname.':'Pick a nickname first.';return false}myName=n;saveName(n);return true};
+$('playBtn').onclick=()=>{if(takeName())connect(null,false)};
+$('createBtn').onclick=()=>{if(takeName())connect(roomCode(),true)};
+$('joinBtn').onclick=()=>{const c=$('codeIn').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(c.length!==4){$('lobbyMsg').textContent='A room code has 4 letters.';return}if(takeName())connect(c,false)};
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click()});
+$('readyBtn').onclick=()=>{if(mp.st==='play')return;setSt(mp.st==='ready'?'lobby':'ready')};
+$('startBtn').onclick=()=>{const M=MODES[mp.mode],here=mp.roster.filter(p=>p.st!=='play');if(isLeader()&&here.every(p=>p.st==='ready')&&here.length>=M.min)startMatch(here)};
+$('leaveBtn').onclick=async()=>{await disconnect();paintLobby()};
+$('lvPick').onchange=e=>{mp.lv=+e.target.value;mp.net&&mp.net.track(myMeta())};
+$('roster').addEventListener('click',e=>{const b=e.target.closest('[data-mute]');if(!b)return;const id=b.dataset.mute;mp.muted.has(id)?mp.muted.delete(id):mp.muted.add(id);paintLobby()});
+$('chatToggle').onchange=e=>{settings.chat=e.target.checked;store.set('gridlock-settings',settings);paintChat()};
+for(const f of document.querySelectorAll('.chatform')){f.querySelector('.phr').innerHTML=phraseBar();
+  f.addEventListener('submit',e=>{e.preventDefault();chatForm(f)});
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){const r=sendChat({q:+b.dataset.q});const n=f.querySelector('.note');if(n)n.textContent=r==='cooldown'?'Wait a moment before sending again.':''}})}
+$('chatBtn').onclick=e=>{e.stopPropagation();$('chatPanel').classList.contains('show')?closeChat():openChat()};$('chatClose').onclick=closeChat;
+$('mpAgain').onclick=leaveMatch;$('mpLeave').onclick=async()=>{leaveMatch();await disconnect();showScreen('modesScreen')};
+setInterval(()=>{if(mp.match&&state!=='menu')paintChat()},1000);
 /* ---------- start ---------- */
 paintTheme();paintMine();
 fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d.levels;drawLevels()})
