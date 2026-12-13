@@ -255,7 +255,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
       <span class="sep"></span><span class="pos" id="pos">Bar 1 · 1</span>
     </div>
     <div class="bandbar" id="bandBar"><b id="bbName"></b><span class="code" id="bbRoom" title="Room code — friends join with it"></span>
-      <span class="members" id="bbMembers"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
+      <span class="members" id="bbMembers"></span><span id="bbNx"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
     <div class="goal" id="goal"></div>
     <div class="stagebox" id="stageBox"><canvas id="stageCv"></canvas><button id="stageHide" title="Hide the stage">✕ Stage</button></div>
     <button id="stageShow" class="stageshow">🎭 Show the stage</button>
@@ -1339,7 +1339,8 @@ async function joinBand(room,create){band.name=saveForm();if(!band.name)return b
   band.sent={tr:{},set:'',ly:[]};pickFree();
   if(!create)net.send('want',{});
   openStudio(S);paintBand();
-  toast(create?`🎸 ${S.band} is ready — friends join with code ${room}`:`🎸 You joined ${S.band||'the band'}!`)}
+  toast(create?`🎸 ${S.band} is ready — friends join with code ${room}`:`🎸 You joined ${S.band||'the band'}!`);
+  if(window.NX&&NX.room)NX.room.enter({room,url:NX.roomUrl('band='+room),name:band.name,slot:'#bbNx'})}   // 📨 Invite · 📞 Call
 function pickFree(){const me=band.net.id,others=band.roster.filter(p=>p.id!==me&&p.inst);
   // two players on one instrument: the one who joined first keeps it, the other moves to a free one
   const first=p=>p.at<band.me||(p.at===band.me&&p.id<me),blocked=new Set(others.filter(first).map(p=>p.inst)),taken=new Set(others.map(p=>p.inst));
@@ -1393,7 +1394,7 @@ function paintBand(){refreshStage();const on=!!band.net&&song===band.song;$('ban
   $('bbName').textContent='🎸 '+(band.song.band||'Band');$('bbRoom').textContent=band.room;const L=byJoin(band.roster),lead=leaderId();
   for(const p of L)if(p.id===band.net.id)p.inst=band.inst;                         // my own entry may lag behind
   $('bbMembers').innerHTML=L.map(p=>`<span class="mem${p.id===band.net.id?' me':''}" style="--c:${p.inst?INST[p.inst].col:'#888'}">${avatar(p.id===band.net.id?charPublic():p.ch,paintBand)}${p.id===lead?'⭐ ':''}${esc(p.name)}${p.id===band.net.id?' (you)':''} · ${p.inst?INST[p.inst].name:'listening'}</span>`).join('')}
-async function leaveBand(quiet){const net=band.net;if(!net)return;stop();band.net=null;clearTimeout(band.syncT);
+async function leaveBand(quiet){const net=band.net;if(!net)return;stop();band.net=null;clearTimeout(band.syncT);if(window.NX&&NX.room)NX.room.leave();
   for(const v of band.remote.values())try{v.out.disconnect()}catch(e){}band.remote.clear();await net.leave();
   const back=band.solo;band.song=null;band.roster=[];band.inst=null;song=back||null;paintBand();
   if(!quiet){openBandScreen();bandSay('You left the band. Your solo songs are where you left them.')}}
@@ -1412,9 +1413,13 @@ $('bbLeave').onclick=()=>ask('Leave the band?','You can save a copy of the song 
 $('keepBtn').onclick=()=>{if(!band.song)return;const S=fixSong(JSON.parse(JSON.stringify(band.song)));S.id=uid();S.made=S.upd=Date.now();S.paid=true;
   if(!hasStuff(S))return say('The song is still empty — play something first!');songs.unshift(S);store.set('jambox-songs',songs);toast(`💾 “${title(S)}” saved to My songs`)};
 window.addEventListener('pagehide',()=>{if(band.net)band.net.leave()});
+function bandHash(){const m=/[#&]band=([A-Za-z]{4})\b/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);  // an invite link
+  const c=m[1].toUpperCase();if(band.net&&band.room===c)return;openBandScreen();$('joinCode').value=c;
+  if(myName())joinBand(c,false);else bandSay(`Pick a nickname, then tap Join to play with band ${c}.`)}
+window.addEventListener('hashchange',bandHash);
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vid.rec)return cancelVideo();if(e.key==='Escape')document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'))});
-paintHome();
+paintHome();bandHash();
 </script>
 </body>
 </html>

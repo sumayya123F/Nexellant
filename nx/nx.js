@@ -31,4 +31,24 @@
   addEventListener('offline', () => note("📴 You're offline. Your games still work; playing with friends comes back with the internet."));
   addEventListener('online', () => note('📶 Back online.'));
   if (!navigator.onLine) addEventListener('DOMContentLoaded', () => note("📴 You're offline. Your games still work."));
+
+  // Part 2 — profile, friends, invites and calls (nx/social.js, loaded only when needed).
+  // Games call NX.room.enter({room, url, dock}) when you're in a private room with a code, and NX.room.leave() after.
+  // tests only: with ?net=local, &as=name lets each tab be a different person
+  const q = new URLSearchParams(location.search);
+  if (q.get('net') === 'local') sessionStorage.setItem('nx-net', 'local');
+  if (sessionStorage.getItem('nx-net') === 'local' && q.get('as')) sessionStorage.setItem('nx-as', q.get('as').replace(/\W/g, '').slice(0, 12));
+  NX.pkey = 'nexellant-profile' + (sessionStorage.getItem('nx-net') === 'local' && sessionStorage.getItem('nx-as') ? ':' + sessionStorage.getItem('nx-as') : '');
+  let socialP = null;
+  const social = () => socialP || (socialP = import(ROOT + 'nx/social.js').then(m => (m.boot(), m)));
+  const pending = { room: null };
+  NX.openAccount = () => social().then(m => m.openAccount());
+  NX.hasProfile = () => !!localStorage.getItem(NX.pkey);
+  NX.roomUrl = hash => { const u = new URL(location.href); u.searchParams.delete('as'); u.hash = hash; return u.href };  // an invite link to this room
+  NX.room = {
+    enter(info) { pending.room = info; social().then(m => { if (pending.room === info) m.roomEnter(info) }) },
+    leave() { pending.room = null; if (socialP) socialP.then(m => m.roomLeave()) },
+    place(slot, mini) { if (pending.room) { pending.room.slot = slot; pending.room.mini = mini } if (socialP) socialP.then(m => m.roomPlace(slot, mini)) } };   // move the bar
+  if (NX.hasProfile() || /access_token=|type=recovery|error_description=/.test(location.hash))
+    addEventListener('load', () => setTimeout(social, /access_token|type=recovery/.test(location.hash) ? 0 : 600));
 })();

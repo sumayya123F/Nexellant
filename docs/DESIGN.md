@@ -1309,7 +1309,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   deploy.
 
 ### Sign-in and profile (💡)
-- **👤 Sign in** in the site header (and in each game's corner). Two ways:
+- **👤 Sign in** in the site header. (As built: in games it is reached from the room bar instead, so it never covers game controls.) Two ways:
   - **Quick profile**: a name, a picture (your JAMBOX character, or 👤) and a **friend code** like `NX-7Q4K-M2`.
     No password; it lives on this device. **Move to another device** gives a sign-in code to paste there.
   - **Email and password** account (Supabase Auth): the same profile, kept on the account, so it follows you to
@@ -1343,9 +1343,43 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **2. Singer voice** | Female and male, a more human AI singer voice | ✅ built |
   | **3. AI singer** | The "add a singer?" offer, AI lyrics and melody that fit the music | ✅ built |
   | **4. Song videos** | Stage, MV, Lyrics and Visualizer videos | ✅ built |
-  | **5. Sign-in** | Quick profile with friend code, email accounts, move to another device | ❓ |
-  | **6. Friends** | Follow, online friends, invites into game rooms | ❓ |
-  | **7. Calls** | Voice and video calls in game rooms | ❓ |
-  | **8. AI voice** | ElevenLabs voice lines in calls through a Vercel function | ❓ |
+  | **5. Sign-in** | Quick profile with friend code, email accounts, move to another device | ✅ built |
+  | **6. Friends** | Follow, online friends, invites into game rooms | ✅ built |
+  | **7. Calls** | Voice and video calls in game rooms | ✅ built |
+  | **8. AI voice** | ElevenLabs voice lines in calls through a Vercel function | ✅ built |
   | Rooms, chairman, meeting rooms | Waiting for the owner's design | ❓ |
+
+### As built: sign-in, friends, calls and AI voice (💡)
+- **Where:** the **👤** button in the site header opens Profile and friends (a green number shows how many friends
+  are online). In a game, the **room bar** (**📨 Invite · 📞 Call**) appears only while you're in a room with a
+  code: a JAMBOX band (in the band bar), a NONOTUNE room (bottom corner; small, in the puzzle's top row while
+  playing) and a GRIDLOCK private room (bottom corner; small, under 💬 during a match). Public GRIDLOCK lobbies
+  don't get it: those are strangers. On phones the bar shows icons only.
+- **Quick profile:** a name (rude names are refused), a friend code like `NX-7Q4K-M2` and your JAMBOX character
+  as your picture. **Move to another device** gives an `NXP-…` sign-in code; paste it under **Sign-in code**.
+- **Email account:** Supabase Auth with email and password (create, sign in, forgot password, the email links come
+  back to the site). The profile (code, name, who you follow) is kept in the account's user data, so there are
+  still **no database tables**. Signing out of an email account keeps the profile on the account; signing out of a
+  quick profile removes it from the device (the panel asks first and suggests copying the sign-in code).
+- **Friends:** follow by code (up to 50), see **Online / Playing JAMBOX · room LRKC / Offline**, **Join** their
+  room, **Invite** them to yours, unfollow with ✕. Being online works through a Realtime channel named after your
+  code, so only people who know your code can see you. Typing in the panel isn't lost when a friend's status
+  changes.
+- **Invites:** a card **"Ben invites you to play JAMBOX · room LRKC — Join · Follow back · Not now"** on any
+  Nexellant page, at most one every 15 seconds from the same person; links only ever lead to Nexellant pages.
+  Invite links (`#band=CODE`, `#room=CODE`) open the game and join the room (or ask for a nickname first).
+- **Calls:** voice or video, mute, camera on/off at any time, minimise (▾; the call keeps going), leave. Up to 6
+  people, browser to browser (WebRTC), signalled over the room's Realtime channel. Leaving the room ends the call.
+  No TURN server: most home networks connect, some school or work networks won't.
+- **AI voice:** in a call, **🗣️ AI voice** → type a line (up to 200 letters) → pick a voice → **Say it**: everyone
+  in the call hears it (it goes into your call audio, so it works even with no microphone or while muted).
+  Voices: Rachel (calm), Domi (bold), Adam (deep), Josh (young); the owner can change the list with
+  `ELEVENLABS_VOICES`. `api/voice.js` keeps the key on Vercel, only answers Nexellant pages, allows 12 lines a
+  minute per person, swaps rude words for "beep", and uses ElevenLabs' fast Flash v2.5 model.
+- **Tested here:** two and three people in one browser and in separate browsers (with a stand-in for Supabase):
+  profiles, follow, online status, invites, joining from an invite, moving a profile, email sign-up / sign-in /
+  wrong password / reset-password and confirm-email returns, voice and video calls with fake camera and
+  microphone (connected both ways, video arrives, mute, camera on, quick leave and rejoin), and the AI voice
+  heard by the other person (silent while muted, clear sound while the AI line plays). **Not tested here:** the
+  real Supabase service and real ElevenLabs (this workspace can't reach them), and calls across real networks.
 

@@ -201,7 +201,7 @@ function sign(text){const c=document.createElement('canvas');c.width=1024;c.heig
 
 // opt.size [w,h]: a fixed size (for videos); opt.manual: no loop of its own, call frame() to draw; opt.mv: music-video scenes
 export function stage(canvas,getBeat,opt={}){
-  const r=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:!!opt.manual});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+  const r=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:!!opt.manual});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
   const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,2,.1,80);
   const hemi=new THREE.HemisphereLight(0xffffff,0x5a3d6e,1.1);s.add(hemi);const key=new THREE.DirectionalLight(0xffffff,1.7);key.position.set(3,7,6);
   key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-9,right:9,top:6,bottom:-4});s.add(key);

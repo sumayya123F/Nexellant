@@ -136,6 +136,7 @@ select option{color:#111}
 #mpBar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);background:#0009;color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;white-space:nowrap;backdrop-filter:blur(4px);pointer-events:none}
 body.light #mpBar{background:#fff9;color:#3a2418}
 @media (max-width:640px){#mpBar{bottom:calc(env(safe-area-inset-bottom) + 100px)}}
+#stage.show~.nx-dock{left:12px;right:auto;top:calc(env(safe-area-inset-top) + 164px)}#stage.show~.nx-dock .nx-t{display:none}#stage.show~.nx-dock .nx-n{display:inline;font-size:12px;margin-left:3px}   /* the room bar during a match: small, under 💬 */
 #chatBtn{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 112px);background:#000a;color:#fff;backdrop-filter:blur(4px)}body.light #chatBtn{background:#fffb;color:#3a2418}
 #chatLog{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 104px);width:min(60vw,360px);display:flex;flex-direction:column;gap:4px;pointer-events:none}
 #chatLog .cm{background:#0008;color:#fff;padding:4px 10px;border-radius:10px;width:fit-content;max-width:100%}body.light #chatLog .cm{background:#fffc;color:#3a2418}
@@ -1750,8 +1751,9 @@ async function connect(room,create){
     if(rank<cap()&&!mp.roster.some(p=>p.st==='play'&&p.id!==net.id)){mp.copy=n;break}
     await net.leave()}
   if(mp.status==='connecting')mp.status='online';else if(mp.status==='empty')mp.status='online';
-  onRoster();addEvent(room?`You're in room ${room}.`:`You're in the ${MODES[mp.mode].name} lobby.`,null);paintLobby()}
-async function disconnect(){const n=mp.net;mp.net=null;mp.status='off';mp.roster=[];mp.room=null;mp.match=null;mp.waitEnd=0;mp.waitSent=false;if(n)await n.leave();paintLobby()}
+  onRoster();addEvent(room?`You're in room ${room}.`:`You're in the ${MODES[mp.mode].name} lobby.`,null);paintLobby();
+  if(room&&window.NX&&NX.room)NX.room.enter({room,url:NX.roomUrl('room='+room),name:myName,dock:'br'})}   // private rooms only: 📨 Invite · 📞 Call
+async function disconnect(){if(mp.room&&window.NX&&NX.room)NX.room.leave();const n=mp.net;mp.net=null;mp.status='off';mp.roster=[];mp.room=null;mp.match=null;mp.waitEnd=0;mp.waitSent=false;if(n)await n.leave();paintLobby()}
 function onDrop(){if(!mp.net)return;const room=mp.room;if(mp.match)showHint('Connection lost. Trying to reconnect…');addEvent('Connection lost. Trying again…',null);
   setTimeout(()=>{if(mp.net&&mp.status==='online'&&!mp.match)connect(room,false)},4000)}
 window.addEventListener('pagehide',()=>{if(mp.net)mp.net.leave()});
@@ -1928,8 +1930,12 @@ for(const f of document.querySelectorAll('.chatform')){f.querySelector('.phr').i
 $('chatBtn').onclick=e=>{e.stopPropagation();$('chatPanel').classList.contains('show')?closeChat():openChat()};$('chatClose').onclick=closeChat;
 $('mpAgain').onclick=leaveMatch;$('mpLeave').onclick=async()=>{leaveMatch();await disconnect();showScreen('modesScreen')};
 setInterval(()=>{if(mp.match&&state!=='menu')paintChat()},1000);
+function roomHash(){const m=/[#&]room=([A-Za-z]{4})\b/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);  // an invite link
+  const c=m[1].toUpperCase();if(mp.room===c&&mp.net)return;if(mp.match)leaveMatch();openLobby(mp.mode||'together');$('codeIn').value=c;
+  if(myName)connect(c,false);else $('lobbyMsg').textContent=`Pick a nickname, then tap Join to enter room ${c}.`}
+window.addEventListener('hashchange',roomHash);
 /* ---------- start ---------- */
-paintTheme();paintMine();
+paintTheme();paintMine();roomHash();
 fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d.levels;drawLevels()})
   .catch(()=>{$('easy').innerHTML='<p class="muted">Could not load the levels. Please reload the page.</p>'});
 </script>

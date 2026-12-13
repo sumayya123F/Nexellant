@@ -350,7 +350,7 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
     <div class="bar">
       <button id="gameBack">← Stages</button>
       <strong id="stageName"></strong>
-      <span><span class="stat hearts" id="hearts" aria-label="Hearts"></span></span>
+      <span style="display:flex;align-items:center;gap:8px"><span id="nxSlot"></span><span class="stat hearts" id="hearts" aria-label="Hearts"></span></span>
     </div>
     <div class="mpbar" id="mpBar" style="display:none"></div>
     <div class="rollwrap" id="rollwrap"><div class="roll"><div class="board" id="board" aria-label="Puzzle grid"></div></div></div>
@@ -478,7 +478,8 @@ try{if(localStorage.getItem('nexellant-theme')==='light')document.body.classList
 let PUZ=[],MURALS=[],ctx='stage';
 
 /* ---------- screens ---------- */
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0);
+  if(window.NX&&NX.room&&MP.code)NX.room.place(id==='game'?'#nxSlot':null,id==='game')}   // the room bar: small in the puzzle's top row, in the corner elsewhere
 function byDiff(d){return PUZ.filter(p=>p.difficulty===d)}
 function drawHome(){
   $('diffs').innerHTML=DIFFS.map(([d,n])=>{const ps=byDiff(d),done=ps.filter(p=>progress.solved.includes(p.id)).length;
@@ -1416,6 +1417,7 @@ function onConnected(){
     MP.G={mode:MP.creating,diff:'Medium',pick:'random',seats:{top:null,bottom:null},phase:'lobby',round:0,game:null};
   }
   MP.everOnline=true;setNet('online');checkFull();if(!MP.code)return;onRoster();
+  if(window.NX&&NX.room){const g=$('game').classList.contains('show');NX.room.enter({room:MP.code,url:NX.roomUrl('room='+MP.code),name:getName(),dock:'br',slot:g?'#nxSlot':null,mini:g})}   // 📨 Invite · 📞 Call
   if($('mpScreen').classList.contains('show')&&(MP.creating||MP.heard))drawLobby();
   if(ctx==='duet'&&P&&P.mp&&!solved&&MP.round&&!first)mpSend({t:'need'});   // back after a hiccup: catch up with the partner
 }
@@ -1633,7 +1635,7 @@ function mpLeaveGame(force){
 }
 function mpQuit(){mpLeaveGame(true)}
 function mpReset(){
-  MP.token++;clearTimeout(MP.retry);clearTimeout(MP.progT);cancelCount();dropChannel();
+  if(window.NX&&NX.room)NX.room.leave();MP.token++;clearTimeout(MP.retry);clearTimeout(MP.progT);cancelCount();dropChannel();
   Object.assign(MP,{code:null,status:'off',creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,checked:false,alone:0,wait:0,round:0,progs:{},over:false,dSent:null});
 }
 function mpFail(msg){mpReset();drawMp(msg)}
