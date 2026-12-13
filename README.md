@@ -12,12 +12,13 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 
 ## What's playable
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
-- **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch) — including a robot
+- **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch) — including a
   singer (🎤 Vocals) that sings your lyrics — record them one by one
   into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 7 sections are built: the studio; lyrics with
   karaoke, rhymes and song codes; the instrument shop, song coins and missions; **bands with friends** (a room
-  code, one instrument each, one shared song); the robot singer; an optional 3D character maker; and a 3D stage
-  where everyone's character plays their instrument on the beat (`games/jambox/chars.js`, using GRIDLOCK's copy of
+  code, one instrument each, one shared song); an AI singer (female or male) that writes lyrics and a
+  melody to fit your music and sings them; an optional 3D character maker; a 3D stage where everyone's character plays
+  their instrument on the beat; and song videos (Stage, MV, Lyrics, Visualizer) to download (`games/jambox/chars.js`, using GRIDLOCK's copy of
   three.js) (see `docs/DESIGN.md`).
 - **NONOTUNE** (`games/nonotune/`) — a music nonogram: every row is a note, every column a beat. Includes:
   - 13 stages over four difficulties, hearts, hints, Cross out, zoom and the colour reveal with its tune;
@@ -55,18 +56,58 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 
 Games marked Coming Soon are previews only. Design decisions for every game are in `docs/DESIGN.md`.
 
+## Works offline
+The site installs like an app (Install / Add to home screen) and works with no internet. `sw.js` is a service
+worker that keeps every page, game and picture on the device; `nx/nx.js` (loaded by every page) registers it, adds
+the install manifest (`manifest.webmanifest`, icons in `icons/`) and says when you go offline. The Supabase library is
+kept in the site (`vendor/supabase.js`, supabase-js 2.110.9 bundled with esbuild, MIT) instead of loaded from a CDN.
+Boat Simulation's CDN files are kept too once they have loaded online.
+
+**After changing any site file, run `python3 tools/build-sw.py`** to rewrite `sw.js` with the new file list and
+version; visitors' browsers then download the new version in the background and use it from the next page they open.
+
+`vercel.json` turns off Vercel deployments for `claude/*` work branches, so only `main` uses the daily deployment
+allowance.
+
 ## Play with friends (online rooms)
 NONOTUNE's rooms, GRIDLOCK's multiplayer and JAMBOX's bands use **Supabase Realtime** (Broadcast + Presence only: no database tables, no accounts, nothing stored).
 The project URL and publishable key are in `games/realtime-config.js`; both are public by design. To use another
 Supabase project, change those two lines. Without a working config or connection, the game stays single-player.
+Playing with friends needs the internet; everything else works offline.
+
+## Profiles, friends, calls and AI voice
+- **👤** in the site header: a **quick profile** (name + friend code like `NX-7Q4K-M2`, kept on the device; *Move to
+  another device* gives a sign-in code) or an **email account** (Supabase Auth; the profile is kept in the account's
+  user data, so it follows you to every device). Follow friends by code, see who is online and in which game, join
+  their room, and invite them to yours. Code: `nx/social.js` (loaded only when needed by `nx/nx.js`) and
+  `nx/bus.js` (Realtime channels).
+- In a game room with a code (JAMBOX band, NONOTUNE room, GRIDLOCK private room) a **📨 Invite · 📞 Call** bar
+  appears. Calls are voice or video, up to 6 people, browser to browser (`nx/call.js`, WebRTC with Google's public
+  STUN servers; there is no TURN server, so some school or work networks can't connect).
+- **🗣️ AI voice** in calls: type a line and an ElevenLabs voice says it to everyone in the call, through the Vercel
+  function `api/voice.js`. The key is never in the website.
+
+**Setup for the owner:**
+1. **AI voice:** in Vercel → the project → Settings → Environment Variables, add `ELEVENLABS_API_KEY` with your
+   ElevenLabs API key (Production), then redeploy. Optional: `ELEVENLABS_VOICES` = `voiceId:Name,voiceId:Name` to
+   offer other voices (default: Rachel, Domi, Adam, Josh). Each line costs ElevenLabs characters (up to 200 per line,
+   12 lines a minute per person).
+2. **Email accounts:** in Supabase → Authentication → Sign In / Providers, make sure **Email** is enabled. In
+   Authentication → URL Configuration set the **Site URL** to the site's address (for example
+   `https://nexellant-game.vercel.app/`) and add it to **Redirect URLs**, so confirmation and password-reset emails
+   come back to Nexellant. Supabase's built-in email sender only sends a few emails an hour; for more, add your own
+   SMTP in Authentication → Emails.
+3. Testing without the internet: add `?net=local` to any page (and `&as=name` to be a different person in each tab);
+   friends, invites, calls and email accounts then run between tabs of one browser with a stand-in for Supabase.
 
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
 `nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
-`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox`, `jambox-day` and `jambox-char`. There are no accounts and nothing is synced between devices.
+`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox`, `jambox-day` and `jambox-char`, and the profile in `nexellant-profile` (an email account's sign-in is kept by Supabase under `nexellant-auth`). Only the profile (name, friend code, who you follow) is kept on an email account; coins, progress and songs stay on the device.
 
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer, JAMBOX's bands and Boat Simulation's multiplayer are the online features.
-- Friends lists, accounts and profile syncing are not built yet (GRIDLOCK has in-match chat).
+- Accounts, friends, invites, calls and the AI voice were tested between browser tabs and separate browsers with a stand-in for Supabase and a mocked ElevenLabs; not yet against the live Supabase project or real ElevenLabs, and calls not yet across real networks.
+- Rooms with a chairman and meeting rooms are waiting for the owner's design.
 - GRIDLOCK needs WebGL. Its multiplayer was tested between browser tabs (`?net=local`), not yet against the live service.
 - Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.

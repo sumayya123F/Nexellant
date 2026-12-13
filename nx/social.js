@@ -1,0 +1,261 @@
+// Nexellant profile, sign-in, friends, invites and the room bar (Invite · Call). Loaded on demand by nx/nx.js.
+// Quick profile: lives on this device, moved with a sign-in code. Email account: Supabase Auth; the profile (name,
+// friend code, who you follow) is kept in the account's user metadata, so no database tables are needed.
+// Friends: everyone has a channel "nx-u-<friend code>"; you show up there while a Nexellant page is open, and people
+// who follow you (they know your code) watch it to see you online and to send you invites.
+import { channel, supa, LOCAL } from './bus.js';
+const ROOT = window.NX_ROOT, NX = window.NX, PKEY = NX.pkey || 'nexellant-profile', TAB = 't' + Math.random().toString(36).slice(2, 10);
+const PICS = { person: '🧑', cat: '🐱', robot: '🤖', fox: '🦊', bear: '🐻', bunny: '🐰', owl: '🦉', alien: '👽', monster: '👾' };
+const BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigg', 'fag', 'slut', 'whore', 'bastard', 'asshole', 'cock', 'penis',
+  'vagina', 'porn', 'rape', 'nazi', 'hitler', 'retard', 'wank', 'twat', 'boob'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rude = s => { const t = String(s).toLowerCase().replace(/[^a-z]/g, ''); return BAD.some(w => t.includes(w)) };
+const CODE_RE = /^NX-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{2}$/;
+const normCode = s => { const t = String(s || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^NX/, ''); return t.length === 6 ? `NX-${t.slice(0, 4)}-${t.slice(4)}` : '' };
+function newCode() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = crypto.getRandomValues(new Uint8Array(6)); let s = ''; for (const x of r) s += A[x % A.length]; return `NX-${s.slice(0, 4)}-${s.slice(4)}` }
+function cleanName(n) { n = String(n || '').replace(/\s+/g, ' ').replace(/[^\p{L}\p{N} _'.-]/gu, '').trim().slice(0, 20); return n }
+function nameProblem(n) { if (!n) return 'Pick a name first.'; if (n.length < 2) return 'Your name needs at least 2 letters.'; if (rude(n)) return 'Please pick a friendlier name.'; return '' }
+function myPic() { try { const c = JSON.parse(localStorage.getItem('jambox-char') || 'null'); return (c && PICS[c.kind]) || '👤' } catch (_) { return '👤' } }
+const GAME = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'JAMBOX' : /nonotune/i.test(p) ? 'NONOTUNE' : /gridlock/i.test(p) ? 'GRIDLOCK' : /uno/i.test(p) ? 'UNO' : '' })();
+
+/* ---------- the profile ---------- */
+function load() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!p || !CODE_RE.test(p.code)) return null;
+  p.name = cleanName(p.name) || 'Player'; p.follows = (Array.isArray(p.follows) ? p.follows : []).filter(f => f && CODE_RE.test(f.code) && f.code !== p.code).slice(0, 50)
+    .map(f => ({ code: f.code, name: cleanName(f.name) || f.code })); p.acct = p.acct && p.acct.email ? { email: String(p.acct.email) } : null; return p } catch (_) { return null } }
+let prof = load();
+function store(p) { prof = p; if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); NX.profileChanged && NX.profileChanged(p) }
+const publicData = p => ({ code: p.code, name: p.name, follows: p.follows });
+let pushT = 0;
+function save(p) { store(p); if (p && p.acct) { clearTimeout(pushT); pushT = setTimeout(pushAccount, 700) } restart() }
+export function profile() { return prof }
+
+/* ---------- email accounts (Supabase Auth; a stand-in on this device with ?net=local, for tests) ---------- */
+const fake = (() => { const U = () => JSON.parse(localStorage.getItem('nx-fake-users') || '{}'), setU = u => localStorage.setItem('nx-fake-users', JSON.stringify(u));
+  const S = () => JSON.parse(localStorage.getItem('nx-fake-session') || 'null'); let cbs = [];
+  const user = e => ({ id: 'u-' + e, email: e, user_metadata: (U()[e] || {}).meta || {} });
+  const fire = (ev, s) => cbs.forEach(cb => cb(ev, s));
+  return {
+    async signUp({ email, password, options }) { const u = U(); if (u[email]) return { data: {}, error: { message: 'User already registered' } };
+      u[email] = { pw: password, meta: (options && options.data) || {} }; setU(u); const s = { user: user(email) }; localStorage.setItem('nx-fake-session', JSON.stringify({ e: email })); fire('SIGNED_IN', s); return { data: { user: s.user, session: s }, error: null } },
+    async signInWithPassword({ email, password }) { const u = U()[email]; if (!u || u.pw !== password) return { data: {}, error: { message: 'Invalid login credentials' } };
+      localStorage.setItem('nx-fake-session', JSON.stringify({ e: email })); const s = { user: user(email) }; fire('SIGNED_IN', s); return { data: { user: s.user, session: s }, error: null } },
+    async signOut() { localStorage.removeItem('nx-fake-session'); fire('SIGNED_OUT', null); return { error: null } },
+    async getSession() { const s = S(); return { data: { session: s ? { user: user(s.e) } : null }, error: null } },
+    async updateUser({ data, password }) { const s = S(); if (!s) return { error: { message: 'Not signed in' } }; const u = U(); if (data) u[s.e].meta = { ...u[s.e].meta, ...data }; if (password) u[s.e].pw = password; setU(u); return { data: { user: user(s.e) }, error: null } },
+    async resetPasswordForEmail() { return { error: null } },
+    onAuthStateChange(cb) { cbs.push(cb); const s = S(); setTimeout(() => cb('INITIAL_SESSION', s ? { user: user(s.e) } : null), 0); return { data: { subscription: { unsubscribe() { cbs = cbs.filter(x => x !== cb) } } } } } } })();
+async function auth() { if (LOCAL) return fake; const c = await supa(); return c ? c.auth : null }
+async function pushAccount() { if (!prof || !prof.acct) return; const a = await auth(); if (!a) return;
+  const { error } = await a.updateUser({ data: { nx: publicData(prof) } }); if (error) note('Couldn’t save your profile to your account — sign in again to keep it in sync.') }
+function adopt(user) { const md = (user.user_metadata || {}).nx, local = prof;
+  if (md && CODE_RE.test(md.code || '')) {
+    const follows = [...(md.follows || [])]; for (const f of (local && local.code === md.code ? local.follows : [])) if (!follows.some(x => x.code === f.code)) follows.push(f);
+    store({ code: md.code, name: cleanName(md.name) || 'Player', follows: follows.slice(0, 50), acct: { email: user.email } });
+    if (follows.length !== (md.follows || []).length) pushAccount();
+  } else { const p = local ? { ...local } : { code: newCode(), name: cleanName((user.email || '').split('@')[0]) || 'Player', follows: [] };
+    p.acct = { email: user.email }; store(p); pushAccount() }
+  restart() }
+
+/* ---------- styles and little UI helpers ---------- */
+function css() { if (document.getElementById('nxCss')) return; const s = document.createElement('style'); s.id = 'nxCss'; s.textContent = `
+.nx-ov{position:fixed;inset:0;z-index:2147483100;background:#05060ccc;display:flex;align-items:center;justify-content:center;padding:14px;font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f6ff}
+.nx-pn{width:min(460px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#121829;border:1px solid #ffffff1f;border-radius:22px;padding:18px 18px 16px;box-shadow:0 30px 80px #000a}
+.nx-pn h2{margin:0 0 4px;font-size:20px}.nx-pn h3{margin:16px 0 8px;font-size:15px}.nx-mut{color:#9eabc6;font-size:13px}.nx-pn p{margin:6px 0}
+.nx-pn input,.nx-pn select,.nx-pn textarea{width:100%;box-sizing:border-box;background:#0b1020;color:#f4f6ff;border:1px solid #ffffff26;border-radius:12px;padding:10px 12px;font:inherit;margin:4px 0}
+.nx-pn textarea{min-height:70px;font-family:ui-monospace,monospace;font-size:12px}
+.nx-b{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 14px;min-height:40px;background:#223052;color:#f4f6ff;cursor:pointer}.nx-b:disabled{opacity:.45;cursor:default}
+.nx-b.p{background:linear-gradient(135deg,#ff5d8f,#8b5cf6);color:#fff}.nx-b.s{padding:6px 10px;min-height:32px;font-size:13px}.nx-b.g{background:transparent;border:1px solid #ffffff26}
+.nx-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.nx-tabs{display:flex;gap:4px;background:#0b1020;border-radius:14px;padding:4px;margin:12px 0}
+.nx-tabs button{flex:1;font:inherit;font-weight:700;font-size:13px;border:0;border-radius:10px;padding:8px 6px;background:transparent;color:#9eabc6;cursor:pointer}.nx-tabs button.on{background:#223052;color:#fff}
+.nx-msg{min-height:20px;font-size:13px;color:#ffd27a;margin:6px 0}.nx-msg.ok{color:#5be3a1}
+.nx-me{display:flex;gap:12px;align-items:center}.nx-av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#223052;flex:none}
+.nx-code{font:800 18px ui-monospace,monospace;letter-spacing:.06em;color:#7cc4ff}
+.nx-fr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ffffff12}.nx-fr .nx-av{width:36px;height:36px;font-size:20px}.nx-fr .nx-who{flex:1;min-width:0}
+.nx-fr .nx-who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5c6784;margin-right:5px}.nx-dot.on{background:#41d887}
+.nx-x{float:right;font:inherit;font-size:20px;background:none;border:0;color:#9eabc6;cursor:pointer;padding:0 4px}
+.nx-dock{position:fixed;z-index:2147483000;display:flex;gap:6px;align-items:center;font:600 14px/1.2 Inter,system-ui,sans-serif;color:#f4f6ff}
+.nx-dock .nx-n{display:none}.nx-dock.mini .nx-t{display:none}.nx-dock.mini .nx-n{display:inline;font-size:12px;margin-left:3px}   /* games can add .mini (or style .nx-dock) to fit their screen */
+@media(max-width:600px){.nx-dock .nx-t{display:none}.nx-dock .nx-n{display:inline;font-size:12px;margin-left:3px}.nx-dock .nx-b{min-height:38px;padding:6px 11px}}
+.nx-dock.in{position:static;z-index:auto;font-size:13px}.nx-dock.in .nx-b{box-shadow:none;backdrop-filter:none;min-height:38px;padding:6px 12px}.nx-dock.mini .nx-b{min-height:36px;padding:5px 10px}
+.nx-dock.bl{left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.nx-dock.br{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.nx-dock.tr{right:12px;top:calc(12px + env(safe-area-inset-top))}.nx-dock.tl{left:12px;top:calc(12px + env(safe-area-inset-top))}
+.nx-dock .nx-b{background:#121829ee;border:1px solid #ffffff2a;box-shadow:0 8px 24px #0007;backdrop-filter:blur(8px)}.nx-dock .nx-b.live{background:#1b8f5a;border-color:#41d887}
+.nx-pop{position:fixed;z-index:2147483050;width:min(340px,calc(100vw - 24px));background:#121829;border:1px solid #ffffff26;border-radius:18px;padding:12px 14px;box-shadow:0 20px 60px #000a;font:14px/1.4 Inter,system-ui,sans-serif;color:#f4f6ff;max-height:70vh;overflow:auto}
+.nx-pop input,.nx-pop select{background:#0b1020;color:#f4f6ff;border:1px solid #ffffff26;border-radius:10px;padding:7px 10px;font:inherit;font-size:13px;min-height:34px;box-sizing:border-box}
+.nx-inv{position:fixed;right:12px;top:calc(74px + env(safe-area-inset-top));z-index:2147483200;width:min(340px,calc(100vw - 24px));background:#141d33;border:1px solid #7cc4ff66;border-radius:18px;padding:12px 14px;box-shadow:0 20px 60px #000b;font:14px/1.4 Inter,system-ui,sans-serif;color:#f4f6ff;animation:nxIn .3s ease}
+@keyframes nxIn{from{transform:translateY(-12px);opacity:0}}`; document.head.appendChild(s) }
+const note = t => NX.note && NX.note(t);
+function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild }
+async function copy(text, okMsg) { try { await navigator.clipboard.writeText(text); note(okMsg || 'Copied.') } catch (_) { prompt('Copy this:', text) } }
+
+/* ---------- the account panel ---------- */
+let ov = null, tab = 'quick', msg = '', msgOk = false;
+export function openAccount(t) { css(); if (t) tab = t; if (!ov) { ov = el('<div class="nx-ov" role="dialog" aria-modal="true" aria-label="Profile and friends"><div class="nx-pn"></div></div>');
+    ov.addEventListener('click', e => { if (e.target === ov) closeAccount() }); document.body.appendChild(ov);
+    document.addEventListener('keydown', escClose) } paint() }
+function escClose(e) { if (e.key === 'Escape') closeAccount() }
+function closeAccount() { recovering = false; if (ov) { ov.remove(); ov = null; document.removeEventListener('keydown', escClose) } msg = '' }
+function say(t, ok) { msg = t; msgOk = !!ok; const m = ov && ov.querySelector('.nx-msg'); if (m) { m.textContent = t; m.className = 'nx-msg' + (ok ? ' ok' : '') } }
+// repaint without losing what's being typed (a friend coming online repaints the panel)
+function paint() { if (!ov || recovering) return; const keep = {}, f = document.activeElement && ov.contains(document.activeElement) ? document.activeElement.id : '';
+  const mode = prof ? 'p' : tab; if (ov.dataset.mode === mode) ov.querySelectorAll('input[id],textarea[id]').forEach(i => { if (!i.readOnly) keep[i.id] = i.value });
+  ov.dataset.mode = mode; paintPanel();
+  for (const id in keep) { const i = ov.querySelector('#' + id); if (i && keep[id]) i.value = keep[id] } if (f) { const i = ov.querySelector('#' + f); if (i) i.focus() } }
+function paintPanel() { const pn = ov.querySelector('.nx-pn'), off = !navigator.onLine;
+  if (!prof) { pn.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><h2>👤 Sign in</h2>
+    <p class="nx-mut">Sign in to follow friends, see when they're online and invite them to play. Your games and songs stay on this device either way.</p>
+    <div class="nx-tabs">${[['quick', 'Quick profile'], ['email', 'Email'], ['code', 'Sign-in code']].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${tab === 'quick' ? `<p class="nx-mut">No password: your profile lives on this device. You can move it to another device later.</p>
+      <input id="nxName" maxlength="20" placeholder="Your name" autocomplete="nickname"><div class="nx-row"><button class="nx-b p" data-a="quick">Create my profile</button></div>`
+    : tab === 'email' ? `<p class="nx-mut">Your profile is kept on your account, so it follows you to every device.${off ? ' <b>You need the internet for this.</b>' : ''}</p>
+      <input id="nxEmail" type="email" placeholder="Email" autocomplete="email"><input id="nxPw" type="password" placeholder="Password (6 or more letters)" autocomplete="current-password">
+      <input id="nxName" maxlength="20" placeholder="Your name (for a new account)" autocomplete="nickname">
+      <div class="nx-row"><button class="nx-b p" data-a="signin" ${off ? 'disabled' : ''}>Sign in</button><button class="nx-b" data-a="signup" ${off ? 'disabled' : ''}>Create account</button><button class="nx-b g s" data-a="forgot" ${off ? 'disabled' : ''}>Forgot password?</button></div>`
+    : `<p class="nx-mut">Paste the sign-in code from your other device (Profile → Move to another device).</p><textarea id="nxPaste" placeholder="NXP-…"></textarea>
+      <div class="nx-row"><button class="nx-b p" data-a="paste">Sign in</button></div>`}
+    <div class="nx-msg${msgOk ? ' ok' : ''}">${esc(msg)}</div>`; return }
+  const fr = prof.follows.map(f => { const s = friends.get(f.code) || {}, on = s.online, room = s.r && s.u;
+    return `<div class="nx-fr"><div class="nx-av">${esc(s.p || '👤')}</div><div class="nx-who"><b>${esc(s.n || f.name)}</b><span class="nx-mut"><span class="nx-dot ${on ? 'on' : ''}"></span>${off ? 'Offline here' : on ? (s.g ? `Playing ${esc(s.g)}${room ? ` · room ${esc(s.r)}` : ''}` : 'Online') : 'Offline'} · ${esc(f.code)}</span></div>
+      ${on && room ? `<button class="nx-b s p" data-join="${esc(f.code)}">Join</button>` : ''}${on && cur ? `<button class="nx-b s" data-inv="${esc(f.code)}">Invite</button>` : ''}
+      <button class="nx-b s g" data-unf="${esc(f.code)}" aria-label="Unfollow ${esc(f.name)}">✕</button></div>` }).join('');
+  pn.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button>
+    <div class="nx-me"><div class="nx-av">${esc(myPic())}</div><div><h2>${esc(prof.name)}</h2><div class="nx-mut">${prof.acct ? 'Signed in as ' + esc(prof.acct.email) : 'Quick profile on this device'}</div></div></div>
+    <h3>Your friend code</h3><div class="nx-row"><span class="nx-code">${prof.code}</span><button class="nx-b s" data-a="copycode">Copy</button></div>
+    <p class="nx-mut">Give it to friends so they can follow you. Only people with your code can see when you're online.</p>
+    <h3>Friends you follow (${prof.follows.length})</h3>
+    <div class="nx-row"><input id="nxFollow" placeholder="Friend code, like NX-7Q4K-M2" style="flex:1;min-width:160px" autocomplete="off"><button class="nx-b p" data-a="follow">Follow</button></div>
+    ${fr || '<p class="nx-mut">No friends yet. Ask a friend for their code and follow them.</p>'}
+    <div class="nx-msg${msgOk ? ' ok' : ''}">${esc(msg)}</div>
+    <h3>Profile</h3><div class="nx-row"><input id="nxName" maxlength="20" value="${esc(prof.name)}" style="flex:1;min-width:140px"><button class="nx-b" data-a="rename">Save name</button></div>
+    <div class="nx-row">${prof.acct ? '' : '<button class="nx-b" data-a="move">Move to another device</button>'}<button class="nx-b g" data-a="signout">Sign out</button></div>
+    <div id="nxMove"></div>` }
+async function act(a, t) { const v = id => (ov.querySelector('#' + id) || {}).value || '';
+  if (a === 'close') return closeAccount();
+  if (a === 'quick') { const n = cleanName(v('nxName')), p = nameProblem(n); if (p) return say(p); store({ code: newCode(), name: n, follows: [], acct: null }); msg = ''; restart(); paint(); return note(`👋 Hi ${n}! Your friend code is ${prof.code}.`) }
+  if (a === 'signin' || a === 'signup') { const email = v('nxEmail').trim(), pw = v('nxPw');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Type your email address.'); if (pw.length < 6) return say('The password needs 6 or more letters.');
+    const A = await auth(); if (!A) return say('Sign-in isn’t available right now — check your internet.'); say('…', true);
+    if (a === 'signin') { const { data, error } = await A.signInWithPassword({ email, password: pw }); if (error) return say(/confirm/i.test(error.message) ? 'Confirm your email first: tap the link we sent you.' : /invalid/i.test(error.message) ? 'That email and password don’t match.' : 'Couldn’t sign in: ' + error.message);
+      msg = ''; adopt(data.user); paint(); return note('✅ Signed in.') }
+    const n = cleanName(v('nxName')) || (prof && prof.name) || ''; const np = nameProblem(n); if (np) return say(np);
+    const base = prof || { code: newCode(), name: n, follows: [] };
+    const { data, error } = await A.signUp({ email, password: pw, options: { data: { nx: publicData({ ...base, name: n }) }, emailRedirectTo: ROOT } });
+    if (error) return say(/registered/i.test(error.message) ? 'There’s already an account with that email — sign in instead.' : 'Couldn’t create the account: ' + error.message);
+    if (!data.session) return say(`Almost done! We sent a link to ${email}. Tap it, then come back and sign in.`, true);
+    msg = ''; adopt(data.user); paint(); return note('✅ Account created.') }
+  if (a === 'forgot') { const email = v('nxEmail').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Type your email address first.');
+    const A = await auth(); if (!A) return say('Not available right now — check your internet.'); const { error } = await A.resetPasswordForEmail(email, { redirectTo: ROOT });
+    return error ? say('Couldn’t send it: ' + error.message) : say(`If there's an account for ${email}, we've sent it a link to choose a new password.`, true) }
+  if (a === 'paste') { const p = readMove(v('nxPaste')); if (!p) return say('That code doesn’t look right — copy all of it again.'); store(p); msg = ''; restart(); paint(); return note(`👋 Welcome back, ${p.name}.`) }
+  if (a === 'copycode') return copy(prof.code, 'Friend code copied.');
+  if (a === 'follow') { const c = normCode(v('nxFollow')); if (!c) return say('A friend code looks like NX-7Q4K-M2.'); if (c === prof.code) return say('That’s your own code!');
+    if (prof.follows.some(f => f.code === c)) return say('You already follow them.'); if (prof.follows.length >= 50) return say('You can follow up to 50 friends.');
+    save({ ...prof, follows: [...prof.follows, { code: c, name: c }] }); msg = ''; ov.querySelector('#nxFollow').value = ''; paint(); return say('Following! You’ll see them here when they’re online.', true) }
+  if (a === 'rename') { const n = cleanName(v('nxName')), p = nameProblem(n); if (p) return say(p); save({ ...prof, name: n }); msg = ''; paint(); return say('Name saved.', true) }
+  if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify({ c: prof.code, n: prof.name, f: prof.follows.map(f => [f.code, f.name]) })))).replace(/=+$/, '');
+    ov.querySelector('#nxMove').innerHTML = `<p class="nx-mut">On your other device, open Nexellant → 👤 → Sign-in code, and paste this. Keep it private: it is your profile.</p><textarea readonly>${code}</textarea><div class="nx-row"><button class="nx-b s" data-a="copymove">Copy</button></div>`;
+    ov.querySelector('#nxMove').dataset.code = code; return }
+  if (a === 'copymove') return copy(ov.querySelector('#nxMove').dataset.code, 'Sign-in code copied.');
+  if (a === 'signout') { if (!confirm(prof.acct ? 'Sign out? Your profile stays on your account.' : 'Sign out? Your quick profile will be removed from this device — copy its sign-in code first (Move to another device) if you want it back.')) return;
+    if (prof.acct) { const A = await auth(); if (A) await A.signOut() } store(null); stop(); tab = 'quick'; msg = ''; paint(); return note('Signed out.') } }
+function readMove(s) { try { const t = String(s).trim().replace(/^NXP-/, ''), o = JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
+    if (!CODE_RE.test(o.c)) return null; const n = cleanName(o.n); if (nameProblem(n)) return null;
+    return { code: o.c, name: n, follows: (o.f || []).filter(x => Array.isArray(x) && CODE_RE.test(x[0])).slice(0, 50).map(x => ({ code: x[0], name: cleanName(x[1]) || x[0] })), acct: null } } catch (_) { return null } }
+document.addEventListener('click', e => { if (!ov || !ov.contains(e.target)) return; const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; msg = ''; return paint() } if (b.dataset.a) return act(b.dataset.a);
+  if (b.dataset.unf) { save({ ...prof, follows: prof.follows.filter(f => f.code !== b.dataset.unf) }); return paint() }
+  if (b.dataset.join) { const s = friends.get(b.dataset.join); if (s && safeUrl(s.u)) location.href = s.u; return }
+  if (b.dataset.inv) return invite(b.dataset.inv, b) });
+document.addEventListener('keydown', e => { if (!ov || e.key !== 'Enter') return; const id = e.target && e.target.id;
+  if (id === 'nxFollow') act('follow'); else if (id === 'nxPw') act('signin'); else if (id === 'nxName' && !prof) act('quick') });
+
+/* ---------- presence: you on your own channel, your friends on theirs ---------- */
+const friends = new Map(), watch = new Map(); let mine = null, cur = null, started = false;
+const safeUrl = u => { try { const x = new URL(u, location.href); return x.origin === location.origin && x.href.startsWith(ROOT) ? x.href : '' } catch (_) { return '' } };
+function myMeta() { return { n: prof.name, p: myPic(), g: GAME, r: cur ? cur.room : '', u: cur ? cur.url : '', at: Date.now() } }
+function start() { if (!prof || !navigator.onLine || started) return; started = true;
+  mine = channel('nx-u-' + prof.code, { key: TAB, onMsg: (ev, d) => { if (ev === 'invite') gotInvite(d) } }); mine.track(myMeta());
+  for (const f of prof.follows) watchFriend(f.code) }
+function watchFriend(code) { if (watch.has(code)) return;
+  watch.set(code, channel('nx-u-' + code, { onPresence(list) { const m = list.sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+    friends.set(code, m ? { online: true, n: cleanName(m.n), p: PICS_OK(m.p), g: String(m.g || '').slice(0, 20), r: String(m.r || '').slice(0, 8), u: safeUrl(m.u) } : { online: false });
+    const f = prof && prof.follows.find(x => x.code === code); if (m && f && f.name !== cleanName(m.n) && cleanName(m.n)) { f.name = cleanName(m.n); store(prof) }
+    paint(); paintPop(); NX.friendsChanged && NX.friendsChanged(onlineCount()) } })) }
+const PICS_OK = p => Object.values(PICS).includes(p) ? p : '👤';
+function stop() { started = false; if (mine) mine.close(); mine = null; for (const c of watch.values()) c.close(); watch.clear(); friends.clear() }
+function restart() { if (!prof) return stop(); if (!started) return start(); mine.track(myMeta());
+  for (const [code, c] of watch) if (!prof.follows.some(f => f.code === code)) { c.close(); watch.delete(code); friends.delete(code) }
+  for (const f of prof.follows) watchFriend(f.code) }
+export function onlineCount() { let n = 0; for (const s of friends.values()) if (s.online) n++; return n }
+addEventListener('online', () => { stop(); start(); paint(); paintPop() }); addEventListener('offline', () => { paint(); paintPop() });
+addEventListener('scroll', () => placePop(), true); addEventListener('resize', () => placePop());
+
+/* ---------- invites ---------- */
+const lastInv = new Map();
+function invite(code, btn) { if (!cur || !prof) return; const c = watch.get(code); if (!c) return;
+  c.send('invite', { from: { code: prof.code, name: prof.name, p: myPic() }, g: GAME, r: cur.room, u: cur.url });
+  if (btn) { btn.textContent = 'Sent ✓'; btn.disabled = true } note(`📨 Invite sent to ${(prof.follows.find(f => f.code === code) || {}).name || code}.`) }
+function gotInvite(d) { if (!d || !d.from || !CODE_RE.test(d.from.code || '')) return; const url = safeUrl(d.u); if (!url) return;
+  const now = Date.now(); if (now - (lastInv.get(d.from.code) || 0) < 15000) return; lastInv.set(d.from.code, now);
+  const name = cleanName(d.from.name) || d.from.code, following = prof && prof.follows.some(f => f.code === d.from.code); css();
+  const card = el(`<div class="nx-inv" role="alertdialog" aria-label="Invite"><b>${esc(PICS_OK(d.from.p))} ${esc(name)}</b> invites you to play <b>${esc(String(d.g || 'a game').slice(0, 20))}</b>${d.r ? ` · room ${esc(String(d.r).slice(0, 8))}` : ''}
+    <div class="nx-mut">${esc(d.from.code)}${following ? '' : ' · you don’t follow them'}</div><div class="nx-row"><button class="nx-b p s" data-go>Join</button>${following ? '' : '<button class="nx-b s" data-fb>Follow back</button>'}<button class="nx-b g s" data-no>Not now</button></div></div>`);
+  document.body.appendChild(card); const t = setTimeout(() => card.remove(), 60000);
+  card.onclick = e => { if (e.target.closest('[data-go]')) location.href = url; else if (e.target.closest('[data-fb]')) { save({ ...prof, follows: [...prof.follows, { code: d.from.code, name }] }); e.target.closest('[data-fb]').remove() }
+    else if (e.target.closest('[data-no]')) { clearTimeout(t); card.remove() } } }
+
+/* ---------- the room bar: 📨 Invite · 📞 Call, shown while you're in a private game room ---------- */
+let dock = null, pop = null, callCh = null, callH = null, callMod = null, inCall = [];
+export function roomEnter(info) { css(); const room = String(info.room || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); if (!room) return;
+  if (cur && cur.room === room && cur.game === (info.game || GAME)) return; roomLeave();
+  cur = { game: info.game || GAME, room, url: safeUrl(info.url || location.href), name: info.name || '', corner: info.dock || 'bl', dock: info.dock || 'bl' }; if (started) mine.track(myMeta()); else start();
+  dock = el(`<div class="nx-dock"><button class="nx-b" data-d="inv" title="Invite friends to this room" aria-label="Invite friends">📨<span class="nx-t"> Invite</span></button><button class="nx-b" data-d="call" title="Voice or video call with this room" aria-label="Call">📞<span class="nx-t"> Call</span></button></div>`);
+  roomPlace(info.slot, info.mini); dock.onclick = e => { const b = e.target.closest('[data-d]'); if (b) b.dataset.d === 'inv' ? togglePop('inv') : callMod && callMod.active() ? callMod.toggle() : togglePop('call') };
+  callH = { onPresence: l => { inCall = l; paintDock(); if (callMod) callMod.presence(l) }, onMsg: (ev, d) => { if (callMod) callMod.msg(ev, d) } };
+  callCh = channel(`nx-call-${cur.game.toLowerCase()}-${room}`, { key: TAB, ...callH, onPresence: l => callH.onPresence(l), onMsg: (ev, d) => callH.onMsg(ev, d) }) }
+// where the bar sits: inside an element of the game (a selector or the element), or in its corner; mini = icons only
+export function roomPlace(slot, mini) { if (!dock) return; const s = typeof slot === 'string' ? document.querySelector(slot) : slot;
+  cur.dock = s ? 'in' : cur.corner; dock.className = `nx-dock ${cur.dock}${mini ? ' mini' : ''}`; (s || document.body).appendChild(dock); closePop(); if (callMod && callMod.active()) callMod.refresh() }
+export function roomLeave() { if (callMod && callMod.active()) callMod.leave(); if (callCh) callCh.close(); callCh = null; inCall = [];
+  if (dock) dock.remove(); dock = null; closePop(); cur = null; if (started) mine.track(myMeta()) }
+function paintDock() { if (!dock) return; const b = dock.querySelector('[data-d=call]'), n = inCall.length, me = callMod && callMod.active();
+  b.innerHTML = '📞<span class="nx-t">' + (me ? ` In call · ${n}` : n ? ` Join call · ${n}` : ' Call') + '</span>' + (n ? `<span class="nx-n">${n}</span>` : ''); b.classList.toggle('live', !!me || n > 0) }
+function closePop() { if (pop) pop.remove(); pop = null }
+function placePop() { if (!pop || !dock) return; const r = dock.getBoundingClientRect(), up = r.top > innerHeight / 2;
+  pop.style.left = Math.max(12, Math.min(innerWidth - pop.offsetWidth - 12, r.left)) + 'px'; pop.style.top = up ? '' : (r.bottom + 8) + 'px'; pop.style.bottom = up ? (innerHeight - r.top + 8) + 'px' : '' }
+function togglePop(kind) { if (pop && pop.dataset.k === kind) return closePop(); closePop(); pop = el(`<div class="nx-pop" data-k="${kind}"></div>`); document.body.appendChild(pop);
+  pop.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.inv) invite(b.dataset.inv, b);
+    else if (b.dataset.a === 'signin') { closePop(); openAccount() } else if (b.dataset.a === 'link') copy(cur.url, 'Invite link copied — send it to a friend.');
+    else if (b.dataset.a === 'close') closePop(); else if (b.dataset.v) { closePop(); joinCall(b.dataset.v === 'video') } }; paintPop() }
+function paintPop() { if (!pop || !cur) return; const k = pop.dataset.k, off = !navigator.onLine;
+  if (k === 'inv') pop.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><b>Invite friends to room ${esc(cur.room)}</b>
+    ${!prof ? '<p class="nx-mut">Sign in to invite the friends you follow.</p><div class="nx-row"><button class="nx-b p s" data-a="signin">👤 Sign in</button></div>'
+    : !prof.follows.length ? '<p class="nx-mut">You don’t follow anyone yet — add friends by their code in 👤 Profile.</p><div class="nx-row"><button class="nx-b s" data-a="signin">👤 Profile</button></div>'
+    : prof.follows.map(f => { const s = friends.get(f.code) || {}; return `<div class="nx-fr"><div class="nx-av">${esc(s.p || '👤')}</div><div class="nx-who"><b>${esc(s.n || f.name)}</b><span class="nx-mut"><span class="nx-dot ${s.online ? 'on' : ''}"></span>${s.online ? (s.g ? 'Playing ' + esc(s.g) : 'Online') : 'Offline'}</span></div>
+      <button class="nx-b s p" data-inv="${esc(f.code)}" ${s.online && !off ? '' : 'disabled'}>Invite</button></div>` }).join('')}
+    <div class="nx-row"><button class="nx-b s" data-a="link">🔗 Copy invite link</button></div>`;
+  else pop.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><b>📞 Call with room ${esc(cur.room)}</b>
+    <p class="nx-mut">${inCall.length ? `${inCall.map(x => esc(x.n || 'Someone')).join(', ')} ${inCall.length > 1 ? 'are' : 'is'} in the call.` : 'Start a call with everyone in this room.'}
+    Calls go straight between players (up to 6) and need the internet; some school or work networks block them.</p>
+    ${off ? '<p class="nx-mut"><b>You’re offline.</b></p>' : inCall.length >= 6 ? '<p class="nx-mut"><b>The call is full (6 people).</b></p>'
+    : '<div class="nx-row"><button class="nx-b p" data-v="voice">🎙️ Voice call</button><button class="nx-b p" data-v="video">🎥 Video call</button></div>'}`;
+  placePop() }
+async function joinCall(video) { if (!cur || !callCh) return; if (!callMod) callMod = await import(ROOT + 'nx/call.js');
+  const r = await callCh.ready; if (r !== 'ok') return note('Couldn’t reach the call service — check your internet.');
+  callMod.join(callCh, { me: TAB, name: (prof && prof.name) || cur.name || 'Player', pic: myPic(), video, root: ROOT, onChange: paintDock });
+  callMod.presence(inCall) }
+
+export function boot() { if (prof) start(); const hash0 = location.hash;
+  // coming back from an email link: finish signing in, or choose a new password
+  if (/access_token=|type=recovery|error_description=/.test(location.hash)) (async () => { const A = await auth(); if (!A) return;
+    let done = false;   // the library may report the link's session as SIGNED_IN / PASSWORD_RECOVERY, or as INITIAL_SESSION if it read it first
+    A.onAuthStateChange((ev, s) => { if (done || !s || !s.user) return;
+      if (ev === 'PASSWORD_RECOVERY' || (ev === 'INITIAL_SESSION' && /type=recovery/.test(hash0))) { done = true; adopt(s.user); openAccount(); recover() }
+      else if ((ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') && !(prof && prof.acct && prof.acct.email === s.user.email)) { done = true; adopt(s.user); note('✅ Your email is confirmed — you’re signed in.') } });
+    if (/error_description=/.test(location.hash)) note('That email link has expired — ask for a new one.') })()
+  else if (prof && prof.acct && !LOCAL && navigator.onLine) (async () => { const A = await auth(); if (!A) return; const { data } = await A.getSession(); if (data && data.session) adopt(data.session.user) })() }
+let recovering = false;   // the new-password form stays up until it's saved or closed
+function recover() { recovering = true; const pn = ov.querySelector('.nx-pn'); pn.innerHTML = `<h2>🔑 Choose a new password</h2><input id="nxNew" type="password" placeholder="New password (6 or more letters)" autocomplete="new-password">
+  <div class="nx-row"><button class="nx-b p" id="nxSetPw">Save password</button></div><div class="nx-msg"></div>`;
+  pn.querySelector('#nxSetPw').onclick = async () => { const pw = pn.querySelector('#nxNew').value; if (pw.length < 6) return say('The password needs 6 or more letters.');
+    const A = await auth(); const { data, error } = await A.updateUser({ password: pw }); if (error) return say('Couldn’t save it: ' + error.message);
+    recovering = false; adopt(data.user); history.replaceState(null, '', location.pathname + location.search); paint(); note('✅ New password saved.') } }

@@ -1200,6 +1200,77 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **6. Characters** | 3D character maker, free and bought extras, pictures in the band list | ✅ built |
   | **7. Stage** | The 3D stage with the band playing | ✅ built |
 
+### Round 3: the AI singer and song videos
+
+**Owner's points ✅** (December 2026):
+- "When the music turned out perfect, there would be a choice if you want a vocalist too or not. The vocalist is ai
+  who sings a song perfect for the music."
+- "Don't make the voice too robot-ish. Make it like an AI singer voice. An option to make the voice female or male."
+- "You can also create videos for the song like mv, stage, and others."
+- The whole site must work offline too (see section 10), so the singer runs on the device: no cloud service.
+
+#### AI singer (💡)
+- When a song's music is done (at least 3 instruments with notes and no singing yet), JAMBOX asks once:
+  **"Your music sounds great! Add an AI singer?"** with **✨ Add a singer** and **No thanks**. The same
+  **✨ AI singer** button is always on the Vocals panel.
+- The AI singer listens to the song first: key, major or minor, tempo, chords per bar and where the drums hit.
+  Then it **writes the lyrics** (a mood from the song: happy, chill, sad, hype, dreamy; or one you pick) with
+  rhymes at line ends, and a **melody** that lands chord notes on the strong beats, steps between them, and
+  repeats a hook. It fills the Vocals part and the lyrics; one undo takes it all back. **🔁 Another one**
+  writes a different take.
+- **Voice:** **Female** or **Male** (replaces High/Low). A softer, more human singer: a breathy voice
+  source, smooth slides between notes, natural vibrato that grows on long notes, tiny pitch wobble, breath
+  noise, soft consonants, and a touch of reverb. It is still a computer voice; it just no longer sounds
+  like a robot.
+- **Voice as built (💡):** a glottal-pulse tone plus breath noise through five sung-vowel formants (soprano tables
+  for ♀ Female, tenor for ♂ Male, an octave lower). Each note scoops up half a semitone, or glides from the note
+  before when they touch; vibrato starts after about a quarter second and grows on long notes; a slow random drift
+  of a few cents; consonants come just before the beat so the vowel lands on it; a small hall reverb. Every vowel is
+  balanced to one loudness at every pitch. Old songs with High/Low voice open as Female/Male.
+- Owner's word "vocalist is ai": on-device song-writing rules, not a cloud AI, so it works offline and costs
+  nothing.
+
+- **AI singer as built (💡):**
+  - The offer opens once per song when it has 3 instruments with notes and no singing, never while you record
+    or type. In a band it is offered only to the Vocals player.
+  - Moods are picked from tempo, major/minor and how busy the drums are: slow minor → Sad, mid minor → Dreamy,
+    fast → Hype, slow major → Chill, otherwise Happy. The dialog shows the guess and lets you pick another mood
+    and the voice.
+  - Lyrics: 5 moods × 4 rhyme families × 4–5 lines (6–9 syllables each). 2 bars = a rhyming couplet; 4 bars =
+    two couplets; 8 bars = two verse couplets then a chorus (hook, line, hook again, last line). The song gets a
+    title from its chorus if it has none. Lines you wrote yourself stay; only the AI's lines are rewritten.
+  - Melody: one note per syllable, so every word is sung. Rhythms are on 8th and 16th notes with a long last
+    note and a breath before the next bar. Notes come from the singer's 8 pads, chosen for: a chord tone from
+    your other instruments on strong beats, small steps, a rise in the middle of a line, home to the key note at
+    the end, and a repeated line sings the same tune. In tests about 5 of every 6 notes landed on the chords.
+  - One ↶ undo takes back the notes, lyrics and title together. ✨ AI singer on the Vocals panel writes another.
+#### Song videos (💡)
+- **🎬 Video** in the studio makes a video of the song, recorded live while the song plays (2 times round
+  the loop, about 10–40 seconds), with the song's sound. Saved as a video file to download (WebM, or MP4
+  where the browser can).
+- Video kinds:
+  - **Stage**: the 3D stage with the band playing, the title on the neon sign, lyrics as subtitles.
+  - **MV**: a music video: your character in changing scenes (city night, beach sunset, space, neon
+    club), the camera moving and cutting on the bar, karaoke lyrics.
+  - **Lyrics**: big words that pop in as they're sung on a colour background that changes with the chords.
+  - **Visualizer**: bars and rings that move with the music in the instruments' colours, with the title.
+- Size: **Wide** (1280×720) or **Phone** (720×1280).
+- **As built (💡):**
+  - **🎬 Video** sits next to 📒 Songs. While it records, the picture shows in the dialog with a progress bar;
+    Cancel (or Esc) stops. When it's done there's a player with **⬇ Download** and **🎬 Make another**.
+  - Every video opens with a title card (title, "by" the band name) and ends with "Made with JAMBOX ·
+    Nexellant". A small JAMBOX mark sits in the corner, and the Stage, MV and Visualizer videos show karaoke
+    subtitles with the sung word in green.
+  - MV scenes change every 2 bars (city at night with lit windows and a moon; beach at sunset with palms and sea;
+    space with stars and a ringed planet; neon club with light beams, a disco ball and a floor that pulses on the
+    beat). The camera cuts every bar: wide, close-up on the singer (or you), low side, a slow orbit, high.
+  - Lyrics video: the background colour follows each bar's chord; each word pops in green as it's sung.
+  - Visualizer: 96 bars in a ring move with the music in the song's instrument colours, and a ring flashes
+    when an instrument plays.
+  - The file is H.264 MP4 where the browser can record it (Chrome, Edge, Safari), otherwise WebM. The metronome
+    click is left out of videos. New mission: **Make a video of a song** (+20 🪙; missions now total 280).
+  - Needs the tab to stay open while it records. Stage and MV need 3D; without it, they're greyed out.
+
 ## 9. Other games
 
 - **Boat Simulation** (Simulation) — ✅ it is the owner's own boat game, repository **sumayya123F/boat-simulation**
@@ -1211,3 +1282,104 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   **The Library** (Escape Room) — ❓ design to come.
 - **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?
 - **The Kingdom of Shadows, Battle Tower** — ❓ design to come. (JAMBOX: see section 8.)
+
+## 10. Accounts, friends, calls and offline
+
+**Owner's points ✅** (December 2026):
+- "The website doesn't have the sign in option and the follow and invite friends."
+- "Make this web fully offline." Then, asked what that means: **"Works online and offline too."**
+- Sign-in, asked which kind: **"Both. Plus ai voice from elevenlabs for calls in games."** (Both = a profile with
+  a friend code, and email and password accounts.)
+- Calls, asked voice or video: **"Both options."**
+- Rooms, chairman and meeting rooms: ❓ the owner's design for these is coming from ChatGPT; not built until it
+  arrives ("You do't know? Maybe i didn't send you that from chatgpt yet").
+- "Immediately open pr and merge once you're finished."
+
+### Offline (💡)
+- The site installs like an app (**Add to home screen** / **Install**) and keeps every page, game and picture on
+  the device, so all games and JAMBOX work with no internet. Anything that needs other people (bands,
+  multiplayer, friends, calls) says "You're offline" and comes back when the internet does.
+- Updates: a new version downloads in the background and is used the next time the site opens.
+- The Supabase library is kept in the site (`vendor/supabase.js`) instead of loaded from a CDN.
+- **As built (💡):** `sw.js` keeps the whole site (24 files) on the first visit and answers from the device first,
+  so pages open instantly and offline. A note at the bottom says "📴 You're offline. Your games still work" and
+  "📶 Back online". The app icon is a glowing **N**. Boat Simulation's two CDN files are kept when they first load
+  online (that copy of the game is left unchanged). `vercel.json` stops Vercel deploying the `claude/*` work
+  branches: their many pushes had used up the day's deployments ("Deployment rate limited") so `main` couldn't
+  deploy.
+
+### Sign-in and profile (💡)
+- **👤 Sign in** in the site header. (As built: in games it is reached from the room bar instead, so it never covers game controls.) Two ways:
+  - **Quick profile**: a name, a picture (your JAMBOX character, or 👤) and a **friend code** like `NX-7Q4K-M2`.
+    No password; it lives on this device. **Move to another device** gives a sign-in code to paste there.
+  - **Email and password** account (Supabase Auth): the same profile, kept on the account, so it follows you to
+    every device. Coins stay per device. The owner turns on email sign-in in Supabase (steps in the README).
+- Signing out keeps your games and songs on the device.
+
+### Follow and invite friends (💡)
+- **Friends** page: follow someone by their friend code; see who is online and which game they're in.
+  Unfollow any time. Up to 50 follows.
+- **Invite**: in a game room (JAMBOX band, NONOTUNE room, GRIDLOCK multiplayer) **Invite friends** sends an
+  invite to friends who are online; they see **"Ana invites you to JAMBOX — Join"** on any Nexellant page.
+  You can also copy an invite link.
+- Only people who know your friend code can see when you're online.
+
+### Calls in games (💡)
+- In a game room, **📞 Call** joins a call with everyone in the room: **voice** or **video** (camera optional,
+  switch any time), mute, camera on/off, leave. Up to 6 people, directly between players. Calls need the
+  internet and may not connect on some school or work networks.
+
+### AI voice in calls (💡)
+- In a call, **🗣️ AI voice**: type a line and pick a voice; an ElevenLabs voice says it to everyone in the call.
+- The ElevenLabs key must never be in the website. It is kept on Vercel (an environment variable the owner adds)
+  and a small Vercel function (`api/voice.js`) speaks to ElevenLabs. Without the key the button says AI voice
+  isn't set up yet. Needs the internet.
+
+### Build plan (💡)
+
+  | Section | What | Status |
+  |---|---|---|
+  | **1. Offline** | Installable app, everything kept on the device, Supabase library in the site | ✅ built |
+  | **2. Singer voice** | Female and male, a more human AI singer voice | ✅ built |
+  | **3. AI singer** | The "add a singer?" offer, AI lyrics and melody that fit the music | ✅ built |
+  | **4. Song videos** | Stage, MV, Lyrics and Visualizer videos | ✅ built |
+  | **5. Sign-in** | Quick profile with friend code, email accounts, move to another device | ✅ built |
+  | **6. Friends** | Follow, online friends, invites into game rooms | ✅ built |
+  | **7. Calls** | Voice and video calls in game rooms | ✅ built |
+  | **8. AI voice** | ElevenLabs voice lines in calls through a Vercel function | ✅ built |
+  | Rooms, chairman, meeting rooms | Waiting for the owner's design | ❓ |
+
+### As built: sign-in, friends, calls and AI voice (💡)
+- **Where:** the **👤** button in the site header opens Profile and friends (a green number shows how many friends
+  are online). In a game, the **room bar** (**📨 Invite · 📞 Call**) appears only while you're in a room with a
+  code: a JAMBOX band (in the band bar), a NONOTUNE room (bottom corner; small, in the puzzle's top row while
+  playing) and a GRIDLOCK private room (bottom corner; small, under 💬 during a match). Public GRIDLOCK lobbies
+  don't get it: those are strangers. On phones the bar shows icons only.
+- **Quick profile:** a name (rude names are refused), a friend code like `NX-7Q4K-M2` and your JAMBOX character
+  as your picture. **Move to another device** gives an `NXP-…` sign-in code; paste it under **Sign-in code**.
+- **Email account:** Supabase Auth with email and password (create, sign in, forgot password, the email links come
+  back to the site). The profile (code, name, who you follow) is kept in the account's user data, so there are
+  still **no database tables**. Signing out of an email account keeps the profile on the account; signing out of a
+  quick profile removes it from the device (the panel asks first and suggests copying the sign-in code).
+- **Friends:** follow by code (up to 50), see **Online / Playing JAMBOX · room LRKC / Offline**, **Join** their
+  room, **Invite** them to yours, unfollow with ✕. Being online works through a Realtime channel named after your
+  code, so only people who know your code can see you. Typing in the panel isn't lost when a friend's status
+  changes.
+- **Invites:** a card **"Ben invites you to play JAMBOX · room LRKC — Join · Follow back · Not now"** on any
+  Nexellant page, at most one every 15 seconds from the same person; links only ever lead to Nexellant pages.
+  Invite links (`#band=CODE`, `#room=CODE`) open the game and join the room (or ask for a nickname first).
+- **Calls:** voice or video, mute, camera on/off at any time, minimise (▾; the call keeps going), leave. Up to 6
+  people, browser to browser (WebRTC), signalled over the room's Realtime channel. Leaving the room ends the call.
+  No TURN server: most home networks connect, some school or work networks won't.
+- **AI voice:** in a call, **🗣️ AI voice** → type a line (up to 200 letters) → pick a voice → **Say it**: everyone
+  in the call hears it (it goes into your call audio, so it works even with no microphone or while muted).
+  Voices: Rachel (calm), Domi (bold), Adam (deep), Josh (young); the owner can change the list with
+  `ELEVENLABS_VOICES`. `api/voice.js` keeps the key on Vercel, only answers Nexellant pages, allows 12 lines a
+  minute per person, swaps rude words for "beep", and uses ElevenLabs' fast Flash v2.5 model.
+- **Tested here:** two and three people in one browser and in separate browsers (with a stand-in for Supabase):
+  profiles, follow, online status, invites, joining from an invite, moving a profile, email sign-up / sign-in /
+  wrong password / reset-password and confirm-email returns, voice and video calls with fake camera and
+  microphone (connected both ways, video arrives, mute, camera on, quick leave and rejoin), and the AI voice
+  heard by the other person (silent while muted, clear sound while the AI line plays). **Not tested here:** the
+  real Supabase service and real ElevenLabs (this workspace can't reach them), and calls across real networks.
+

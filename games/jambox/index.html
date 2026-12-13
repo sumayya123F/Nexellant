@@ -189,9 +189,17 @@ body.light .stagebox{background:#ffe9dc}
 .stageshow{display:none;margin-top:10px;min-height:38px;padding:6px 12px}.stageshow.show{display:inline-block}
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .overlay.show{display:flex}
+.vidbox{width:min(560px,100%)}.vkinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.vkinds button{text-align:left;padding:10px 12px;border-radius:14px;background:var(--panel2);border:2px solid transparent;display:flex;flex-direction:column;gap:2px}
+.vkinds button.on{border-color:var(--cyan)}.vkinds button small{color:var(--muted);font-size:12px}.vkinds button:disabled{opacity:.45}
+.vidview{background:#000;border-radius:14px;overflow:hidden;display:flex;justify-content:center;margin:8px 0}.vidview canvas,.vidview video{display:block;max-width:100%;max-height:52vh}
+.vbar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.vbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--cyan))}
+.aibox{max-width:440px}.ailab{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}.seg.wrap{flex-wrap:wrap}
+button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px solid #a7f43277}
 .box{background:var(--panel);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #0008}
 .box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
+<script src="../../nx/nx.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -229,7 +237,7 @@ body.light .stagebox{background:#ffe9dc}
     <div class="songhead">
       <button id="studioBack" aria-label="Back">←</button>
       <input id="title" maxlength="40" placeholder="Untitled song" aria-label="Song title">
-      <button id="songsBtn">📒 Songs</button><button id="keepBtn" style="display:none">💾 Save a copy</button>
+      <button id="vidBtn" title="Make a video of your song">🎬 Video</button><button id="songsBtn">📒 Songs</button><button id="keepBtn" style="display:none">💾 Save a copy</button>
     </div>
     <div class="transport">
       <div class="grp">
@@ -247,7 +255,7 @@ body.light .stagebox{background:#ffe9dc}
       <span class="sep"></span><span class="pos" id="pos">Bar 1 · 1</span>
     </div>
     <div class="bandbar" id="bandBar"><b id="bbName"></b><span class="code" id="bbRoom" title="Room code — friends join with it"></span>
-      <span class="members" id="bbMembers"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
+      <span class="members" id="bbMembers"></span><span id="bbNx"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
     <div class="goal" id="goal"></div>
     <div class="stagebox" id="stageBox"><canvas id="stageCv"></canvas><button id="stageHide" title="Hide the stage">✕ Stage</button></div>
     <button id="stageShow" class="stageshow">🎭 Show the stage</button>
@@ -258,13 +266,14 @@ body.light .stagebox{background:#ffe9dc}
       <div class="hd">
         <h3 id="instName">Keys</h3>
         <label class="vol">🔉 <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></label>
-        <div class="seg" id="vox"><button data-v="high">High voice</button><button data-v="low">Low voice</button></div>
+        <div class="seg" id="vox" title="The singer's voice"><button data-v="female">♀ Female</button><button data-v="male">♂ Male</button></div>
         <button id="muteBtn">Mute</button>
       </div>
       <div class="pads" id="pads"></div>
       <div class="tools">
         <button id="gridBtn">✎ Edit notes</button>
         <button id="beatBtn">✨ Starter beat</button>
+        <button id="aiBtn" class="ai">✨ AI singer</button>
         <button id="clearBtn">🗑 Clear track</button>
       </div>
       <div class="gridwrap" id="gridwrap"><div class="glabels" id="glabels"></div><div class="gscroll" id="gscroll"><canvas id="grid"></canvas></div></div>
@@ -338,6 +347,20 @@ body.light .stagebox{background:#ffe9dc}
   <p class="muted">Paste a song code that starts with JAMBOX-</p>
   <textarea id="codeIn" placeholder="JAMBOX-…"></textarea><div class="msg" id="pasteMsg"></div>
   <div class="row"><button class="primary" id="pasteAdd">Add song</button><button id="pasteClose">Cancel</button></div></div></div>
+<div class="overlay" id="vidBox"><div class="box vidbox">
+  <div id="vidPick"><h3>🎬 Make a video</h3><p class="muted" id="vidInfo"></p><div class="vkinds" id="vidKinds"></div>
+    <div class="ailab">Size</div><div class="seg" id="vidSize"><button data-z="wide">▭ Wide 16:9</button><button data-z="tall">▯ Phone 9:16</button></div>
+    <div class="row"><button class="primary" id="vidGo">● Record video</button><button id="vidClose">Close</button></div></div>
+  <div id="vidRec" hidden><h3 id="vidRecT">● Recording…</h3><div class="vidview"><canvas id="vidCv"></canvas></div><div class="vbar"><i id="vidProg"></i></div>
+    <div class="row"><button id="vidStop">Cancel</button></div></div>
+  <div id="vidDone" hidden><h3>✅ Your video is ready</h3><div class="vidview"><video id="vidOut" controls playsinline></video></div><p class="muted" id="vidMeta"></p>
+    <div class="row"><button class="primary" id="vidSave">⬇ Download</button><button id="vidAgain">🎬 Make another</button><button id="vidClose2">Close</button></div></div>
+</div></div>
+<div class="overlay" id="aiBox"><div class="box aibox"><h3 id="aiTitle">🎤 Your music sounds great!</h3>
+  <p class="muted" id="aiText">Want an AI singer? It listens to your song, writes lyrics and a melody that fit it, and sings them.</p>
+  <div class="ailab">Mood</div><div class="seg wrap" id="aiMood"></div>
+  <div class="ailab">Voice</div><div class="seg" id="aiVox"><button data-v="female">♀ Female</button><button data-v="male">♂ Male</button></div>
+  <div class="row"><button class="primary" id="aiYes">✨ Add a singer</button><button id="aiNo">No thanks</button></div></div></div>
 <div class="overlay" id="buyBox"><div class="box"><h3 id="buyTitle"></h3><p class="muted" id="buyText"></p>
   <div class="row"><button class="primary" id="buyYes">Buy</button><button id="buyListen">▶ Listen</button><button id="buyNo">Not now</button></div></div></div>
 <div class="toast" id="toast"></div>
@@ -400,17 +423,17 @@ const shift=k=>k>6?k-12:k;                             // keep every key close t
 function padMidi(id,p,S){const I=INST[id],m=S.minor?1:0;
   if(I.kind==='chords'){const d=CHORD_DEG[m][p];let r=48+(S.key+SCALE[m][d])%12;if(r<50)r+=12;
     const q=QUAL[m][d];return[r,r+(q===''?4:3),r+(q==='dim'?6:7)]}
-  const P=PENT[m];return[I.base-(I.sing&&S.vox==='low'?12:0)+shift(S.key)+12*Math.floor(p/5)+P[p%5]]}
+  const P=PENT[m];return[I.base-(I.sing&&S.vox==='male'?12:0)+shift(S.key)+12*Math.floor(p/5)+P[p%5]]}
 function padLabel(id,p,S){const I=INST[id];
   if(I.kind==='drums')return DRUMS[p];
   if(I.kind==='chords'){const m=S.minor?1:0,d=CHORD_DEG[m][p];return NOTE[(S.key+SCALE[m][d])%12]+QUAL[m][d]}
   const n=padMidi(id,p,S)[0];return NOTE[n%12]+(Math.floor(n/12)-1)}
 
 /* ---------- sound ---------- */
-let ac=null,master=null,noiseBuf=null;
+let ac=null,master=null,noiseBuf=null,outBus=null;
 function audio(){
   if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();
-    const comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(ac.destination);
+    const comp=outBus=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(ac.destination);
     master=ac.createGain();master.gain.value=.75;master.connect(comp);
     noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   if(ac.state==='suspended')ac.resume();return ac}
@@ -458,7 +481,7 @@ const DRUM=[
   (t,v,o)=>tom(t,v,o,170),
   (t,v,o)=>noise(t,1.5,filt('highpass',4000,0,envG(t,v*.32,.002,1.3,o))),
 ];
-/* ---------- the robot singer: a buzzing tone shaped into vowels, with a little consonant in front ---------- */
+/* ---------- the singer's vowels and how words split into syllables ---------- */
 const VOWEL={AH:[730,1090,2440],AE:[660,1720,2410],EH:[530,1840,2480],IH:[390,1990,2550],EE:[270,2290,3010],
   OH:[500,900,2400],AW:[570,840,2410],UH:[640,1190,2390],OO:[300,870,2240]};
 const GLIDE={AY:['EH','EE'],AI:['AH','EE'],OY:['OH','EE'],OW:['AH','OO']};
@@ -487,19 +510,58 @@ function vowelOf(v,next,silentE){
   if(!next&&c==='e')return'EE';if(!next&&c==='o')return'OH';if(!next&&c==='i')return'EE';if(!next&&c==='a')return'AH';
   return{a:next.startsWith('r')||next.startsWith('l')?'AH':'AE',e:'EH',i:'IH',o:next.startsWith('r')?'OH':'AW',u:'UH'}[c]||'AH'}
 const LA={o:'l',v:'AH',w:-1};
-function sing(f,t,v,len,out,y){y=y||LA;const g=holdG(t,v*1.1,.03,len,.12,out),T0=t+(y.o?.035:0),A=VOWEL[(GLIDE[y.v]||[y.v])[0]],B=GLIDE[y.v]?VOWEL[GLIDE[y.v][1]]:null;
-  const src=ac.createGain();src.gain.value=1;
-  [[0,1,.11],[1,.55,.09],[2,.3,.08]].forEach(([k,amp,bw])=>{const fl=ac.createBiquadFilter();fl.type='bandpass';fl.Q.value=1/bw;
-    const on=y.o.slice(-1),start=/[mn]/.test(on)?[250,1200,2500][k]:/l/.test(on)?[350,1100,2600][k]:/[rw]/.test(on)?[320,1000,1700][k]:A[k];
-    fl.frequency.setValueAtTime(start,t);fl.frequency.linearRampToValueAtTime(A[k],T0+.06);
-    if(B){fl.frequency.setValueAtTime(A[k],T0+Math.max(.08,len*.45));fl.frequency.linearRampToValueAtTime(B[k],T0+Math.max(.16,len*.85))}
-    const gg=ac.createGain();gg.gain.value=amp*3.2;src.connect(fl);fl.connect(gg);gg.connect(g)});
-  const end=t+Math.max(.03,len)+.25;
-  vib(osc('sawtooth',f,t,end,src),t+.15,5.2,18,len);osc('triangle',f,t,end,filt('lowpass',600,0,envG(t,v*.12,.03,len+.1,out)));
-  const c=y.o.replace(/^.*(sh|ch|th)$/,'$1').slice(-2),one=y.o.slice(-1);       // the consonant: a hiss or a click
-  if(/s|z|c|x/.test(one)&&!/ch/.test(c)||/sh|ch/.test(c))noise(t,.07,filt('highpass',/sh|ch/.test(c)?2500:5000,0,envG(t,v*.35,.004,.06,out)));
-  else if(/f|v|h|th/.test(c)||/[fvh]/.test(one))noise(t,.06,filt('bandpass',/h/.test(one)?1500:3500,.8,envG(t,v*.2,.004,.05,out)));
-  else if(/[ptkbdgqj]/.test(one))noise(t,.025,filt('bandpass',{p:900,b:700,t:4000,d:3000,k:2200,g:1800,q:2200,j:2800}[one],1,envG(t,v*.4,.001,.02,out)))}
+/* ---------- the AI singer: a breathy, human-like voice (female or male) shaped into sung vowels ----------
+   A glottal-pulse tone with breath noise goes through five vowel formants. Notes scoop in or glide from the last
+   note, vibrato grows on long notes, the pitch drifts a hair like a real voice, and a little reverb finishes it. */
+const FORM={   // sung-vowel formants [Hz, dB, bandwidth] for a soprano (f) and a tenor (m)
+  f:{a:[[800,0,80],[1150,-6,90],[2900,-32,120],[3900,-20,130],[4950,-50,140]],e:[[350,0,60],[2000,-20,100],[2800,-15,120],[3600,-40,150],[4950,-56,200]],
+     i:[[270,0,60],[2140,-12,90],[2950,-26,100],[3900,-26,120],[4950,-44,120]],o:[[450,0,70],[800,-11,80],[2830,-22,100],[3800,-22,130],[4950,-50,135]],
+     u:[[325,0,50],[700,-16,60],[2700,-35,170],[3800,-40,180],[4950,-60,200]]},
+  m:{a:[[650,0,80],[1080,-6,90],[2650,-7,120],[2900,-8,130],[3250,-22,140]],e:[[400,0,70],[1700,-14,80],[2600,-12,100],[3200,-14,120],[3580,-20,120]],
+     i:[[290,0,40],[1870,-15,90],[2800,-18,100],[3250,-20,120],[3540,-30,120]],o:[[400,0,40],[800,-10,80],[2600,-12,100],[2800,-12,120],[3000,-26,120]],
+     u:[[350,0,40],[600,-20,60],[2700,-17,100],[2900,-14,120],[3300,-26,120]]}};
+const VMIX={AH:['a'],AE:['a','e',.45],EH:['e'],IH:['e','i',.5],EE:['i'],OH:['o'],AW:['a','o',.5],UH:['a','e',.4],OO:['u']};
+function formants(g,v){const[x,y,k]=VMIX[v]||VMIX.AH,A=FORM[g][x],B=FORM[g][y||x];
+  return A.map((r,i)=>r.map((n,j)=>n+(B[i][j]-n)*(k||0)-(g==='m'&&j===1&&i>1?5:0)))}   // a darker, warmer top for the male voice
+let voxAc=null,voxWave={},voxRev=null,lastSung=null;
+function voxSetup(){if(voxAc===ac)return;voxAc=ac;voxWave={};lastSung=null;
+  for(const g of['f','m']){const N=48,re=new Float32Array(N+1),im=new Float32Array(N+1);       // glottal pulse: harmonics falling off
+    for(let n=1;n<=N;n++)im[n]=Math.pow(n,g==='f'?-1.5:-1.4)*(n===1?1.5:1);voxWave[g]=ac.createPeriodicWave(re,im)}
+  const sr=ac.sampleRate,len=Math.floor(sr*2.2),ir=ac.createBuffer(2,len,sr);                     // a small hall
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=Math.floor(sr*.02);i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-3.2*i/len)}
+  voxRev=ac.createConvolver();voxRev.buffer=ir;const w=ac.createGain();w.gain.value=.22;voxRev.connect(w);w.connect(master)}
+// how loud a vowel comes out at a pitch (harmonics × formant filters), so every vowel and note sings at one loudness
+function voxNorm(G,A,f){const p=G==='f'?1.5:1.4;let e=0;for(let n=1;n*f<7000&&n<=48;n++){const h=n*f,a=Math.pow(n,-p)*(n===1?1.5:1);
+    let m=0;for(const[fr,db,bw]of A){const Q=fr/bw,x=h/fr-fr/h;m+=Math.pow(10,db/20)/Math.sqrt(1+Q*Q*x*x)}
+    const lp=.3/Math.sqrt(1+Math.pow(h/(f*1.6),4));e+=Math.pow(a*(m+lp),2)}return .68/Math.sqrt(e)}
+function sing(f,t,v,len,out,y){y=y||LA;out=out||master;voxSetup();
+  const G=song&&song.vox==='male'?'m':'f',L=Math.max(.08,len),end=t+L+.4;
+  const voiced=!y.o||/[mnlrwyvzbdgj]$/.test(y.o),C0=Math.max(ac.currentTime,t-.04),T0=voiced?t:Math.max(t,C0+.05);
+  const amp=ac.createGain();                                                     // a soft swell in, a slight lift, a gentle fade
+  amp.gain.setValueAtTime(0,t);amp.gain.setValueAtTime(0,T0);amp.gain.linearRampToValueAtTime(v*.8,T0+.07);
+  amp.gain.linearRampToValueAtTime(v*.9,Math.max(T0+.08,t+L));amp.gain.exponentialRampToValueAtTime(.0001,Math.max(T0+.08,t+L)+.22);amp.connect(out);
+  if(out!==master)out.connect(voxRev);else amp.connect(voxRev);
+  const o=ac.createOscillator();o.setPeriodicWave(voxWave[G]);                  // pitch: glide from the last note, or a small scoop up
+  const prev=lastSung&&t>lastSung.t&&t-lastSung.end<.12?lastSung.f:0;
+  o.frequency.setValueAtTime(prev||f*Math.pow(2,-.5/12),t);o.frequency.exponentialRampToValueAtTime(f,T0+(prev?.1:.07));
+  lastSung={f,t,end:t+L};
+  const lfo=ac.createOscillator(),lg=ac.createGain(),vs=T0+Math.min(.3,L*.5);lfo.frequency.value=5.2+Math.random()*.6;   // vibrato grows on long notes
+  lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,vs);lg.gain.linearRampToValueAtTime(L>.4?34:12,Math.max(vs+.05,t+L));lfo.connect(lg);lg.connect(o.detune);lfo.start(t);lfo.stop(end);
+  const wg=ac.createGain();wg.gain.value=450;wg.connect(o.detune);noise(t,L+.4,filt('lowpass',6,0,wg));   // a hair of natural drift
+  const bus=ac.createGain();o.connect(bus);o.start(t);o.stop(end);
+  const br=ac.createGain();br.gain.value=G==='f'?.12:.08;br.connect(bus);noise(t,L+.4,filt('highpass',700,0,br));   // breath
+  const A=formants(G,(GLIDE[y.v]||[y.v])[0]),B=GLIDE[y.v]?formants(G,GLIDE[y.v][1]):null,on=y.o.slice(-1);
+  const NAS=/[mn]/.test(on)?[250,1200,2500,3300,4200]:/l/.test(on)?[350,1100,2600,3300,4200]:/[rw]/.test(on)?[320,1000,1700,3000,4000]:null;
+  const K=voxNorm(G,A,f);
+  A.forEach(([fr,db,bw],k)=>{const fl=ac.createBiquadFilter();fl.type='bandpass';fl.Q.value=fr/bw;
+    fl.frequency.setValueAtTime(NAS?NAS[k]:fr,t);fl.frequency.linearRampToValueAtTime(fr,T0+.07);
+    if(B){fl.frequency.setValueAtTime(fr,T0+Math.max(.1,L*.45));fl.frequency.linearRampToValueAtTime(B[k][0],T0+Math.max(.2,L*.85))}
+    const gg=ac.createGain();gg.gain.value=Math.pow(10,db/20)*K;bus.connect(fl);fl.connect(gg);gg.connect(amp)});
+  const body=ac.createGain();body.gain.value=.3*K;bus.connect(filt('lowpass',f*1.6,0,body));body.connect(amp);   // warmth
+  const cv=v*.6,c=y.o.replace(/^.*(sh|ch|th)$/,'$1').slice(-2),one=on;                    // soft consonants, just before the beat
+  if(/s|z|c|x/.test(one)&&!/ch/.test(c)||/sh|ch/.test(c))noise(C0,.08,filt('highpass',/sh|ch/.test(c)?2500:5500,0,envG(C0,cv*.32,.012,.06,out)));
+  else if(/f|v|h|th/.test(c)||/[fvh]/.test(one))noise(C0,.07,filt('bandpass',/h/.test(one)?1500:3800,.8,envG(C0,cv*.22,.01,.05,out)));
+  else if(/[ptkbdgqj]/.test(one))noise(C0,.03,filt('bandpass',{p:900,b:700,t:4000,d:3000,k:2200,g:1800,q:2200,j:2800}[one],1,envG(C0,cv*.3,.002,.02,out)))}
 // which syllable a vocal note sings: the notes of a bar sing that bar's lyric line in order
 function syllAt(S,s){const bar=Math.floor(s/16),L=sylls(S.lyrics[bar]||'');if(!L.length)return LA;
   const steps=new Set();for(const x of S.tracks.vocals||[])if(x.s<s&&Math.floor(x.s/16)===bar)steps.add(x.s);return L[steps.size]||LA}
@@ -519,7 +581,7 @@ function fixSong(s){const d=newSong();s=Object.assign(d,s&&typeof s==='object'?s
   s.lyrics=(Array.isArray(s.lyrics)?s.lyrics:[]).slice(0,8).map(l=>maskWords(String(l||'').slice(0,60)));
   const vol={},mute={};for(const id in Object(s.vol))if(INST[id]&&isFinite(s.vol[id]))vol[id]=Math.min(1,Math.max(0,+s.vol[id]));
   for(const id in Object(s.mute))if(INST[id]&&s.mute[id])mute[id]=true;s.vol=vol;s.mute=mute;
-  s.paid=!!s.paid;s.vox=s.vox==='low'?'low':'high';s.band=maskWords(cleanText(s.band).slice(0,24));
+  s.paid=!!s.paid;s.asked=!!s.asked;s.ai=(Array.isArray(s.ai)?s.ai:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<8);s.vox=s.vox==='male'||s.vox==='low'?'male':'female';s.band=maskWords(cleanText(s.band).slice(0,24));
   for(const id of Object.keys(s.tracks)){if(!INST[id]||!Array.isArray(s.tracks[id])){delete s.tracks[id];continue}
     s.tracks[id]=s.tracks[id].filter(n=>n&&n.s>=0&&n.s<128&&n.p>=0&&n.p<padCount(id)).map(n=>({s:n.s|0,p:n.p|0,l:Math.max(1,Math.min(32,n.l|0||1))}))}
   return s}
@@ -548,9 +610,10 @@ const title=S=>S.title.trim()||'Untitled song';
 
 /* ---------- undo ---------- */
 let undo=[];
-function pushUndo(id){undo.push({song:song.id,id,notes:JSON.parse(JSON.stringify(track(id)))});if(undo.length>40)undo.shift()}
+function pushUndo(id,words){undo.push({song:song.id,id,notes:JSON.parse(JSON.stringify(track(id))),
+  words:words?{ly:song.lyrics.slice(),title:song.title,ai:(song.ai||[]).slice()}:null});if(undo.length>40)undo.shift()}
 function doUndo(){for(let i=undo.length-1;i>=0;i--){const u=undo[i];undo.splice(i,1);if(u.song!==song.id||(band.net&&song===band.song&&u.id!==band.inst))continue;
-  song.tracks[u.id]=u.notes;recPass=null;if(u.id!==cur)pickInst(u.id);save();drawAll();say('Undone.');return}say('Nothing to undo.')}
+  song.tracks[u.id]=u.notes;recPass=null;if(u.words){song.lyrics=u.words.ly;song.title=u.words.title;song.ai=u.words.ai;$('title').value=song.title;paintLines()}if(u.id!==cur)pickInst(u.id);save();drawAll();say('Undone.');return}say('Nothing to undo.')}
 
 /* ---------- the loop (a look-ahead scheduler) ---------- */
 const T={playing:false,rec:false,anchorT:0,anchorS:0,next:0,nextS:0,timer:0};
@@ -590,7 +653,7 @@ function padDown(p,who){const a=audio();if(!a||p>=padCount(cur)||held.has(who))r
     else{const L=sylls(song.lyrics[lyricAt]||'');if(liveLine!==lyricAt){liveLine=lyricAt;liveSyl=0}y=L.length?L[liveSyl++%L.length]:LA}}
   if(band.net&&song===band.song&&y)band.net.send('hit',{i:cur,p,on:2,y:{o:y.o,v:y.v}});
   sound(cur,p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(cur)*.4,out,y);
-  const h={p,id:cur,out,t0:a.currentTime,note:null};held.set(who,h);lightPad(p,true);if(stageV)stageV.hit(cur);
+  const h={p,id:cur,out,t0:a.currentTime,note:null};held.set(who,h);lightPad(p,true);stageHit(cur);
   if(T.playing&&T.rec){const lat=a.outputLatency||a.baseLatency||0,at=stepAt(a.currentTime-lat),abs=Math.round(at);
     if(abs>=0){const s=abs%N(),pass=cur+':'+Math.floor(abs/N());
       if(recPass!==pass){pushUndo(cur);recPass=pass}mission('record');if(I.sing&&song.lyrics[Math.floor(s/16)])mission('sing');
@@ -625,7 +688,7 @@ function paintPads(){const I=INST[cur],n=padCount(cur);$('stage').classList.togg
   $('pads').style.setProperty('--cols',n);$('pads').style.setProperty('--mcols',n/2);
   $('pads').innerHTML=Array.from({length:n},(_,p)=>`<div class="pad" data-p="${p}" style="--c:${I.col}"><b>${padLabel(cur,p,song)}</b><kbd>${KEYS[p].toUpperCase()}</kbd></div>`).join('');
   $('vol').value=Math.round(volOf(cur)*100);$('muteBtn').classList.toggle('on',!!song.mute[cur]);$('muteBtn').textContent=song.mute[cur]?'Muted':'Mute';
-  $('beatBtn').style.display=cur==='drums'?'':'none';$('vox').style.display=INST[cur].sing?'':'none';
+  $('beatBtn').style.display=cur==='drums'?'':'none';$('aiBtn').style.display=INST[cur].sing?'':'none';$('vox').style.display=INST[cur].sing?'':'none';
   document.querySelectorAll('#vox button').forEach(b=>b.classList.toggle('on',b.dataset.v===song.vox));
   if(INST[cur].sing&&!song.lyrics.some(Boolean))say('🎤 The singer sings your lyrics — write some lines in 📝 Lyrics below (without them it sings “la”).');
   $('glabels').innerHTML=Array.from({length:n},(_,i)=>`<div>${padLabel(cur,n-1-i,song)}</div>`).join('')}
@@ -663,7 +726,7 @@ function drawGrid(){if(!song||!$('gridwrap').classList.contains('show'))return;c
 function drawAll(){paintChips();drawStrip();drawGrid();refreshStage()}
 function frame(){if(!T.playing||!ac)return;const now=ac.currentTime;
   for(let i=flashes.length-1;i>=0;i--){const f=flashes[i];if(f.t<=now){flashes.splice(i,1);
-    if(stageV)stageV.hit(f.id);
+    stageHit(f.id);
     if(f.id===cur){const el=$('pads').children[f.p];if(el){el.classList.add('hit');clearTimeout(el._t);el._t=setTimeout(()=>{if(!el.classList.contains('down'))el.classList.remove('hit')},f.l*1000)}}}}
   const a=stepAt(now-(ac.outputLatency||0));
   $('pos').textContent=a<0?`Count in… ${Math.floor((a+16)/4)+1}`:`Bar ${Math.floor(a%N()/16)+1} · ${Math.floor(a%16/4)+1}${T.rec?' ●':''}`;
@@ -697,6 +760,196 @@ let beatN=0;
 $('beatBtn').onclick=()=>{if(!canEdit())return notMine();const[name,pat]=BEATS[beatN++%BEATS.length];pushUndo('drums');const tr=[];
   for(let b=0;b<song.bars;b++)for(const p in pat)for(const s of pat[p])tr.push({s:b*16+s,p:+p,l:1});
   tr.push({s:0,p:7,l:1});song.tracks.drums=tr;save();drawAll();say(`✨ ${name} beat added — press ✨ again for another, or ▶ to hear it.`,'good')};
+/* ---------- the AI singer: listens to the song, writes lyrics and a melody that fit, and sings them ----------
+   All on the device (works offline). Lyrics come from rhyming lines for each mood; the melody puts chord notes from
+   your other instruments on the strong beats, moves in small steps, rises in the middle of a line and comes home at
+   the end, and a chorus repeats its hook. */
+const MOODS={
+  happy:{name:"Happy",icon:"☀️",t:["Summer Light","Brand New Day","Having Fun","Meant To Be"],fam:[
+    ["We are dancing in the summer light","Everything is shining bright","Hold my hand and hold on tight","We can sing all day and night","Every little thing feels right"],
+    ["Sunshine on a brand new day","Come with me and run away","Turn it up and let it play","Nothing's gonna stand in our way","Smile and let the music stay"],
+    ["Running laughing in the sun","Hey, the party's just begun","Me and you, we're having fun","Sing it out for everyone","Every color, every one"],
+    ["Feel the rhythm, feel so free","Come along and dance with me","You and I are meant to be","Like the waves upon the sea","Happy as we're meant to be"]]},
+  chill:{name:"Chill",icon:"🌊",t:["Nice And Slow","By My Side","Drift Away","Feeling Fine"],fam:[
+    ["Taking it easy, nice and slow","Let the warm wind come and go","Lights are fading soft and low","Riding where the rivers flow"],
+    ["Windows down, we cruise and ride","Got the sunset by my side","Nothing left to run or hide","Floating on the evening tide"],
+    ["Sunday morning, drift away","Clouds are rolling soft and grey","Nowhere else I'd rather stay","Let the quiet have its say"],
+    ["Everything is feeling fine","Lazy days and warm sunshine","Slow it down, the world is mine","Underneath the summer pine"]]},
+  sad:{name:"Sad",icon:"🌧️",t:["In The Rain","Miles Apart","Out Of Sight","Alone"],fam:[
+    ["Walking lonely in the rain","Tears are falling down again","Holding on to all the pain","Whisper your name once again"],
+    ["Little pieces of my heart","Didn't know we'd fall apart","Wish we had a brand new start","Even when we're miles apart"],
+    ["Missing you on a cold dark night","Holding on with all my might","Fading slowly out of sight","Lost without your guiding light"],
+    ["Now I'm standing here alone","Waiting by the telephone","Cold and quiet as a stone","Every road leads me back home"]]},
+  hype:{name:"Hype",icon:"🔥",t:["Fire","Never Stop","Here We Go","Rule The Day"],fam:[
+    ["We are burning like a fire","Take it higher, even higher","Every beat is a live wire","Never gonna lose desire"],
+    ["Turn it up, we never stop","Rise until we reach the top","Feel the bass about to drop","Hands up high and jump and hop"],
+    ["Lights on, now it's time to show","Ready, set, and here we go","Feel the power, let it flow","Louder, louder, let them know"],
+    ["Nothing's gonna get in our way","We were born to rule the day","Jump up, jump up, hear me say","Bring the noise and let it play"]]},
+  dreamy:{name:"Dreamy",icon:"✨",t:["Shooting Stars","Taking Flight","Skies Of Blue","Afterglow"],fam:[
+    ["Floating high among the stars","Dancing past the moon and Mars","Counting all the shooting stars","Gentle songs on soft guitars"],
+    ["Drifting on a silver light","Holding dreams so soft and bright","Wings of paper taking flight","Whisper stories through the night"],
+    ["Skies of lavender and blue","Every wish is coming true","Dreaming endless dreams of you","Morning sparkles fresh like dew"],
+    ["Clouds are drifting soft and slow","Somewhere only dreamers go","Glowing in the afterglow","Rivers made of falling snow"]]}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function moodOf(S){const d=(S.tracks.drums||[]).filter(x=>x.s<S.bars*16).length/S.bars;
+  if(S.minor)return S.bpm<95?'sad':S.bpm<125&&d<10?'dreamy':'hype';
+  return S.bpm<90?'chill':S.bpm>=125&&d>=8?'hype':d<4?'dreamy':'happy'}
+// the notes your other instruments play in each bar: pitch classes weighted by length, more on the beat
+function harmony(S){const H=Array.from({length:S.bars},()=>new Array(12).fill(0));
+  for(const id of used(S)){const I=INST[id];if(I.kind==='drums'||I.sing||S.mute[id])continue;
+    for(const x of S.tracks[id]){const b=Math.floor(x.s/16);if(b>=S.bars)continue;const w=x.l*(x.s%4===0?2:1)*(I.kind==='chords'?1.5:I.kind==='bass'?1.3:1);
+      for(const m of padMidi(id,x.p,S))H[b][m%12]+=w}}
+  const m=S.minor?1:0,root=S.key,triad=[0,SCALE[m][2],7].map(i=>(root+i)%12);     // nothing playing: the key's own chord
+  return H.map(h=>{const tot=h.reduce((a,b)=>a+b,0);if(!tot)triad.forEach(pc=>h[pc]=1);const top=Math.max(...h);return h.map(x=>x/(top||1))})}
+const RHY={1:[[0]],2:[[0,8],[4,8]],3:[[0,4,8],[0,2,8],[2,4,8]],4:[[0,4,8,10],[0,2,4,8],[0,4,6,8]],5:[[0,2,4,6,8],[0,4,6,8,10],[0,2,4,8,10]],
+  6:[[0,2,4,6,8,10],[0,2,4,8,10,12],[0,3,4,6,8,10]],7:[[0,2,4,6,8,10,12],[0,2,3,4,6,8,10],[0,2,4,6,7,8,10]],
+  8:[[0,2,3,4,6,8,10,12],[0,1,2,4,6,8,10,12],[0,2,4,6,8,9,10,12]],9:[[0,2,3,4,6,7,8,10,12],[0,1,2,4,5,6,8,10,12]],
+  10:[[0,1,2,4,5,6,8,9,10,12]],11:[[0,1,2,3,4,6,7,8,10,11,12]],12:[[0,1,2,3,4,5,6,8,9,10,11,12]]};
+function rhythm(n){const r=n<=12?pick(RHY[Math.max(1,n)]):Array.from({length:Math.min(n,15)},(_,i)=>i);
+  return r.map((s,i)=>{const e=i<r.length-1?r[i+1]:Math.min(15,Math.max(s+3,13));return{s,l:Math.max(1,e-s)}})}
+// a melody for one line: chord notes on strong beats, small steps, an arch up and back home
+function melodyFor(S,H,bar,rh,role){const m=S.minor?1:0,pcOf=q=>(S.key+PENT[m][q%5])%12,n=rh.length,out=[];let prev=-1,prev2=-1;
+  const base=role==='hook'?4:role==='end'?2.5:3,lift=role==='hook'?2:1.5;
+  rh.forEach((x,i)=>{const strong=x.s%4===0||i===0||i===n-1,last=i===n-1,u=n>1?i/(n-1):0;
+    let target=base+lift*Math.sin(Math.PI*Math.min(1,u*1.15));if(last)target=role==='end'?(Math.random()<.5?0:5):base-.5;
+    let best=0,bs=-1e9;for(let q=0;q<8;q++){const ct=H[bar][pcOf(q)];let sc=-Math.abs(q-target)*.9+ct*(strong?3:1.2)+Math.random()*.9;
+      if(prev>=0){const j=Math.abs(q-prev);sc-=j>3?j*1.2:j*.4;if(q===prev&&prev===prev2)sc-=2}
+      if(last&&role==='end'&&pcOf(q)!==S.key%12)sc-=3;if(sc>bs){bs=sc;best=q}}
+    out.push({s:bar*16+x.s,p:best,l:x.l});prev2=prev;prev=best});return out}
+// the words: couplets that rhyme, and in 8-bar songs a chorus that repeats its hook
+function writeLines(S,mood,keep){const M=MOODS[mood],order=shuffle(M.fam.map((_,i)=>i)),fams=order.map(i=>M.fam[i]),lines=[],roles=[];
+  const couplet=f=>{const two=shuffle(f).slice(0,2);return two};
+  if(S.bars===2){lines.push(...couplet(fams[0]));roles.push('line','end')}
+  else if(S.bars===4){lines.push(...couplet(fams[0]),...couplet(fams[1]));roles.push('line','line','line','end')}
+  else{const v1=couplet(fams[0]),v2=couplet(fams[1]),h=shuffle(fams[2]).slice(0,3);
+    lines.push(...v1,...v2,h[0],h[1],h[0],h[2]);roles.push('line','line','line','line','hook','hook','hook','end')}
+  const out=lines.map((l,i)=>keep[i]&&keep[i].trim()?keep[i]:l).map((l,i)=>({l,role:roles[i],mine:!!(keep[i]&&keep[i].trim())}));
+  out.title=M.t[order[S.bars===8?2:0]];return out}                                  // the title comes from the chorus (or first couplet)
+function aiSing(mood){const S=song,H=harmony(S);mood=MOODS[mood]?mood:moodOf(S);
+  const keep=Array.from({length:S.bars},(_,i)=>(S.ai||[]).includes(i)?'':(S.lyrics[i]||''));   // your own lines stay; the AI's old ones are rewritten
+  const L=writeLines(S,mood,keep),notes=[],memo={};
+  L.forEach((x,bar)=>{const n=sylls(x.l).length||1;let tune=memo[x.l];
+    if(!tune){const rh=rhythm(n);tune=memo[x.l]=melodyFor(S,H,bar,rh,x.role).map(y=>({s:y.s-bar*16,p:y.p,l:y.l}))}   // a repeated line repeats its tune
+    for(const y of tune)notes.push({s:bar*16+y.s,p:y.p,l:y.l})});
+  pushUndo('vocals',true);
+  S.tracks.vocals=notes;S.lyrics=L.map(x=>maskWords(x.l.slice(0,60)));S.ai=L.map((x,i)=>x.mine?-1:i).filter(i=>i>=0);
+  if(!S.title.trim()){S.title=L.title;$('title').value=S.title}
+  return mood}
+let aiMood='auto';
+function openAI(offer){if(!song)return;const auto=moodOf(song);
+  $('aiTitle').textContent=offer?'🎤 Your music sounds great!':'🎤 AI singer';
+  $('aiText').textContent=(offer?'Want an AI singer? ':'')+'It listens to your song, writes lyrics and a melody that fit it, and sings them.'+
+    (song.lyrics.some((l,i)=>l&&l.trim()&&!(song.ai||[]).includes(i))?' Lines you wrote stay as they are.':'');
+  $('aiMood').innerHTML=[['auto',`🎧 Auto (${MOODS[auto].name})`],...Object.entries(MOODS).map(([k,v])=>[k,v.icon+' '+v.name])]
+    .map(([k,t])=>`<button data-m="${k}" class="${k===aiMood?'on':''}">${t}</button>`).join('');
+  document.querySelectorAll('#aiVox button').forEach(b=>b.classList.toggle('on',b.dataset.v===song.vox));
+  $('aiYes').textContent=(song.tracks.vocals||[]).length?'🔁 Write another':'✨ Add a singer';$('aiNo').textContent=offer?'No thanks':'Cancel';
+  $('aiBox').classList.add('show')}
+function maybeOfferSinger(){const S=song,ae=document.activeElement;if(!S||S.asked||T.rec||$('aiBox').classList.contains('show')||ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
+  if(band.net&&S===band.song&&band.inst!=='vocals')return;
+  if((S.tracks.vocals||[]).length||used(S).filter(id=>id!=='vocals').length<3)return;
+  S.asked=true;if(!(band.net&&S===band.song))store.set('jambox-songs',songs);setTimeout(()=>{if(song===S&&$('studio').classList.contains('show'))openAI(true)},700)}
+$('aiMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;aiMood=b.dataset.m;
+  document.querySelectorAll('#aiMood button').forEach(x=>x.classList.toggle('on',x===b))};
+$('aiVox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;song.vox=b.dataset.v;
+  document.querySelectorAll('#aiVox button').forEach(x=>x.classList.toggle('on',x===b));const a=audio();if(a)sing(hz(padMidi('vocals',2,song)[0]),a.currentTime+.02,.3,.5,null,{o:'l',v:'AH',w:-1})};
+$('aiNo').onclick=()=>$('aiBox').classList.remove('show');
+$('aiYes').onclick=()=>{$('aiBox').classList.remove('show');if(band.net&&song===band.song&&band.inst!=='vocals')return say("In a band the AI singer sings for whoever plays the Vocals.");
+  const mood=aiSing(aiMood);if(cur!=='vocals')pickInst('vocals');save();paintLines();drawAll();paintPads();mission('sing');
+  say(`✨ The AI singer wrote a ${MOODS[mood].name.toLowerCase()} song for you and is singing it. Press ✨ AI singer for another, or ↶ to undo.`,'good');
+  if(!T.playing)start()};
+$('aiBtn').onclick=()=>{if(band.net&&song===band.song&&band.inst!=='vocals')return notMine();openAI(false)};
+/* ---------- song videos: Stage, MV, Lyrics and Visualizer, recorded live while the song plays twice ---------- */
+const VKINDS={stage:['🎭','Stage','Your band on the neon stage'],mv:['🎬','MV','A music video: city, beach, space and club'],
+  lyrics:['🔤','Lyrics','Big words that pop as they’re sung'],viz:['🌈','Visualizer','Rings and bars that move with the music']};
+const vid={kind:'mv',size:'wide',rec:null,url:null,raf:0};
+function stageHit(id){if(stageV)stageV.hit(id);if(vid.rec){if(vid.rec.three)vid.rec.three.hit(id);vid.rec.hits[id]=performance.now()}}
+function openVideo(){if(!song)return;if(!hasStuff(song)||!used(song).length)return say('Play some notes first — then make a video of your song.');
+  const secs=Math.round(N()*2*sd()+2);$('vidInfo').textContent=`The song plays twice while it records (about ${secs} seconds). Keep this tab open until it’s done.`;
+  if(C3D===false&&(vid.kind==='stage'||vid.kind==='mv'))vid.kind='lyrics';
+  $('vidKinds').innerHTML=Object.entries(VKINDS).map(([k,[ic,n,d]])=>{const off=C3D===false&&(k==='stage'||k==='mv');
+    return `<button data-k="${k}" class="${k===vid.kind?'on':''}" ${off?'disabled title="Needs 3D in this browser"':''}><b>${ic} ${n}</b><small>${d}</small></button>`}).join('');
+  document.querySelectorAll('#vidSize button').forEach(b=>b.classList.toggle('on',b.dataset.z===vid.size));
+  vidPhase('pick');$('vidBox').classList.add('show')}
+function vidPhase(p){$('vidPick').hidden=p!=='pick';$('vidRec').hidden=p!=='rec';$('vidDone').hidden=p!=='done'}
+// H.264 MP4 plays everywhere; then WebM; a plain MP4 last (some browsers put VP9 inside it, which fewer players open)
+const vidType=()=>window.MediaRecorder?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
+  .find(t=>MediaRecorder.isTypeSupported(t))||'':null;
+async function recordVideo(){const a=audio();if(!a||!song)return;
+  if(vidType()===null||!HTMLCanvasElement.prototype.captureStream){$('vidInfo').textContent='This browser can’t record videos. Try Chrome, Edge, Firefox or Safari.';return}
+  const[W,H]=vid.size==='tall'?[720,1280]:[1280,720],cv=$('vidCv');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  let three=null,gl=null;
+  if(vid.kind==='stage'||vid.kind==='mv'){const C=await chars();if(C){gl=document.createElement('canvas');gl.width=W;gl.height=H;
+      try{three=C.stage(gl,()=>({on:true,a:vid.step}),{size:[W,H],manual:true,mv:vid.kind==='mv'});three.theme(false);
+        three.set(stageMembers(),{sign:song.band||title(song),names:!!band.net&&song===band.song})}catch(e){three=null}}
+    if(!three)vid.kind='lyrics'}
+  stop();vidPhase('rec');const metro=prefs.metro;prefs.metro=false;
+  const dest=a.createMediaStreamDestination();outBus.connect(dest);const an=a.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.75;outBus.connect(an);
+  const type=vidType(),stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:6e6}:{}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const R=vid.rec={rec,three,gl,an,dest,metro,cancel:false,hits:{},t0:performance.now(),endAt:0,lastW:-1,wT:0,total:N()*2,
+    freq:new Uint8Array(an.frequencyBinCount),cols:used(song).map(id=>INST[id].col),hue:null};
+  rec.onstop=()=>{cancelAnimationFrame(vid.raf);try{outBus.disconnect(dest);outBus.disconnect(an)}catch(_){}prefs.metro=R.metro;if(R.three)R.three.dispose();
+    stream.getTracks().forEach(t=>t.stop());vid.rec=null;if(R.cancel){vidPhase('pick');return}
+    const blob=new Blob(chunks,{type:(rec.mimeType||type||'video/webm').split(';')[0]});if(vid.url)URL.revokeObjectURL(vid.url);vid.url=URL.createObjectURL(blob);
+    vid.ext=/mp4/.test(blob.type)?'mp4':'webm';vid.blob=blob;$('vidOut').src=vid.url;
+    $('vidMeta').textContent=`${VKINDS[vid.kind][1]} video · ${W}×${H} · ${(blob.size/1048576).toFixed(1)} MB · ${vid.ext.toUpperCase()}`;vidPhase('done');mission('video')};
+  vid.step=0;rec.start(500);start();
+  const draw=()=>{vid.raf=requestAnimationFrame(draw);const now=performance.now();
+    if(T.playing){vid.step=Math.max(0,stepAt(a.currentTime-(a.outputLatency||0)));if(vid.step>=R.total){stop();R.endAt=now;vid.step=R.total}}
+    else if(!R.endAt)R.endAt=now;
+    vidPaint(g,W,H,vid.step,now);
+    $('vidProg').style.width=Math.min(100,vid.step/R.total*100)+'%';$('vidRecT').textContent=R.endAt?'● Finishing…':`● Recording… ${Math.floor((now-R.t0)/1000)} s`;
+    if(R.endAt&&now-R.endAt>1900&&rec.state==='recording'){rec.stop()}};
+  draw()}
+function cancelVideo(){const R=vid.rec;if(!R)return;R.cancel=true;stop();if(R.rec.state==='recording')R.rec.stop()}
+// which word is being sung at a step: {line, w} (w = word number, -1 = none yet)
+function wordAt(s){const n=N(),ss=((Math.floor(s)%n)+n)%n,bar=Math.floor(ss/16),line=song.lyrics[bar]||'',L=sylls(line),steps=new Set();
+  for(const x of song.tracks.vocals||[])if(Math.floor(x.s/16)===bar&&x.s<=ss)steps.add(x.s);
+  const k=steps.size;return{bar,line,w:!(song.tracks.vocals||[]).length?-2:k&&L.length?(L[Math.min(k,L.length)-1]||{w:-1}).w:-1}}
+function words(line){let i=0;return(line.match(/\S+/g)||[]).map(t=>({t,w:/[a-z]/i.test(t)?i++:-1}))}
+function fitFont(g,text,max,size,weight){g.font=`${weight||900} ${size}px Inter,system-ui,sans-serif`;const w=g.measureText(text).width;if(w>max)size=Math.floor(size*max/w);g.font=`${weight||900} ${size}px Inter,system-ui,sans-serif`;return size}
+function vidPaint(g,W,H,s,now){const R=vid.rec,k=vid.kind,S=song,u=Math.min(W,H),since=(now-R.t0)/1000,{bar,line,w}=wordAt(s);
+  if(w!==R.lastW){R.lastW=w;R.wT=now}
+  if(k==='stage'||k==='mv'){R.three.frame();g.drawImage(R.gl,0,0,W,H)}
+  else if(k==='lyrics'){const h=harmony(S)[bar],pc=h.indexOf(Math.max(...h)),hue=pc*30;R.hue=R.hue==null?hue:R.hue+((((hue-R.hue)%360)+540)%360-180)*.05;
+    const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,`hsl(${R.hue},70%,16%)`);gr.addColorStop(1,`hsl(${R.hue+50},80%,34%)`);g.fillStyle=gr;g.fillRect(0,0,W,H);
+    for(let i=0;i<14;i++){const x=(Math.sin(i*7.3+since*.15)*.5+.5)*W,y=(Math.cos(i*3.1+since*.11)*.5+.5)*H,r=u*(.05+(i%5)*.03);
+      g.fillStyle=`hsla(${R.hue+i*20},90%,70%,.07)`;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+    const ws=words(line),size=Math.round(u*(W>H?.085:.1)),max=W*.82;g.textAlign='left';g.textBaseline='middle';g.font=`900 ${size}px Inter,system-ui,sans-serif`;
+    const rows=[[]];let rw=0;for(const x of ws){const ww=g.measureText(x.t+' ').width;if(rw+ww>max&&rows[rows.length-1].length){rows.push([]);rw=0}rows[rows.length-1].push(x);rw+=ww}
+    rows.forEach((row,ri)=>{const full=g.measureText(row.map(x=>x.t).join(' ')).width;let x=(W-full)/2;const y=H/2+(ri-(rows.length-1)/2)*size*1.25;
+      for(const x2 of row){const ww=g.measureText(x2.t).width,now2=x2.w===w,past=w===-2||x2.w<w,sc=now2?1+.12*Math.max(0,1-(now-R.wT)/220):1;
+        g.save();g.translate(x+ww/2,y);g.scale(sc,sc);g.fillStyle=now2?'#a7f432':past?'#ffffff':'rgba(255,255,255,.28)';if(now2){g.shadowColor='#a7f432';g.shadowBlur=24}
+        g.fillText(x2.t,-ww/2,0);g.restore();x+=ww+g.measureText(' ').width}})}
+  else{const bg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.7);bg.addColorStop(0,'#1d1640');bg.addColorStop(1,'#07060f');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    R.an.getByteFrequencyData(R.freq);const F=R.freq,n=96,cx=W/2,cy=H*(H>W?.42:.46),r0=u*.2,beat=((s%4)+4)%4/4,pulse=Math.pow(1-beat,3);
+    for(let ring=0;ring<3;ring++){g.strokeStyle=`rgba(255,255,255,${.05+ring*.02})`;g.lineWidth=2;g.beginPath();g.arc(cx,cy,r0*(1.9+ring*.45)+Math.sin(now/600+ring)*6,0,7);g.stroke()}
+    for(let i=0;i<n;i++){const v=F[Math.floor(i*.7)+2]/255,a=i/n*Math.PI*2-Math.PI/2,len=u*.03+v*u*.24,col=R.cols[i%R.cols.length]||'#3ad7ff';
+      g.strokeStyle=col;g.lineWidth=Math.max(3,u*.012);g.lineCap='round';g.beginPath();g.moveTo(cx+Math.cos(a)*r0*1.05,cy+Math.sin(a)*r0*1.05);g.lineTo(cx+Math.cos(a)*(r0*1.05+len),cy+Math.sin(a)*(r0*1.05+len));g.stroke()}
+    Object.entries(R.hits).forEach(([id,t],i)=>{const h=Math.max(0,1-(now-t)/400);if(!h)return;g.strokeStyle=INST[id].col;g.globalAlpha=h;g.lineWidth=6;g.beginPath();g.arc(cx,cy,r0*(1+(1-h)*.9),0,7);g.stroke();g.globalAlpha=1});
+    g.fillStyle=`rgba(255,255,255,${.06+pulse*.1})`;g.beginPath();g.arc(cx,cy,r0*(.95+pulse*.05),0,7);g.fill();
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';fitFont(g,title(S),r0*1.7,Math.round(u*.06));g.fillText(title(S),cx,cy);
+    if(S.band){g.fillStyle='rgba(255,255,255,.65)';fitFont(g,S.band,r0*1.6,Math.round(u*.03),700);g.fillText(S.band,cx,cy+u*.055)}}
+  // subtitles (all but the Lyrics video, which is all words)
+  if(k!=='lyrics'&&line.trim()){const ws=words(line),size=fitFont(g,line,W*.86,Math.round(u*.05)),y=H-u*.09;g.textAlign='left';g.textBaseline='middle';
+    const full=g.measureText(line).width;let x=(W-full)/2;g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.roundRect?g.roundRect(x-u*.025,y-size*.8,full+u*.05,size*1.6,size*.5):g.rect(x-u*.025,y-size*.8,full+u*.05,size*1.6);g.fill();
+    for(const x2 of ws){const ww=g.measureText(x2.t).width;g.fillStyle=x2.w===w?'#a7f432':w===-2||x2.w<w?'#fff':'rgba(255,255,255,.55)';g.fillText(x2.t,x,y);x+=ww+g.measureText(' ').width}}
+  // title card, end card, watermark
+  const fade=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+  const intro=1-fade(since,1.8,2.6),outro=R.endAt?fade((now-R.endAt)/1000,.1,.6):0,card=Math.max(intro,outro);
+  if(card>0){g.fillStyle=`rgba(7,6,15,${card*.72})`;g.fillRect(0,0,W,H);g.globalAlpha=card;g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#fff';fitFont(g,title(S),W*.8,Math.round(u*.11));g.fillText(title(S),W/2,H/2-u*.03);g.fillStyle='#ff5d8f';
+    const by=outro>intro?'Made with JAMBOX · Nexellant':S.band?`by ${S.band}`:'a JAMBOX song';fitFont(g,by,W*.8,Math.round(u*.04),700);g.fillText(by,W/2,H/2+u*.07);g.globalAlpha=1}
+  g.textAlign='right';g.textBaseline='top';g.fillStyle='rgba(255,255,255,.55)';g.font=`800 ${Math.round(u*.024)}px Inter,system-ui,sans-serif`;g.fillText('JAMBOX',W-u*.03,u*.03)}
+$('vidBtn').onclick=openVideo;
+$('vidKinds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;vid.kind=b.dataset.k;document.querySelectorAll('#vidKinds button').forEach(x=>x.classList.toggle('on',x===b))};
+$('vidSize').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;vid.size=b.dataset.z;document.querySelectorAll('#vidSize button').forEach(x=>x.classList.toggle('on',x===b))};
+$('vidGo').onclick=recordVideo;$('vidStop').onclick=cancelVideo;$('vidAgain').onclick=()=>vidPhase('pick');
+for(const id of['vidClose','vidClose2'])$(id).onclick=()=>{$('vidBox').classList.remove('show');$('vidOut').pause()};
+$('vidSave').onclick=()=>{if(!vid.url)return;const a=document.createElement('a');a.href=vid.url;
+  a.download=`${title(song).replace(/[^\w\- ]+/g,'').trim()||'jambox'} - ${VKINDS[vid.kind][1]}.${vid.ext}`;document.body.appendChild(a);a.click();a.remove()};
 $('pads').addEventListener('pointerdown',e=>{const el=e.target.closest('.pad');if(!el)return;e.preventDefault();
   try{el.releasePointerCapture(e.pointerId)}catch(_){}padDown(+el.dataset.p,'ptr'+e.pointerId)});
 $('pads').addEventListener('pointerover',e=>{if(!e.buttons&&e.pointerType==='mouse')return;const el=e.target.closest('.pad'),h=held.get('ptr'+e.pointerId);
@@ -722,6 +975,7 @@ for(const ev of['pointerup','pointercancel'])window.addEventListener(ev,()=>{pai
 // the song strip: tap a lane to pick its instrument, tap its name to mute it
 $('strip').onclick=e=>{const r=$('strip').getBoundingClientRect(),L=lanes(),i=Math.floor((e.clientY-r.top-4)/LANE),id=L[i];if(!id)return;
   if(e.clientX-r.left<28){song.mute[id]=!song.mute[id];if(!song.mute[id])delete song.mute[id];save();if(id===cur)paintPads();drawStrip()}else if(id!==cur)pickInst(id)};
+document.addEventListener('focusout',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))setTimeout(()=>{if(song&&$('studio').classList.contains('show'))maybeOfferSinger()},50)});
 $('title').oninput=()=>{const v=maskWords($('title').value.slice(0,40));if(v!==$('title').value)$('title').value=v;song.title=v;save();refreshStage()};
 
 /* ---------- lyrics ---------- */
@@ -846,6 +1100,7 @@ const MISSIONS=[
   ['eight','Write lyrics for all 8 bars of a song',30],
   ['sing','Record the singer singing your lyrics',20],
   ['band','Play in a band with a friend',40],
+  ['video','Make a video of a song',20],
 ];
 function finishState(S){const inst=used(S).length,need=Math.ceil(S.bars/2),ly=S.lyrics.slice(0,S.bars).filter(l=>l.trim()).length,t=!!S.title.trim();
   return{inst,ly,need,t,done:inst>=3&&ly>=need&&t}}
@@ -863,7 +1118,7 @@ function checkRewards(){if(!song)return;const f=finishState(song);
     if(song.minor)mission('minor');if(song.bpm>=140)mission('fast');if(song.bpm<=85)mission('slow')}
   if(f.inst>=5)mission('five');if(song.bars===8&&f.ly===8)mission('eight');
   if(song.tracks.drums&&new Set(song.tracks.drums.filter(x=>x.s<N()).map(x=>x.p)).size===8)mission('drums');
-  paintGoal()}
+  maybeOfferSinger();paintGoal()}
 function paintGoal(){const g=$('goal');if(!song)return;const f=finishState(song);
   if(song.paid){g.classList.remove('show');return}g.classList.add('show');
   const day=store.get('jambox-day',{}),left=day.d===today()?SONG_DAILY-day.n:SONG_DAILY,ok=(c,t)=>`<span class="${c?'ok':''}">${c?'✓':'○'} ${t}</span>`;
@@ -1026,7 +1281,7 @@ $('stageShow').onclick=()=>{prefs.stage=true;savePrefs();refreshStage()};
 
 /* ---------- bands: play with friends ---------- */
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
-const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/+esm';
+const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
 const BAND_MAX=6,EVENTS=['tr','set','ly','full','want','hit'];
 let sbClient=null;
@@ -1084,7 +1339,8 @@ async function joinBand(room,create){band.name=saveForm();if(!band.name)return b
   band.sent={tr:{},set:'',ly:[]};pickFree();
   if(!create)net.send('want',{});
   openStudio(S);paintBand();
-  toast(create?`🎸 ${S.band} is ready — friends join with code ${room}`:`🎸 You joined ${S.band||'the band'}!`)}
+  toast(create?`🎸 ${S.band} is ready — friends join with code ${room}`:`🎸 You joined ${S.band||'the band'}!`);
+  if(window.NX&&NX.room)NX.room.enter({room,url:NX.roomUrl('band='+room),name:band.name,slot:'#bbNx'})}   // 📨 Invite · 📞 Call
 function pickFree(){const me=band.net.id,others=band.roster.filter(p=>p.id!==me&&p.inst);
   // two players on one instrument: the one who joined first keeps it, the other moves to a free one
   const first=p=>p.at<band.me||(p.at===band.me&&p.id<me),blocked=new Set(others.filter(first).map(p=>p.inst)),taken=new Set(others.map(p=>p.inst));
@@ -1113,7 +1369,7 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
   if(ev==='want'){if(isLeader())sendFull([p.id]);return}
   if(ev==='hit'){const I=INST[p.i];if(!I||!from||!(p.p>=0&&p.p<padCount(p.i)))return;const k=p.id+':'+p.p,a=audio();if(!a)return;
     const old=band.remote.get(k);if(old&&I.hold){old.out.gain.setTargetAtTime(0,a.currentTime,.07);band.remote.delete(k)}
-    if(p.on&&stageV)stageV.hit(p.i);
+    if(p.on)stageHit(p.i);
     if(p.on){const out=a.createGain();out.connect(master);const y=p.y&&VOWEL[(GLIDE[p.y.v]||[p.y.v])[0]]?{o:String(p.y.o||'').replace(/[^a-z]/g,'').slice(0,4),v:p.y.v,w:-1}:null;
       sound(p.i,p.p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(p.i)*.4,out,y);band.remote.set(k,{out,from:p.id})}
     return}
@@ -1123,7 +1379,7 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
     band.sent=snapshot();if(mine)band.sent.tr[band.inst]=null;                       // …and send it, the leader may not have it
     refreshBandSong();save();return}
   if(ev==='tr'){if(!INST[p.i]||p.i===band.inst||!from)return;S.tracks[p.i]=unpackNotes(p.n).filter(x=>x.p<padCount(p.i));
-    if(INST[p.i].sing){S.vox=p.o==='low'?'low':'high';if(cur===p.i)paintPads()}
+    if(INST[p.i].sing){S.vox=p.o==='male'||p.o==='low'?'male':'female';if(cur===p.i)paintPads()}
     band.sent.tr[p.i]=snapshot().tr[p.i];drawAll();save();return}
   if(ev==='set'){if(p.id!==leaderId())return;const N2=fixSong({bpm:p.b,key:p.k,minor:!!p.m,bars:p.n,title:p.t,band:p.g});
     if(N2.bpm!==S.bpm)setTempo(N2.bpm);Object.assign(S,{key:N2.key,minor:N2.minor,bars:N2.bars,title:N2.title,band:N2.band});
@@ -1138,7 +1394,7 @@ function paintBand(){refreshStage();const on=!!band.net&&song===band.song;$('ban
   $('bbName').textContent='🎸 '+(band.song.band||'Band');$('bbRoom').textContent=band.room;const L=byJoin(band.roster),lead=leaderId();
   for(const p of L)if(p.id===band.net.id)p.inst=band.inst;                         // my own entry may lag behind
   $('bbMembers').innerHTML=L.map(p=>`<span class="mem${p.id===band.net.id?' me':''}" style="--c:${p.inst?INST[p.inst].col:'#888'}">${avatar(p.id===band.net.id?charPublic():p.ch,paintBand)}${p.id===lead?'⭐ ':''}${esc(p.name)}${p.id===band.net.id?' (you)':''} · ${p.inst?INST[p.inst].name:'listening'}</span>`).join('')}
-async function leaveBand(quiet){const net=band.net;if(!net)return;stop();band.net=null;clearTimeout(band.syncT);
+async function leaveBand(quiet){const net=band.net;if(!net)return;stop();band.net=null;clearTimeout(band.syncT);if(window.NX&&NX.room)NX.room.leave();
   for(const v of band.remote.values())try{v.out.disconnect()}catch(e){}band.remote.clear();await net.leave();
   const back=band.solo;band.song=null;band.roster=[];band.inst=null;song=back||null;paintBand();
   if(!quiet){openBandScreen();bandSay('You left the band. Your solo songs are where you left them.')}}
@@ -1157,9 +1413,13 @@ $('bbLeave').onclick=()=>ask('Leave the band?','You can save a copy of the song 
 $('keepBtn').onclick=()=>{if(!band.song)return;const S=fixSong(JSON.parse(JSON.stringify(band.song)));S.id=uid();S.made=S.upd=Date.now();S.paid=true;
   if(!hasStuff(S))return say('The song is still empty — play something first!');songs.unshift(S);store.set('jambox-songs',songs);toast(`💾 “${title(S)}” saved to My songs`)};
 window.addEventListener('pagehide',()=>{if(band.net)band.net.leave()});
+function bandHash(){const m=/[#&]band=([A-Za-z]{4})\b/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);  // an invite link
+  const c=m[1].toUpperCase();if(band.net&&band.room===c)return;openBandScreen();$('joinCode').value=c;
+  if(myName())joinBand(c,false);else bandSay(`Pick a nickname, then tap Join to play with band ${c}.`)}
+window.addEventListener('hashchange',bandHash);
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'))});
-paintHome();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vid.rec)return cancelVideo();if(e.key==='Escape')document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'))});
+paintHome();bandHash();
 </script>
 </body>
 </html>

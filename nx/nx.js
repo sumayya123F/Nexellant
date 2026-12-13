@@ -1,0 +1,54 @@
+// Nexellant shared script, loaded by every page (home and games).
+// Part 1 — offline: registers the service worker (sw.js) that keeps the whole site on the device, adds the install
+// manifest and icons, and says so when the internet goes away.
+(() => {
+  const me = document.currentScript;
+  const ROOT = new URL('..', me ? me.src : location.href).href;                // the site's root, from this script's address
+  window.NX_ROOT = ROOT;
+  const head = document.head, has = sel => head.querySelector(sel);
+  const link = (rel, href, extra) => { if (has(`link[rel="${rel}"]`)) return; const l = document.createElement('link');
+    l.rel = rel; l.href = ROOT + href; Object.assign(l, extra || {}); head.appendChild(l) };
+  link('manifest', 'manifest.webmanifest'); link('icon', 'icons/favicon-64.png', { type: 'image/png' });
+  link('apple-touch-icon', 'icons/apple-touch-icon.png');
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
+    addEventListener('load', () => navigator.serviceWorker.register(ROOT + 'sw.js', { scope: ROOT }).catch(() => {}));
+
+  // A small note at the bottom when the internet goes away or comes back.
+  let noteEl = null, noteT = 0;
+  function note(text) {
+    if (!noteEl) {
+      noteEl = document.createElement('div'); noteEl.id = 'nxNote'; noteEl.setAttribute('role', 'status');
+      noteEl.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);' +
+        'z-index:2147483000;background:#141a2bf2;color:#f5f7ff;border:1px solid #ffffff26;border-radius:999px;padding:9px 16px;' +
+        'font:600 13px/1.3 Inter,system-ui,sans-serif;box-shadow:0 10px 30px #0006;pointer-events:none;transition:opacity .3s;max-width:92vw;text-align:center';
+      document.body.appendChild(noteEl);
+    }
+    noteEl.textContent = text; noteEl.style.opacity = '1'; clearTimeout(noteT);
+    noteT = setTimeout(() => noteEl.style.opacity = '0', 4200);
+  }
+  window.NX = Object.assign(window.NX || {}, { root: ROOT, note, online: () => navigator.onLine });
+  addEventListener('offline', () => note("📴 You're offline. Your games still work; playing with friends comes back with the internet."));
+  addEventListener('online', () => note('📶 Back online.'));
+  if (!navigator.onLine) addEventListener('DOMContentLoaded', () => note("📴 You're offline. Your games still work."));
+
+  // Part 2 — profile, friends, invites and calls (nx/social.js, loaded only when needed).
+  // Games call NX.room.enter({room, url, dock}) when you're in a private room with a code, and NX.room.leave() after.
+  // tests only: with ?net=local, &as=name lets each tab be a different person
+  const q = new URLSearchParams(location.search);
+  if (q.get('net') === 'local') sessionStorage.setItem('nx-net', 'local');
+  if (sessionStorage.getItem('nx-net') === 'local' && q.get('as')) sessionStorage.setItem('nx-as', q.get('as').replace(/\W/g, '').slice(0, 12));
+  NX.pkey = 'nexellant-profile' + (sessionStorage.getItem('nx-net') === 'local' && sessionStorage.getItem('nx-as') ? ':' + sessionStorage.getItem('nx-as') : '');
+  let socialP = null;
+  const social = () => socialP || (socialP = import(ROOT + 'nx/social.js').then(m => (m.boot(), m)));
+  const pending = { room: null };
+  NX.openAccount = () => social().then(m => m.openAccount());
+  NX.hasProfile = () => !!localStorage.getItem(NX.pkey);
+  NX.roomUrl = hash => { const u = new URL(location.href); u.searchParams.delete('as'); u.hash = hash; return u.href };  // an invite link to this room
+  NX.room = {
+    enter(info) { pending.room = info; social().then(m => { if (pending.room === info) m.roomEnter(info) }) },
+    leave() { pending.room = null; if (socialP) socialP.then(m => m.roomLeave()) },
+    place(slot, mini) { if (pending.room) { pending.room.slot = slot; pending.room.mini = mini } if (socialP) socialP.then(m => m.roomPlace(slot, mini)) } };   // move the bar
+  if (NX.hasProfile() || /access_token=|type=recovery|error_description=/.test(location.hash))
+    addEventListener('load', () => setTimeout(social, /access_token|type=recovery/.test(location.hash) ? 0 : 600));
+})();
