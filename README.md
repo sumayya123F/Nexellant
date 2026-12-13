@@ -55,10 +55,24 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 
 Games marked Coming Soon are previews only. Design decisions for every game are in `docs/DESIGN.md`.
 
+## Works offline
+The site installs like an app (Install / Add to home screen) and works with no internet. `sw.js` is a service
+worker that keeps every page, game and picture on the device; `nx/nx.js` (loaded by every page) registers it, adds
+the install manifest (`manifest.webmanifest`, icons in `icons/`) and says when you go offline. The Supabase library is
+kept in the site (`vendor/supabase.js`, supabase-js 2.110.9 bundled with esbuild, MIT) instead of loaded from a CDN.
+Boat Simulation's CDN files are kept too once they have loaded online.
+
+**After changing any site file, run `python3 tools/build-sw.py`** to rewrite `sw.js` with the new file list and
+version; visitors' browsers then download the new version in the background and use it from the next page they open.
+
+`vercel.json` turns off Vercel deployments for `claude/*` work branches, so only `main` uses the daily deployment
+allowance.
+
 ## Play with friends (online rooms)
 NONOTUNE's rooms, GRIDLOCK's multiplayer and JAMBOX's bands use **Supabase Realtime** (Broadcast + Presence only: no database tables, no accounts, nothing stored).
 The project URL and publishable key are in `games/realtime-config.js`; both are public by design. To use another
 Supabase project, change those two lines. Without a working config or connection, the game stays single-player.
+Playing with friends needs the internet; everything else works offline.
 
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,

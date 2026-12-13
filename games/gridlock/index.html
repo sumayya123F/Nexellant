@@ -146,6 +146,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
 #mpDoneList li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#ffffff0d}body.light #mpDoneList li{background:#0000000a}#mpDoneList li.me{outline:2px solid var(--accent)}
 #mpDoneList span{width:38px;font-weight:900}#mpDoneList b{flex:1}#mpDoneList em{font-style:normal;color:var(--muted);font-weight:700}
 </style>
+<script src="../../nx/nx.js"></script>
 </head>
 <body>
 <div class="wrap" id="menu">
@@ -1632,7 +1633,7 @@ window.addEventListener('storage',e=>{if(e.key===COIN_KEY){paintWallet();if(ball
 // as NONOTUNE's rooms use: no server of our own. ?net=local swaps it for BroadcastChannel between tabs of one browser
 // (for testing on one computer).
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
-const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/+esm';
+const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
 const MODES={together:{name:'Together',tag:'Explore together',min:2,max:8,about:'Everyone explores the same maze. No winner and no timer: help each other find the way. It ends when every ball has reached the gate.'},
   race:{name:'Race',tag:'Reach the exit first',min:2,max:6,about:'The first ball to the gate wins. Everyone else then has 30 seconds to finish for places.'},

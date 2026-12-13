@@ -1267,6 +1267,12 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   multiplayer, friends, calls) says "You're offline" and comes back when the internet does.
 - Updates: a new version downloads in the background and is used the next time the site opens.
 - The Supabase library is kept in the site (`vendor/supabase.js`) instead of loaded from a CDN.
+- **As built (💡):** `sw.js` keeps the whole site (24 files) on the first visit and answers from the device first,
+  so pages open instantly and offline. A note at the bottom says "📴 You're offline. Your games still work" and
+  "📶 Back online". The app icon is a glowing **N**. Boat Simulation's two CDN files are kept when they first load
+  online (that copy of the game is left unchanged). `vercel.json` stops Vercel deploying the `claude/*` work
+  branches: their many pushes had used up the day's deployments ("Deployment rate limited") so `main` couldn't
+  deploy.
 
 ### Sign-in and profile (💡)
 - **👤 Sign in** in the site header (and in each game's corner). Two ways:
@@ -1299,7 +1305,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 
   | Section | What | Status |
   |---|---|---|
-  | **1. Offline** | Installable app, everything kept on the device, Supabase library in the site | ❓ |
+  | **1. Offline** | Installable app, everything kept on the device, Supabase library in the site | ✅ built |
   | **2. Singer voice** | Female and male, a more human AI singer voice | ❓ |
   | **3. AI singer** | The "add a singer?" offer, AI lyrics and melody that fit the music | ❓ |
   | **4. Song videos** | Stage, MV, Lyrics and Visualizer videos | ❓ |

@@ -192,6 +192,7 @@ body.light .stagebox{background:#ffe9dc}
 .box{background:var(--panel);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #0008}
 .box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 </style>
+<script src="../../nx/nx.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1026,7 +1027,7 @@ $('stageShow').onclick=()=>{prefs.stage=true;savePrefs();refreshStage()};
 
 /* ---------- bands: play with friends ---------- */
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
-const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/+esm';
+const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
 const BAND_MAX=6,EVENTS=['tr','set','ly','full','want','hit'];
 let sbClient=null;

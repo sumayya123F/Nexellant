@@ -222,6 +222,7 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}}
 .ranks{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}.ranks li{display:flex;justify-content:space-between;gap:8px}
 </style>
+<script src="../../nx/nx.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -1352,7 +1353,7 @@ $('shareClose').onclick=()=>$('shareBox').classList.remove('show');
    Like Sunday Driver 2's rooms. Strictly additive: without the config, the SDK or a network, solo play is untouched.
    The host (whoever has been in the room longest) keeps the room's state and referees the race; everyone else follows it. */
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
-const SDK_URL='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/+esm';
+const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const ROOM_LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ',CAP={race:8,duet:2},MODES=['race','duet'];   // no I or O: they look like 1 and 0
 const makeRoomCode=()=>{let s='';for(let k=0;k<4;k++)s+=ROOM_LETTERS[Math.floor(Math.random()*ROOM_LETTERS.length)];return s};
 function normCode(t){const s=String(t||'').toUpperCase().replace(/[^A-Z]/g,'');return s.length===4&&[...s].every(c=>ROOM_LETTERS.includes(c))?s:null}
