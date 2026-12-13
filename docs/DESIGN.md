@@ -379,7 +379,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   | **4. Bridges, switches and the underground** | Two-level paths above and below: permanent, switch and moving bridges with mixed edges, falling to the floor below, seeing through bridges; **underground ways** with ramps; the **5 Hard levels** | ✅ built |
   | **5. AI balls** | Nova, Pixel, Orbit, Echo… with antennas and the five personalities | ✅ built |
   | **6. Coins and treasures** | Level, AI-ball, coin-spot and hidden-area coins in the shared Nexellant wallet; **treasure chests and a gem in every level**; replays | ✅ built |
-  | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | later |
+  | **7. Ball looks** | Free colours, decorations and patterns shop, ball preview | ✅ built |
   | **8. Multiplayer** | Together, Race and Team Challenge; Play and Play with Friends lobbies, Ready, chat | later |
 
 ### Build section 1 details 💡 (as built)
@@ -548,6 +548,33 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Computer balls:** landing on one pays (with "Boing! +2 coins from Echo."), and they never head for a chest's cell.
   Up on a ramp or a bridge a computer ball takes most of a bump itself, so it can't knock you off.
 - Preview: `docs/concepts/gridlock-treasure.png` (a gem in its corner, a chest, a coin spot, the gem collection).
+
+### Build section 7 details 💡 (as built, December 2026)
+- **"Your ball" screen**, opened from a card on the menu (it shows your ball and what it's wearing). A 3D preview
+  spins slowly; drag it to turn it any way. Four tabs: **Colours · Patterns · Decorations · Finish**.
+- **Colours are free:** 19 swatches (brown included) plus **Any colour** (the device's colour picker), for the
+  **ball colour** and a **second colour** that patterns and decorations use.
+- **Shop prices** (coins from the shared Nexellant wallet; everything bought is kept):
+  | Kind | Items (price) |
+  |---|---|
+  | Patterns | Plain (free) · Belt 20 · Stripes 30 · Two-tone 30 · Polka dots 35 · Beach ball 40 · Checks 45 · Zigzag 50 · Stars 60 · Swirl 70 · Marble 90 · Galaxy 120 |
+  | Decorations | None (free) · Star 25 · Heart 25 · Lightning 30 · Flower 35 · Paw print 35 · Number 8 40 · Crown 50 |
+  | Finish | Glossy (free) · Pearl 60 · Metallic 80 · Glitter 100 |
+  Everything adds up to about 1,080 coins, roughly what finishing all 15 levels with their chests and gems pays, so
+  players can buy a few things early and most of it by the end without grinding.
+- **Try before you buy:** tapping an item you don't own puts it on the preview, with "Buy and wear" (greyed out, with
+  how many more coins you need, if the wallet is short) and "Take it off". Leaving the screen takes off anything not
+  bought. Each item's tile shows your own ball wearing it.
+- **Decorations** are painted on two sides of the ball, with a rim in the ball's colour so they stand out even on a
+  pattern in the same colour. Finishes keep the ball a **smooth, glossy sphere** (Pearl adds a soft rainbow sheen,
+  Metallic reflects, Glitter sparkles). There's no antenna for sale, so human balls never look like computer balls.
+- **Where your ball shows:** the menu card, the mini-map and big map (your ball in the middle, with a pointer for
+  the way you face), and the level-complete card. You still never see it while playing; other players will see it in
+  the maze (section 8, which uses the same ball builder).
+- **Same colour in one match:** a helper already picks a slightly lighter or darker shade when a later player's
+  colour is too close to an earlier one; section 8 uses it, for that match only.
+- Saved on the device as `gridlock-ball` (colours, what you wear, what you own).
+- Preview: `docs/concepts/gridlock-ball-looks.png` (the Your ball screen and ten example looks).
 
 ### Build section 2 details 💡 (as built)
 - **Small map:** round, top-right under the clock (140 px; 116 px on phones), showing about 15 m around you.
