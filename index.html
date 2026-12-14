@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d19"><meta name="description" content="Nexellant is a home for free browser games: UNO, GRIDLOCK, JAMBOX, NONOTUNE, Mind Vault and Boat Simulation. Play online or offline, no download needed.">
+<meta name="theme-color" content="#080d19"><meta name="description" content="Nexellant is a home for free browser games: UNO, GRIDLOCK, VYRO, JAMBOX, NONOTUNE, Mind Vault and Boat Simulation. Play online or offline, no download needed.">
 <title>Nexellant — free games to play in your browser</title>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://nexellant-game.vercel.app/">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Nexellant"><meta property="og:title" content="Nexellant — Play beyond the ordinary">
-<meta property="og:description" content="Nexellant is a home for free browser games: UNO, GRIDLOCK, JAMBOX, NONOTUNE, Mind Vault and Boat Simulation. Play online or offline, no download needed."><meta property="og:url" content="https://nexellant-game.vercel.app/"><meta property="og:image" content="https://nexellant-game.vercel.app/icons/icon-512.png">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Nexellant — Play beyond the ordinary"><meta name="twitter:description" content="Nexellant is a home for free browser games: UNO, GRIDLOCK, JAMBOX, NONOTUNE, Mind Vault and Boat Simulation. Play online or offline, no download needed."><meta name="twitter:image" content="https://nexellant-game.vercel.app/icons/icon-512.png">
+<meta property="og:description" content="Nexellant is a home for free browser games: UNO, GRIDLOCK, VYRO, JAMBOX, NONOTUNE, Mind Vault and Boat Simulation. Play online or offline, no download needed."><meta property="og:url" content="https://nexellant-game.vercel.app/"><meta property="og:image" content="https://nexellant-game.vercel.app/icons/icon-512.png">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Nexellant — Play beyond the ordinary"><meta name="twitter:description" content="Nexellant is a home for free browser games: UNO, GRIDLOCK, VYRO, JAMBOX, NONOTUNE, Mind Vault and Boat Simulation. Play online or offline, no download needed."><meta name="twitter:image" content="https://nexellant-game.vercel.app/icons/icon-512.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Nexellant","url":"https://nexellant-game.vercel.app/"},{"@type":"Organization","name":"Nexellant","url":"https://nexellant-game.vercel.app/","logo":"https://nexellant-game.vercel.app/icons/icon-512.png"}]}</script>
 <style>
 :root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--panel2:#17243a;--ink:#f5f7ff;--muted:#9aa9c2;--line:#263650;--accent:#6da8ff;--glow:#477ee855;--shadow:0 18px 48px #0007}
@@ -32,18 +32,18 @@ header{height:70px;position:sticky;top:0;z-index:20;display:flex;align-items:cen
 <div class="section"><div id="adBanner" aria-label="Nexellant ad"></div><div id="adReward" style="margin-top:12px"></div></div>
 <div class="section"><div class="section-head"><h2>Explore categories</h2><span class="muted" id="categoryCount"></span></div><div class="categories" id="categories"></div></div>
 <div class="section"><div class="section-head"><h2>Available now</h2><span class="muted">Start playing</span></div><div class="games" id="featured"></div></div>
-<div class="note">Nexellant is being built in stages. UNO, NONOTUNE, GRIDLOCK, JAMBOX, Mind Vault and Boat Simulation are playable; other titles are previews for future updates.</div>
+<div class="note">Nexellant is being built in stages. UNO, NONOTUNE, GRIDLOCK, VYRO, JAMBOX, Mind Vault and Boat Simulation are playable; other titles are previews for future updates.</div>
 </section>
 <section class="page" id="categoryPage"><button class="secondary back" id="backHome">← Home</button><h1 class="center" id="categoryTitle"></h1><div class="games" id="categoryGames"></div></section>
 <section class="page" id="favorites"><button class="secondary back" id="favBack">← Home</button><h1>Favorites</h1><div class="games" id="favoriteGames"></div><p class="muted" id="emptyFav">Your saved games will appear here.</p></section>
-<section class="page" id="help"><button class="secondary back" id="helpBack">← Home</button><h1>Help</h1><p class="muted">Choose a category to browse games. UNO, NONOTUNE, GRIDLOCK, JAMBOX, Mind Vault and Boat Simulation are playable now. Games marked Coming Soon are previews and cannot be launched yet.</p></section>
+<section class="page" id="help"><button class="secondary back" id="helpBack">← Home</button><h1>Help</h1><p class="muted">Choose a category to browse games. UNO, NONOTUNE, GRIDLOCK, VYRO, JAMBOX, Mind Vault and Boat Simulation are playable now. Games marked Coming Soon are previews and cannot be launched yet.</p></section>
 </main>
 <script>
 const data=[
 {name:'Cards',emoji:'🂡',a:'#315b9a',b:'#111f3e',games:[['UNO','🃏','Available'],['Solitaire','♠','Coming Soon'],['Spider','♣','Coming Soon'],['Pyramid','♦','Coming Soon']]},
 {name:'Fights',emoji:'🥊',a:'#87516f',b:'#39203d',games:[['The Kingdom of Shadows','⚔️','Coming Soon']]},
 {name:'Puzzle',emoji:'🧩',a:'#8b713e',b:'#3c2d20',games:[['Tic Tac Toe','✕','Coming Soon'],['Memorix','🧠','Coming Soon'],['Mind Vault','◇','Available'],['Petalpop','🌸','Coming Soon']]},
-{name:'Arcade',emoji:'🕹️',a:'#6552a0',b:'#2c204a',games:[['Ping Pong','🏓','Coming Soon'],['GRIDLOCK','●','Available'],['VYRO','◢','Coming Soon']]},
+{name:'Arcade',emoji:'🕹️',a:'#6552a0',b:'#2c204a',games:[['Ping Pong','🏓','Coming Soon'],['GRIDLOCK','●','Available'],['VYRO','◢','Available']]},
 {name:'Music',emoji:'♫',a:'#a65368',b:'#4a233d',games:[['JAMBOX','♫','Available'],['Sonic Quest','🎧','Coming Soon'],['NONOTUNE','🎼','Available']]},
 {name:'Strategy',emoji:'♟',a:'#327b79',b:'#163b48',games:[['Chess','♟','Coming Soon'],['Checkers','◉','Coming Soon']]},
 {name:'Adventures',emoji:'🗺️',a:'#426b8c',b:'#172d48',games:[['Battle Tower','🛡️','Coming Soon']]},
@@ -62,7 +62,7 @@ function drawList(){$('categoryTitle').textContent=currentList.title;$('category
 function listPage(title,entries){currentList={title,entries};drawList();show('categoryPage')}
 function openCategory(name){let c=data.find(x=>x.name===name);listPage(name,c.games.map(g=>({g,c})))}
 function updateFavorites(){let entries=data.flatMap(c=>c.games.filter(g=>favorites.includes(g[0])).map(g=>({g,c})));$('favoriteGames').innerHTML=entries.map(x=>gameCard(x.g,x.c)).join('');$('emptyFav').style.display=entries.length?'none':'block'}
-const PLAY={'UNO':'games/uno.html','JAMBOX':'games/jambox/index.html','NONOTUNE':'games/nonotune/index.html','GRIDLOCK':'games/gridlock/index.html','Boat Simulation':'games/boat-simulation/index.html','Mind Vault':'games/mind-vault/index.html'};
+const PLAY={'UNO':'games/uno.html','JAMBOX':'games/jambox/index.html','NONOTUNE':'games/nonotune/index.html','GRIDLOCK':'games/gridlock/index.html','Boat Simulation':'games/boat-simulation/index.html','Mind Vault':'games/mind-vault/index.html','VYRO':'games/vyro/index.html'};
 document.addEventListener('click',e=>{let cat=e.target.closest('[data-category]');if(cat)openCategory(cat.dataset.category);let play=e.target.closest('[data-play]');if(play){if(PLAY[play.dataset.play])location.href=PLAY[play.dataset.play];else return;}let fav=e.target.closest('[data-fav]');if(fav){let n=fav.dataset.fav;favorites=favorites.includes(n)?favorites.filter(x=>x!==n):[...favorites,n];localStorage.setItem('nexellant-favorites',JSON.stringify(favorites));if(active==='favorites')updateFavorites();else if(active==='categoryPage')drawList();render()}});
 $('explore').onclick=()=>$('categories').scrollIntoView({behavior:'smooth'});$('backHome').onclick=()=>show('home');$('favBack').onclick=()=>show('home');$('helpBack').onclick=()=>show('home');$('menuBtn').onclick=()=>$('menu').classList.toggle('open');$('menu').addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='favorites'){updateFavorites();show('favorites')}else show(b.dataset.go)});
 let theme=localStorage.getItem('nexellant-theme')||'dark';if(theme==='light')document.body.classList.add('light');$('themeBtn').textContent=theme==='dark'?'☼':'☾';$('themeBtn').onclick=()=>{document.body.classList.toggle('light');theme=document.body.classList.contains('light')?'light':'dark';localStorage.setItem('nexellant-theme',theme);$('themeBtn').textContent=theme==='dark'?'☼':'☾'};

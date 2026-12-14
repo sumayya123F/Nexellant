@@ -22,7 +22,7 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 | Cards | UNO, Solitaire, Spider, Pyramid |
 | Fights | The Kingdom of Shadows |
 | Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), Petalpop |
-| Arcade | Ping Pong, GRIDLOCK, VYRO |
+| Arcade | Ping Pong, GRIDLOCK, **VYRO** (playable) |
 | Music | JAMBOX, Sonic Quest, NONOTUNE |
 | Strategy | Chess, Checkers |
 | Adventures | Battle Tower |
@@ -784,6 +784,43 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
   the track work the same way? 💡 Claude: yes, the same controls everywhere (slides just have less grip),
   so players never learn new controls mid-level. GRIDLOCK keeps its occasional jumps and pads.
 
+### Endless mode — Beach World (built December 2026 💡 details) — `games/vyro/index.html`
+Endless was built first, as the notes suggest. Everything ✅ above is in; the details below are Claude's choices and can be changed.
+- **Controls** (was ❓):
+  - The same controls everywhere: ◀ ▶ steer and ▲ ▼ faster / slower; keys A/D or ←/→ and W/S or ↑/↓.
+  - Slides just have less grip, so the ball drifts.
+  - On phones, steering is bottom-left and speed bottom-right. Page zoom is blocked while playing.
+- **Track style** (was ❓): sculptural and readable.
+  - A sand causeway rises from the sea and winds and rolls over gentle hills, with coral-coloured edges so it reads at speed.
+  - Never dark neon: a warm daytime beach with a soft sun and a turquoise sea.
+- **Track parts:**
+  - **Sand hills.**
+  - **Low causeways**, just above the water, where the waves wash over.
+  - **Water slides:** turquoise, slippery, and your own waves come from here.
+  - **Ramps:** striped, they boost you to a safe jumping speed, then a **gap over the sea**.
+- **Waves:**
+  - Rogue waves rise out of the sea beside low causeways and slides with a visible mound before they spread in a ring.
+  - Each wave pushes in proportion to its size; small waves nudge, big ones can throw you off.
+  - On slides your own waves spread outward from where you touch the water at almost your speed. Braking or winding curves let them catch you.
+  - Sharper steering and more speed make bigger waves.
+- **Falling in the sea ends the run** (Endless rule ✅).
+  - Rocks don't end the run: they bump you sideways and halve your speed.
+- **Surf tool:** a glowing board on low causeways or slides, about every 500 m or more. The 💡 rules from above were used:
+  - It lasts 10 s, with a timer bar.
+  - Wave slopes speed you up or slow you down like a board.
+  - Touching the track while surfing ends the run.
+  - When it runs out, a final wave carries you back onto the track.
+- **Ball:**
+  - A glossy sphere, no stripes, with 4 finishes: **Pearl** (free), **Sea Glass** 60, **Coral** 120 and **Sunset** 200 coins.
+  - It glows while gaining speed, ripples on landing, and leaves a soft trail in its own colour above about 85 km/h.
+- **Camera:** chase camera that leans into turns, tilts with the slope and widens with speed (💡 ideas above).
+- **Score and difficulty:**
+  - Score = metres + 25 per shell + surfing bonus (double on wave crests).
+  - Coins = score ÷ 150 at the end of a run. Best score is saved.
+  - Difficulty grows with distance: faster cruising speed, narrower track, bigger and more frequent waves, slipperier slides.
+- Nexellant's own ads on the start card, and now and then after a run.
+- ❓ **Next:** Levels mode (checkpoints ✅), multi-exit slides (✅ idea, not built yet), Mountain and Sky Worlds.
+
 ---
 
 ## 7. NONOTUNE — Music
@@ -1356,6 +1393,12 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   online (that copy of the game is left unchanged). `vercel.json` stops Vercel deploying the `claude/*` work
   branches: their many pushes had used up the day's deployments ("Deployment rate limited") so `main` couldn't
   deploy.
+
+- ✅ Owner, after VYRO went live: "Vyro is still not playable. Only mind vault."
+  - Cause: the offline copy served pages from the device first. A new version only took over on a later visit, so the old home page (VYRO "Coming Soon") kept showing.
+  - 💡 Fixed: when online, every page and file now comes fresh from the network and refreshes the copy. The copy is only used offline, or when the network takes more than 4 s (pages) or 8 s (files).
+  - Devices still on the old offline copy switch to this one on their next visit.
+  - VYRO also shows a message on its start card if it can't start (no 3D graphics, or a file failed to load) instead of doing nothing.
 
 ### Sign-in and profile (💡)
 - **👤 Sign in** in the site header. (As built: in games it is reached from the room bar instead, so it never covers game controls.) Two ways:
