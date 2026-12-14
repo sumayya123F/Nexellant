@@ -819,7 +819,27 @@ Endless was built first, as the notes suggest. Everything ✅ above is in; the d
   - Coins = score ÷ 150 at the end of a run. Best score is saved.
   - Difficulty grows with distance: faster cruising speed, narrower track, bigger and more frequent waves, slipperier slides.
 - Nexellant's own ads on the start card, and now and then after a run.
-- ❓ **Next:** Levels mode (checkpoints ✅), multi-exit slides (✅ idea, not built yet), Mountain and Sky Worlds.
+
+### Levels mode and split routes — Beach World (built December 2026 💡) — `games/vyro/index.html`
+The owner said "continue with your own design", so these details are Claude's choices and can be changed.
+- **8 hand-planned levels** (💡): First Roll, Low Tide, Slide Away, Big Air, Catch a Board, Two Ways, Rising Sea and The Long Tide.
+  - Each level is a fixed plan of track parts, laid out from its own seed, so a level is the same every time you play it.
+  - Lengths run from about 350 m to 1,150 m. Each level unlocks when the one before is finished.
+- **Checkpoints** (✅ idea): a teal arch at least every 170 m.
+  - Falling in the sea puts you back at the last checkpoint and the clock keeps running.
+  - A coral **FINISH** arch ends the level.
+- **Stars** (💡):
+  - ★★★ for finishing fast with no falls; ★★ for a decent time; ★ for finishing.
+  - Coins: 15 for the first finish and 5 for each new star.
+  - The finish card shows the time, falls, your best and buttons for Next level, Retry and Levels.
+- **Split routes** (the ✅ "multi-exit slides" idea, 💡 form): the track forks like a Y into two routes that join again later.
+  - A **fast, risky** route: a narrow water slide that winds, with a speed boost and shells.
+  - A **safe, slow** route: a wide sand path, a little slower.
+  - Signs above each side ("⚡ FAST · RISKY" / "SAFE · SLOW") show which is which before the fork.
+  - Splits appear in Levels from level 6 and now and then in Endless too.
+- **Fairness tweaks**: jumps start with a short straight run-up so you never take off sliding sideways; slides grip a little more at high speed.
+- Test results: an automated test driver finished all 8 levels with and without holding boost, without falling.
+- ❓ **Next:** Mountain and Sky Worlds.
 
 ---
 
