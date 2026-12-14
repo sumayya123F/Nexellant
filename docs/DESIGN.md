@@ -21,7 +21,7 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 |---|---|
 | Cards | UNO, Solitaire, Spider, Pyramid |
 | Fights | The Kingdom of Shadows |
-| Puzzle | Tic Tac Toe, Memorix, Mind Vault, Petalpop |
+| Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), Petalpop |
 | Arcade | Ping Pong, GRIDLOCK, VYRO |
 | Music | JAMBOX, Sonic Quest, NONOTUNE |
 | Strategy | Chess, Checkers |
@@ -85,7 +85,7 @@ Chosen when starting a new game:
 - **Medium** — tricky clues and more thinking
 - **Hard** — complex mysteries and challenging logic
 
-❓ How difficulty relates to the vaults (separate riddle sets per difficulty?).
+❓ How difficulty relates to the vaults (separate riddle sets per difficulty?). 💡 For now: same vaults, difficulty changes help and points — see *Playable version* below.
 
 ### Challenge types ✅
 **Logic** (reasoning) · **What Am I?** (object from clues) · **Patterns** (what comes next) ·
@@ -168,6 +168,55 @@ Mission: find the legendary book ***The First Secret***, hidden for hundreds of 
 | 3–4 | ❓ Not yet designed | | |
 
 ❓ Name clash with the separate Escape Room game **The Library** — related, or rename the vault?
+
+### Playable version (December 2026) — `games/mind-vault/index.html`
+Built from the decisions above. The ✅ riddles and answers are used exactly as approved.
+Where the notes had gaps, Claude filled them; each choice is marked 💡 and can be changed.
+
+- **Screens:** main screen (exactly as ✅) → difficulty → vault list (progress screen, vaults unlock in order) → inside a vault → vault opened. Plus My Scores and Settings.
+- **Inside a vault:**
+  - The four riddles can be solved in any order (as in the original chat).
+  - The final mystery unlocks after all four, and shows a clue notebook of the answers found.
+  - Each correct answer lights one section of the door. The final answer spins the wheel and slides the door aside with light behind it.
+- **Answers:**
+  - Typed answers ignore capitals, punctuation and "a / an / the". Sensible variants are accepted (e.g. GEAR / cog).
+  - Codes use one box per character.
+- 💡 **Difficulty** (was ❓). Same vaults; difficulty changes how much help you get and how much you earn:
+  - **Easy:** every riddle shows answer options.
+  - **Medium:** as designed (some riddles multiple choice, the rest typed).
+  - **Hard:** no options; everything is typed.
+  - Points ×1 / ×1.5 / ×2.
+- 💡 **Points:**
+  - A riddle is worth 100 and the final mystery 200, times the difficulty multiplier.
+  - Each hint costs 25% of a riddle's worth, and each wrong answer 10%. You always keep at least 20%.
+  - Personal best is kept per vault and per difficulty.
+- 💡 **Coins** (shared Nexellant wallet): +10 / +20 / +40 the first time a vault is opened on Easy / Medium / Hard.
+- 💡 **Progress:**
+  - A vault unlocks for every difficulty once the one before it is opened.
+  - A half-finished vault is remembered.
+- 💡 **Settings:** sound effects, light theme (shared with the site), reset progress.
+- Nexellant's own ads: a strip and a reward on the main screen, and now and then one after a vault opens.
+
+**Gaps Claude filled 💡:**
+- **Vault 02, Riddle 4 — The Turning Teeth** (What Am I?):
+  - "I have teeth, but I never bite. I turn all day without going anywhere. Lock me together with my friends, and a machine begins to move." → **Gear**.
+- **Vault 02 final — The Three Drawers** (answer ✅ Drawer B). The drawers: A stamped 30 with a gear handle, B stamped 30 with a gear handle, C stamped 25 with a round handle. Clues:
+  1. Bella's key only fits B and C.
+  2. The drawer is stamped with the clock's 6:00 number (30).
+  3. The HELP message is on Drawer C, which the thief did not use.
+  4. The handle is shaped like Riddle 4's answer.
+  - → only **B** fits.
+- **Vault 03:** the 💡 suggestions above were applied.
+  - The astronomer's note no longer gives the method away ("the total light of all five stars").
+  - Riddle 4 is retitled **The Long Tube**.
+  - The final mystery uses clues instead of showing the sum: 48 + 25 − 8 + 9 = **74**. It is called **The Star Map**.
+  - Riddle 1 keeps **48** (✅).
+- **Vault 04, Riddle 3 — The Shifted Word** (Codes): "TFDSFU", every letter moved one step forward → **SECRET**.
+- **Vault 04, Riddle 4 — The Spine Without Bones**: "I have a spine, but no bones. I have leaves, but no branches. I can tell a whole story without saying a word." → **Book**.
+- **Vault 04 final — The Shelf Code:**
+  - Position of Riddle 1's letter in the alphabet (I = 9), the letters in SECRET (6), and the Green Book's place (2nd) → **962**.
+  - Ending: *The First Secret* opens to one line, "Every mystery has a key."
+- A "More vaults are coming" card follows Vault 04.
 
 ---
 
