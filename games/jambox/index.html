@@ -198,6 +198,8 @@ body.light .stagebox{background:#ffe9dc}
 button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px solid #a7f43277}
 .box{background:var(--panel);border-radius:20px;padding:20px;max-width:380px;width:100%;box-shadow:0 20px 60px #0008}
 .box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.rvbar{font-size:13px;color:var(--muted,#aab);margin:-4px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rvbar b{color:var(--text,#fff)}
+.rvbar button{font:inherit;font-size:12px;font-weight:700;padding:5px 10px;min-height:0;border-radius:999px}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -270,6 +272,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
         <div class="seg" id="vox" title="The singer's voice"><button data-v="female">♀ Female</button><button data-v="male">♂ Male</button></div>
         <button id="muteBtn">Mute</button>
       </div>
+      <div class="rvbar" id="rvBar"></div>
       <div class="pads" id="pads"></div>
       <div class="tools">
         <button id="gridBtn">✎ Edit notes</button>
@@ -536,7 +539,7 @@ function voxSetup(){if(voxAc===ac)return;voxAc=ac;voxWave={};lastSung=null;
 function voxNorm(G,A,f){const p=G==='f'?1.5:1.4;let e=0;for(let n=1;n*f<7000&&n<=48;n++){const h=n*f,a=Math.pow(n,-p)*(n===1?1.5:1);
     let m=0;for(const[fr,db,bw]of A){const Q=fr/bw,x=h/fr-fr/h;m+=Math.pow(10,db/20)/Math.sqrt(1+Q*Q*x*x)}
     const lp=.3/Math.sqrt(1+Math.pow(h/(f*1.6),4));e+=Math.pow(a*(m+lp),2)}return .68/Math.sqrt(e)}
-function sing(f,t,v,len,out,y){y=y||LA;out=out||master;voxSetup();
+function sing(f,t,v,len,out,y){y=y||LA;out=out||master;if(rvOn()&&y.bar!=null&&rvPlay(f,t,v,len,out,y))return;voxSetup();
   const G=song&&song.vox==='male'?'m':'f',L=Math.max(.08,len),end=t+L+.4;
   const voiced=!y.o||/[mnlrwyvzbdgj]$/.test(y.o),C0=Math.max(ac.currentTime,t-.04),T0=voiced?t:Math.max(t,C0+.05);
   const amp=ac.createGain();                                                     // a soft swell in, a slight lift, a gentle fade
@@ -564,9 +567,96 @@ function sing(f,t,v,len,out,y){y=y||LA;out=out||master;voxSetup();
   if(/s|z|c|x/.test(one)&&!/ch/.test(c)||/sh|ch/.test(c))noise(C0,.08,filt('highpass',/sh|ch/.test(c)?2500:5500,0,envG(C0,cv*.32,.012,.06,out)));
   else if(/f|v|h|th/.test(c)||/[fvh]/.test(one))noise(C0,.07,filt('bandpass',/h/.test(one)?1500:3800,.8,envG(C0,cv*.22,.01,.05,out)));
   else if(/[ptkbdgqj]/.test(one))noise(C0,.03,filt('bandpass',{p:900,b:700,t:4000,d:3000,k:2200,g:1800,q:2200,j:2800}[one],1,envG(C0,cv*.3,.002,.02,out)))}
+/* ---------- 🎙️ the real AI voice: a real singer's voice (ElevenLabs, through /api/voice) tuned to your notes ----------
+   Each lyric line is spoken once by a singer voice, with the time of every letter. The page cuts it into the song's
+   syllables and moves each one onto its note: the pitch (PSOLA, which keeps the voice's own character), the length,
+   and a singer's vibrato on long notes. Lines are kept on the device, so they're asked for once and work offline. */
+const LALA='la la la la la la la la';                 // a bar with notes but no words is sung on "la"
+const lineText=(S,bar)=>String(S.lyrics[bar]||'').trim()||LALA;
+const RV={lines:new Map(),notes:new Map(),need:0,done:0,err:'',t:0};
+const rvOn=()=>prefs.realVox!==false;
+const rvKey=(g,text)=>g+'|'+text.toLowerCase().replace(/\s+/g,' ');
+function hash(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return(h2>>>0).toString(36)+(h1>>>0).toString(36)}
+async function rvFetch(g,text){const url=(window.NX_ROOT||new URL('../../',location.href).href)+'nx-voice/'+hash(rvKey(g,text))+'.json';
+  let c=null;try{c=await caches.open('nx-voice')}catch(e){}
+  if(c){const hit=await c.match(url);if(hit)return hit.json()}
+  if(!navigator.onLine)throw Object.assign(new Error('offline'),{code:0});
+  const r=await fetch((window.NX_ROOT||'../../')+'api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,sing:g})});
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw Object.assign(new Error(m||'The real voice didn’t answer.'),{code:r.status})}
+  const j=await r.json();if(c)try{await c.put(url,new Response(JSON.stringify(j),{headers:{'Content-Type':'application/json'}}))}catch(e){}return j}
+function b64buf(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
+// where each syllable of the line is in the recording (seconds), in the same order as sylls(text)
+function rvSegs(text,al){const chars=al.c||[],st=al.s||[],en=al.e||[],joined=chars.join('').toLowerCase(),words=[];
+  for(const m of joined.matchAll(/[a-z']+/g)){const i=m.index,j=i+m[0].length-1;words.push({w:m[0],a:st[i]||0,b:en[j]||st[j]||0})}
+  const S=sylls(text),out=[];S.forEach((y,k)=>{const W=words[y.w];if(!W){out.push(null);return}
+    const mine=S.filter(z=>z.w===y.w),n=mine.length,i=mine.indexOf(y),ww=W.w.replace(/'/g,''),g=ww.match(/[^aeiouy]*[aeiouy]+/g)||[ww];
+    let a=W.a,b=W.b;if(n>1){const L=g.length===n?g.map((x,q)=>x.length+(q===n-1?ww.length-g.join('').length:0)):Array(n).fill(1),tot=L.reduce((p,q)=>p+q,0),before=L.slice(0,i).reduce((p,q)=>p+q,0);
+      a=W.a+(W.b-W.a)*before/tot;b=W.a+(W.b-W.a)*(before+L[i])/tot}
+    out.push({a,b,last:i===n-1})});return out}
+// the voice's own pitch, every 5 ms (0 = not voiced), found on a 4× smaller copy to be quick
+function rvPitch(x,sr){const d=4,y=new Float32Array(Math.floor(x.length/d));for(let i=0;i<y.length;i++)y[i]=(x[i*d]+x[i*d+1]+x[i*d+2]+x[i*d+3])/4;
+  const r=sr/d,hop=Math.floor(sr*.005),W=Math.floor(r*.03),lo=Math.floor(r/450),hi=Math.ceil(r/65),out=[];
+  for(let i=0;i*hop/d+W+hi<y.length;i++){const o=Math.floor(i*hop/d);let e0=0;for(let k=0;k<W;k++)e0+=y[o+k]*y[o+k];
+    if(e0<W*2e-5){out.push(0);continue}let best=0,bl=0;
+    for(let L=lo;L<=hi;L++){let c=0,e1=0;for(let k=0;k<W;k++){const q=y[o+k+L];c+=y[o+k]*q;e1+=q*q}const v=c/Math.sqrt(e0*e1+1e-12);if(v>best){best=v;bl=L}}
+    out.push(best>.5?bl*d:0)}
+  for(let i=1;i<out.length-1;i++)if(out[i]&&out[i-1]&&out[i+1]){const m=[out[i-1],out[i],out[i+1]].sort((p,q)=>p-q)[1];out[i]=m}   // smooth
+  return{per:out,hop}}
+async function rvLine(g,text){const k=rvKey(g,text);let L=RV.lines.get(k);if(L&&(L.st!=='err'||Date.now()-L.at<30000))return L.p;
+  L={st:'load',at:Date.now()};RV.lines.set(k,L);
+  L.p=(async()=>{try{const j=await rvFetch(g,text),a=audio();const buf=await a.decodeAudioData(b64buf(j.audio));
+      L.x=buf.getChannelData(0);L.sr=buf.sampleRate;L.segs=rvSegs(text,j.a);L.pp=rvPitch(L.x,L.sr);
+      let e=0,n=0;for(let i=0;i<L.x.length;i+=4){const v=L.x[i];if(Math.abs(v)>.01){e+=v*v;n++}}L.k=n?.16/Math.sqrt(e/n):1;L.st='ok'}
+    catch(err){L.st='err';L.code=err.code;L.err=err.message}})();return L.p}
+// one note: the syllable moved to pitch f and stretched to the note's length
+function rvRender(L,seg,f,len,tail){const sr=L.sr,x=L.x,{per,hop}=L.pp;
+  let a=Math.max(0,Math.floor((seg.a-.012)*sr)),b=Math.min(x.length,Math.ceil((seg.b+(seg.last?.04:.01))*sr));
+  if(tail)a=Math.max(a,Math.floor(((seg.a+seg.b)/2)*sr));if(b-a<sr*.04)b=Math.min(x.length,a+Math.floor(sr*.04));
+  const D=b-a,marks=[],fa=Math.floor(a/hop),fb=Math.min(per.length-1,Math.floor(b/hop)),P=[],E=[];
+  for(let q=fa;q<=fb;q++){let e=0;for(let k=q*hop;k<Math.min(b,(q+1)*hop);k++)e+=x[k]*x[k];E.push(e);if(per[q])P.push(per[q])}
+  // a vowel the pitch finder missed: loud frames in a voiced syllable sing at the syllable's own pitch
+  const pm=P.length?P.sort((p,q)=>p-q)[P.length>>1]:0,emax=Math.max(...E,1e-9),pf=q=>{const v=per[q]||0;return v||(pm&&E[q-fa]>emax*.2?pm:0)};
+  for(let t=0;t<D;){const p=pf(Math.min(fb,Math.floor((a+t)/hop)));
+    if(p){let m=t,mv=-1;for(let k=t;k<Math.min(D,t+p);k++){const v=Math.abs(x[a+k]);if(v>mv){mv=v;m=k}}marks.push({t:m,p});t=m+Math.max(16,Math.round(p*.9))}
+    else{marks.push({t,p:0});t+=Math.floor(sr*.005)}}
+  let jit=1;
+  if(!marks.length)return null;
+  const outN=Math.max(Math.floor(sr*.06),Math.floor(len*sr)),rel=Math.floor(sr*.09),N=outN+rel,y=new Float32Array(N+4096);
+  const head=tail?0:Math.min(Math.floor(.06*sr),Math.floor(D*.35)),body=Math.max(1,N-head),rest=Math.max(1,D-head);
+  const inv=ts=>ts<head?ts:head+(ts-head)*rest/body,vibOn=len>.45,uv=Math.floor(sr*.005);let mi=0;
+  for(let ts=0;ts<N;){const ta=inv(ts);while(mi<marks.length-1&&Math.abs(marks[mi+1].t-ta)<=Math.abs(marks[mi].t-ta))mi++;
+    const m=marks[mi],sec=ts/sr,vib=vibOn&&sec>.25?Math.min(1,(sec-.25)/.3)*.017*Math.sin(2*Math.PI*5.4*sec):0,Pt=sr/(f*(1+vib));
+    const half=m.p||uv,gain=m.p?Math.min(1.6,Pt/m.p):1,c=Math.round(ts);
+    for(let k=-half;k<half;k++){const si=a+m.t+k,oi=c+k;if(si<a||si>=b||oi<0)continue;y[oi]+=x[si]*(.5-.5*Math.cos(Math.PI*(k+half)/half))*gain}
+    ts+=m.p?Pt:uv*(.6+.8*((jit=(jit*16807)%2147483647)/2147483647))}   // breath and s-sounds: uneven steps, so no buzz
+  const fi=Math.floor(sr*.004);for(let i=0;i<fi;i++)y[i]*=i/fi;for(let i=0;i<rel;i++)y[outN+i]*=1-i/rel;y.fill(0,N);
+  const buf=ac.createBuffer(1,N,sr);buf.getChannelData(0).set(y.subarray(0,N));return buf}
+function rvPlay(f,t,v,len,out,y){const S=song;if(!S||y.bar==null)return false;const L=RV.lines.get(rvKey(S.vox==='male'?'male':'female',lineText(S,y.bar)));
+  if(!L||L.st!=='ok')return false;const seg=L.segs[y.i];if(!seg)return false;
+  if(f>700)f/=2;                                                                  // very high notes an octave down: a real voice, not a whistle
+  const key=`${L.sr}|${y.bar}|${y.i}|${y.tail?1:0}|${Math.round(f*10)}|${Math.round(len*100)}|${lineText(S,y.bar)}|${S.vox}`;
+  let buf=RV.notes.get(key);if(!buf){buf=rvRender(L,seg,f,len,y.tail);if(!buf)return false;if(RV.notes.size>400)RV.notes.clear();RV.notes.set(key,buf)}
+  voxSetup();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;g.gain.value=v*L.k*2.4;s.connect(g);g.connect(out);
+  if(out!==master)out.connect(voxRev);else g.connect(voxRev);s.start(Math.max(t,ac.currentTime));return true}
+// get every line of the song ready (after a change, and before a video); the bar under the Vocals pads says how it's going
+function rvPrepare(){const S=song;if(!S||!rvOn()||!ac)return Promise.resolve();const g=S.vox==='male'?'male':'female',bars=new Set();
+  for(const x of S.tracks.vocals||[])bars.add(Math.floor(x.s/16));const texts=[...new Set([...bars].map(b=>lineText(S,b)))];
+  RV.need=texts.length;RV.done=texts.filter(t=>{const L=RV.lines.get(rvKey(g,t));return L&&L.st==='ok'}).length;paintRV();
+  return Promise.all(texts.map(t=>rvLine(g,t).then(()=>{const L=RV.lines.get(rvKey(g,t));if(L&&L.st==='ok')RV.done++;else if(L){RV.err=L.code===503?'setup':L.code===0?'offline':L.err}paintRV()})))}
+function rvSoonLine(bar){if(rvOn()&&song&&ac)rvLine(song.vox==='male'?'male':'female',lineText(song,bar))}
+function rvSoon(){clearTimeout(RV.t);RV.err='';RV.t=setTimeout(()=>{if(audio())rvPrepare()},900)}
+function paintRV(){const el=$('rvBar');if(!el)return;const on=rvOn(),busy=RV.need&&RV.done<RV.need;
+  el.innerHTML=!on?`🎙️ Built-in voice <button data-rv="1">Use the real AI voice</button>`
+    :`🎙️ <b>Real AI voice</b> · ${RV.err==='setup'?'not set up on this website yet (the owner adds an ElevenLabs key) — the built-in voice sings for now'
+      :RV.err==='offline'&&busy?'you’re offline — lines you’ve heard before use the real voice'
+      :RV.err&&busy?esc(RV.err)+' — the built-in voice sings for now'
+      :!RV.need?'add notes on Vocals and it sings them':busy?`getting the voice ready… ${RV.done}/${RV.need} lines`:'ready ✓'} <button data-rv="0">Use the built-in voice</button>`}
 // which syllable a vocal note sings: the notes of a bar sing that bar's lyric line in order
-function syllAt(S,s){const bar=Math.floor(s/16),L=sylls(S.lyrics[bar]||'');if(!L.length)return LA;
-  const steps=new Set();for(const x of S.tracks.vocals||[])if(x.s<s&&Math.floor(x.s/16)===bar)steps.add(x.s);return L[steps.size]||LA}
+function syllAt(S,s){const bar=Math.floor(s/16),L=sylls(lineText(S,bar));if(!L.length)return LA;
+  const steps=new Set();for(const x of S.tracks.vocals||[])if(x.s<s&&Math.floor(x.s/16)===bar)steps.add(x.s);
+  const i=steps.size;return L[i]?{...L[i],bar,i}:{...LA,bar,i:L.length-1,tail:1}}   // more notes than syllables: hold the last vowel
 let liveSyl=0,liveLine=-1;
 function sound(id,p,t,len,vol,out,y){
   out=out||master;if(id==='drums'){DRUM[p]&&DRUM[p](t,vol,out);return}
@@ -600,7 +690,7 @@ let song=songs.find(s=>s.id===prefs.cur)||null;
 let cur=prefs.inst;
 const savePrefs=()=>store.set('jambox',prefs);
 let saveT=0;
-function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300);if(band.net){clearTimeout(band.syncT);band.syncT=setTimeout(bandSync,120)}}
+function save(){rvSoon();clearTimeout(saveT);saveT=setTimeout(saveNow,300);if(band.net){clearTimeout(band.syncT);band.syncT=setTimeout(bandSync,120)}}
 const hasStuff=S=>!!(S.title.trim()||used(S).length||S.lyrics.some(Boolean));
 function saveNow(){clearTimeout(saveT);if(!song)return;song.upd=Date.now();
   if(band.net&&song===band.song){checkRewards();return}                         // a band's song lives in the room, not in My songs
@@ -629,7 +719,7 @@ const timeOf=s=>T.anchorT+(s-T.anchorS)*sd();
 const stepAt=t=>T.anchorS+(t-T.anchorT)/sd();
 const skip=new WeakMap();                              // a note just played live is not played again by the loop
 let flashes=[];                                        // pads to light up: {t,id,p,l}
-function start(countIn){const a=audio();if(!a)return;if(T.playing)return;
+function start(countIn){const a=audio();if(!a)return;if(T.playing)return;rvPrepare();
   T.playing=true;T.nextS=countIn?-16:0;T.next=a.currentTime+.1;T.anchorS=T.nextS;T.anchorT=T.next;
   T.timer=setInterval(tick,25);tick();paintTransport();requestAnimationFrame(frame)}
 function stop(){if(!T.playing)return;T.playing=false;T.rec=false;clearInterval(T.timer);flashes=[];recPass=null;paintKaraoke(-1);
@@ -656,7 +746,7 @@ function padDown(p,who){const a=audio();if(!a||p>=padCount(cur)||held.has(who))r
     if(!INST[cur].sing)band.net.send('hit',{i:cur,p,on:1})}
   const I=INST[cur],out=a.createGain();out.connect(master);
   let y=null;if(I.sing){if(T.playing&&stepAt(a.currentTime)>=0)y=syllAt(song,Math.round(stepAt(a.currentTime-(a.outputLatency||0)))%N());
-    else{const L=sylls(song.lyrics[lyricAt]||'');if(liveLine!==lyricAt){liveLine=lyricAt;liveSyl=0}y=L.length?L[liveSyl++%L.length]:LA}}
+    else{const L=sylls(lineText(song,lyricAt));if(liveLine!==lyricAt){liveLine=lyricAt;liveSyl=0}const i=liveSyl++%L.length;y=L.length?{...L[i],bar:lyricAt,i}:LA;rvSoonLine(lyricAt)}}
   if(band.net&&song===band.song&&y)band.net.send('hit',{i:cur,p,on:2,y:{o:y.o,v:y.v}});
   sound(cur,p,a.currentTime+.005,I.hold?8:I.len*sd(),volOf(cur)*.4,out,y);
   const h={p,id:cur,out,t0:a.currentTime,note:null};held.set(who,h);lightPad(p,true);stageHit(cur);
@@ -694,7 +784,7 @@ function paintPads(){const I=INST[cur],n=padCount(cur);$('stage').classList.togg
   $('pads').style.setProperty('--cols',n);$('pads').style.setProperty('--mcols',n/2);
   $('pads').innerHTML=Array.from({length:n},(_,p)=>`<div class="pad" data-p="${p}" style="--c:${I.col}"><b>${padLabel(cur,p,song)}</b><kbd>${KEYS[p].toUpperCase()}</kbd></div>`).join('');
   $('vol').value=Math.round(volOf(cur)*100);$('muteBtn').classList.toggle('on',!!song.mute[cur]);$('muteBtn').textContent=song.mute[cur]?'Muted':'Mute';
-  $('beatBtn').style.display=cur==='drums'?'':'none';$('aiBtn').style.display=INST[cur].sing?'':'none';$('vox').style.display=INST[cur].sing?'':'none';
+  $('beatBtn').style.display=cur==='drums'?'':'none';$('aiBtn').style.display=INST[cur].sing?'':'none';$('vox').style.display=$('rvBar').style.display=INST[cur].sing?'':'none';paintRV();
   document.querySelectorAll('#vox button').forEach(b=>b.classList.toggle('on',b.dataset.v===song.vox));
   if(INST[cur].sing&&!song.lyrics.some(Boolean))say('🎤 The singer sings your lyrics — write some lines in 📝 Lyrics below (without them it sings “la”).');
   $('glabels').innerHTML=Array.from({length:n},(_,i)=>`<div>${padLabel(cur,n-1-i,song)}</div>`).join('')}
@@ -755,6 +845,7 @@ $('key').innerHTML=NOTE.map((k,i)=>`<option value="${i}">Key of ${k}</option>`).
 $('key').onchange=()=>{song.key=+$('key').value;save();paintPads()};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;song.minor=b.dataset.m==='1';save();paintTransport();paintPads()};
 $('bars').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;song.bars=+b.dataset.b;save();paintTransport();paintLines();drawAll()};
+$('rvBar').onclick=e=>{const b=e.target.closest('[data-rv]');if(!b)return;prefs.realVox=b.dataset.rv==='1';savePrefs();RV.err='';paintRV();if(rvOn()&&audio())rvPrepare()};
 $('vox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!canEdit())return;song.vox=b.dataset.v;if(!(band.net&&song===band.song))setVox(b.dataset.v);save();paintPads()};
 $('vol').oninput=()=>{song.vol[cur]=$('vol').value/100;save()};
 $('muteBtn').onclick=()=>{song.mute[cur]=!song.mute[cur];if(!song.mute[cur])delete song.mute[cur];save();paintPads();drawStrip()};
@@ -883,6 +974,7 @@ function vidPhase(p){$('vidPick').hidden=p!=='pick';$('vidRec').hidden=p!=='rec'
 const vidType=()=>window.MediaRecorder?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
   .find(t=>MediaRecorder.isTypeSupported(t))||'':null;
 async function recordVideo(){const a=audio();if(!a||!song)return;
+  if(rvOn()){$('vidInfo').textContent='Getting the singer’s voice ready…';await rvPrepare()}
   if(vidType()===null||!HTMLCanvasElement.prototype.captureStream){$('vidInfo').textContent='This browser can’t record videos. Try Chrome, Edge, Firefox or Safari.';return}
   const[W,H]=vid.size==='tall'?[720,1280]:[1280,720],cv=$('vidCv');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   let three=null,gl=null;
@@ -1088,7 +1180,7 @@ window.addEventListener('pagehide',saveNow);
 /* ---------- screens ---------- */
 function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
 function freshSong(){const S=newSong();S.band=prefs.band;return S}
-function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();if(!(band.net&&song===band.song))song.vox=myVox();cur=owned(prefs.inst)?prefs.inst:'keys';
+function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();if(!(band.net&&song===band.song))song.vox=myVox();rvSoon();cur=owned(prefs.inst)?prefs.inst:'keys';
   if(band.net&&song===band.song)cur=band.inst||cur;
   $('title').value=song.title;show('studio');lyricAt=0;paintGoal();paintTransport();paintPads();paintLines();drawAll();say('');saveNow()}
 /* ---------- coins: finished songs, missions, the shop ---------- */

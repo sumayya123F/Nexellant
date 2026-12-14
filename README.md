@@ -98,7 +98,7 @@ round, 3 minutes apart) and a 🎁 *Bonus +10 🪙* for a 5-second Nexellant ad 
 the `ADS` list at the top of `nx/ads.js`.
 
 **Setup for the owner:**
-1. **AI voice:** in Vercel → the project → Settings → Environment Variables, add `ELEVENLABS_API_KEY` with your
+1. **AI voice (calls and JAMBOX's real singing voice):** in Vercel → the project → Settings → Environment Variables, add `ELEVENLABS_API_KEY` with your
    ElevenLabs API key (Production), then redeploy. Optional: `ELEVENLABS_VOICES` = `voiceId:Name,voiceId:Name` to
    offer other voices (default: Rachel, Domi, Adam, Josh). Each line costs ElevenLabs characters (up to 200 per line,
    12 lines a minute per person).
