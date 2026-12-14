@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://nexellant-game.vercel.app/</loc><priority>1.0</priority></url>
+  <url><loc>https://nexellant-game.vercel.app/games/uno.html</loc><priority>0.7</priority></url>
+  <url><loc>https://nexellant-game.vercel.app/games/gridlock/</loc><priority>0.7</priority></url>
+  <url><loc>https://nexellant-game.vercel.app/games/jambox/</loc><priority>0.7</priority></url>
+  <url><loc>https://nexellant-game.vercel.app/games/nonotune/</loc><priority>0.7</priority></url>
+  <url><loc>https://nexellant-game.vercel.app/games/mind-vault/</loc><priority>0.7</priority></url>
+  <url><loc>https://nexellant-game.vercel.app/games/boat-simulation/</loc><priority>0.7</priority></url>
+</urlset>
