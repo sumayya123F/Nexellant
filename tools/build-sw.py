@@ -7,7 +7,7 @@ so visitors' browsers notice the change, download the new set in the background 
 import hashlib, os, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {'.git', '.claude', 'docs', 'tools', 'node_modules', 'api', '__pycache__'}
-SKIP_FILES = {'sw.js', 'Nexellant.zip', 'README.md', 'vercel.json', 'package.json'}
+SKIP_FILES = {'sw.js', 'sitemap.xml', 'Nexellant.zip', 'README.md', 'vercel.json', 'package.json'}
 SKIP_EXT = {'.md', '.py', '.zip', '.txt'}
 files = []
 for d, dirs, names in os.walk(ROOT):
