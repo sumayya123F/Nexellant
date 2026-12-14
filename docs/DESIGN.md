@@ -1424,3 +1424,17 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   A 5-second Nexellant ad, then **Collect +10 🪙** (or **No thanks**). 3 a day. Coins go into the shared
   Nexellant wallet.
 - Boat Simulation is left unchanged (its copy comes from the boat repository), so it has no ads.
+
+### Real singing voice (round 4, built 💡)
+- Owner ✅: "The voice is not a voice. It is a sound only." The built-in singer is made of synthesizer sounds in the
+  browser, and that can't sound like a person.
+- Now JAMBOX sings with a **real AI voice** (ElevenLabs): each lyric line is spoken once by a singer voice (♀ Rachel
+  / ♂ Josh), with the time of every letter; the page cuts it into the song's syllables and tunes each one to its note
+  (PSOLA, which keeps the voice's own sound), stretches it to the note's length and adds a singer's vibrato on long
+  notes. Bars with notes but no words are sung on "la".
+- A line is asked for once and kept on the device, so songs you've heard keep the real voice offline.
+- The bar under the Vocals pads says **🎙️ Real AI voice · getting the voice ready… 1/3 lines / ready ✓**, or why it
+  can't (not set up yet, offline), with **Use the built-in voice** to switch back. Without the ElevenLabs key on
+  Vercel, or with no internet for a new line, the built-in voice sings.
+- Videos wait until the voice is ready. Very high notes (above about F5) are sung an octave lower.
+- Tested here with a stand-in speech voice (this workspace can't reach ElevenLabs): every syllable lands on its note.

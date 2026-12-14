@@ -3,6 +3,9 @@
 // (Vercel → the project → Settings → Environment Variables), and only this function uses it.
 //   GET  /api/voice                      → { ok, voices: [{ id, name }] }   (ok is false until the key is set)
 //   POST /api/voice  { text, voice }     → audio/mpeg
+//   POST /api/voice  { text, sing: 'female' | 'male' }  → JSON { audio: base64 mp3, a: { c: chars, s: starts, e: ends } }
+//        JAMBOX's real singing voice: one lyric line spoken by a singer voice, with the time of every letter, so the
+//        page can tune each syllable to the song's notes. Optional: ELEVENLABS_SING_FEMALE / ELEVENLABS_SING_MALE.
 // Optional: ELEVENLABS_VOICES = "voiceId:Name,voiceId:Name" to offer other voices.
 
 const DEFAULT_VOICES = [
@@ -12,7 +15,8 @@ const DEFAULT_VOICES = [
   { id: 'TxGEqnHWrfWFTfGW9XjX', name: 'Josh (young)' },
 ];
 const MAX_TEXT = 200;            // characters per line
-const PER_MINUTE = 12;           // lines per person per minute
+const PER_MINUTE = 30;           // lines per person per minute (a JAMBOX song asks for one per lyric line)
+const SING = { female: '21m00Tcm4TlvDq8ikWAM', male: 'TxGEqnHWrfWFTfGW9XjX' };   // Rachel, Josh
 const BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigg', 'fag', 'slut', 'whore', 'bastard', 'asshole', 'cock', 'penis',
   'vagina', 'porn', 'rape', 'nazi', 'hitler', 'retard', 'wank', 'twat', 'boob'];
 
@@ -75,6 +79,7 @@ module.exports = async function handler(req, res) {
   const body = await readBody(req), text = clean(body.text || '');
   if (!text || !/[\p{L}\p{N}]/u.test(text)) return send(res, 400, { error: 'Type something to say.' });
   const list = voices(), v = list.find(x => x.id === body.voice) || list[0];
+  if (body.sing) return singLine(res, key, text, body.sing === 'male' ? 'male' : 'female');
 
   let r;
   try {
@@ -95,3 +100,20 @@ module.exports = async function handler(req, res) {
   res.setHeader('Content-Length', String(audio.length)); res.end(audio);
 };
 module.exports.clean = clean;
+
+async function singLine(res, key, text, g) {
+  const env = g === 'male' ? process.env.ELEVENLABS_SING_MALE : process.env.ELEVENLABS_SING_FEMALE;
+  const id = /^[A-Za-z0-9]{10,40}$/.test(env || '') ? env : SING[g];
+  let r;
+  try {
+    r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}/with-timestamps?output_format=mp3_44100_128`, {
+      method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.6, similarity_boost: 0.8, style: 0.2 } }),
+    });
+  } catch (_) { return send(res, 502, { error: 'Couldn’t reach the AI voice service.' }) }
+  if (!r.ok) return send(res, 502, { error: r.status === 401 ? 'The AI voice key isn’t working.' : r.status === 429 ? 'The AI voice is busy — try again in a moment.' : 'The AI voice didn’t answer.' });
+  let j; try { j = await r.json() } catch (_) { return send(res, 502, { error: 'The AI voice didn’t answer.' }) }
+  const al = j.alignment || j.normalized_alignment || {};
+  if (!j.audio_base64 || !Array.isArray(al.characters)) return send(res, 502, { error: 'The AI voice didn’t answer.' });
+  return send(res, 200, { audio: j.audio_base64, a: { c: al.characters, s: al.character_start_times_seconds, e: al.character_end_times_seconds } });
+}
