@@ -51,6 +51,8 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 #surfBar i{display:block;height:100%;background:linear-gradient(90deg,#3ee6d2,#14a3b4)}
 #msg{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(28px,7vw,48px);color:#fff;text-shadow:0 4px 20px #0b3a5a88;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;white-space:nowrap}
 #msg.on{opacity:1}
+#tipLine{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);width:min(92vw,560px);text-align:center;background:#ffffffd8;border-radius:14px;padding:8px 12px;font-weight:700;z-index:6;pointer-events:none;opacity:0;transition:opacity .5s}
+#tipLine.on{opacity:1}
 .pad{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;gap:10px;z-index:5}
 .pad.show{display:flex}
 .pad.l{left:16px}.pad.r{right:16px;flex-direction:column}
@@ -58,6 +60,10 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 .pad.r button{width:70px;height:62px;font-size:24px}
 .pad button.on{background:#ffffffd0}
 @media (pointer:fine){.pad{display:none!important}}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.lv{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:12px;border-radius:16px;background:#fff}
+.lv b{font-size:16px}.lv span{font-size:13px;color:var(--muted);font-weight:600}.lv i{font-style:normal;color:#f2a516;letter-spacing:2px}
+.stars{font-size:44px;color:#f2a516;letter-spacing:6px;margin:6px 0}.stars .no{color:#14263a26}
 .res .score{font-size:52px;font-weight:900;color:var(--coral);line-height:1}
 </style>
 </head>
@@ -71,6 +77,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 </div>
 <div id="surfBar"><b>🏄 Surfing — stay off the track!</b><div><i id="surfFill"></i></div></div>
 <div id="msg"></div>
+<div id="tipLine"></div>
 <div class="pad l" id="padL"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
 <div class="pad r" id="padR"><button data-k="fast" aria-label="Faster">▲</button><button data-k="slow" aria-label="Slower">▼</button></div>
 
@@ -82,7 +89,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
     <div class="sub">Beach World · roll fast, read the waves, never fall in.</div>
     <div class="modes">
       <button class="mode go" id="playBtn"><b>Endless</b><span>Survive as long as you can</span></button>
-      <button class="mode" disabled><b>Levels</b><span>Courses with finish lines — coming soon</span></button>
+      <button class="mode" id="levelsBtn"><b>Levels</b><span>8 beach courses with finish lines and checkpoints</span></button>
     </div>
     <p class="muted" id="bestLine" style="margin:10px 0 0"></p>
     <p id="errLine" style="display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffe3df;color:#8a2a1f;font-weight:700"></p>
@@ -94,6 +101,27 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
     <div class="row" style="margin-top:12px"><button id="setBtn">⚙ Settings</button></div>
     <div class="adslot" id="adSlot"></div>
     <div class="adslot" id="adReward"></div>
+  </div>
+</div>
+
+<!-- levels -->
+<div class="ov" id="levelsOv">
+  <div class="card">
+    <div class="top"><button id="lvBack">← Back</button><span class="coins" id="starPill">★ 0</span></div>
+    <h2 style="margin:12px 0 4px">Beach World · Levels</h2>
+    <p class="muted" style="margin:0 0 10px">Reach the finish arch. Fall in and you go back to the last checkpoint — the clock keeps running. ★★★ = fast and no falls.</p>
+    <div class="lvgrid" id="lvGrid"></div>
+  </div>
+</div>
+
+<!-- level finished -->
+<div class="ov" id="doneOv">
+  <div class="card res" style="text-align:center">
+    <h2 style="margin:0" id="doneTitle"></h2>
+    <div class="stars" id="doneStars"></div>
+    <div class="score" id="doneTime"></div>
+    <p class="muted" id="doneSub"></p>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="go" id="nextLvBtn">Next level</button><button id="retryBtn">Retry</button><button id="toLvBtn">Levels</button></div>
   </div>
 </div>
 
@@ -222,38 +250,80 @@ function paintSea(cx,cz){const g=sea.geometry,p=g.attributes.position.array,col=
 
 /* ---------- the track: generated ahead of the ball, one value per metre ---------- */
 // type: 0 sand (hills), 1 low causeway (waves wash over), 2 water slide (slippery, your own waves), 3 gap (jump!)
-let X,Y,W,TY,OBJ,gen;
+// Lane A (X,Y,W,TY) is the track; lane B (XB…) is the same except where the track splits into two routes.
+let X,Y,W,TY,XB,YB,WB,TB,SP,FAST,OBJ,gen,grng=Math.random,LV=null;
 const SAND=0,LOW=1,SLIDE=2,GAP=3,RAMP=4;
-const rnd=(a,b)=>a+Math.random()*(b-a);
-function resetTrack(){X=[];Y=[];W=[];TY=[];OBJ=[];gen={s:0,x:0,dx:0,tdx:0,retarget:0,y:1.4,w:9,last:SAND,lastSurf:-400,lastRock:0,lastShell:20}}
+const rnd=(a,b)=>a+Math.random()*(b-a);           // things that happen while you play
+const grnd=(a,b)=>a+grng()*(b-a);                 // the track itself (fixed for a level)
+function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ease=e=>{e=Math.max(0,Math.min(1,e));return e*e*(3-2*e)};
+// how hard things are: in Endless it is how far you've rolled; a level sets its own
+const diffAt=s=>LV?LV.d+s*.35:s;
+const PLAN={s:SAND,l:LOW,w:SLIDE,j:GAP,x:'split',b:'board'};
+function resetTrack(level){LV=level||null;grng=LV?seeded(LV.seed):Math.random;X=[];Y=[];W=[];TY=[];XB=[];YB=[];WB=[];TB=[];SP=[];FAST=[];OBJ=[];
+  gen={s:0,x:0,dx:0,tdx:0,retarget:0,y:1.4,w:9,last:SAND,lastSurf:-400,lastRock:0,lastShell:20,plan:LV?LV.plan.split(' ').map(k=>PLAN[k]):null,lastCP:0,finish:0}}
 function at(A,s){const i=Math.max(0,Math.floor(s)),f=s-i;return A[i]+((A[i+1]??A[i])-A[i])*f}
-function genSegment(){const s0=gen.s,d=s0;let type;
-  if(d<90)type=SAND;else{const r=Math.random();
-    type=gen.last===GAP?SAND:r<.34?SAND:r<.58?LOW:r<.84?SLIDE:GAP;if(type===gen.last&&type!==SAND)type=SAND}
+function lane(s,b){return b?{x:at(XB,s),y:at(YB,s),hw:at(WB,s)/2,t:TB[Math.floor(s)]??SAND,dy:at(YB,s+.5)-at(YB,s-.5),b:1}
+  :{x:at(X,s),y:at(Y,s),hw:at(W,s)/2,t:TY[Math.floor(s)]??SAND,dy:at(Y,s+.5)-at(Y,s-.5),b:0}}
+// the lane under (or nearest to) the ball
+function trackAt(s,x){const a=lane(s,0),i=Math.floor(s);if(!(SP[i]||SP[i+1]))return a;const b=lane(s,1);if(x==null)x=st.x;
+  return Math.abs(x-b.x)-b.hw<Math.abs(x-a.x)-a.hw?b:a}
+function genSegment(){const d=diffAt(gen.s);let type,board=false;
+  if(gen.plan){if(!gen.plan.length){if(!gen.finish){gen.finish=gen.s+8;OBJ.push({k:'finish',s:gen.finish,u:0,b:0})}type='runout'}else type=gen.plan.shift()}
+  else if(gen.s<90)type=SAND;
+  else{const r=grng();type=gen.last===GAP||gen.last==='split'?SAND:r<.3?SAND:r<.52?LOW:r<.76?SLIDE:r<.9?GAP:'split';if(type===gen.last&&type!==SAND)type=SAND}
+  if(type==='board'){type=LOW;board=true}
+  // levels: a checkpoint at the start of a stretch, every 170 m or more
+  if(LV&&type!=='runout'&&gen.s>60&&gen.s-gen.lastCP>=170){gen.lastCP=gen.s;OBJ.push({k:'cp',s:gen.s+2,u:0,b:0})}
   const narrow=Math.min(3.4,d/1400);
+  if(type==='runout'){for(let k=0;k<160;k++)push(SAND,gen.y+(1.2-gen.y)*ease(k/14),gen.w+(9-gen.w)*ease(k/14),.15);gen.last=SAND;return}
   if(type===GAP){   // a ramp, a gap over the sea, then a landing
+    // first a short straight run-up on sand, so nobody takes off sliding sideways
+    for(let k=0;k<22;k++){gen.dx*=.8;gen.x+=gen.dx;const yy=gen.y+(1.2-gen.y)*ease(k/10),ww=gen.w+(8-narrow*.5-gen.w)*ease(k/10);pushLanes(gen.x,yy,ww,SAND,gen.x,yy,ww,SAND,false,0);gen.y=yy;gen.w=ww}
+    gen.dx=0;gen.tdx=0;gen.retarget=20;
     const L=18,G=Math.round(6+Math.min(5,d/900)),y0=gen.y,w0=gen.w,top=3.3,wr=8-narrow*.5;
     for(let k=0;k<L;k++)push(RAMP,y0+(top-y0)*Math.pow((k+1)/L,2),w0+(wr-w0)*Math.min(1,(k+1)/8),.0);
     for(let k=0;k<G;k++)push(GAP,top,wr,0);
-    for(let k=0;k<22;k++)push(SAND,1.4,wr,0);
+    for(let k=0;k<34;k++)push(SAND,1.4,wr,0);
     gen.last=GAP;return}
-  const len=Math.round(type===SAND?rnd(70,130):type===LOW?rnd(55,95):rnd(70,120));
-  const y0=gen.y,w0=gen.w,amp=Math.min(1.25,.4+d/1500),lam=rnd(42,70),ph=Math.random()*6.28;
-  const maxdx=type===SLIDE?.5:type===LOW?.3:.36;
-  for(let k=0;k<len;k++){const e=Math.min(1,k/14),ee=e*e*(3-2*e);
+  if(type==='split'){splitSegment(d,narrow);return}
+  const len=Math.round(type===SAND?grnd(70,130):type===LOW?grnd(55,95):grnd(70,120));
+  const y0=gen.y,w0=gen.w,amp=Math.min(1.25,.4+d/1500),lam=grnd(42,70),ph=grng()*6.28;
+  const maxdx=type===SLIDE?.26:type===LOW?.3:.36;
+  for(let k=0;k<len;k++){const ee=ease(k/14);
     const ty=type===SAND?1.55+amp*Math.sin(k/lam*6.283+ph):type===LOW?.42:.32;
     const tw=type===SAND?9-narrow:type===LOW?7.6-narrow*.8:6.6-narrow*.6;
-    if(--gen.retarget<=0){gen.tdx=rnd(-maxdx,maxdx);gen.retarget=Math.round(rnd(25,55))}
+    if(--gen.retarget<=0){gen.tdx=grnd(-maxdx,maxdx);gen.retarget=Math.round(grnd(25,55))}
     push(type,y0+(ty-y0)*ee,Math.max(4.6,w0+(tw-w0)*ee),maxdx);
     // things on the track
     const s=gen.s-1,hw=W[s]/2;
-    if(type!==SLIDE&&k>16&&k<len-10&&s-gen.lastRock>11&&Math.random()<Math.min(.07,.022+d/40000)){gen.lastRock=s;OBJ.push({k:'rock',s,u:rnd(-hw+.9,hw-.9),r:rnd(.55,.85)})}
-    if(k===10&&(type===LOW||type===SLIDE)&&s-gen.lastSurf>520){gen.lastSurf=s;OBJ.push({k:'surf',s,u:0})}
-    if(s-gen.lastShell>60&&k>8&&k<len-12&&Math.random()<.05){gen.lastShell=s;const u=rnd(-hw+1,hw-1);for(let j=0;j<4;j++)OBJ.push({k:'shell',s:s+j*3,u})}
+    if(type!==SLIDE&&k>16&&k<len-10&&s-gen.lastRock>11&&grng()<Math.min(.07,.022+d/40000)){gen.lastRock=s;OBJ.push({k:'rock',s,u:grnd(-hw+.9,hw-.9),r:grnd(.55,.85),b:0})}
+    if(k===10&&(board||!LV&&(type===LOW||type===SLIDE)&&s-gen.lastSurf>520)){gen.lastSurf=s;OBJ.push({k:'surf',s,u:0,b:0})}
+    if(s-gen.lastShell>60&&k>8&&k<len-12&&grng()<.05){gen.lastShell=s;const u=grnd(-hw+1,hw-1);for(let j=0;j<4;j++)OBJ.push({k:'shell',s:s+j*3,u,b:0})}
   }
   gen.last=type}
-function push(type,y,w,maxdx){if(maxdx){gen.dx+=(gen.tdx-gen.dx)*.045;gen.x+=gen.dx}
-  X.push(gen.x);Y.push(y);W.push(w);TY.push(type);gen.y=y;gen.w=w;gen.s++}
+// a split: two routes you choose between early — a fast, risky water slide, or a wide, safe, slower sand path.
+// It opens like a Y over 45 m and stays solid in the middle until the routes are clearly apart.
+function splitSegment(d,narrow){const D=8.5,F=45,M=Math.round(grnd(90,130)),L=F+M+30,risky=grng()<.5?0:1,y0=gen.y,w0=gen.w,s0=gen.s;
+  gen.tdx=grnd(-.1,.1);gen.retarget=999;
+  // signs 25 m before the fork, high above each side: which way is fast and which is safe
+  {const ss=s0-25,sx=X[ss],sy=Y[ss]+4.4,hw=W[ss]/2;addObj({k:'sign',s:ss,x:sx-hw*.55-2.6,y:sy,fast:risky===0});addObj({k:'sign',s:ss,x:sx+hw*.55+2.6,y:sy,fast:risky===1})}
+  for(let k=0;k<L;k++){const e=k<F?ease(k/F):k>=F+M?ease((L-1-k)/30):1,joined=Math.max(0,1-e/.72);
+    gen.dx+=(gen.tdx-gen.dx)*.03;gen.x+=gen.dx;const C=gen.x;
+    const back=k>=F+M?ease((k-F-M)/30):0;
+    const ySafe=y0+(1.0-y0)*ease(k/18),yEnd=ySafe+(1.25-ySafe)*back,wSafe=w0+(7.6-narrow*.4-w0)*ease(k/18);
+    const wig=Math.sin((k-F)/16)*1.7*(k>=F&&k<F+M?ease(Math.min(k-F,F+M-k)/16):0);
+    const lanes=[0,1].map(j=>{const fast=j===risky,side=j?1:-1,w=fast?wSafe+(4.8-wSafe)*e:wSafe,hc=C+side*D*e+(fast?wig:0);
+      // the outer edge follows the lane; the inner edge reaches past the middle while the Y is still joined
+      let outer=hc+side*w/2,inner=hc-side*w/2;const mid=C-side*1.2*joined;if(side<0)inner=Math.max(inner,mid);else inner=Math.min(inner,mid);
+      return{x:(outer+inner)/2,w:Math.abs(outer-inner),y:fast?yEnd+(.32-yEnd)*e:yEnd,t:fast&&e>.75?SLIDE:SAND}});
+    pushLanes(lanes[0].x,lanes[0].y,lanes[0].w,lanes[0].t,lanes[1].x,lanes[1].y,lanes[1].w,lanes[1].t,e>.02,e>.75?risky+1:0);
+    const s=gen.s-1;
+    if(k===F+20||k===F+60&&M>80)for(let j=0;j<5;j++)OBJ.push({k:'shell',s:s+j*3,u:0,b:risky});
+  }
+  gen.y=Y[gen.s-1];gen.w=W[gen.s-1];gen.last='split'}
+function push(type,y,w,maxdx){if(maxdx){gen.dx+=(gen.tdx-gen.dx)*(type===SLIDE?.022:.045);gen.x+=gen.dx}pushLanes(gen.x,y,w,type,gen.x,y,w,type,false,0);gen.y=y;gen.w=w}
+function pushLanes(xa,ya,wa,ta,xb,yb,wb,tb,split,fast){X.push(xa);Y.push(ya);W.push(wa);TY.push(ta);XB.push(xb);YB.push(yb);WB.push(wb);TB.push(tb);SP.push(split?1:0);FAST.push(fast);gen.s++}
 function ensureTrack(upTo){while(gen.s<upTo+2)genSegment()}
 
 /* track meshes, built in 50 m chunks */
@@ -264,17 +334,26 @@ const slideMat=new THREE.MeshStandardMaterial({color:0x4fd6d2,roughness:.08,meta
 const rockMat=new THREE.MeshStandardMaterial({color:0xb79f86,roughness:.9,flatShading:true});
 const shellMat=new THREE.MeshPhysicalMaterial({color:0xffc2cf,roughness:.25,clearcoat:1,iridescence:.8,iridescenceIOR:1.4});
 const surfMat=new THREE.MeshStandardMaterial({color:0x3ee6d2,emissive:0x1fbfb0,emissiveIntensity:.9,roughness:.3});
+const cpMat=new THREE.MeshStandardMaterial({color:0x3ee6d2,emissive:0x1aa99c,emissiveIntensity:.5,roughness:.3});
+const finMat=new THREE.MeshStandardMaterial({color:0xff7a6b,emissive:0xff6b5a,emissiveIntensity:.35,roughness:.3});
 const rockGeo=new THREE.DodecahedronGeometry(1,0),shellGeo=new THREE.SphereGeometry(.28,14,8),boardGeo=new THREE.CapsuleGeometry(.32,1.3,6,12);
 const C_RAMP=new THREE.Color(0xffb36b),C_TOP=new THREE.Color(0xeec282),C_EDGE=new THREE.Color(0xff8a6a),C_SIDE=new THREE.Color(0xc99257),C_LOW=new THREE.Color(0xe0ad6c),C_SLIDE_SIDE=new THREE.Color(0xf4e6cf);
+function textSprite(text,bg,fg,w,h){const c=document.createElement('canvas');c.width=512;c.height=160;const x=c.getContext('2d');x.fillStyle=bg;x.beginPath();x.roundRect(6,6,500,148,48);x.fill();
+  x.fillStyle=fg;x.font='900 64px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,84);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sp.scale.set(w,h,1);return sp}
+function arch(s,b,mat,label){const L=lane(s,b),g=new THREE.Group(),r=L.hw+.7;
+  const a=new THREE.Mesh(new THREE.TorusGeometry(r,.2,10,40,Math.PI),mat);g.add(a);
+  if(label){const t=textSprite(label,'#ffffffee','#ff6b5a',5,1.55);t.position.y=r+.9;g.add(t)}
+  g.position.set(L.x,L.y,-s);return g}
+const LANES=[[()=>X,()=>Y,()=>W,()=>TY],[()=>XB,()=>YB,()=>WB,()=>TB]];
 function buildChunk(ci){const a=ci*CH,b=Math.min(a+CH,gen.s-2);const grp=new THREE.Group();
-  for(const slide of[false,true]){const pos=[],col=[],idx=[];let rows=0;
-    const row=(s)=>{const x=X[s],y=Y[s],hw=W[s]/2,z=-s,t=TY[s],ct=t===LOW?C_LOW:t===RAMP&&s%4<2?C_RAMP:C_TOP,cs=slide?C_SLIDE_SIDE:C_SIDE;
+  for(const ln of[0,1])for(const slide of[false,true]){const [LX,LY,LW,LT]=LANES[ln].map(f=>f());const pos=[],col=[],idx=[];let rows=0;
+    const row=(s)=>{const x=LX[s],y=LY[s]-(ln?.004:0),hw=LW[s]/2,z=-s,t=LT[s],ct=t===LOW?C_LOW:t===RAMP&&s%4<2?C_RAMP:C_TOP,cs=slide?C_SLIDE_SIDE:C_SIDE;
       // top: edge, inner, inner, edge · then the two sides going down into the sea
-      const pts=[[x-hw,y,z,cs],[x-hw,y,z,C_EDGE],[x-hw+.45,y,z,ct],[x+hw-.45,y,z,ct],[x+hw,y,z,C_EDGE],[x+hw,y,z,cs]];
-      pts[0][1]=-3;pts[5][1]=-3;
+      const pts=[[x-hw,-3,z,cs],[x-hw,y,z,C_EDGE],[x-hw+.45,y,z,ct],[x+hw-.45,y,z,ct],[x+hw,y,z,C_EDGE],[x+hw,-3,z,cs]];
       for(const [px,py,pz,c] of pts){pos.push(px,py,pz);col.push(c.r,c.g,c.b)}rows++};
     let prevOk=false;
-    for(let s=a;s<=b;s++){const t=TY[s],ok=t!==GAP&&((t===SLIDE)===slide);
+    for(let s=a;s<=b;s++){const t=LT[s],ok=t!==GAP&&((t===SLIDE)===slide)&&(ln===0||SP[s]||SP[s-1]||SP[s+1]);
       if(!ok){prevOk=false;continue}
       row(s);
       if(prevOk){const r1=(rows-1)*6,r0=r1-6;for(let q=0;q<5;q++){idx.push(r0+q,r0+q+1,r1+q,r0+q+1,r1+q+1,r1+q)}}
@@ -283,15 +362,20 @@ function buildChunk(ci){const a=ci*CH,b=Math.min(a+CH,gen.s-2);const grp=new THR
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
     const m=new THREE.Mesh(g,slide?slideFloorMat:sandMat);m.receiveShadow=true;grp.add(m);
     if(slide){// the water running down the slide, a little above its floor
-      const wp=[],wi=[];let n=0,po=false;for(let s=a;s<=b;s++){if(TY[s]!==SLIDE){po=false;continue}const hw=W[s]/2-.35;wp.push(X[s]-hw,Y[s]+.04,-s,X[s]+hw,Y[s]+.04,-s);if(po)wi.push(n-2,n-1,n,n-1,n+1,n);n+=2;po=true}
+      const wp=[],wi=[];let n=0,po=false;for(let s=a;s<=b;s++){if(LT[s]!==SLIDE||ln&&!SP[s]){po=false;continue}const hw=LW[s]/2-.35;wp.push(LX[s]-hw,LY[s]+.04,-s,LX[s]+hw,LY[s]+.04,-s);if(po)wi.push(n-2,n-1,n,n-1,n+1,n);n+=2;po=true}
       if(wi.length){const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setIndex(wi);wg.computeVertexNormals();const wm=new THREE.Mesh(wg,slideMat);wm.receiveShadow=true;grp.add(wm)}}}
-  for(const o of OBJ)if(o.s>=a&&o.s<a+CH&&!o.mesh){const y=at(Y,o.s),x=at(X,o.s)+o.u;
+  for(const o of OBJ)if(o.s>=a&&o.s<a+CH&&!o.mesh)objMesh(o,grp);
+  scene.add(grp);chunks.set(ci,grp)}
+function addObj(o){OBJ.push(o);const g=chunks.get(Math.floor(o.s/CH));if(g)objMesh(o,g)}
+function objMesh(o,grp){{const L=lane(o.s,o.b||0),y=L.y,x=L.x+(o.u||0);
     if(o.k==='rock'){const m=new THREE.Mesh(rockGeo,rockMat);m.scale.set(o.r,o.r*.9,o.r);m.position.set(x,y+o.r*.55,-o.s);m.rotation.set(Math.random(),Math.random(),0);m.castShadow=true;o.mesh=m}
     if(o.k==='shell'){const m=new THREE.Mesh(shellGeo,shellMat);m.scale.set(1,.55,1.2);m.position.set(x,y+.45,-o.s);o.mesh=m}
     if(o.k==='surf'){const m=new THREE.Group(),bd=new THREE.Mesh(boardGeo,surfMat);bd.rotation.z=Math.PI/2;bd.scale.set(1,1,.35);m.add(bd);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.06,8,40),new THREE.MeshBasicMaterial({color:0xbffcf4,transparent:true,opacity:.8}));m.add(ring);m.position.set(x,y+1,-o.s);o.mesh=m}
-    if(o.mesh)grp.add(o.mesh)}
-  scene.add(grp);chunks.set(ci,grp)}
+    if(o.k==='sign'){const m=o.fast?textSprite('⚡ FAST · RISKY','#ff7a6bee','#fff',9,2.8):textSprite('SAFE · SLOW','#ffffffee','#14a3b4',9,2.8);m.position.set(o.x,o.y,-o.s);o.mesh=m}
+    if(o.k==='cp')o.mesh=arch(o.s,0,cpMat,'');
+    if(o.k==='finish')o.mesh=arch(o.s,0,finMat,'FINISH');
+    if(o.mesh)grp.add(o.mesh)}}
 function updateChunks(s){if(OBJ.length&&OBJ[0].s<s-60)OBJ=OBJ.filter(o=>o.s>=s-60);const c0=Math.floor((s-30)/CH),c1=Math.floor((s+260)/CH);ensureTrack((c1+1)*CH+2);
   for(let c=Math.max(0,c0);c<=c1;c++)if(!chunks.has(c))buildChunk(c);
   for(const [c,g] of chunks)if(c<c0){scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry!==rockGeo&&o.geometry!==shellGeo&&o.geometry!==boardGeo)o.geometry.dispose()});chunks.delete(c)}}
@@ -315,9 +399,9 @@ applyFinish();
 /* ---------- state ---------- */
 const st={};
 let state='menu';
-function resetRun(){resetTrack();clearChunks();WAVES.length=0;ensureTrack(400);
+function resetRun(level){resetTrack(level);clearChunks();WAVES.length=0;ensureTrack(400);
   Object.assign(st,{s:2,x:X[2],vx:0,kx:0,v:12,y:Y[2]+R,vy:0,ground:true,steer:0,bonus:0,shells:0,surf:0,surfGrace:0,surfDist:0,lift:null,dead:null,
-    nextRogue:3,emit:0,prevSteer:0,glow:0,ripT:9,shake:0,startT:T,wipe:''});
+    nextRogue:3,emit:0,prevSteer:0,glow:0,ripT:9,shake:0,startT:T,wipe:'',time:0,falls:0,cp:2});
   trailPts.length=0;ball.visible=true;
   for(const o of OBJ)o.taken=false;updateChunks(st.s)}
 const keys={};
@@ -349,26 +433,31 @@ function soundTick(){if(!AC)return;const on=state==='play'&&!st.dead,sp=on?st.v:
 
 /* ---------- physics (fixed steps) ---------- */
 const G=25;
-function trackAt(s){return{x:at(X,s),y:at(Y,s),hw:at(W,s)/2,t:TY[Math.floor(s)]??SAND,dy:(at(Y,s+.5)-at(Y,s-.5))}}
 function msg(t,ms){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),ms||1200)}
 function spawnRogue(){const ahead=st.s+st.v*rnd(1.7,2.6),tr=trackAt(ahead);if(tr.t!==LOW&&tr.t!==SLIDE)return false;
-  const side=Math.random()<.5?-1:1,off=tr.hw+rnd(9,18),dist=st.s/1000;
+  const side=Math.random()<.5?-1:1,off=tr.hw+rnd(9,18),dist=diffAt(st.s)/1000;
   WAVES.push({x:tr.x+side*off,z:-ahead,t0:T,A:Math.min(1.6,rnd(.35,1.05)*Math.min(1.5,.7+dist*.4)),c:rnd(7,10),lam:2.3,tb:1.05,tau:5.5});return true}
-function step(dt){
-  if(st.dead){st.dead.t+=dt;st.vy-=G*.3*dt;st.y+=st.vy*dt;st.y=Math.max(st.y,seaH(st.x,-st.s)-R*1.4);st.v*=Math.exp(-2*dt);st.s+=st.v*dt;if(st.dead.t>1.4&&state==='play')gameOver();return}
+function marks(){if(!LV||st.dead)return;for(const o of OBJ){if(o.taken||st.s<o.s)continue;
+  if(o.k==='cp'){o.taken=true;st.cp=o.s;chime(880);chime(1320);msg('Checkpoint ✓',900)}
+  if(o.k==='finish'){o.taken=true;levelDone();return true}}}
+function step(dt){if(marks())return;
+  st.time+=dt;
+  if(st.dead){st.dead.t+=dt;st.vy-=G*.3*dt;st.y+=st.vy*dt;st.y=Math.max(st.y,seaH(st.x,-st.s)-R*1.4);st.v*=Math.exp(-2*dt);st.s+=st.v*dt;if(st.dead.t>1.4&&state==='play'){if(LV)respawn();else gameOver()}return}
   // controls: steering eases in, so it never feels twitchy
   const want=(inR()?1:0)-(inL()?1:0);st.steer+=(want-st.steer)*Math.min(1,dt*9);
   const tr=trackAt(st.s);
   // the final wave carries the ball back onto the track after surfing
   if(st.lift){const L=st.lift;L.t+=dt;const k=Math.min(1,L.t/L.d),e=k*k*(3-2*k);st.s+=st.v*dt;const to=trackAt(st.s);
     st.x=L.x0+(to.x-L.x0)*e;st.y=L.y0+(to.y+R-L.y0)*e+Math.sin(k*Math.PI)*2.4;if(k>=1&&to.t===GAP){L.d+=.25;return}if(k>=1){st.lift=null;st.ground=true;st.vx=0;st.kx=0;st.vy=0;rippleNow()}return}
-  const cruise=Math.min(42,15+st.s/130);
+  // a split's fast lane pushes you on; its safe lane holds you back a little
+  const fl=FAST[Math.floor(st.s)],cruise=Math.min(42,15+diffAt(st.s)/130)+(fl?(fl===tr.b+1?9:-4):0);
   let acc=(cruise-st.v)*.45+(inF()?7:0)-(inS()?12:0);
   if(st.surf>0){surfStep(dt,acc);return}
-  if(st.ground&&tr.t===RAMP&&st.v<21)acc+=26;   // ramps boost you to a safe jumping speed
+  if(st.ground&&tr.t===RAMP&&st.v<21)acc+=26;   // ramps boost you to a safe jumping speed…
+  if(st.ground&&tr.t===RAMP&&st.v>31)acc-=30;   // …and hold you below one that would overshoot the landing
   if(st.ground){acc+=-G*.55*tr.dy;st.v=Math.max(5,Math.min(56,st.v+acc*dt))}else st.v*=Math.exp(-.05*dt);
-  const grip=!st.ground?.7:tr.t===SLIDE?Math.max(1.7,2.7-st.s/2000):tr.t===LOW?6:7.5;
-  const target=st.steer*Math.min(15,3+st.v*.45);
+  const grip=!st.ground?.7:tr.t===SLIDE?Math.max(1.7,2.7-diffAt(st.s)/2000)+st.v*.03:tr.t===LOW?6:7.5;
+  const target=st.steer*Math.min(30,3+st.v*.6);
   st.vx+=(target-st.vx)*Math.min(1,grip*dt);
   // waves: where the water reaches the ball, it pushes — the bigger the wave, the harder
   const sh=seaH(st.x,-st.s),touching=st.ground&&(tr.t===SLIDE||sh>tr.y-.35);
@@ -381,17 +470,17 @@ function step(dt){
   const nt=trackAt(st.s),onTop=nt.t!==GAP&&Math.abs(st.x-nt.x)<=nt.hw+R*.35;
   if(st.ground){
     if(!onTop){st.ground=false;st.vy=st.v*nt.dy}   // off a ramp or off the edge
-    else{const curv=(at(Y,st.s+1)-2*nt.y+at(Y,st.s-1));if(curv*st.v*st.v<-G*1.05){st.ground=false;st.vy=st.v*nt.dy}else{st.y=nt.y+R;st.vy=st.v*nt.dy}}}
+    else{const curv=(lane(st.s+1,nt.b).y-2*nt.y+lane(st.s-1,nt.b).y);if(curv*st.v*st.v<-G*1.05){st.ground=false;st.vy=st.v*nt.dy}else{st.y=nt.y+R;st.vy=st.v*nt.dy}}}
   if(!st.ground){st.vy-=G*dt;st.y+=st.vy*dt;
     if(onTop&&st.y<=nt.y+R&&st.y>nt.y-.6){st.y=nt.y+R;if(st.vy<-5)rippleNow();st.vy=st.v*nt.dy;st.ground=true}
     else if(st.y<seaH(st.x,-st.s)+R*.3)splash('You rolled into the sea')}
   // rocks and shells
-  for(const o of OBJ){if(o.taken||Math.abs(o.s-st.s)>2)continue;const ox=at(X,o.s)+o.u,dx=st.x-ox,dz=st.s-o.s;
-    if(o.k==='rock'&&st.y<at(Y,o.s)+o.r*1.4+R&&dx*dx+dz*dz<(R+o.r*.9)**2){o.taken=true;st.v*=.5;st.kx=(dx>=0?1:-1)*9;st.vx=0;st.shake=.4;burst(500,.25,.5);msg('Bonk!',700);if(o.mesh)o.mesh.scale.multiplyScalar(.85)}
-    if(o.k==='shell'&&dx*dx+dz*dz<1.6&&Math.abs(st.y-(at(Y,o.s)+.45))<1.4){o.taken=true;st.bonus+=25;st.shells++;chime(1046);if(o.mesh)o.mesh.visible=false}
-    if(o.k==='surf'&&dx*dx+dz*dz<2.6&&Math.abs(st.y-(at(Y,o.s)+1))<1.8){o.taken=true;if(o.mesh)o.mesh.visible=false;startSurf()}}
+  for(const o of OBJ){if(o.taken||Math.abs(o.s-st.s)>2)continue;const L=lane(o.s,o.b||0),ox=L.x+(o.u||0),dx=st.x-ox,dz=st.s-o.s;
+    if(o.k==='rock'&&st.y<L.y+o.r*1.4+R&&dx*dx+dz*dz<(R+o.r*.9)**2){o.taken=true;st.v*=.5;st.kx=(dx>=0?1:-1)*9;st.vx=0;st.shake=.4;burst(500,.25,.5);msg('Bonk!',700);if(o.mesh)o.mesh.scale.multiplyScalar(.85)}
+    if(o.k==='shell'&&dx*dx+dz*dz<1.6&&Math.abs(st.y-(L.y+.45))<1.4){o.taken=true;st.bonus+=25;st.shells++;chime(1046);if(o.mesh)o.mesh.visible=false}
+    if(o.k==='surf'&&dx*dx+dz*dz<2.6&&Math.abs(st.y-(L.y+1))<1.8){o.taken=true;if(o.mesh)o.mesh.visible=false;startSurf()}}
   // rogue waves rise beside the low causeways and slides
-  st.nextRogue-=dt;if(st.nextRogue<=0){st.nextRogue=spawnRogue()?Math.max(1.4,rnd(2.2,3.4)-st.s/6000):.5}
+  st.nextRogue-=dt;if(st.nextRogue<=0){st.nextRogue=spawnRogue()?Math.max(1.4,rnd(2.2,3.4)-diffAt(st.s)/6000):.5}
   pruneWaves()}
 function pruneWaves(){for(let i=WAVES.length-1;i>=0;i--){const w=WAVES[i],age=T-w.t0;if(age>w.tb&&waveAmp(w,age)<.02||Math.abs(w.z+st.s)>260)WAVES.splice(i,1)}
   if(WAVES.length>28)WAVES.splice(0,WAVES.length-28)}
@@ -414,6 +503,11 @@ function surfStep(dt,acc){st.surf-=dt;st.surfGrace-=dt;
   if(st.surf<=0){st.surf=0;st.lift={t:0,d:1.1,x0:st.x,y0:st.y};WAVES.push({x:st.x,z:-st.s,t0:T,A:1.1,c:5,lam:2.4,tb:.35,tau:1.2,carry:true});msg('Back to the track',900)}}
 function splash(why){if(st.dead)return;st.dead={t:0};st.wipe=why;st.vy=-2;burst(700,.9,.9);burst(220,1.2,.7);
   WAVES.push({x:st.x,z:-st.s,t0:T,A:.6,c:5,lam:1.4,tb:.1,tau:1.4,carry:true});msg('Splash!',1300)}
+// Levels: a fall puts you back at the last checkpoint (the clock keeps running)
+function respawn(){const s=st.cp,L=lane(s,0);st.falls++;WAVES.length=0;trailPts.length=0;
+  Object.assign(st,{dead:null,s,x:L.x,y:L.y+R,vx:0,kx:0,vy:0,v:12,ground:true,surf:0,lift:null,steer:0,nextRogue:2.5});
+  for(const o of OBJ)if(o.k==='surf'&&o.s>s){o.taken=false;if(o.mesh)o.mesh.visible=true}
+  camPos.set(st.x,st.y+4,-st.s+9);camLook.set(st.x,st.y,-st.s-8);msg('Back to the checkpoint',1100)}
 function rippleNow(){st.ripT=0;burst(300,.18,.25)}
 
 /* ---------- camera + drawing ---------- */
@@ -442,15 +536,54 @@ function frame(dt){
   const fov=62+Math.max(0,Math.min(1,(st.v-12)/36))*16;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
   sunL.position.set(sx-24,48,sz-30);sunL.target.position.set(sx,0,sz-6);
   scene.userData.sky.position.set(sx,0,sz);
-  for(const o of OBJ)if(o.k==='surf'&&o.mesh&&!o.taken){o.mesh.rotation.y+=dt*1.8;o.mesh.position.y=at(Y,o.s)+1+Math.sin(T*3)*.15}
+  for(const o of OBJ)if(o.k==='surf'&&o.mesh&&!o.taken){o.mesh.rotation.y+=dt*1.8;o.mesh.position.y=lane(o.s,o.b||0).y+1+Math.sin(T*3)*.15}
   paintSea(sx,sz);
   // HUD
-  $('dist').textContent=Math.floor(st.s)+' m';$('speed').textContent=Math.round(st.v*3.6)+' km/h';
+  $('dist').textContent=LV?`${clock(st.time)} · ${Math.min(gen.finish,Math.floor(st.s))} / ${gen.finish} m`:Math.floor(st.s)+' m';$('speed').textContent=Math.round(st.v*3.6)+' km/h';
   $('surfBar').classList.toggle('show',st.surf>0);if(st.surf>0)$('surfFill').style.width=(st.surf/10*100)+'%'}
+
+/* ---------- Levels: Beach World ----------
+   plan letters: s sand · l low causeway · w water slide · j ramp + gap · x split (fast or safe) · b causeway with a surf board */
+const LEVELS=[
+  {id:'b1',n:'First Roll',d:0,seed:101,plan:'s s s s',tip:'Steer with ◀ ▶ and set your speed with ▲ ▼. Roll through the finish arch!'},
+  {id:'b2',n:'Low Tide',d:200,seed:102,plan:'s l s l s',tip:'Low causeways sit just above the sea. Watch the water rise beside you — time your speed so the wave passes in front or behind.'},
+  {id:'b3',n:'Slide Away',d:400,seed:103,plan:'s w s w l',tip:'Water slides are slippery: steer early and gently. Your own waves spread out behind you — don’t brake into them.'},
+  {id:'b4',n:'Big Air',d:600,seed:104,plan:'s j s j l j s',tip:'Striped ramps boost you to jumping speed. Line up straight and fly over the gap.'},
+  {id:'b5',n:'Catch a Board',d:800,seed:105,plan:'s b w s j l',tip:'Grab the glowing board to surf the sea for 10 seconds. While surfing, stay OFF the track!'},
+  {id:'b6',n:'Two Ways',d:1000,seed:106,plan:'s x s x l',tip:'The track splits. ⚡ Fast is a twisting water slide that pushes you on; Safe is wide sand that holds you back. Choose early!'},
+  {id:'b7',n:'Rising Sea',d:1600,seed:107,plan:'l w j x l w s',tip:'Bigger waves now. Read them early.'},
+  {id:'b8',n:'The Long Tide',d:2400,seed:108,plan:'s l w j x b w j l x s',tip:'Everything Beach World has. Good luck!'}];
+const clock=t=>{const m=Math.floor(t/60),x=t-m*60;return m+':'+(x<10?'0':'')+x.toFixed(1)};
+const lvSave=id=>((S.lv||(S.lv={}))[id]);
+const lvLen=lv=>{const L=lv.plan.split(' ');return L.length};
+function openLevels(){showOv('levelsOv');let stars=0;
+  $('lvGrid').innerHTML=LEVELS.map((lv,i)=>{const sv=lvSave(lv.id),ok=i===0||!!lvSave(LEVELS[i-1].id);if(sv)stars+=sv.stars;
+    return `<button class="lv" data-lv="${i}"${ok?'':' disabled'}><b>${ok?'':'🔒 '}${i+1}. ${lv.n}</b><i>${sv?'★'.repeat(sv.stars)+'☆'.repeat(3-sv.stars):'☆☆☆'}</i><span>${sv?'Best '+clock(sv.best):ok?'Not played yet':'Finish level '+i}</span></button>`}).join('');
+  $('starPill').textContent=`★ ${stars} / ${LEVELS.length*3}`}
+$('lvGrid').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)playLevel(+b.dataset.lv)});
+let curLv=0;
+function playLevel(i){curLv=i;const lv=LEVELS[i];startRun(lv);
+  while(!gen.finish)genSegment();          // the whole course is known from the start
+  st.par3=gen.finish/24;st.par2=gen.finish/18.5;msg(`${i+1}. ${lv.n}`,1400);
+  showTip(lv.tip)}
+function showTip(t){/* the level's tip shows under the HUD for a few seconds */const el=$('tipLine');el.textContent=t;el.classList.add('on');clearTimeout(showTip.t);showTip.t=setTimeout(()=>el.classList.remove('on'),6500)}
+function levelDone(){state='over';const lv=LEVELS[curLv],t=st.time,stars=t<=st.par3&&st.falls===0?3:t<=st.par2?2:1;
+  const sv=lvSave(lv.id),first=!sv,old=sv?sv.stars:0,best=sv?Math.min(sv.best,t):t;
+  S.lv[lv.id]={stars:Math.max(old,stars),best};save();
+  const earned=(first?15:0)+Math.max(0,stars-old)*5;addCoins(earned);chime(784);chime(988);chime(1318);
+  $('doneTitle').textContent=`${curLv+1}. ${lv.n} — finished!`;
+  $('doneStars').innerHTML=[0,1,2].map(k=>`<span class="${k<stars?'':'no'}">★</span>`).join('');
+  $('doneTime').textContent=clock(t);
+  $('doneSub').textContent=`${st.falls?st.falls+(st.falls>1?' falls':' fall'):'No falls'} · ★★★ under ${clock(st.par3)} with no falls · best ${clock(best)}`+(earned?` · +${earned} 🪙`:'');
+  $('nextLvBtn').style.display=curLv<LEVELS.length-1?'':'none';
+  $('hud').classList.remove('show');for(const p of['padL','padR'])$(p).classList.remove('show');showOv('doneOv');
+  if(window.NX&&NX.ads)setTimeout(()=>NX.ads.between(),900)}
+$('levelsBtn').onclick=openLevels;$('lvBack').onclick=()=>{showOv('startOv');paintMenu()};
+$('nextLvBtn').onclick=()=>playLevel(curLv+1);$('retryBtn').onclick=()=>playLevel(curLv);$('toLvBtn').onclick=openLevels;
 
 /* ---------- flow ---------- */
 function score(){return Math.floor(st.s)+Math.floor(st.bonus)}
-function startRun(){audioOn();resetRun();state='play';setShadows();showOv(null);$('hud').classList.add('show');
+function startRun(level){audioOn();resetRun(level&&level.id?level:null);state='play';setShadows();showOv(null);$('hud').classList.add('show');
   for(const p of['padL','padR'])$(p).classList.add('show');camPos.set(st.x,st.y+4,-st.s+9);camLook.set(st.x,st.y,-st.s-8);msg('Go!',800)}
 function gameOver(){state='over';const sc=score(),nb=sc>S.best,prev=S.best;if(nb)S.best=sc;S.runs++;save();
   const earned=Math.floor(sc/150);addCoins(earned);
@@ -461,9 +594,9 @@ function gameOver(){state='over';const sc=score(),nb=sc>S.best,prev=S.best;if(nb
 function pause(){if(state!=='play')return;state='pause';showOv('pauseOv')}
 function resume(){state='play';showOv(null);last=performance.now()}
 function toMenu(){state='menu';$('hud').classList.remove('show');for(const p of['padL','padR'])$(p).classList.remove('show');showOv('startOv');paintMenu()}
-function showOv(id){for(const o of['startOv','setOv','pauseOv','overOv'])$(o).classList.toggle('show',o===id)}
+function showOv(id){for(const o of['startOv','setOv','pauseOv','overOv','levelsOv','doneOv'])$(o).classList.toggle('show',o===id)}
 function paintMenu(){paintCoins();paintBalls();$('bestLine').textContent=S.best?`Best Endless score: ${S.best}`:'Your best score will show here.'}
-$('playBtn').onclick=startRun;$('againBtn').onclick=startRun;$('menuBtn').onclick=toMenu;$('quitBtn').onclick=()=>{st.wipe='You stopped';gameOver()};
+$('playBtn').onclick=()=>startRun();$('againBtn').onclick=()=>startRun();$('menuBtn').onclick=toMenu;$('quitBtn').onclick=()=>{if(LV){state='menu';$('hud').classList.remove('show');for(const p of['padL','padR'])$(p).classList.remove('show');openLevels();return}st.wipe='You stopped';gameOver()};
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;
 $('setBtn').onclick=()=>{$('optSound').checked=S.sound;$('optQ').value=S.quality;showOv('setOv')};
 $('setDone').onclick=()=>{S.sound=$('optSound').checked;const q=$('optQ').value;const ch=q!==S.quality;S.quality=q;save();if(ch){buildSea();resize();setShadows()}if(!S.sound&&AC){AC.close();AC=null}showOv('startOv')};
@@ -484,7 +617,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
 requestAnimationFrame(loop);
 if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),k=>{addCoins(k);paintMenu()})}   // Nexellant's own ads only
 window.__vyro={   // for automated tests
-  sim(n,ai){const h=1/120;for(let i=0;i<n&&state==='play';i++){T+=h;if(ai)ai();step(h);if(i%30===0)updateChunks(st.s)}},st,get T(){return T},get state(){return state},WAVES,startRun,keys,trackAt,startSurf};   // for automated tests
+  playLevel,get LV(){return LV},get gen(){return gen},LEVELS,sim(n,ai){const h=1/120;for(let i=0;i<n&&state==='play';i++){T+=h;if(ai)ai();step(h);if(i%30===0)updateChunks(st.s)}},st,get T(){return T},get state(){return state},WAVES,startRun,keys,trackAt,startSurf,lane,get SP(){return SP},get FAST(){return FAST},get OBJ(){return OBJ}};   // for automated tests
 </script>
 </body>
 </html>
