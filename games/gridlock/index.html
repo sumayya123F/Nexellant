@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>GRIDLOCK — Nexellant</title>
 <style>
 :root{--bg:#070b1d;--panel:#111a38;--ink:#eef3ff;--muted:#9fb0d8;--accent:#49b6ff;--gold:#ffd66e;--green:#5fd39a}
@@ -51,7 +51,10 @@ body.light .hint{background:#fffc;color:#3a2418}
 .hint.gone{opacity:0}
 .pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;gap:10px;user-select:none;-webkit-user-select:none}
 .pad.show{display:flex}
-.pad.l{left:16px}.pad.r{right:16px;flex-direction:column}.pad.j{right:96px}
+.pad.l{left:16px}.pad.r{right:16px;flex-direction:column}.pad.j{left:176px}
+@media (max-width:360px){.pad.j{left:16px;bottom:calc(env(safe-area-inset-bottom) + 96px)}#chatLog{bottom:calc(env(safe-area-inset-bottom) + 180px)!important}}
+html{touch-action:manipulation}#stage,#stage *{touch-action:none}
+input,select,textarea{font-size:max(16px,1em)}
 .pad button{width:70px;height:70px;border-radius:20px;font-size:28px;padding:0;background:#ffffff26;color:#fff;border:2px solid #ffffff40;backdrop-filter:blur(4px);touch-action:none}
 body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66}
 .pad button.on{background:#49b6ff88}body.light .pad button.on{background:#d9774a99;color:#fff}
@@ -176,7 +179,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
     <div class="aikinds" id="aiKinds"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
-      On a phone, use the arrow and ⤒ jump buttons, swipe to look, and tap the map to open it.</p>
+      On a phone, use the arrow buttons (⤒ jump is on the left, next to turning), swipe to look, and tap the map to open it.</p>
   </section>
   <section class="screen" id="modesScreen">
     <button id="modesBack" style="margin-top:14px">← All levels</button>
@@ -892,13 +895,24 @@ $('bigMap').addEventListener('click',e=>{if(e.target.id==='bigMap')closeMap()});
 /* ---------- the ball ---------- */
 const ball={x:0,z:0,y:0,vy:0,air:false,jumpAt:0,yaw:0,speed:0,turnV:0,kx:0,kz:0,lookYaw:0,lookPitch:0,dragging:false,lastDrag:0};
 let keys={},state='menu',levelIdx=0,clock=0,moved=false,raf=0,last=0;
+// Phones: a double tap could zoom the page in, and inside a level every touch is taken by the game, so
+// the player couldn't pinch back out. Block page zoom while playing and snap back to 1x if it happens.
+function unzoom(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const c='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover';
+  m.setAttribute('content',c+',user-scalable=no');setTimeout(()=>m.setAttribute('content',c),300)}
+(function(){const st=()=>$('stage')&&$('stage').classList.contains('show');let last=0;
+  for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>{if(st())e.preventDefault()},{passive:false});
+  document.addEventListener('dblclick',e=>{if(st())e.preventDefault()},{passive:false});
+  document.addEventListener('touchend',e=>{if(!st())return;const t=performance.now();if(t-last<350&&e.cancelable&&!e.target.closest('input,select,textarea,a'))e.preventDefault();last=t},{passive:false});
+  document.addEventListener('touchmove',e=>{if(st()&&e.touches&&e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(st()&&visualViewport.scale>1.01)unzoom()});
+})();
 function startLevel(i,inMatch){
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
   Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
-  $('menu').style.display='none';$('stage').classList.add('show');$('done').classList.remove('show');$('pause').classList.remove('show');
+  $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
   showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
