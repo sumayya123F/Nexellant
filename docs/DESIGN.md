@@ -1394,6 +1394,12 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   branches: their many pushes had used up the day's deployments ("Deployment rate limited") so `main` couldn't
   deploy.
 
+- ✅ Owner, after VYRO went live: "Vyro is still not playable. Only mind vault."
+  - Cause: the offline copy served pages from the device first. A new version only took over on a later visit, so the old home page (VYRO "Coming Soon") kept showing.
+  - 💡 Fixed: when online, every page and file now comes fresh from the network and refreshes the copy. The copy is only used offline, or when the network takes more than 4 s (pages) or 8 s (files).
+  - Devices still on the old offline copy switch to this one on their next visit.
+  - VYRO also shows a message on its start card if it can't start (no 3D graphics, or a file failed to load) instead of doing nothing.
+
 ### Sign-in and profile (💡)
 - **👤 Sign in** in the site header. (As built: in games it is reached from the room bar instead, so it never covers game controls.) Two ways:
   - **Quick profile**: a name, a picture (your JAMBOX character, or 👤) and a **friend code** like `NX-7Q4K-M2`.
