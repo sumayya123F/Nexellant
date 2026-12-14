@@ -85,6 +85,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
       <button class="mode" disabled><b>Levels</b><span>Courses with finish lines — coming soon</span></button>
     </div>
     <p class="muted" id="bestLine" style="margin:10px 0 0"></p>
+    <p id="errLine" style="display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffe3df;color:#8a2a1f;font-weight:700"></p>
     <h3>Your ball</h3>
     <div class="balls" id="balls"></div>
     <p class="how"><b>How to play:</b> ◀ ▶ (A / D, ← →) steer · ▲ ▼ (W / S, ↑ ↓) faster / slower.
@@ -126,6 +127,13 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 </div>
 
 <script src="../../nx/nx.js"></script>
+<script>
+// If VYRO can't start on this device, say so on the start card instead of doing nothing
+function vyroProblem(t){const el=document.getElementById('errLine');if(!el||el.dataset.shown)return;el.dataset.shown=1;el.textContent=t;el.style.display='block';const b=document.getElementById('playBtn');if(b)b.disabled=true}
+addEventListener('error',e=>vyroProblem('VYRO could not start: '+(e.message||'a file did not load')+'. Try refreshing the page.'));
+(function(){try{const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))vyroProblem('This browser can’t show 3D graphics (WebGL), so VYRO can’t run here. Try another browser, or turn on hardware acceleration.')}catch(e){}})();
+setTimeout(()=>{if(!window.__vyro)vyroProblem('VYRO is taking too long to load. Check your internet and refresh the page.')},12000);
+</script>
 <script type="module">
 import * as THREE from '../gridlock/vendor/three.min.js';
 const $=id=>document.getElementById(id);
