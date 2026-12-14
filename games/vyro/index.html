@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>VYRO — Nexellant</title>
+<meta name="theme-color" content="#9fd8ec">
+<style>
+:root{--ink:#14263a;--muted:#55708a;--sea:#14a3b4;--coral:#ff7a6b;--sun:#ffb347;--panel:#ffffffe8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe6f5;touch-action:none;overscroll-behavior:none}
+body{font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;font-weight:800;min-height:44px;border:0;border-radius:14px;padding:10px 18px;cursor:pointer;background:#ffffffcc;color:var(--ink);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(1.05)}button:disabled{opacity:.45;cursor:not-allowed}
+button.go{background:linear-gradient(135deg,#ff8a5b,#ff5f8f);color:#fff;box-shadow:0 8px 24px #ff6b7a55}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:10;overflow:auto}
+.ov.show{display:flex}
+.card{background:var(--panel);backdrop-filter:blur(10px);border-radius:26px;padding:22px;width:min(100%,520px);box-shadow:0 20px 60px #0b3a5a33;max-height:100%;overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--muted);font-weight:800;text-decoration:none}
+.coins{font-weight:900;background:#fff;border-radius:99px;padding:6px 12px}
+.logo{font-size:clamp(56px,16vw,92px);font-weight:900;letter-spacing:.06em;margin:6px 0 0;line-height:1;
+  background:linear-gradient(120deg,#ff7a6b,#ffb347 45%,#14a3b4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-weight:700;margin:4px 0 14px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:14px;border-radius:18px;background:#fff}
+.mode b{font-size:19px}.mode span{font-weight:500;color:var(--muted);font-size:14px}
+.mode.go span{color:#fff}
+h3{margin:16px 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.balls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:#fff;border:2px solid transparent;font-size:13px}
+.bl.sel{border-color:var(--sea)}
+.bl i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset -6px -8px 14px #0003,inset 6px 6px 10px #fff9}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.how{font-size:14px;color:var(--muted);margin:12px 0 0}
+.set label{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #14263a1a;gap:10px}
+select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
+.adslot{margin-top:12px}
+/* HUD */
+#hud{position:fixed;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;z-index:5;pointer-events:none}
+#hud.show{display:flex}
+#hud>*{pointer-events:auto}
+.pill{background:#ffffffc8;border-radius:99px;padding:8px 14px;font-weight:900;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
+.big{font-size:22px}
+#surfBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);display:none;z-index:5;width:min(70vw,300px);text-align:center}
+#surfBar.show{display:block}
+#surfBar div{height:10px;border-radius:99px;background:#ffffff88;overflow:hidden;margin-top:4px}
+#surfBar i{display:block;height:100%;background:linear-gradient(90deg,#3ee6d2,#14a3b4)}
+#msg{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(28px,7vw,48px);color:#fff;text-shadow:0 4px 20px #0b3a5a88;z-index:6;pointer-events:none;opacity:0;transition:opacity .4s;text-align:center;white-space:nowrap}
+#msg.on{opacity:1}
+.pad{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 16px);display:none;gap:10px;z-index:5}
+.pad.show{display:flex}
+.pad.l{left:16px}.pad.r{right:16px;flex-direction:column}
+.pad button{width:76px;height:76px;border-radius:22px;font-size:30px;padding:0;background:#ffffff70;border:2px solid #ffffffaa;color:#14263a;backdrop-filter:blur(4px);touch-action:none}
+.pad.r button{width:70px;height:62px;font-size:24px}
+.pad button.on{background:#ffffffd0}
+@media (pointer:fine){.pad{display:none!important}}
+.res .score{font-size:52px;font-weight:900;color:var(--coral);line-height:1}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <button class="pill" id="pauseBtn" aria-label="Pause">❚❚</button>
+  <div class="pill big" id="dist">0 m</div>
+  <div class="pill" id="speed">0 km/h</div>
+</div>
+<div id="surfBar"><b>🏄 Surfing — stay off the track!</b><div><i id="surfFill"></i></div></div>
+<div id="msg"></div>
+<div class="pad l" id="padL"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+<div class="pad r" id="padR"><button data-k="fast" aria-label="Faster">▲</button><button data-k="slow" aria-label="Slower">▼</button></div>
+
+<!-- start -->
+<div class="ov show" id="startOv">
+  <div class="card">
+    <div class="top"><a href="../../index.html">← Nexellant</a><span class="coins" id="coinPill">🪙 0</span></div>
+    <div class="logo">VYRO</div>
+    <div class="sub">Beach World · roll fast, read the waves, never fall in.</div>
+    <div class="modes">
+      <button class="mode go" id="playBtn"><b>Endless</b><span>Survive as long as you can</span></button>
+      <button class="mode" disabled><b>Levels</b><span>Courses with finish lines — coming soon</span></button>
+    </div>
+    <p class="muted" id="bestLine" style="margin:10px 0 0"></p>
+    <h3>Your ball</h3>
+    <div class="balls" id="balls"></div>
+    <p class="how"><b>How to play:</b> ◀ ▶ (A / D, ← →) steer · ▲ ▼ (W / S, ↑ ↓) faster / slower.
+      Waves rise out of the sea and push you — the bigger the wave, the harder the push. On the turquoise water slides your own waves spread out and can come back at you.
+      Grab the glowing 🏄 board to surf the sea for 10 seconds: then the water is your track, and the real track is what you avoid.</p>
+    <div class="row" style="margin-top:12px"><button id="setBtn">⚙ Settings</button></div>
+    <div class="adslot" id="adSlot"></div>
+    <div class="adslot" id="adReward"></div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="ov" id="setOv">
+  <div class="card set">
+    <h2 style="margin-top:0">Settings</h2>
+    <label>Sound <input type="checkbox" id="optSound"></label>
+    <label>Graphics <select id="optQ"><option value="high">High</option><option value="low">Low (faster)</option></select></label>
+    <div class="row" style="margin-top:14px"><button class="go" id="setDone">Done</button></div>
+  </div>
+</div>
+
+<!-- pause -->
+<div class="ov" id="pauseOv">
+  <div class="card" style="text-align:center">
+    <h2 style="margin-top:0">Paused</h2>
+    <div class="row" style="justify-content:center"><button class="go" id="resumeBtn">Resume</button><button id="quitBtn">Quit run</button></div>
+  </div>
+</div>
+
+<!-- game over -->
+<div class="ov" id="overOv">
+  <div class="card res" style="text-align:center">
+    <h2 style="margin:0" id="overWhy">Splash!</h2>
+    <p class="muted" id="overSub"></p>
+    <div class="score" id="overScore">0</div>
+    <p class="muted" id="overBest"></p>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="go" id="againBtn">Roll again</button><button id="menuBtn">Menu</button></div>
+  </div>
+</div>
+
+<script src="../../nx/nx.js"></script>
+<script type="module">
+import * as THREE from '../gridlock/vendor/three.min.js';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({best:0,finish:'pearl',owned:['pearl'],sound:true,quality:matchMedia('(pointer:coarse)').matches?'low':'high',runs:0},store.get('vyro',{}));
+const save=()=>store.set('vyro',S);
+
+/* ---------- coins (one wallet for all of Nexellant) ---------- */
+const COIN_KEY='nexellant-coins';
+const coins=()=>{try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}};
+function setCoins(v){try{localStorage.setItem(COIN_KEY,String(Math.max(0,Math.floor(v))))}catch(e){}paintCoins()}
+const addCoins=k=>{if(k>0)setCoins(coins()+k)};
+function paintCoins(){$('coinPill').textContent='🪙 '+coins()}
+addEventListener('storage',e=>{if(e.key===COIN_KEY)paintCoins()});
+
+/* ---------- ball finishes: VYRO's own glossy materials, never striped ---------- */
+const FIN={
+  pearl:{n:'Pearl',price:0,css:'radial-gradient(circle at 35% 30%,#fff,#efe6f4 45%,#bfd8e6)',glow:0xbfe8ff,
+    m:{color:0xf6f0ee,roughness:.16,metalness:0,clearcoat:1,clearcoatRoughness:.05,iridescence:1,iridescenceIOR:1.5,iridescenceThicknessRange:[180,520],sheen:.4,sheenColor:0xd9c8ff}},
+  glass:{n:'Sea Glass',price:60,css:'radial-gradient(circle at 35% 30%,#e9fffb,#7fd8c8 50%,#2b9c97)',glow:0x7ff5e0,
+    m:{color:0x84d9cb,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:0,iridescence:.35,iridescenceIOR:1.3}},
+  coral:{n:'Coral',price:120,css:'radial-gradient(circle at 35% 30%,#ffe0d6,#ff7a6b 50%,#c94b5a)',glow:0xffa08f,
+    m:{color:0xff7462,roughness:.26,metalness:.05,clearcoat:1,clearcoatRoughness:.08,sheen:.6,sheenColor:0xffd1b8}},
+  sunset:{n:'Sunset',price:200,css:'radial-gradient(circle at 35% 30%,#fff3c4,#ffb347 45%,#e0566c)',glow:0xffc66e,
+    m:{color:0xffb04a,roughness:.18,metalness:.55,clearcoat:1,clearcoatRoughness:.06,iridescence:.6,iridescenceIOR:1.8,iridescenceThicknessRange:[300,700]}}};
+function paintBalls(){$('balls').innerHTML=Object.entries(FIN).map(([k,f])=>{const own=S.owned.includes(k);
+  return `<button class="bl${S.finish===k?' sel':''}" data-f="${k}"><i style="background:${f.css}"></i>${f.n}<span class="muted">${own?(S.finish===k?'Rolling':'Owned'):'🪙 '+f.price}</span></button>`}).join('')}
+$('balls').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const k=b.dataset.f,f=FIN[k];
+  if(!S.owned.includes(k)){if(coins()<f.price){b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:250});return}
+    setCoins(coins()-f.price);S.owned.push(k)}
+  S.finish=k;save();paintBalls();applyFinish()});
+
+/* ---------- three.js scene ---------- */
+const cv=$('cv');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+const scene=new THREE.Scene();
+const HORIZON=new THREE.Color(0xffe8cf),SKY=new THREE.Color(0x8fd0ec);
+scene.background=HORIZON.clone();scene.fog=new THREE.Fog(0xf6e6d6,85,260);
+const camera=new THREE.PerspectiveCamera(64,1,.1,600);
+
+// sky dome with a soft warm horizon (no dark neon)
+{const g=new THREE.SphereGeometry(500,32,16),c=[],p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const y=p.getY(i)/500,k=Math.max(0,Math.min(1,y*2.2));const col=HORIZON.clone().lerp(SKY,Math.pow(k,.7));if(y<0)col.set(0x9ed6dd);c.push(col.r,col.g,col.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+ const sky=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;scene.add(sky);scene.userData.sky=sky;
+ const sc=document.createElement('canvas');sc.width=sc.height=128;{const x=sc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fffdf2');g.addColorStop(.32,'#fff1c9');g.addColorStop(.4,'rgba(255,236,200,.35)');g.addColorStop(1,'rgba(255,236,200,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
+ const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),color:0xffffff,fog:false,transparent:true,opacity:.95,depthWrite:false}));
+ sun.scale.set(80,80,1);sun.position.set(-150,90,-400);sky.add(sun)}
+// reflections for the glossy ball: a little studio built from the same sky
+{const env=new THREE.Scene(),g=new THREE.SphereGeometry(10,32,16),c=[],p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const y=p.getY(i)/10;const col=y>0?HORIZON.clone().lerp(new THREE.Color(0x6fc0e6),Math.min(1,y*1.6)):new THREE.Color(0x2aa7b5).lerp(new THREE.Color(0xf3d9a4),Math.max(0,1+y*3));c.push(col.r,col.g,col.b)}
+ g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));env.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+ const l=new THREE.Mesh(new THREE.SphereGeometry(1.4,16,8),new THREE.MeshBasicMaterial({color:0xffffff}));l.position.set(-4,6,-5);env.add(l);
+ scene.environment=new THREE.PMREMGenerator(renderer).fromScene(env,.02).texture}
+const hemi=new THREE.HemisphereLight(0xeaf6ff,0xe8c48c,.75);scene.add(hemi);
+const sunL=new THREE.DirectionalLight(0xfff0d8,1.7);sunL.position.set(-30,50,-40);scene.add(sunL,sunL.target);
+sunL.shadow.mapSize.set(1024,1024);Object.assign(sunL.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:120});sunL.shadow.bias=-.0015;
+
+/* ---------- the sea: one big wave field shared by the picture and the physics ---------- */
+const WAVES=[];   // {x,z,t0,A,c,lam,tb,tau,own}
+let T=0;
+function waveAmp(w,age){return age<w.tb?w.A*Math.pow(age/w.tb,1.5):w.A*Math.exp(-(age-w.tb)/w.tau)}
+function seaH(x,z){let h=.07*Math.sin(.31*x+T*1.1)+.05*Math.sin(.19*z-T*.8+x*.05);
+  for(const w of WAVES){const age=T-w.t0;if(age<0)continue;const a=waveAmp(w,age);if(a<.01)continue;const dx=x-w.x,dz=z-w.z,d=Math.sqrt(dx*dx+dz*dz),r=age<w.tb?0:w.c*(age-w.tb),q=(d-r)/w.lam;if(q>3||q<-3)continue;h+=a*Math.exp(-q*q)}
+  return h}
+// push on the ball: every wave pushes, its push matches its size
+function wavePush(x,z){let px=0,pz=0;for(const w of WAVES){const age=T-w.t0;if(age<0||(w.own&&age<.9)||w.carry)continue;const a=waveAmp(w,age);if(a<.02)continue;
+  const dx=x-w.x,dz=z-w.z,d=Math.sqrt(dx*dx+dz*dz)||1e-3,r=age<w.tb?0:w.c*(age-w.tb),q=(d-r)/w.lam;if(q>2.5||q<-2.5)continue;const f=a*Math.exp(-q*q);px+=dx/d*f;pz+=dz/d*f}
+  return [px,pz]}
+let sea=null;
+const SEA_W=150,SEA_D=230;
+function buildSea(){if(sea){scene.remove(sea);sea.geometry.dispose()}
+  const nx=S.quality==='low'?56:100,nz=S.quality==='low'?84:150;
+  const g=new THREE.PlaneGeometry(SEA_W,SEA_D,nx,nz);g.rotateX(-Math.PI/2);
+  g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3),3));
+  g.userData={bx:Float32Array.from(g.attributes.position.array.filter((_,i)=>i%3===0)),bz:Float32Array.from(g.attributes.position.array.filter((_,i)=>i%3===2)),cell:SEA_W/nx};
+  sea=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.22,metalness:.05,envMapIntensity:.8}));scene.add(sea)}
+const DEEP=new THREE.Color(0x1aa2b3),SHALLOW=new THREE.Color(0x5fd3d0),FOAM=new THREE.Color(0xf4fbff);
+function paintSea(cx,cz){const g=sea.geometry,p=g.attributes.position.array,col=g.attributes.color.array,{bx,bz,cell}=g.userData;
+  const ox=Math.round(cx/cell)*cell,oz=Math.round((cz-SEA_D*.32)/cell)*cell;sea.position.set(0,0,0);
+  const c=new THREE.Color();
+  for(let i=0,n=bx.length;i<n;i++){const x=bx[i]+ox,z=bz[i]+oz,h=seaH(x,z);p[i*3]=x;p[i*3+1]=h;p[i*3+2]=z;
+    const k=Math.max(0,Math.min(1,(h-.25)/.7));c.copy(DEEP).lerp(SHALLOW,Math.min(1,Math.max(0,h*1.4+.3))).lerp(FOAM,k*k);col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+  g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
+
+/* ---------- the track: generated ahead of the ball, one value per metre ---------- */
+// type: 0 sand (hills), 1 low causeway (waves wash over), 2 water slide (slippery, your own waves), 3 gap (jump!)
+let X,Y,W,TY,OBJ,gen;
+const SAND=0,LOW=1,SLIDE=2,GAP=3,RAMP=4;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function resetTrack(){X=[];Y=[];W=[];TY=[];OBJ=[];gen={s:0,x:0,dx:0,tdx:0,retarget:0,y:1.4,w:9,last:SAND,lastSurf:-400,lastRock:0,lastShell:20}}
+function at(A,s){const i=Math.max(0,Math.floor(s)),f=s-i;return A[i]+((A[i+1]??A[i])-A[i])*f}
+function genSegment(){const s0=gen.s,d=s0;let type;
+  if(d<90)type=SAND;else{const r=Math.random();
+    type=gen.last===GAP?SAND:r<.34?SAND:r<.58?LOW:r<.84?SLIDE:GAP;if(type===gen.last&&type!==SAND)type=SAND}
+  const narrow=Math.min(3.4,d/1400);
+  if(type===GAP){   // a ramp, a gap over the sea, then a landing
+    const L=18,G=Math.round(6+Math.min(5,d/900)),y0=gen.y,w0=gen.w,top=3.3,wr=8-narrow*.5;
+    for(let k=0;k<L;k++)push(RAMP,y0+(top-y0)*Math.pow((k+1)/L,2),w0+(wr-w0)*Math.min(1,(k+1)/8),.0);
+    for(let k=0;k<G;k++)push(GAP,top,wr,0);
+    for(let k=0;k<22;k++)push(SAND,1.4,wr,0);
+    gen.last=GAP;return}
+  const len=Math.round(type===SAND?rnd(70,130):type===LOW?rnd(55,95):rnd(70,120));
+  const y0=gen.y,w0=gen.w,amp=Math.min(1.25,.4+d/1500),lam=rnd(42,70),ph=Math.random()*6.28;
+  const maxdx=type===SLIDE?.5:type===LOW?.3:.36;
+  for(let k=0;k<len;k++){const e=Math.min(1,k/14),ee=e*e*(3-2*e);
+    const ty=type===SAND?1.55+amp*Math.sin(k/lam*6.283+ph):type===LOW?.42:.32;
+    const tw=type===SAND?9-narrow:type===LOW?7.6-narrow*.8:6.6-narrow*.6;
+    if(--gen.retarget<=0){gen.tdx=rnd(-maxdx,maxdx);gen.retarget=Math.round(rnd(25,55))}
+    push(type,y0+(ty-y0)*ee,Math.max(4.6,w0+(tw-w0)*ee),maxdx);
+    // things on the track
+    const s=gen.s-1,hw=W[s]/2;
+    if(type!==SLIDE&&k>16&&k<len-10&&s-gen.lastRock>11&&Math.random()<Math.min(.07,.022+d/40000)){gen.lastRock=s;OBJ.push({k:'rock',s,u:rnd(-hw+.9,hw-.9),r:rnd(.55,.85)})}
+    if(k===10&&(type===LOW||type===SLIDE)&&s-gen.lastSurf>520){gen.lastSurf=s;OBJ.push({k:'surf',s,u:0})}
+    if(s-gen.lastShell>60&&k>8&&k<len-12&&Math.random()<.05){gen.lastShell=s;const u=rnd(-hw+1,hw-1);for(let j=0;j<4;j++)OBJ.push({k:'shell',s:s+j*3,u})}
+  }
+  gen.last=type}
+function push(type,y,w,maxdx){if(maxdx){gen.dx+=(gen.tdx-gen.dx)*.045;gen.x+=gen.dx}
+  X.push(gen.x);Y.push(y);W.push(w);TY.push(type);gen.y=y;gen.w=w;gen.s++}
+function ensureTrack(upTo){while(gen.s<upTo+2)genSegment()}
+
+/* track meshes, built in 50 m chunks */
+const CH=50,chunks=new Map();
+const sandMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,metalness:0});
+const slideFloorMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6});
+const slideMat=new THREE.MeshStandardMaterial({color:0x4fd6d2,roughness:.08,metalness:0,transparent:true,opacity:.86,envMapIntensity:1.2});
+const rockMat=new THREE.MeshStandardMaterial({color:0xb79f86,roughness:.9,flatShading:true});
+const shellMat=new THREE.MeshPhysicalMaterial({color:0xffc2cf,roughness:.25,clearcoat:1,iridescence:.8,iridescenceIOR:1.4});
+const surfMat=new THREE.MeshStandardMaterial({color:0x3ee6d2,emissive:0x1fbfb0,emissiveIntensity:.9,roughness:.3});
+const rockGeo=new THREE.DodecahedronGeometry(1,0),shellGeo=new THREE.SphereGeometry(.28,14,8),boardGeo=new THREE.CapsuleGeometry(.32,1.3,6,12);
+const C_RAMP=new THREE.Color(0xffb36b),C_TOP=new THREE.Color(0xeec282),C_EDGE=new THREE.Color(0xff8a6a),C_SIDE=new THREE.Color(0xc99257),C_LOW=new THREE.Color(0xe0ad6c),C_SLIDE_SIDE=new THREE.Color(0xf4e6cf);
+function buildChunk(ci){const a=ci*CH,b=Math.min(a+CH,gen.s-2);const grp=new THREE.Group();
+  for(const slide of[false,true]){const pos=[],col=[],idx=[];let rows=0;
+    const row=(s)=>{const x=X[s],y=Y[s],hw=W[s]/2,z=-s,t=TY[s],ct=t===LOW?C_LOW:t===RAMP&&s%4<2?C_RAMP:C_TOP,cs=slide?C_SLIDE_SIDE:C_SIDE;
+      // top: edge, inner, inner, edge · then the two sides going down into the sea
+      const pts=[[x-hw,y,z,cs],[x-hw,y,z,C_EDGE],[x-hw+.45,y,z,ct],[x+hw-.45,y,z,ct],[x+hw,y,z,C_EDGE],[x+hw,y,z,cs]];
+      pts[0][1]=-3;pts[5][1]=-3;
+      for(const [px,py,pz,c] of pts){pos.push(px,py,pz);col.push(c.r,c.g,c.b)}rows++};
+    let prevOk=false;
+    for(let s=a;s<=b;s++){const t=TY[s],ok=t!==GAP&&((t===SLIDE)===slide);
+      if(!ok){prevOk=false;continue}
+      row(s);
+      if(prevOk){const r1=(rows-1)*6,r0=r1-6;for(let q=0;q<5;q++){idx.push(r0+q,r0+q+1,r1+q,r0+q+1,r1+q+1,r1+q)}}
+      prevOk=true}
+    if(!idx.length)continue;
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,slide?slideFloorMat:sandMat);m.receiveShadow=true;grp.add(m);
+    if(slide){// the water running down the slide, a little above its floor
+      const wp=[],wi=[];let n=0,po=false;for(let s=a;s<=b;s++){if(TY[s]!==SLIDE){po=false;continue}const hw=W[s]/2-.35;wp.push(X[s]-hw,Y[s]+.04,-s,X[s]+hw,Y[s]+.04,-s);if(po)wi.push(n-2,n-1,n,n-1,n+1,n);n+=2;po=true}
+      if(wi.length){const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setIndex(wi);wg.computeVertexNormals();const wm=new THREE.Mesh(wg,slideMat);wm.receiveShadow=true;grp.add(wm)}}}
+  for(const o of OBJ)if(o.s>=a&&o.s<a+CH&&!o.mesh){const y=at(Y,o.s),x=at(X,o.s)+o.u;
+    if(o.k==='rock'){const m=new THREE.Mesh(rockGeo,rockMat);m.scale.set(o.r,o.r*.9,o.r);m.position.set(x,y+o.r*.55,-o.s);m.rotation.set(Math.random(),Math.random(),0);m.castShadow=true;o.mesh=m}
+    if(o.k==='shell'){const m=new THREE.Mesh(shellGeo,shellMat);m.scale.set(1,.55,1.2);m.position.set(x,y+.45,-o.s);o.mesh=m}
+    if(o.k==='surf'){const m=new THREE.Group(),bd=new THREE.Mesh(boardGeo,surfMat);bd.rotation.z=Math.PI/2;bd.scale.set(1,1,.35);m.add(bd);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.06,8,40),new THREE.MeshBasicMaterial({color:0xbffcf4,transparent:true,opacity:.8}));m.add(ring);m.position.set(x,y+1,-o.s);o.mesh=m}
+    if(o.mesh)grp.add(o.mesh)}
+  scene.add(grp);chunks.set(ci,grp)}
+function updateChunks(s){if(OBJ.length&&OBJ[0].s<s-60)OBJ=OBJ.filter(o=>o.s>=s-60);const c0=Math.floor((s-30)/CH),c1=Math.floor((s+260)/CH);ensureTrack((c1+1)*CH+2);
+  for(let c=Math.max(0,c0);c<=c1;c++)if(!chunks.has(c))buildChunk(c);
+  for(const [c,g] of chunks)if(c<c0){scene.remove(g);g.traverse(o=>{if(o.geometry&&o.geometry!==rockGeo&&o.geometry!==shellGeo&&o.geometry!==boardGeo)o.geometry.dispose()});chunks.delete(c)}}
+function clearChunks(){for(const g of chunks.values())scene.remove(g);chunks.clear()}
+
+/* ---------- the ball ---------- */
+const R=.5;
+const ballMat=new THREE.MeshPhysicalMaterial(FIN.pearl.m);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(R,64,40),ballMat);ball.castShadow=true;scene.add(ball);
+const ripple=new THREE.Mesh(new THREE.SphereGeometry(R*1.02,40,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));scene.add(ripple);
+let glowCol=new THREE.Color(FIN.pearl.glow);
+function applyFinish(){const f=FIN[S.finish]||FIN.pearl;Object.assign(ballMat,{metalness:0,sheen:0,iridescence:0,iridescenceIOR:1.3,iridescenceThicknessRange:[100,400],clearcoat:1,clearcoatRoughness:.05});for(const k of Object.keys(f.m)){const v=f.m[k];if(ballMat[k]&&ballMat[k].isColor)ballMat[k].set(v);else ballMat[k]=v}
+  ballMat.needsUpdate=true;glowCol.set(f.glow);ballMat.emissive.set(f.glow);ripple.material.color.set(f.glow);trail.material.color.set(f.glow)}
+// a short, soft light trail at high speed, in the ball's own colour
+const TN=36,trailPos=new Float32Array(TN*2*3),trailCol=new Float32Array(TN*2*3),trailPts=[];
+const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPos,3));trailGeo.setAttribute('color',new THREE.BufferAttribute(trailCol,3));
+{const ix=[];for(let i=0;i<TN-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}trailGeo.setIndex(ix)}
+const trail=new THREE.Mesh(trailGeo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,color:0xffffff}));trail.frustumCulled=false;scene.add(trail);
+applyFinish();
+
+/* ---------- state ---------- */
+const st={};
+let state='menu';
+function resetRun(){resetTrack();clearChunks();WAVES.length=0;ensureTrack(400);
+  Object.assign(st,{s:2,x:X[2],vx:0,kx:0,v:12,y:Y[2]+R,vy:0,ground:true,steer:0,bonus:0,shells:0,surf:0,surfGrace:0,surfDist:0,lift:null,dead:null,
+    nextRogue:3,emit:0,prevSteer:0,glow:0,ripT:9,shake:0,startT:T,wipe:''});
+  trailPts.length=0;ball.visible=true;
+  for(const o of OBJ)o.taken=false;updateChunks(st.s)}
+const keys={};
+addEventListener('keydown',e=>{const k=e.code;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space'].includes(k)){if(state==='play')e.preventDefault();keys[k]=true}
+  if((k==='Escape'||k==='KeyP')&&state==='play')pause();else if(k==='Escape'&&state==='pause')resume();audioOn()});
+addEventListener('keyup',e=>{keys[e.code]=false});
+const pads={};
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
+  const on=e=>{e.preventDefault();pads[k]=true;b.classList.add('on');audioOn();try{b.setPointerCapture(e.pointerId)}catch(x){}};
+  const off=()=>{pads[k]=false;b.classList.remove('on')};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
+const inL=()=>keys.ArrowLeft||keys.KeyA||pads.left,inR=()=>keys.ArrowRight||keys.KeyD||pads.right,inF=()=>keys.ArrowUp||keys.KeyW||pads.fast,inS=()=>keys.ArrowDown||keys.KeyS||pads.slow;
+// block page zoom while playing (a stuck zoom can't be pinched back during a run)
+for(const ev of['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+
+/* ---------- sound (made in the browser) ---------- */
+let AC=null,rollG=null,rollF=null,windG=null;
+function audioOn(){if(!S.sound||AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const mk=(f,q)=>{const s=AC.createBufferSource();s.buffer=n;s.loop=true;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl).connect(g).connect(AC.destination);s.start();return[g,fl]};
+  [rollG,rollF]=mk(180,.8);[windG]=mk(900,.4);AC.userData={n}}catch(e){AC=null}}
+function burst(f,dur,vol){if(!AC||!S.sound)return;const s=AC.createBufferSource();s.buffer=AC.userData.n;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=AC.createGain(),t=AC.currentTime;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(AC.destination);s.start();s.stop(t+dur)}
+function chime(f){if(!AC||!S.sound)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(AC.destination);o.start();o.stop(t+.4)}
+function soundTick(){if(!AC)return;const on=state==='play'&&!st.dead,sp=on?st.v:0;
+  rollG.gain.setTargetAtTime(on&&st.ground?Math.min(.18,sp/180):0,AC.currentTime,.08);rollF.frequency.setTargetAtTime(120+sp*9,AC.currentTime,.1);
+  windG.gain.setTargetAtTime(on?Math.min(.08,Math.max(0,(sp-18)/400)):0,AC.currentTime,.2)}
+
+/* ---------- physics (fixed steps) ---------- */
+const G=25;
+function trackAt(s){return{x:at(X,s),y:at(Y,s),hw:at(W,s)/2,t:TY[Math.floor(s)]??SAND,dy:(at(Y,s+.5)-at(Y,s-.5))}}
+function msg(t,ms){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),ms||1200)}
+function spawnRogue(){const ahead=st.s+st.v*rnd(1.7,2.6),tr=trackAt(ahead);if(tr.t!==LOW&&tr.t!==SLIDE)return false;
+  const side=Math.random()<.5?-1:1,off=tr.hw+rnd(9,18),dist=st.s/1000;
+  WAVES.push({x:tr.x+side*off,z:-ahead,t0:T,A:Math.min(1.6,rnd(.35,1.05)*Math.min(1.5,.7+dist*.4)),c:rnd(7,10),lam:2.3,tb:1.05,tau:5.5});return true}
+function step(dt){
+  if(st.dead){st.dead.t+=dt;st.vy-=G*.3*dt;st.y+=st.vy*dt;st.y=Math.max(st.y,seaH(st.x,-st.s)-R*1.4);st.v*=Math.exp(-2*dt);st.s+=st.v*dt;if(st.dead.t>1.4&&state==='play')gameOver();return}
+  // controls: steering eases in, so it never feels twitchy
+  const want=(inR()?1:0)-(inL()?1:0);st.steer+=(want-st.steer)*Math.min(1,dt*9);
+  const tr=trackAt(st.s);
+  // the final wave carries the ball back onto the track after surfing
+  if(st.lift){const L=st.lift;L.t+=dt;const k=Math.min(1,L.t/L.d),e=k*k*(3-2*k);st.s+=st.v*dt;const to=trackAt(st.s);
+    st.x=L.x0+(to.x-L.x0)*e;st.y=L.y0+(to.y+R-L.y0)*e+Math.sin(k*Math.PI)*2.4;if(k>=1&&to.t===GAP){L.d+=.25;return}if(k>=1){st.lift=null;st.ground=true;st.vx=0;st.kx=0;st.vy=0;rippleNow()}return}
+  const cruise=Math.min(42,15+st.s/130);
+  let acc=(cruise-st.v)*.45+(inF()?7:0)-(inS()?12:0);
+  if(st.surf>0){surfStep(dt,acc);return}
+  if(st.ground&&tr.t===RAMP&&st.v<21)acc+=26;   // ramps boost you to a safe jumping speed
+  if(st.ground){acc+=-G*.55*tr.dy;st.v=Math.max(5,Math.min(56,st.v+acc*dt))}else st.v*=Math.exp(-.05*dt);
+  const grip=!st.ground?.7:tr.t===SLIDE?Math.max(1.7,2.7-st.s/2000):tr.t===LOW?6:7.5;
+  const target=st.steer*Math.min(15,3+st.v*.45);
+  st.vx+=(target-st.vx)*Math.min(1,grip*dt);
+  // waves: where the water reaches the ball, it pushes — the bigger the wave, the harder
+  const sh=seaH(st.x,-st.s),touching=st.ground&&(tr.t===SLIDE||sh>tr.y-.35);
+  if(touching){const [px,pz]=wavePush(st.x,-st.s);st.kx+=px*30*dt;st.v=Math.max(4,st.v-pz*26*dt)}
+  st.kx*=Math.exp(-1.6*dt);
+  // your own waves on the water slides: sharper steering and more speed make bigger ones
+  if(st.ground&&tr.t===SLIDE){st.emit-=dt;if(st.emit<=0){st.emit=.22;const turn=Math.abs(st.steer-st.prevSteer)/.22;
+    WAVES.push({x:st.x,z:-st.s,t0:T,A:Math.min(.9,.1+st.v*.006+turn*.22+Math.abs(st.steer)*.08),c:st.v*.92,lam:1.5,tb:.12,tau:3.2,own:true});st.prevSteer=st.steer}}
+  st.x+=(st.vx+st.kx)*dt;st.s+=st.v*dt;
+  const nt=trackAt(st.s),onTop=nt.t!==GAP&&Math.abs(st.x-nt.x)<=nt.hw+R*.35;
+  if(st.ground){
+    if(!onTop){st.ground=false;st.vy=st.v*nt.dy}   // off a ramp or off the edge
+    else{const curv=(at(Y,st.s+1)-2*nt.y+at(Y,st.s-1));if(curv*st.v*st.v<-G*1.05){st.ground=false;st.vy=st.v*nt.dy}else{st.y=nt.y+R;st.vy=st.v*nt.dy}}}
+  if(!st.ground){st.vy-=G*dt;st.y+=st.vy*dt;
+    if(onTop&&st.y<=nt.y+R&&st.y>nt.y-.6){st.y=nt.y+R;if(st.vy<-5)rippleNow();st.vy=st.v*nt.dy;st.ground=true}
+    else if(st.y<seaH(st.x,-st.s)+R*.3)splash('You rolled into the sea')}
+  // rocks and shells
+  for(const o of OBJ){if(o.taken||Math.abs(o.s-st.s)>2)continue;const ox=at(X,o.s)+o.u,dx=st.x-ox,dz=st.s-o.s;
+    if(o.k==='rock'&&st.y<at(Y,o.s)+o.r*1.4+R&&dx*dx+dz*dz<(R+o.r*.9)**2){o.taken=true;st.v*=.5;st.kx=(dx>=0?1:-1)*9;st.vx=0;st.shake=.4;burst(500,.25,.5);msg('Bonk!',700);if(o.mesh)o.mesh.scale.multiplyScalar(.85)}
+    if(o.k==='shell'&&dx*dx+dz*dz<1.6&&Math.abs(st.y-(at(Y,o.s)+.45))<1.4){o.taken=true;st.bonus+=25;st.shells++;chime(1046);if(o.mesh)o.mesh.visible=false}
+    if(o.k==='surf'&&dx*dx+dz*dz<2.6&&Math.abs(st.y-(at(Y,o.s)+1))<1.8){o.taken=true;if(o.mesh)o.mesh.visible=false;startSurf()}}
+  // rogue waves rise beside the low causeways and slides
+  st.nextRogue-=dt;if(st.nextRogue<=0){st.nextRogue=spawnRogue()?Math.max(1.4,rnd(2.2,3.4)-st.s/6000):.5}
+  pruneWaves()}
+function pruneWaves(){for(let i=WAVES.length-1;i>=0;i--){const w=WAVES[i],age=T-w.t0;if(age>w.tb&&waveAmp(w,age)<.02||Math.abs(w.z+st.s)>260)WAVES.splice(i,1)}
+  if(WAVES.length>28)WAVES.splice(0,WAVES.length-28)}
+// surfing: the sea is your board, the real track is what you avoid
+function startSurf(){st.surf=10;st.surfGrace=1.15;st.ground=false;st.vy=7;const tr=trackAt(st.s);st.kx=(st.x>=tr.x?1:-1)*(10+tr.hw*1.2);chime(784);chime(1175);msg('Surf! 🏄',1200);
+  WAVES.push({x:st.x,z:-st.s,t0:T,A:.8,c:6,lam:2,tb:.3,tau:1.5,carry:true})}
+function surfStep(dt,acc){st.surf-=dt;st.surfGrace-=dt;
+  st.v=Math.max(10,Math.min(52,st.v+(acc+4)*dt));
+  const sh=seaH(st.x,-st.s),eps=.6,gx=(seaH(st.x+eps,-st.s)-seaH(st.x-eps,-st.s))/(2*eps),gz=(seaH(st.x,-st.s-eps)-seaH(st.x,-st.s+eps))/(2*eps);
+  // wave slopes speed you up or slow you down, like a board
+  st.v=Math.max(10,st.v-gz*22*dt);st.vx+=(st.steer*Math.min(16,4+st.v*.4)-st.vx)*Math.min(1,3*dt)-gx*14*dt;
+  const tr=trackAt(st.s),far=st.x-tr.x;if(Math.abs(far)>34)st.vx-=Math.sign(far)*20*dt;   // a gentle current keeps you near the track
+  st.kx*=Math.exp(-2*dt);st.x+=(st.vx+st.kx)*dt;st.s+=st.v*dt;
+  if(st.y>sh+R+.05){st.vy-=G*dt;st.y+=st.vy*dt;if(st.y<sh+R){st.y=sh+R;if(st.vy<-4)rippleNow();st.vy=0}}else{st.y+=(sh+R-st.y)*Math.min(1,dt*14);st.vy=0}
+  st.surfDist+=st.v*dt;st.bonus+=st.v*dt*(sh>.35?2:1)*.5;
+  const nt=trackAt(st.s);
+  if(st.surfGrace<=0&&nt.t!==GAP&&Math.abs(st.x-nt.x)<nt.hw+R*.6&&nt.y+R>st.y-.35){splash('You hit the track while surfing');return}
+  st.nextRogue-=dt;if(st.nextRogue<=0){st.nextRogue=1.3;const side=Math.random()<.5?-1:1;WAVES.push({x:st.x+side*rnd(10,16),z:-st.s-st.v*rnd(1.2,2),t0:T,A:rnd(.6,1.2),c:rnd(7,9),lam:2.4,tb:.9,tau:5})}
+  pruneWaves();
+  if(st.surf<=0){st.surf=0;st.lift={t:0,d:1.1,x0:st.x,y0:st.y};WAVES.push({x:st.x,z:-st.s,t0:T,A:1.1,c:5,lam:2.4,tb:.35,tau:1.2,carry:true});msg('Back to the track',900)}}
+function splash(why){if(st.dead)return;st.dead={t:0};st.wipe=why;st.vy=-2;burst(700,.9,.9);burst(220,1.2,.7);
+  WAVES.push({x:st.x,z:-st.s,t0:T,A:.6,c:5,lam:1.4,tb:.1,tau:1.4,carry:true});msg('Splash!',1300)}
+function rippleNow(){st.ripT=0;burst(300,.18,.25)}
+
+/* ---------- camera + drawing ---------- */
+const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let camRoll=0;
+function frame(dt){
+  const sx=st.x,sz=-st.s;
+  ball.position.set(sx,st.y,sz);
+  if(st.dead){ball.position.y=st.y}
+  // reactive surface: glows when gaining speed, ripple on landing
+  const accN=(st.v-(st.pv??st.v))/Math.max(dt,1e-3);st.pv=st.v;st.glow+=((Math.max(0,Math.min(1,accN/9))*.55+Math.max(0,Math.min(1,(st.v-26)/26))*.3)-st.glow)*Math.min(1,dt*4);
+  ballMat.emissiveIntensity=st.glow*.9+(st.surf>0?.25:0);
+  st.ripT+=dt;const rk=st.ripT/.45;ripple.position.copy(ball.position);ripple.scale.setScalar(1+Math.min(1,rk)*.4);ripple.material.opacity=rk<1?(1-rk)*.45:0;
+  // trail
+  if(state==='play'&&!st.dead)trailPts.unshift([sx,st.y,sz]);if(trailPts.length>TN)trailPts.length=TN;
+  const tOn=Math.max(0,Math.min(1,(st.v-24)/14))*(st.dead?0:1),heading=Math.atan2(st.vx+st.kx,st.v);
+  for(let i=0;i<TN;i++){const p=trailPts[Math.min(i,trailPts.length-1)]||[sx,st.y,sz],f=Math.pow(1-i/TN,1.6)*tOn*.3,w=R*.5*(1-i/TN),cx=Math.cos(heading)*w,cz=Math.sin(heading)*w;
+    trailPos.set([p[0]-cx,p[1],p[2]-cz,p[0]+cx,p[1],p[2]+cz],i*6);for(let j=0;j<2;j++){trailCol[i*6+j*3]=glowCol.r*f;trailCol[i*6+j*3+1]=glowCol.g*f;trailCol[i*6+j*3+2]=glowCol.b*f}}
+  trailGeo.attributes.position.needsUpdate=true;trailGeo.attributes.color.needsUpdate=true;
+  // chase camera: leans into turns, tilts with the slope, widens with speed
+  const tr=trackAt(st.s),back=7.2+st.v*.05,up=3+st.v*.02;
+  const tx=sx-Math.sin(heading)*back*.6,tz=sz+back,ty=Math.max(st.y,tr.y+R)+up;
+  camPos.lerp(new THREE.Vector3(tx,ty,tz),1-Math.exp(-dt*(state==='play'?6:2)));
+  camLook.lerp(new THREE.Vector3(sx+Math.sin(heading)*3,st.y+.4-tr.dy*2,sz-8),1-Math.exp(-dt*8));
+  camera.position.copy(camPos);if(st.shake>0){st.shake-=dt;camera.position.x+=(Math.random()-.5)*st.shake;camera.position.y+=(Math.random()-.5)*st.shake}
+  camera.up.set(0,1,0);camera.lookAt(camLook);camRoll+=((-st.steer*.07)-camRoll)*Math.min(1,dt*4);camera.rotateZ(camRoll);
+  const fov=62+Math.max(0,Math.min(1,(st.v-12)/36))*16;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
+  sunL.position.set(sx-24,48,sz-30);sunL.target.position.set(sx,0,sz-6);
+  scene.userData.sky.position.set(sx,0,sz);
+  for(const o of OBJ)if(o.k==='surf'&&o.mesh&&!o.taken){o.mesh.rotation.y+=dt*1.8;o.mesh.position.y=at(Y,o.s)+1+Math.sin(T*3)*.15}
+  paintSea(sx,sz);
+  // HUD
+  $('dist').textContent=Math.floor(st.s)+' m';$('speed').textContent=Math.round(st.v*3.6)+' km/h';
+  $('surfBar').classList.toggle('show',st.surf>0);if(st.surf>0)$('surfFill').style.width=(st.surf/10*100)+'%'}
+
+/* ---------- flow ---------- */
+function score(){return Math.floor(st.s)+Math.floor(st.bonus)}
+function startRun(){audioOn();resetRun();state='play';setShadows();showOv(null);$('hud').classList.add('show');
+  for(const p of['padL','padR'])$(p).classList.add('show');camPos.set(st.x,st.y+4,-st.s+9);camLook.set(st.x,st.y,-st.s-8);msg('Go!',800)}
+function gameOver(){state='over';const sc=score(),nb=sc>S.best,prev=S.best;if(nb)S.best=sc;S.runs++;save();
+  const earned=Math.floor(sc/150);addCoins(earned);
+  $('overWhy').textContent='Splash!';$('overSub').textContent=`${st.wipe} after ${Math.floor(st.s)} m.`+(st.shells?` ${st.shells} shells.`:'')+(st.surfDist>1?` Surfed ${Math.floor(st.surfDist)} m.`:'');
+  $('overScore').textContent=sc;$('overBest').textContent=(nb?(prev?'New best! Before: '+prev:'Your first score!'):'Best: '+S.best)+(earned?` · +${earned} 🪙`:'');
+  $('hud').classList.remove('show');for(const p of['padL','padR'])$(p).classList.remove('show');showOv('overOv');
+  if(window.NX&&NX.ads)setTimeout(()=>NX.ads.between(),900)}
+function pause(){if(state!=='play')return;state='pause';showOv('pauseOv')}
+function resume(){state='play';showOv(null);last=performance.now()}
+function toMenu(){state='menu';$('hud').classList.remove('show');for(const p of['padL','padR'])$(p).classList.remove('show');showOv('startOv');paintMenu()}
+function showOv(id){for(const o of['startOv','setOv','pauseOv','overOv'])$(o).classList.toggle('show',o===id)}
+function paintMenu(){paintCoins();paintBalls();$('bestLine').textContent=S.best?`Best Endless score: ${S.best}`:'Your best score will show here.'}
+$('playBtn').onclick=startRun;$('againBtn').onclick=startRun;$('menuBtn').onclick=toMenu;$('quitBtn').onclick=()=>{st.wipe='You stopped';gameOver()};
+$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;
+$('setBtn').onclick=()=>{$('optSound').checked=S.sound;$('optQ').value=S.quality;showOv('setOv')};
+$('setDone').onclick=()=>{S.sound=$('optSound').checked;const q=$('optQ').value;const ch=q!==S.quality;S.quality=q;save();if(ch){buildSea();resize();setShadows()}if(!S.sound&&AC){AC.close();AC=null}showOv('startOv')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+function setShadows(){renderer.shadowMap.enabled=S.quality!=='low';sunL.castShadow=S.quality!=='low'}
+function resize(){const dpr=Math.min(devicePixelRatio||1,S.quality==='low'?1.25:2);renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);
+
+buildSea();resize();setShadows();resetRun();paintMenu();
+camPos.set(st.x+6,st.y+5,-st.s+12);camLook.set(st.x,st.y,-st.s-10);
+let last=performance.now(),acc=0;
+function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  if(state==='play'&&!window.__hold){acc+=dt;const h=1/120;while(acc>=h){step(h);acc-=h}}
+  else if(state==='menu'){st.s+=dt*6;st.x=at(X,st.s);st.y=at(Y,st.s)+R;updateChunks(st.s);st.nextRogue-=dt;if(st.nextRogue<=0){st.nextRogue=2.5;const tr=trackAt(st.s+25);WAVES.push({x:tr.x+(Math.random()<.5?-1:1)*rnd(8,14),z:-(st.s+25),t0:T,A:rnd(.4,.9),c:8,lam:2.3,tb:1,tau:5})}pruneWaves()}
+  if(state==='play')updateChunks(st.s);
+  if(state!=='pause')frame(dt);
+  soundTick();renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),k=>{addCoins(k);paintMenu()})}   // Nexellant's own ads only
+window.__vyro={   // for automated tests
+  sim(n,ai){const h=1/120;for(let i=0;i<n&&state==='play';i++){T+=h;if(ai)ai();step(h);if(i%30===0)updateChunks(st.s)}},st,get T(){return T},get state(){return state},WAVES,startRun,keys,trackAt,startSurf};   // for automated tests
+</script>
+</body>
+</html>

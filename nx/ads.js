@@ -6,7 +6,7 @@
 //   reward(el, give)  "watch" a 5-second Nexellant promo for bonus coins, a few times a day
 const NX = window.NX, ROOT = window.NX_ROOT;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const HERE = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'JAMBOX' : /nonotune/i.test(p) ? 'NONOTUNE' : /gridlock/i.test(p) ? 'GRIDLOCK' : /mind-vault/i.test(p) ? 'MINDVAULT' : /uno/i.test(p) ? 'UNO' : /boat/i.test(p) ? 'BOAT' : 'HOME' })();
+const HERE = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'JAMBOX' : /nonotune/i.test(p) ? 'NONOTUNE' : /gridlock/i.test(p) ? 'GRIDLOCK' : /mind-vault/i.test(p) ? 'MINDVAULT' : /vyro/i.test(p) ? 'VYRO' : /uno/i.test(p) ? 'UNO' : /boat/i.test(p) ? 'BOAT' : 'HOME' })();
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 // the ads: [id, emoji, title, line, button, where it goes (a page, or an action), colours]
@@ -15,6 +15,7 @@ const ADS = [
   { id: 'NONOTUNE', e: '🎼', t: 'NONOTUNE', l: 'Picture puzzles that play a tune when you solve them. Race your friends.', b: 'Solve a tune', u: 'games/nonotune/index.html', c: ['#f2b544', '#d9577c'] },
   { id: 'GRIDLOCK', e: '🔵', t: 'GRIDLOCK', l: 'Roll a glossy ball through 3D mazes — or race up to 8 friends.', b: 'Roll in', u: 'games/gridlock/index.html', c: ['#38bdf8', '#4f46e5'] },
   { id: 'MINDVAULT', e: '🔐', t: 'MIND VAULT', l: 'Solve riddles, crack codes and open the vaults. Every mystery has a key.', b: 'Enter the vault', u: 'games/mind-vault/index.html', c: ['#21c7b6', '#6a5cff'] },
+  { id: 'VYRO', e: '🌊', t: 'VYRO', l: 'Roll down a beach track, dodge the waves — or grab a board and surf them.', b: 'Start rolling', u: 'games/vyro/index.html', c: ['#ff8a5b', '#14a3b4'] },
   { id: 'UNO', e: '🃏', t: 'UNO', l: 'The classic card game: match colours and numbers, then shout UNO!', b: 'Deal me in', u: 'games/uno.html', c: ['#ef4444', '#f59e0b'] },
   { id: 'BOAT', e: '⛵', t: 'Boat Simulation', l: 'Take the wheel, sail the open water and explore.', b: 'Set sail', u: 'games/boat-simulation/index.html', c: ['#22c55e', '#0e7490'] },
   { id: 'FRIENDS', e: '👥', t: 'Play with friends', l: 'Get your friend code, follow friends, invite them to rooms and call while you play.', b: 'Get my code', a: 'friends', c: ['#a855f7', '#2563eb'] },
