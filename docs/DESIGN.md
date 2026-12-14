@@ -1438,3 +1438,14 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   Vercel, or with no internet for a new line, the built-in voice sings.
 - Videos wait until the voice is ready. Very high notes (above about F5) are sung an octave lower.
 - Tested here with a stand-in speech voice (this workspace can't reach ElevenLabs): every syllable lands on its note.
+
+## 12. GRIDLOCK on phones: no stuck zoom, jump on the left
+
+- ✅ Owner: "Sometimes when I play a level, it immediately gets zoomed and I cannot pinch to unzoom."
+  - Cause: a double tap could zoom the page, and inside a level every touch goes to the game, so pinching back out was impossible.
+  - 💡 Fix:
+    - The viewport now has `maximum-scale=1`, which also stops iOS zooming into text boxes; inputs are at least 16px.
+    - Inside a level, page zoom gestures, double taps and two-finger page moves are blocked.
+    - Starting a level, or any zoom detected while playing, snaps the page back to 1×.
+- ✅ Owner: the ⤒ jump button belongs on the left side.
+  - 💡 It sits beside ⟲ ⟳ on the bottom left. On very narrow phones (≤360px) it goes above them, and the chat log moves up out of its way.
