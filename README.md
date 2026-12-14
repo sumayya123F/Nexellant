@@ -12,6 +12,7 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 
 ## What's playable
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
+- **Mind Vault** (`games/mind-vault/`) — a riddle game: open four vaults, each with 4 riddles (logic, What Am I?, patterns, codes, detective logic) and a final mystery built from their answers. Easy / Medium / Hard, hints that cost points, personal bests, and a vault door that lights up and opens.
 - **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch) — including a
   singer (🎤 Vocals) that sings your lyrics — record them one by one
   into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 7 sections are built: the studio; lyrics with
@@ -113,7 +114,7 @@ the `ADS` list at the top of `nx/ads.js`.
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
 `nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
-`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox`, `jambox-day` and `jambox-char`, the profile in `nexellant-profile`, the ad bonus count in `nexellant-adbonus` and an ad seen/tapped tally in `nexellant-ads` (an email account's sign-in is kept by Supabase under `nexellant-auth`). Only the profile (name, friend code, who you follow) is kept on an email account; coins, progress and songs stay on the device.
+`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox`, `jambox-day` and `jambox-char`, Mind Vault's `mindvault-progress`, `mindvault-run`, `mindvault-diff` and `mindvault-settings`, the profile in `nexellant-profile`, the ad bonus count in `nexellant-adbonus` and an ad seen/tapped tally in `nexellant-ads` (an email account's sign-in is kept by Supabase under `nexellant-auth`). Only the profile (name, friend code, who you follow) is kept on an email account; coins, progress and songs stay on the device.
 
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer, JAMBOX's bands and Boat Simulation's multiplayer are the online features.
