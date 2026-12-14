@@ -22,7 +22,7 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 | Cards | UNO, Solitaire, Spider, Pyramid |
 | Fights | The Kingdom of Shadows |
 | Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), Petalpop |
-| Arcade | Ping Pong, GRIDLOCK, VYRO |
+| Arcade | Ping Pong, GRIDLOCK, **VYRO** (playable) |
 | Music | JAMBOX, Sonic Quest, NONOTUNE |
 | Strategy | Chess, Checkers |
 | Adventures | Battle Tower |
@@ -783,6 +783,43 @@ slopes and big jumps their own home, so GRIDLOCK stays a pure maze.
 - ❓ **Basic controls:** water slides already give **full control of direction and speed** — does the rest of
   the track work the same way? 💡 Claude: yes, the same controls everywhere (slides just have less grip),
   so players never learn new controls mid-level. GRIDLOCK keeps its occasional jumps and pads.
+
+### Endless mode — Beach World (built December 2026 💡 details) — `games/vyro/index.html`
+Endless was built first, as the notes suggest. Everything ✅ above is in; the details below are Claude's choices and can be changed.
+- **Controls** (was ❓):
+  - The same controls everywhere: ◀ ▶ steer and ▲ ▼ faster / slower; keys A/D or ←/→ and W/S or ↑/↓.
+  - Slides just have less grip, so the ball drifts.
+  - On phones, steering is bottom-left and speed bottom-right. Page zoom is blocked while playing.
+- **Track style** (was ❓): sculptural and readable.
+  - A sand causeway rises from the sea and winds and rolls over gentle hills, with coral-coloured edges so it reads at speed.
+  - Never dark neon: a warm daytime beach with a soft sun and a turquoise sea.
+- **Track parts:**
+  - **Sand hills.**
+  - **Low causeways**, just above the water, where the waves wash over.
+  - **Water slides:** turquoise, slippery, and your own waves come from here.
+  - **Ramps:** striped, they boost you to a safe jumping speed, then a **gap over the sea**.
+- **Waves:**
+  - Rogue waves rise out of the sea beside low causeways and slides with a visible mound before they spread in a ring.
+  - Each wave pushes in proportion to its size; small waves nudge, big ones can throw you off.
+  - On slides your own waves spread outward from where you touch the water at almost your speed. Braking or winding curves let them catch you.
+  - Sharper steering and more speed make bigger waves.
+- **Falling in the sea ends the run** (Endless rule ✅).
+  - Rocks don't end the run: they bump you sideways and halve your speed.
+- **Surf tool:** a glowing board on low causeways or slides, about every 500 m or more. The 💡 rules from above were used:
+  - It lasts 10 s, with a timer bar.
+  - Wave slopes speed you up or slow you down like a board.
+  - Touching the track while surfing ends the run.
+  - When it runs out, a final wave carries you back onto the track.
+- **Ball:**
+  - A glossy sphere, no stripes, with 4 finishes: **Pearl** (free), **Sea Glass** 60, **Coral** 120 and **Sunset** 200 coins.
+  - It glows while gaining speed, ripples on landing, and leaves a soft trail in its own colour above about 85 km/h.
+- **Camera:** chase camera that leans into turns, tilts with the slope and widens with speed (💡 ideas above).
+- **Score and difficulty:**
+  - Score = metres + 25 per shell + surfing bonus (double on wave crests).
+  - Coins = score ÷ 150 at the end of a run. Best score is saved.
+  - Difficulty grows with distance: faster cruising speed, narrower track, bigger and more frequent waves, slipperier slides.
+- Nexellant's own ads on the start card, and now and then after a run.
+- ❓ **Next:** Levels mode (checkpoints ✅), multi-exit slides (✅ idea, not built yet), Mountain and Sky Worlds.
 
 ---
 
