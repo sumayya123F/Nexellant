@@ -1661,8 +1661,15 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
 - **Look:** glossy flowers with petals, a centre, a stem and leaf, and a small gold star underneath every piece. Six kinds that differ
   in shape as well as colour (pink six-petal, yellow many-petal, blue heart-petal, violet tulip, orange four-petal, mint bell). Soft pastel
   background, no faces or characters.
-- **Home screen:** pastel background and a flower that blooms open once (about 2.5 s), then only sways very gently. Play, Levels,
-  How to play, Settings. Total stars and the level reached.
+- ✅ Owner: **the two home screens** (the owner's pictures), drawn in the game so they fit any screen:
+  - **Main menu:** pink sky with clouds and sparkles, a lilac windmill, lavender and big flowers in the corners; gear (and ?) top left, gold flower coin
+    pill with + top right; the logo, a big pink ▶ PLAY with sparkle dashes, "— Continue playing —", then My Items, Workshop, Levels, Settings.
+    The big pink corner flower blooms open once (about 2.6 s), the windmill turns slowly and a few petals drift (all still with Reduced Animations).
+    PLAY continues at the next level not yet passed.
+  - **Level map:** a garden with a pink castle, trees, a winding cobblestone path, flowers, rocks and a wooden fence; home button and small logo top left,
+    coin pill and gear top right; a wooden sign with the garden's name; levels are glossy five-petal flower badges with their number, three stars
+    (gold when earned) and a stem; the next level glows; locked levels are pale with a lock. Bottom left a tip ("Complete Level 4 to earn 3 stars!"),
+    bottom right a pink My Items button. Landscape on computers, a tall winding path on phones. Font: Fredoka (open licence, bundled for offline play).
 - ✅ Owner: **the PetalPop logo** (the owner's image: cream and pink lettering, a pink lotus, daisies and a vine). Used as the title on the home
   screen (it pops in once; still with Reduced Animations), on the site's PetalPop cards and game page, and a crop of its pink flower is the tab icon.
   💡 The faint outer glow was tinted light pink and its ragged edge faded so it sits cleanly on light and dark pages (`logo.webp`, `logo-sm.webp`, `icon.png`).
@@ -1711,11 +1718,20 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
 - 💡 **Star scores and moves** were set by playing every level with simulated players: a random player passes most early levels; the late levels are harder.
 - 💡 The game has no multiplayer; it can be picked in Meeting Rooms and My Rooms like Mind Vault. A Nexellant ad card may appear between levels (same rule as other games).
 
+- 💡 **Map pages:** five levels per garden, six gardens: Blooming Garden (1–5), Dewdrop Meadow (6–10), Twistvine Hollow (11–15), Lotus Lake (16–20),
+  Sunpetal Hills (21–25), Castle Gardens (26–30). Arrows, a swipe or the arrow keys change garden; each has its own sky colour.
+- 💡 **Tapping a level** opens a small card first (board shape, moves, goals, best stars, anything new) with Play.
+- 💡 **My Items** shows what the player has collected so far: special flowers made, Lotuses and Lilies grown, flowers matched, drops, soil, Twistvines, stars.
+- 💡 **Workshop** shows "coming soon": nothing was specified for it, so no new mechanic was invented.
+- 💡 **The coin +** explains how coins are earned (no shop or purchase).
+
 ### Questions for the owner (❓)
+- ❓ What should **My Items** and the **Workshop** be? (For example decorations bought with coins, or boosters.) And should the **coin +** open a shop?
+- ❓ Are the garden names right, and is five levels per garden the intended size?
 - ❓ Are the special flower effects and names above right, or were others agreed (for example a different power for the L/T flower)?
 - ❓ Should the Pink Lotus come from something else (for example only from certain matches), and should the Water Lily come from the watering can?
 - ❓ Simultaneous matches: one special per moment for the whole board, or one per separate group of flowers?
 - ❓ Board transformations (expanding, splitting, rotating or connecting sections) were "can be explored": not built yet. Which one first, if any?
 - ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
-- ❓ The logo is in. If there is also a picture of the intended flower pieces or home screen, please share it so those can match exactly.
+- ❓ The logo and home screens are in. If there is also a picture of the intended flower pieces or the play screen, please share it so those can match exactly.
 
