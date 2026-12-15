@@ -172,6 +172,9 @@ body.light #mpBar{background:#fff9;color:#3a2418}
     <div class="levels" id="medium"></div>
     <h2>Hard</h2>
     <div class="levels" id="hard"></div>
+    <h2>Endless</h2>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">After Hard 5 the levels never run out: a new maze every time, a little bigger and trickier as you go, each with its own world, chests, gem and coins.</p>
+    <div class="levels" id="endless"></div>
     <h2>Gems <small class="muted" id="gemCount" style="font-size:14px"></small></h2>
     <p class="muted" style="margin:0 0 10px;font-size:13px">Every level hides one gem in its hidden corner, along with treasure chests and coin spots. Coins go into your Nexellant wallet.</p>
     <div class="gems" id="gems"></div>
@@ -292,7 +295,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
 let settings=Object.assign({sound:true,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));
-let LEVELS=[];
+let LEVELS=[],BASE=15;     // BASE: the hand-made levels in levels.json; the Endless ones come after them
 
 /* ---------- maze sizes (world units) ---------- */
 const CW=4,WT=.7,WH=2.4,BR=.7;            // corridor width, wall thickness, wall height, ball radius
@@ -312,16 +315,17 @@ const unlocked=i=>i===0||progress.done.includes(LEVELS[i-1].id);
 const num=i=>LEVELS.slice(0,i+1).filter(l=>l.difficulty===LEVELS[i].difficulty).length;   // Level 1–5 within its section
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function drawLevels(){
-  for(const diff of ['Easy','Medium','Hard'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l])=>l.difficulty===diff).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
+  ensureLv(BASE+endlessNext()-1);
+  for(const diff of ['Easy','Medium','Hard','Endless'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l,i])=>l.difficulty===diff&&(diff!=='Endless'||i>=LEVELS.length-6)).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
       <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}</button>`}).join('');
-  const n=LEVELS.filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${LEVELS.length}`;
-  $('gems').innerHTML=LEVELS.map((l,i)=>{const [name,col,kind]=gemOf(i),got=!!lvT(l.id).g,hex='#'+col.toString(16).padStart(6,'0');
+  const n=LEVELS.slice(0,BASE).filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${BASE}`;
+  $('gems').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>{const [name,col,kind]=gemOf(i),got=!!lvT(l.id).g,hex='#'+col.toString(16).padStart(6,'0');
     return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(name):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
   paintWallet();paintKinds();
 }
 const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}</i>`};
-['easy','medium','hard'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
+['easy','medium','hard','endless'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
 
 /* ---------- sound: GRIDLOCK's own sound — glassy bells tuned to D major, soft wood and air, one gentle room ---------- */
 let ac=null,bus=null,noiseBuf=null;
@@ -1071,7 +1075,7 @@ function step(dt){
 const COIN_KEY='nexellant-coins';
 const wallet=()=>{try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}};
 let treasure=store.get('gridlock-treasure',{}),spotsAt=store.get('gridlock-spots',{}),run={coins:0,parts:{}};
-const LEVEL_COINS={Easy:10,Medium:25,Hard:50},CHEST_COINS={Easy:5,Medium:8,Hard:12},HIDDEN_COINS=10,SPOT_COINS=1,STOMP_COINS=2;
+const LEVEL_COINS={Easy:10,Medium:25,Hard:50,Endless:25},CHEST_COINS={Easy:5,Medium:8,Hard:12,Endless:8},HIDDEN_COINS=10,SPOT_COINS=1,STOMP_COINS=2;
 const SPOT_REFILL=3600e3,STOMP_WAIT=30e3;          // a coin spot fills up again after an hour; each computer ball pays every 30 seconds at most
 function earn(n,why){if(n<=0)return;try{localStorage.setItem(COIN_KEY,String(wallet()+n))}catch(e){}run.coins+=n;run.parts[why]=(run.parts[why]||0)+n;paintWallet(n)}
 function paintWallet(n){const w=wallet();$('coinN').textContent=w;$('walletN').textContent=w;
@@ -1110,7 +1114,7 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   // the gem: in the level's hidden corner, the dead end furthest off the way to the exit
   const gem=dead.find(k=>ds[k]>=6)??dead[0]??cells.filter(k=>!route.has(k)).sort((a,b)=>deep(b)-deep(a))[0]??cells[cells.length-1];
   // chests: other dead ends well apart (at least one in the tunnels when there are tunnels)
-  const nC={Easy:2,Medium:3,Hard:3}[lv.difficulty]||2,chests=[],far=(k,list,d)=>list.every(m=>dist(k,m)>=d);
+  const nC={Easy:2,Medium:3,Hard:3,Endless:3}[lv.difficulty]||2,chests=[],far=(k,list,d)=>list.every(m=>dist(k,m)>=d);
   if(U){const u=dead.find(k=>k>=N&&k!==gem);if(u!=null)chests.push(u)}
   // small mazes have few dead ends: then quiet side cells, then cells along the way (never at the start or the exit)
   const quiet=cells.filter(k=>!route.has(k)&&!dead.includes(k)&&nb(k).length<=3).sort((a,b)=>off[b]-off[a]||hash(a)-hash(b)),along=cells.filter(k=>route.has(k)&&ds[k]>=4&&k!==e&&nb(k).length<=2).sort((a,b)=>hash(a)-hash(b));
@@ -1119,7 +1123,7 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   for(const list of [dead,quiet,along])for(const k of list)if(chests.length<nC&&k!==gem&&!chests.includes(k)&&far(k,[gem,...chests,s,e],3))chests.push(k);
   for(const list of [dead,quiet,along])for(const k of list)if(chests.length<nC&&k!==gem&&k!==s&&k!==e&&!chests.includes(k))chests.push(k);
   // coin spots: along side ways, spread out; in the Hard levels one more floats over each bridge
-  const nS={Easy:3,Medium:4,Hard:4}[lv.difficulty]||3,spots=[],taken=[gem,...chests,s,e];
+  const nS={Easy:3,Medium:4,Hard:4,Endless:4}[lv.difficulty]||3,spots=[],taken=[gem,...chests,s,e];
   const side=cells.filter(k=>!taken.includes(k)&&off[k]>=1&&ds[k]>=4).sort((a,b)=>hash(a)-hash(b));
   for(const k of side)if(spots.length<nS&&far(k,[...spots,...taken],3))spots.push(k);
   const rest=cells.filter(k=>!taken.includes(k)&&ds[k]>=2).sort((a,b)=>hash(a)-hash(b));
@@ -1135,9 +1139,12 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
 const texCache={};
 function imgTex(src){if(texCache[src])return texCache[src];const t=new THREE.TextureLoader().load(src);t.colorSpace=THREE.SRGBColorSpace;t.userData.shared=true;return texCache[src]=t}
 const imgMat=(src,op=1)=>new THREE.SpriteMaterial({map:imgTex(src),transparent:true,opacity:op,depthWrite:false,toneMapped:false});
-let coinMat=null;
-function coinMesh(){if(!coinMat){coinMat=imgMat('img/coin.webp');coinMat.userData.keep=true}
-  const grp=new THREE.Group(),sp=new THREE.Sprite(coinMat);sp.scale.set(1.05,1.05*224/232,1);grp.add(sp);grp.userData.keep=true;return grp}
+// all six coins of the design sheet: Classic Luxe, Crystal Core, Neon Edge, Aurora, Ruby Shine and Silver Glow.
+// They're mixed along the coin spots and every one is worth the same (one coin).
+const COIN_IMG=[['coin',232,0xffc94a],['coin-crystal',236,0x3aa0ff],['coin-neon',234,0xa45bff],['coin-aurora',242,0x34e0ff],['coin-ruby',232,0xff3f7a],['coin-silver',234,0xc8d4ff]],coinMats={};
+function coinMesh(kind=0){const [f,w]=COIN_IMG[kind%COIN_IMG.length];
+  if(!coinMats[f]){coinMats[f]=imgMat(`img/${f}.webp`);coinMats[f].userData.keep=true}
+  const grp=new THREE.Group(),sp=new THREE.Sprite(coinMats[f]);sp.scale.set(1.05*w/224,1.05,1);grp.add(sp);grp.userData.keep=true;return grp}
 let glowTex=null;
 function glowTexture(){if(glowTex)return glowTex;const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);
   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
@@ -1178,8 +1185,8 @@ function buildTreasure(lv,g,cellCenter,solids,open){
   const gglow=glowDisc(gcol,2.8,gfound?.1:.75);gglow.position.set(gp.x,gp.y+.02,gp.z);g.add(gglow);
   const gem={f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
   // coin spots
-  const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh();m.position.set(p.x,p.y+.95,p.z);
-    const cg=glowDisc(0xffc94a,1.8,.55);cg.position.y=-.93;m.add(cg);
+  const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh(li+i);m.position.set(p.x,p.y+.95,p.z);
+    const cg=glowDisc(COIN_IMG[(li+i)%COIN_IMG.length][2],1.8,.55);cg.position.y=-.93;m.add(cg);
     const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,ready,got:0}});
   return{chests,gem,spots}}
 function checkTreasure(){
@@ -1191,7 +1198,7 @@ function checkTreasure(){
   const gm=tr.gem;if(!gm.found&&gm.f===fl&&Math.abs(ball.y-gm.y)<1.5&&Math.hypot(ball.x-gm.x,ball.z-gm.z)<1.5){
     gm.found=true;gm.got=now;T.g=1;store.set('gridlock-treasure',treasure);earn(HIDDEN_COINS,'hidden');
     SFX.gem();
-    showHint(`You found the level's hidden corner, and the ${gm.name}! +${HIDDEN_COINS} coins. It's in your gem collection now.`)}
+    showHint(`You found the level's hidden corner, and the ${gm.name}! +${HIDDEN_COINS} coins.${LEVELS.indexOf(lv)<BASE?" It's in your gem collection now.":''}`)}
   for(const sp of tr.spots)if(sp.ready&&!sp.got&&Math.abs(ball.y-sp.y)<1.4&&Math.hypot(ball.x-sp.x,ball.z-sp.z)<1.3){
     sp.got=now;(spotsAt[lv.id]=spotsAt[lv.id]||{})[sp.i]=Date.now();store.set('gridlock-spots',spotsAt);earn(SPOT_COINS,'spots');SFX.coin()}}
 function drawTreasure(t){const tr=world.tr;if(!tr)return;
@@ -1204,6 +1211,68 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
   else gm.mesh.position.y=gm.y+1+Math.sin(t*.002)*.12;
   for(const sp of tr.spots){if(!sp.mesh.visible)continue;
     if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}}}
+
+/* ---------- Endless: after Hard 5 the levels never run out ---------- */
+// every endless level is made from its number, so endless level 7 is the same maze for everybody, every time.
+// The same kind of maze as Easy and Medium (mirror-symmetric, see tools/gridlock/levels.py), with hurdles, low blocks and bounce pads.
+const endlessNext=()=>{let n=1;while(progress.done.includes('endless-'+n))n++;return n};
+function ensureLv(i){while(LEVELS.length&&LEVELS.length<=i)LEVELS.push(endlessLevel(LEVELS.length-BASE+1))}
+const seeded=str=>{let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);let a=h>>>0;
+  return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+function symMaze(w,h,R,loops,plaza){
+  const k=w>>1,W=2*w+1,H=2*h+1,g=Array.from({length:H},()=>Array(W).fill('#')),cell=(x,y)=>[2*y+1,2*x+1],pick=a=>a[Math.floor(R()*a.length)];
+  const seen=new Set([k+','+(h-1)]),stack=[[k,h-1]];let [r,c]=cell(k,h-1);g[r][c]=' ';
+  while(stack.length){const [x,y]=stack[stack.length-1];
+    const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[x+dx,y+dy,dx,dy]).filter(([nx,ny])=>nx>=0&&nx<=k&&ny>=0&&ny<h&&!seen.has(nx+','+ny));
+    if(!nb.length){stack.pop();continue}
+    const [nx,ny,dx,dy]=pick(nb);[r,c]=cell(x,y);g[r+dy][c+dx]=' ';[r,c]=cell(nx,ny);g[r][c]=' ';seen.add(nx+','+ny);stack.push([nx,ny])}
+  for(let i=0;i<loops;i++)for(let t=0;t<50;t++){const rr=1+Math.floor(R()*(2*h-1)),cc=1+Math.floor(R()*2*k);
+    if(g[rr][cc]==='#'&&(rr%2!==cc%2)){g[rr][cc]=' ';break}}
+  if(plaza){const [pw,ph,py]=plaza,x0=k-(pw>>1);for(let y=py;y<py+ph;y++)for(let x=x0;x<=k;x++){const [r0,c0]=cell(x,y);
+    for(let rr=r0-(y>py?1:0);rr<=r0;rr++)for(let cc=c0-(x>x0?1:0);cc<=c0;cc++)g[rr][cc]=' '}}
+  for(const row of g)for(let cc=(W>>1)+1;cc<W;cc++)row[cc]=row[W-1-cc];
+  for(let r=2;r<2*h;r+=2)for(let c=2;c<W-2;c+=2)if(g[r][c]==='#'&&[[1,0],[-1,0],[0,1],[0,-1]].every(([dr,dc])=>g[r+dr][c+dc]!=='#'))g[r][c]=' ';
+  return g}
+function gridBfs(g,[r0,c0]){const H=g.length,W=g[0].length,d=new Int32Array(H*W).fill(-1),q=[r0*W+c0];d[q[0]]=0;
+  for(let i=0;i<q.length;i++){const r=Math.floor(q[i]/W),c=q[i]%W;for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=c+dc;
+    if(rr>=0&&cc>=0&&rr<H&&cc<W&&g[rr][cc]!=='#'&&d[rr*W+cc]<0){d[rr*W+cc]=d[q[i]]+1;q.push(rr*W+cc)}}}return d}
+const deadEnds=g=>{let n=0;for(let r=1;r<g.length;r+=2)for(let c=1;c<g[0].length;c+=2)if(g[r][c]!=='#'&&[[1,0],[-1,0],[0,1],[0,-1]].filter(([dr,dc])=>g[r+dr][c+dc]!=='#').length===1)n++;return n};
+function gridRoute(g,s,e){const W=g[0].length,d=gridBfs(g,e),path=[s];let [r,c]=s;
+  while(r!==e[0]||c!==e[1]){let best=null;for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=(r+dr)*W+c+dc;if(d[k]>=0&&(!best||d[k]<best[2]))best=[r+dr,c+dc,d[k]]}[r,c]=best;path.push([r,c])}
+  return path.filter(([r,c])=>r%2&&c%2)}
+// obstacles on straight stretches of the way to the exit, with a run-up, mirrored like the walls (as in levels.py)
+function placeObstacles(g,cells,want,R){
+  const straight=i=>{if(i<2||i+1>=cells.length)return false;const [a,b,c,z]=[cells[i-2],cells[i-1],cells[i],cells[i+1]],dr=c[0]-b[0],dc=c[1]-b[1];
+    if(Math.abs(dr)+Math.abs(dc)!==2)return false;if(b[0]-a[0]!==dr||b[1]-a[1]!==dc||z[0]-c[0]!==dr||z[1]-c[1]!==dc)return false;
+    const ur=dr/2,uc=dc/2;for(let k=-2;k<3;k++){const r=c[0]+k*ur,cc=c[1]+k*uc,side=dr?[[r,cc-1],[r,cc+1]]:[[r-1,cc],[r+1,cc]];if(!side.every(([x,y])=>g[x][y]==='#'))return false}
+    return true};
+  const used=[],todo=[...Array(want.P||0).fill('P'),...Array(want.b||0).fill('b'),...Array(want.h||0).fill('h')],W=g[0].length;
+  for(const kind of todo){const need=kind==='P'?2:1,ok=[];
+    for(let i=3;i<cells.length-1-need;i++){let s=true;for(let j=i;j<i+need;j++)if(!straight(j))s=false;if(s&&!used.some(u=>Math.abs(i-u)<3+need))ok.push(i)}
+    if(!ok.length)return false;const i=ok[Math.floor(R()*ok.length)];used.push(i);
+    const put=(r,c,k)=>{g[r][c]=k;g[r][W-1-c]=k};put(...cells[i],kind);if(kind==='P'){put(...cells[i+1],'B');used.push(i+1)}}
+  return true}
+const E_ADJ=['Silver','Hidden','Crystal','Twisting','Golden','Quiet','Velvet','Echoing','Shimmering','Winding','Secret','Starlit','Copper','Misty','Glowing','Hollow','Amber','Frozen','Sunny','Mossy'];
+const E_NOUN=['Halls','Maze','Gardens','Corridors','Vault','Passage','Labyrinth','Terrace','Courtyard','Cloister','Loop','Galleries','Hollows','Crossing','Spiral','Chambers','Walk','Trail','Arcade','Keep'];
+function endlessLevel(n){
+  const id='endless-'+n,R=seeded(id),worlds=Object.keys(WORLDS),world=worlds[(n*7+3)%worlds.length];
+  const w=Math.min(15,9+2*Math.floor((n-1)/3)),h=Math.min(13,9+Math.floor((n-1)/2)),need=Math.round(h*2.2);
+  const want={h:1+(n>=6),b:n>=3?1:0,P:n>=2?1:0};     // as many as the Medium levels have, at most
+  const plaza=n%4===0?[3,2,2+(n>>2)%3]:null,s=[2*h-1,w],e=[1,w];
+  // try mazes until a few fit (long enough, room for the obstacles) and keep the one with the longest way and most dead ends;
+  // if none fit, ask for a bit less
+  let best=null;
+  for(const [ws,minLen] of [[want,need],[want,need*.8],[{h:want.h,P:want.P},need*.7],[{h:1},0]]){
+    for(let t=0,found=0;t<300&&found<6;t++){
+      const g=symMaze(w,h,R,2,plaza),d=gridBfs(g,s)[e[0]*g[0].length+e[1]];if(d<0||d/2<minLen)continue;
+      if(!placeObstacles(g,gridRoute(g,s,e),ws,R))continue;found++;
+      const score=d/2+deadEnds(g)*.5;if(!best||score>best.score)best={g,len:d/2,score}}
+    if(best)break}
+  if(!best){const g=symMaze(w,h,R,2,null);best={g,len:gridBfs(g,s)[e[0]*g[0].length+e[1]]/2}}
+  const g=best.g;g[s[0]][s[1]]='S';g[e[0]][e[1]]='E';
+  const names=Object.keys(AIS),ai=[];for(let k=0;k<(n<4?1:n<10?2:3);k++){let nm;do nm=names[Math.floor(R()*names.length)];while(ai.includes(nm));ai.push(nm)}
+  return{id,name:`${E_ADJ[Math.floor(R()*E_ADJ.length)]} ${E_NOUN[Math.floor(R()*E_NOUN.length)]}`,world,difficulty:'Endless',seed:n,route:best.len,
+    pad:['small','medium','large'][n%3],ai,map:g.map(r=>r.join(''))}}
 
 /* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
 // a computer ball's colour tells you its personality (owner: yellow is the curious one)
@@ -1296,7 +1365,7 @@ function makeAI(name){
 function placeAI(a,n){const p=nav.pos(n);Object.assign(a,{x:p.x,z:p.z,y:p.f?-UD:0,vy:0,air:false,speed:0,turnV:0,kx:0,kz:0,path:null,wait:false,live:true,scale:1,gone:0,timer:.3+Math.random()});
   a.yaw=Math.random()*Math.PI*2;a.grp.visible=true}
 function spawnAI(){
-  clearAI();if(!settings.ai)return;const lv=LEVELS[levelIdx],names=AI_LEVELS[lv.id]||[];if(!names.length)return;
+  clearAI();if(!settings.ai)return;const lv=LEVELS[levelIdx],names=AI_LEVELS[lv.id]||lv.ai||[];if(!names.length)return;
   nav=nav||buildNav(lv);const D=dijkstra(navFrom(ball)),used=[];
   for(const name of names){const a=makeAI(name);ais.push(a);if(a.kind==='competitive'){a.mode='waiting';continue}    // the racer starts with you
     const ok=nav.cells.filter(n=>isFinite(D.dist[n])&&D.dist[n]>=8&&!world.switches.some(sw=>n===nav.id(0,sw.r,sw.c))&&used.every(u=>{const p=nav.pos(u),q=nav.pos(n);return Math.hypot(p.x-q.x,p.z-q.z)>9||p.f!==q.f}));
@@ -1455,7 +1524,7 @@ function loop(now){
 }
 function finish(){
   if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
-  const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
+  ensureLv(levelIdx+1);const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;if(window.NX&&NX.ads)setTimeout(()=>{if(state==='done')NX.ads.between()},1800);   // a Nexellant ad now and then, after a level
   $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last level — you\'ve finished GRIDLOCK!':'');
@@ -1837,10 +1906,10 @@ function lobbyTick(){
 setInterval(lobbyTick,500);
 function startMatch(players){
   const M=MODES[mp.mode];if(players.length<M.min)return;
-  let lv=mp.lv;if(!mp.room){const pool=LEVELS.map((l,i)=>i).filter(i=>i!==mp.lastLv);lv=pool[Math.floor(Math.random()*pool.length)]}
+  let lv=mp.lv;if(!mp.room){const pool=LEVELS.slice(0,BASE).map((l,i)=>i).filter(i=>i!==mp.lastLv);lv=pool[Math.floor(Math.random()*pool.length)]}
   const msg={t:'start',lv,mode:mp.mode,ids:byJoin(players).map(p=>p.id),delay:3500};mp.waitSent=false;mp.waitEnd=0;mp.net.send('g',msg);beginMatch({...msg,id:mp.net.id})}
 function beginMatch(p){
-  if(!LEVELS[p.lv])return;mp.lastLv=p.lv;
+  if(!LEVELS[p.lv]||p.lv>=BASE)return;mp.lastLv=p.lv;
   mp.match={lv:p.lv,mode:MODES[p.mode]?p.mode:mp.mode,ids:p.ids,fin:new Map(),startAt:performance.now()+(p.delay||3500),first:null,tailEnd:0,ended:false,teamN:Math.max(2,Math.min(4,p.ids.length))};
   mp.peers=new Map();mp.paused=false;mp.mapOpen=false;setSt('play');
   startLevel(p.lv,true)}
@@ -1954,7 +2023,7 @@ function paintLobby(){
       <em class="${p.st}">${p.st==='ready'?'✓ Ready':p.st==='play'?'Playing':'Not ready'}</em>${me?'':`<button class="mute" data-mute="${p.id}">${mp.muted.has(p.id)?'Unmute':'Mute'}</button>`}</div>`}).join('');
   $('readyBtn').textContent=mp.st==='ready'?'Not ready':'Ready';$('readyBtn').classList.toggle('primary',mp.st!=='ready');
   const host=mp.room&&lid===mp.net.id,here=mp.roster.filter(p=>p.st!=='play'),allReady=here.length>=M.min&&here.every(p=>p.st==='ready');
-  $('lvPick').innerHTML=LEVELS.map((l,i)=>`<option value="${i}"${i===mp.lv?' selected':''}>${l.difficulty} ${num(i)} · ${l.name}</option>`).join('');
+  $('lvPick').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>`<option value="${i}"${i===mp.lv?' selected':''}>${l.difficulty} ${num(i)} · ${l.name}</option>`).join('');
   $('lvPick').disabled=!host;$('lvRow').style.display=mp.room?'':'none';
   $('startBtn').style.display=host?'':'none';$('startBtn').disabled=!allReady||mp.matchOn||here.length>M.max;
   let st='';if(mp.matchOn)st='A match is being played. You\'ll play in the next one.';
@@ -2002,8 +2071,9 @@ window.addEventListener('hashchange',roomHash);
 /* ---------- start ---------- */
 paintTheme();paintMine();roomHash();
 if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),n=>{try{localStorage.setItem(COIN_KEY,String(wallet()+n))}catch(e){}paintWallet(n)})}   // Nexellant's own ads only
-fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d.levels;drawLevels()})
+fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d.levels;BASE=LEVELS.length;drawLevels()})
   .catch(()=>{$('easy').innerHTML='<p class="muted">Could not load the levels. Please reload the page.</p>'});
+window.gridlock.__endless=endlessLevel;     // for automated checks
 </script>
 </body>
 </html>
