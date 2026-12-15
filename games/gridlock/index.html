@@ -1136,19 +1136,28 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   return LAYOUT[lv.id]=out}
 // the 3D things: a chest that opens, a floating gem, faceted gold coins
 // the coin: a glossy gold octagon — a raised, bevelled rim around a slightly lower face, every facet catching the light, no star
-let coinGeo=null,coinMats=null,coinShine=null;
+let coinGeo=null,coinMats=null,coinShine=null,coinGlow=null;
+// a soft ring of light that hugs an object's outline (clear in the middle, so the object itself stays crisp)
+let haloTex=null;
+function haloTexture(){if(haloTex)return haloTex;const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,.15)');gr.addColorStop(.42,'rgba(255,255,255,.12)');gr.addColorStop(.56,'rgba(255,255,255,.9)');gr.addColorStop(.7,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=gr;x.fillRect(0,0,128,128);haloTex=new THREE.CanvasTexture(cv);haloTex.userData.shared=true;return haloTex}
 function coinParts(){if(coinGeo)return;
   const pr=[[0,-.05],[.25,-.05],[.3,-.085],[.39,-.068],[.43,0],[.39,.068],[.3,.085],[.25,.05],[0,.05]].map(([r,y])=>new THREE.Vector2(r,y));
   coinGeo=new THREE.LatheGeometry(pr,8,Math.PI/8);coinGeo.userData.keep=true;
-  const gold=new THREE.MeshPhysicalMaterial({color:0xffb81c,metalness:.9,roughness:.17,clearcoat:1,clearcoatRoughness:.06,envMap:ballEnv(),envMapIntensity:1.5,
-    emissive:0xd07a00,emissiveIntensity:.32,flatShading:true});
+  const gold=new THREE.MeshPhysicalMaterial({color:0xffc21f,metalness:.85,roughness:.14,clearcoat:1,clearcoatRoughness:.04,envMap:ballEnv(),envMapIntensity:1.8,
+    emissive:0xffa000,emissiveIntensity:.55,flatShading:true});
   gold.userData.keep=true;coinMats=gold;
   // the diagonal streak of light across each face
-  const sm=new THREE.MeshBasicMaterial({color:0xfff6d8,transparent:true,opacity:.55,depthWrite:false});sm.userData.keep=true;
+  const sm=new THREE.MeshBasicMaterial({color:0xfffbe8,transparent:true,opacity:.85,depthWrite:false});sm.userData.keep=true;
+  // a glowing halo around the edge and a twinkle that flashes now and then
+  coinGlow={halo:new THREE.SpriteMaterial({map:haloTexture(),color:0xffc23a,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}),
+    tw:new THREE.SpriteMaterial({map:twinkleTexture(),color:0xfff3c4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})};coinGlow.halo.userData.keep=coinGlow.tw.userData.keep=true;
   coinShine={m:sm,g:[new THREE.PlaneGeometry(.075,.4).translate(-.035,0,0),new THREE.PlaneGeometry(.028,.3).translate(.07,0,0)]}}
 function coinMesh(yaw=0){coinParts();const grp=new THREE.Group(),m=new THREE.Mesh(coinGeo,coinMats);m.rotation.x=Math.PI/2;m.castShadow=true;
   for(const sd of[1,-1])for(const g of coinShine.g){const sh=new THREE.Mesh(g,coinShine.m);sh.position.y=.052*sd;sh.rotation.set(-Math.PI/2*sd,0,Math.PI/4);m.add(sh)}
-  grp.add(m);grp.rotation.y=yaw;grp.userData.keep=true;return grp}
+  const halo=new THREE.Sprite(coinGlow.halo);halo.scale.setScalar(1.6);const tw=new THREE.Sprite(coinGlow.tw);tw.position.set(.24,.26,0);tw.scale.setScalar(.01);
+  grp.add(m,halo,tw);grp.rotation.y=yaw;grp.userData.keep=true;grp.userData.tw=tw;return grp}
 // gem shapes, as in the reward designs: brilliant cut, teardrop, emerald cut, ruby diamond and a golden crystal cluster
 function gemGeo(kind){
   if(kind==='oct')return new THREE.OctahedronGeometry(.4,0).scale(1,1.18,.8);
@@ -1199,16 +1208,18 @@ function buildTreasure(lv,g,cellCenter,solids,open){
     return{i,f,x:p.x,z:p.z,y:y0(f),found,open:found?1:0,openAt:0,lid,goldM,glow,inside,grp}});
   // the gem
   const [gf,gr,gc]=L.gem,gp=cellCenter(gr,gc,y0(gf)),[gname,gcol,gkind]=gemOf(li),gfound=!!T.g;
-  const gm=own_(new THREE.Mesh(gemGeo(gkind),new THREE.MeshPhysicalMaterial({color:gcol,emissive:gcol,emissiveIntensity:gfound?.12:.42,metalness:.05,roughness:.05,clearcoat:1,clearcoatRoughness:.02,
+  const gm=own_(new THREE.Mesh(gemGeo(gkind),new THREE.MeshPhysicalMaterial({color:gcol,emissive:gcol,emissiveIntensity:gfound?.12:.62,metalness:.05,roughness:.05,clearcoat:1,clearcoatRoughness:.02,
     envMap:ballEnv(),envMapIntensity:1.6,flatShading:true,transparent:gfound,opacity:gfound?.35:1})));
-  if(!gfound){const tw=own_(new THREE.Sprite(new THREE.SpriteMaterial({map:twinkleTexture(),color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));tw.position.set(.26,.3,.12);tw.scale.setScalar(.4);gm.add(tw);gm.userData.tw=tw}
+  const gtw=[];let ghalo=null;
+  if(!gfound){for(const [x,y,z] of [[.26,.3,.12],[-.24,-.1,.1],[.05,-.32,-.12]]){const tw=own_(new THREE.Sprite(new THREE.SpriteMaterial({map:twinkleTexture(),color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));tw.position.set(x,y,z);tw.scale.setScalar(.01);gm.add(tw);gtw.push(tw)}
+    ghalo=own_(new THREE.Sprite(new THREE.SpriteMaterial({map:haloTexture(),color:gcol,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending})));ghalo.scale.setScalar(1.75);gm.add(ghalo)}
   gm.position.set(gp.x,gp.y+1,gp.z);gm.castShadow=!gfound;g.add(gm);
-  const gglow=glowDisc(gcol,2.6,gfound?.1:.6);gglow.position.set(gp.x,gp.y+.02,gp.z);g.add(gglow);
-  const gem={tw:gm.userData.tw,f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
+  const gglow=glowDisc(gcol,2.8,gfound?.1:.75);gglow.position.set(gp.x,gp.y+.02,gp.z);g.add(gglow);
+  const gem={tw:gtw,halo:ghalo,f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
   // coin spots
   const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh(open(f,r-1,c)||open(f,r+1,c)?0:Math.PI/2);m.position.set(p.x,p.y+.95,p.z);
-    const cg=glowDisc(0xffc94a,1.5,.4);cg.position.y=-.93;m.add(cg);
-    const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,ready,got:0}});
+    const cg=glowDisc(0xffc94a,1.8,.55);cg.position.y=-.93;m.add(cg);
+    const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,tw:m.userData.tw,ready,got:0}});
   return{chests,gem,spots}}
 function checkTreasure(){
   const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
@@ -1230,8 +1241,11 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
   const gm=tr.gem;gm.mesh.rotation.y=t*.0012;
   if(gm.got){const k=Math.min(1,(t-gm.got)/900);gm.mesh.position.y=gm.y+1+k*1.6;gm.mesh.scale.setScalar(1-k*.9);gm.glow.material.opacity=.6*(1-k);if(k>=1)gm.mesh.visible=false}
   else gm.mesh.position.y=gm.y+1+Math.sin(t*.002)*.12;
-  if(gm.tw){const k=.5+.5*Math.sin(t*.005);gm.tw.scale.setScalar(.18+k*.32);gm.tw.material.opacity=.4+k*.6}
-  for(const sp of tr.spots){if(!sp.mesh.visible)continue;
+  const flash=ph=>Math.pow(Math.max(0,Math.sin(ph)),6);
+  gm.tw.forEach((tw,j)=>tw.scale.setScalar(.02+flash(t*.0035+j*2.1)*.5));
+  if(gm.halo)gm.halo.material.opacity=.6+.25*Math.sin(t*.003);
+  if(coinGlow)coinGlow.halo.opacity=.6+.2*Math.sin(t*.003);
+  for(const sp of tr.spots){if(!sp.mesh.visible)continue;sp.tw.scale.setScalar(.01+flash(t*.0025+sp.i*1.7)*.42);
     if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}}}
 
 /* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
