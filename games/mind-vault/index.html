@@ -435,7 +435,7 @@ function paintVault(){const all4=[0,1,2,3].every(k=>run.solved.includes(k));
   paintQ()}
 function k4cls(all4){return (run.solved.includes(4)?'ok':'')+(cur===4?' cur':'')}
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;cur=+b.dataset.k;pick=null;paintVault()});
-function paintQ(){const r=items()[cur],k=cur,done=run.solved.includes(k),kind=kindOf(r),h=run.hints[k]||0;pick=null;
+function paintQ(){const r=items()[cur],k=cur,done=run.solved.includes(k),kind=kindOf(r),h=(run.hints[k]||0)+((run.fh||{})[k]||0);pick=null;
   let html=`<span class="pill">${k===4?'Final mystery':'Riddle '+(k+1)+' of 4'} · ${esc(r.type)}</span><h3>${esc(r.title)}</h3><div class="body">${r.body}</div>`;
   if(k===4)html+=`<div class="notes">🗒️ Your clues: ${V.riddles.map(x=>x.gives).join(' · ')}</div>`;
   if(done){html+=`<div class="solved">✅ <b>${esc(r.show)}</b> — ${esc(r.why)}<br><span class="muted">+${run.pts[k]||0} points</span></div>`+
@@ -444,8 +444,9 @@ function paintQ(){const r=items()[cur],k=cur,done=run.solved.includes(k),kind=ki
   else if(kind==='code')html+=`<div class="codes">${Array.from({length:r.len},(_,i)=>`<input data-i="${i}" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="${/^\d+$/.test(r.show)?'numeric':'text'}" aria-label="Character ${i+1}">`).join('')}</div>`;
   else html+=`<div class="ans"><input type="text" id="ansIn" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>`;
   html+=`<div class="fb" id="fb"></div>${r.hints.slice(0,h).map((x,i)=>`<div class="hintBox">💡 Hint ${i+1}: ${esc(x)}</div>`).join('')}
-  <div class="row"><button class="primary" id="submit">${k===4?'Unlock':'Submit answer'}</button>${h<r.hints.length?`<button id="hintBtn">💡 Hint (−${Math.round(worth(k)*.25)} pts)</button>`:''}<span class="muted" style="margin-left:auto">Worth ${earned(k)} pts</span></div>`;
-  $('q').innerHTML=html;const fi=$('q').querySelector('#ansIn,.codes input');if(fi&&matchMedia('(pointer:fine)').matches)fi.focus()}
+  <div class="row"><button class="primary" id="submit">${k===4?'Unlock':'Submit answer'}</button>${h<r.hints.length?`<button id="hintBtn">💡 Hint (−${Math.round(worth(k)*.25)} pts)</button><span id="adHint"></span>`:''}<span class="muted" style="margin-left:auto">Worth ${earned(k)} pts</span></div>`;
+  $('q').innerHTML=html;if($('adHint')&&window.NX&&NX.ads)NX.ads.hint($('adHint'),()=>{run.fh=run.fh||{};run.fh[k]=(run.fh[k]||0)+1;saveRun();if(cur===k)paintQ()});   // a free hint (no points lost) for a short Nexellant ad
+  const fi=$('q').querySelector('#ansIn,.codes input');if(fi&&matchMedia('(pointer:fine)').matches)fi.focus()}
 function nextBtn(){const left=[0,1,2,3].filter(k=>!run.solved.includes(k));
   if(cur<4&&left.length)return `<button class="primary" data-go="${left.find(k=>k>cur)??left[0]}">Next riddle →</button>`;
   if(cur<4)return `<button class="primary" data-go="4">To the final mystery →</button>`;return ''}

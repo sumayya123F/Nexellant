@@ -45,6 +45,47 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 - Online multiplayer, accounts, friends and chat need a backend; the site is static today.
   💡 Use Supabase (free tier), as the owner's *Sunday Driver 2* already does — no server of our own.
 
+### Website redesign (December 2026) — owner's "Website Design and Development Requirements"
+Built on branch `claude/vibrant-hopper-mam5ze`, shown on a Vercel preview, **not merged without the owner's approval**.
+- ✅ **Opening:** always the Nexellant logo intro → homepage → choose a game → the game opens. A reload replays the
+  intro; coming back from a game (Back) skips it. The installed app also opens on the homepage.
+- ✅ **Homepage:** fills the screen; slow layered waves and soft gradients behind a short welcome; calm scrolling.
+  UNO is featured first. The catalogue shows all 20 games; unfinished games open a **preview page** (art, what it
+  is, "Being made for Nexellant", similar games) instead of a "Coming soon" button.
+- ✅ **Categories:** Card games, Fights, Puzzle, Arcade, Music, Strategy, Adventures, Escape Room, Simulation.
+- ✅ **Themes:** dark = dark blue, white, subtle glow; light = light background, red accents, soft shadows. Site-wide,
+  saved (`nexellant-theme`), applied before the page paints.
+- ✅ **Header:** ☰ on the left, logo centred, then on the right Search, Favorites, Theme and the Coins wallet (owner's
+  choice). Search opens a speech-bubble field whose tail points at the icon; tapping the icon again closes it.
+- ✅ **Sidebar order:** Home · My Rooms · Friends + Invite Friends (grouped) · Settings · Update (with Check for
+  updates, separate from Settings) · … · Profile (an icon, never a photo) · Help (under Profile).
+- ✅ **Help** (was "How to Use"): topics plus a Help Assistant that answers questions about Nexellant and each game,
+  on the device, with buttons to the right page. It is separate from any general AI assistant.
+- ✅ **Settings** (sidebar): Appearance (theme, motion), Notifications (little notes on/off), Privacy and invites,
+  App and offline (install, updates), Data. Everything is saved and applies everywhere.
+- ✅ **Accounts are optional.** Guests play everything; they can't be found by name and see no Follow, Invite or Share
+  buttons (rooms and friends pages explain that a profile is needed).
+- ✅ **Follow** shows stats (following, followers, rooms). Followers are seen by name only, never their code.
+- ✅ **Invites respect permission:** "Who can invite me" (anyone with my code / only people I follow / nobody). The
+  button says why it's unavailable, and nothing is sent without permission. Every invite asks Accept/Decline first.
+- ✅ **My Rooms** (`nx/rooms.js`, a website feature): up to 10 members including offline ones (the Boss can pick 2–10),
+  and you can be in up to 4 rooms. Only the Boss renames the room, sets its size and sees/shares its code (and can
+  make a new one, or hand the Boss role on; if the Boss leaves, the longest member becomes Boss). Anyone changes the
+  icon, and the room is told. Join with the code or from an invite (a one-time ticket, so the code stays with the
+  Boss); someone from the room must be online to let you in. Walkie-talkie: hold to talk, up to 10 seconds. Calls
+  are voice plus **shared game screens only — never cameras** (this now applies to every Nexellant call). Opening a
+  game from a room brings a small room button (walkie-talkie, call) into the game.
+  💡 No database: every member keeps a copy in their profile and copies catch up when members meet online.
+- ❓ **Meeting Rooms:** the owner will paste the agreed text (placement and behaviour). A placeholder card sits on
+  My Rooms until then; Meeting Rooms will not be merged into My Rooms.
+- ❓ **Room music and automatic-read controls:** the owner will paste the agreed text.
+- ✅ **Ads (corrected):** short, labelled "Ad · Nexellant", never shaped like navigation. One ad per page view — no
+  rotating banner. After a round, now and then (every 4th round, at most every 5 minutes), a small card in the corner
+  that never covers the game and goes after 8 seconds. **Ads for bonus coins are removed.** Reward ads give a **free
+  hint** in Mind Vault and NONOTUNE (4 seconds, 3 a day). Notifications stay occasional and can be turned off.
+- ✅ **Install:** Settings → Install gives the browser's install prompt, or step-by-step instructions (iPhone, other
+  browsers). The service worker stays; Update compares the installed version with the newest.
+
 ---
 
 ## 2. UNO — playable

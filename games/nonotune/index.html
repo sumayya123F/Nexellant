@@ -363,6 +363,7 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
         <button id="toolCross" aria-pressed="false">✕ Cross out</button>
         <button id="undoBtn">↶ Undo</button>
         <button id="hintBtn">💡 Hint</button>
+        <span id="adHint"></span>
         <button id="guessBtn">🔮 Guess</button>
         <button id="zoomOut" aria-label="Zoom out">－</button>
         <button id="zoomIn" aria-label="Zoom in">＋</button>
@@ -755,6 +756,8 @@ function paintStatus(){
   else if(P.mp){$('hintBtn').textContent='💡 No hints left';$('hintBtn').disabled=true;$('hintBtn').title='Everyone gets the same hints in a room — they can\'t be bought'}
   else{const pr=HINT_PRICE[P.difficulty];$('hintBtn').textContent=`💡 Hint 🪙${pr}`;$('hintBtn').disabled=solved||coins()<pr;
     $('hintBtn').title=coins()<pr?'Not enough coins':'Buy a hint'}
+  {const ah=$('adHint');if(ah){const want=hints<=0&&!P.mp&&!solved&&window.NX&&NX.ads;ah.style.display=want?'':'none';   // a Nexellant ad for a free hint (puzzle games only)
+    if(want&&!ah.dataset.on){ah.dataset.on='1';NX.ads.hint(ah,()=>{hints++;save();paintStatus();$('hintBtn').click()})}else if(!want)ah.dataset.on=''}}
   $('guessBtn').style.display=guessable()?'':'none';
   $('undoBtn').disabled=!undo.length||solved;
   if(ctx==='race')raceProg();

@@ -57,7 +57,7 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); NX.installEvt = e });   // kept for the "Install" ad
   let adsP = null; const ads = () => adsP || (adsP = import(ROOT + 'nx/ads.js'));
   NX.ads = { banner: el => ads().then(m => m.banner(el)), slot: el => ads().then(m => m.slot(el)),
-    between: o => ads().then(m => m.between(o)), reward: (el, give) => ads().then(m => m.reward(el, give)) };
+    between: o => ads().then(m => m.between(o)), reward: (el, give) => ads().then(m => m.reward(el, give)), hint: (el, give) => ads().then(m => m.hint(el, give)) };
   if (NX.hasProfile() || /access_token=|type=recovery|error_description=/.test(location.hash))
     addEventListener('load', () => setTimeout(() => social().then(m => {   // My Rooms comes along everywhere (walkie-talkie, the room bar in games)
       const p = m.api.prof; if (p && p.rooms && p.rooms.length) import(ROOT + 'nx/rooms.js').then(r => r.boot()) }), /access_token|type=recovery/.test(location.hash) ? 0 : 600));

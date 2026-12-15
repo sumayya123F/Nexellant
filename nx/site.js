@@ -274,7 +274,7 @@ NX.installSheet = install;
 
 /* ---------- Update and Check for Updates ---------- */
 const NEWS = [
-  ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
+  ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault and NONOTUNE instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
   ['Earlier', ['JAMBOX, NONOTUNE, GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined UNO.', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
 let upState = 'idle', upMsg = '';
 async function myVersion() { try { const k = (await caches.keys()).filter(x => x.startsWith('nexellant-')); return k.length ? k[k.length - 1].replace('nexellant-', '') : '' } catch (e) { return '' } }
@@ -333,7 +333,7 @@ const HELP = [
   { id: 'notes', t: 'Notifications', k: 'notifications notes popups messages annoying turn off',
     a: () => `Nexellant only shows a few short notes. You can turn them off in <b>Settings → Notifications</b>. Invites are questions, so they always ask; choose who can invite you in Settings too.`, go: [['Settings', 'settings']] },
   { id: 'ads', t: 'About the ads', k: 'ads ad advert advertisement hint reward skip',
-    a: () => `Nexellant only shows its own short ads, about its own games, never other companies. They're always labelled "Nexellant ad". In puzzle games you can choose to watch one for a free hint.` },
+    a: () => `Nexellant only shows its own short ads, about its own games, never other companies. They're always labelled "Ad · Nexellant", never cover a game you're playing, and close by themselves. In Mind Vault and NONOTUNE you can choose to see one for a free hint, 3 times a day.` },
   { id: 'start3d', t: 'A game doesn\'t start', k: 'not working broken black screen doesn\'t start load stuck error blank 3d crash freeze',
     a: () => `${navigator.onLine ? '' : 'You\'re offline right now, which is fine for games you\'ve opened before. '}GRIDLOCK, VYRO and Boat Simulation need 3D graphics: if your browser has it turned off, they show a message on their start screen. Try reloading the page; if it still doesn't start, open <b>Update</b> and check for updates.`, go: [['Update', 'update']] },
   { id: 'sound', t: 'No sound', k: 'sound audio mute music hear silent volume',
