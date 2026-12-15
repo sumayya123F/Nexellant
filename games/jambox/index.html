@@ -460,12 +460,12 @@ html.calm .bigplay{animation:none}
   <!-- top bands: the band leaderboard -->
   <section class="screen" id="topScreen">
     <div class="songhead"><button id="topBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">👑 Top Bands</h2></div>
-    <p class="muted" id="topStatus"></p>
+    <p class="muted" id="topStatus"></p><p><button id="topRetry" hidden>↻ Try again</button></p>
     <ol class="board" id="topList"></ol>
     <details class="pts"><summary>How bands earn points</summary>
       <ul><li><b>+50</b> when a band song reaches harmony</li><li><b>+25</b> when it adds AI vocals after the harmony</li>
       <li><b>+100</b> when the band finishes the song (3 instruments, a title and lyrics on half the bars)</li><li><b>+10</b> for every instrument part on a finished song</li></ul>
-      <p class="muted">Each band song counts once. Bands are ranked by points. You see bands saved on this device and every band whose players are online with JAMBOX open.</p></details>
+      <p class="muted">Each band song counts once. Bands are ranked by points. The leaderboard is public and live: it lists the bands of every player who has JAMBOX open right now.</p></details>
   </section>
 
   <!-- how to play -->
@@ -1740,42 +1740,43 @@ $('introGo').onclick=()=>shut('introBox');$('introHelp').onclick=()=>{shut('intr
 function maybeIntro(){if(store.get('jambox-intro',0))return;store.set('jambox-intro',1);$('introBox').classList.add('show')}
 
 /* ---------- band points and the Top Bands leaderboard ---------- */
-const BKEY='jambox-bands',SEENKEY='jambox-top-seen',bkey=n=>String(n||'').trim().toLowerCase();
+const BKEY='jambox-bands',bkey=n=>String(n||'').trim().toLowerCase();
 function bandPoints(){const S=song;if(!(band.net&&S===band.song&&S.band))return;const B=store.get(BKEY,{}),k=bkey(S.band);if(!k)return;
   const b=B[k]||(B[k]={name:S.band,pts:0,songs:0,best:0,last:0}),got=S.got||(S.got={}),h=harmonyState(S),f=finishState(S);let add=0,why=[];
   if(h.done&&!got.h){got.h=1;add+=50;why.push('harmony')}
   if(h.done&&(S.ai||[]).length&&(S.tracks.vocals||[]).length&&!got.v){got.v=1;add+=25;why.push('AI vocals')}
   if(f.done&&!got.f){got.f=1;const n=Math.min(8,used(S).length);add+=100+10*n;b.songs++;why.push('a finished song')}
   b.best=Math.max(b.best||0,Math.min(8,band.roster.length));if(!add){B[k]=b;store.set(BKEY,B);return}
-  b.pts+=add;b.last=Date.now();b.name=S.band;B[k]=b;store.set(BKEY,B);toast(`👑 ${S.band} +${add} band points for ${why.join(' and ')}`)}
+  b.pts+=add;b.last=Date.now();b.name=S.band;B[k]=b;store.set(BKEY,B);lbUpdate();toast(`👑 ${S.band} +${add} band points for ${why.join(' and ')}`)}
 const cleanBand=x=>{if(!x||typeof x!=='object')return null;const name=maskWords(cleanText(x.name).slice(0,24)),pts=Math.max(0,Math.min(1e6,Math.round(+x.pts||0)));
   return name?{name,pts,songs:Math.max(0,Math.min(1e4,Math.round(+x.songs||0))),best:Math.max(0,Math.min(8,Math.round(+x.best||0))),last:+x.last||0}:null};
-let lb={net:null,online:new Set()};
-function mergeSeen(list){const C=store.get(SEENKEY,{}),now=Date.now();let ch=false;
-  for(const raw of list){const b=cleanBand(raw);if(!b)continue;const k=bkey(b.name),o=C[k];
-    if(!o||b.pts>o.pts||b.songs>o.songs||b.best>o.best){C[k]={...b,pts:Math.max(b.pts,o?o.pts:0),songs:Math.max(b.songs,o?o.songs:0),best:Math.max(b.best,o?o.best:0),seen:now};ch=true}else if(o){o.seen=now;ch=true}}
-  const keep=Object.entries(C).filter(([,v])=>now-(v.seen||0)<60*864e5).sort((a,b)=>b[1].pts-a[1].pts).slice(0,100);
-  if(ch)store.set(SEENKEY,Object.fromEntries(keep))}
+// Top Bands is public and online only: every player with JAMBOX open shares their bands' points live (Supabase Realtime presence);
+// the list shows exactly the bands of the players online right now. Nothing from other players is kept on the device.
+let lb={net:null,state:'off',bands:[],n:0};
 function myBands(){return Object.values(store.get(BKEY,{})).map(cleanBand).filter(Boolean).sort((a,b)=>b.pts-a.pts)}
-function paintTop(){const mine=new Set(myBands().map(b=>bkey(b.name))),all=new Map();
-  for(const b of Object.values(store.get(SEENKEY,{})).map(cleanBand).filter(Boolean))all.set(bkey(b.name),b);
-  for(const b of myBands()){const o=all.get(bkey(b.name));all.set(bkey(b.name),o&&o.pts>b.pts?o:b)}
-  const L=[...all.values()].filter(b=>b.pts>0).sort((a,b)=>b.pts-a.pts||b.songs-a.songs).slice(0,50);
+const lbMeta=()=>({name:myName()||'Player',at:Date.now(),inst:null,band:prefs.band,ch:null,top:myBands().slice(0,5)});
+function lbRoster(){if(!lb.net)return;const R=lb.net.raw(),m=new Map();lb.n=R.length;
+  for(const x of R)for(const b of(Array.isArray(x.top)?x.top.slice(0,5):[])){const c=cleanBand(b);if(!c||!c.pts)continue;const k=bkey(c.name),o=m.get(k);if(!o||c.pts>o.pts)m.set(k,c)}
+  lb.bands=[...m.values()];if($('topScreen').classList.contains('show'))paintTop()}
+async function lbConnect(){if(lb.net||lb.state==='connecting')return;lb.state='connecting';paintTop();
+  const net=makeNet({onRoster:lbRoster,onMsg(){},onDrop(){if(lb.net!==net)return;lb.net=null;lb.state='off';lb.bands=[];net.leave();paintTop()}});
+  const r=await net.join('jb-top',lbMeta());
+  if(r!=='ok'){net.leave();lb.state='off';lb.bands=[];paintTop();return}
+  lb.net=net;lb.state='on';lbRoster();paintTop()}
+function lbUpdate(){if(lb.net){lb.net.track(lbMeta());lbRoster()}}
+addEventListener('pagehide',()=>{if(lb.net)lb.net.leave()});   // leave the board at once when the page closes
+function paintTop(){const mine=new Set(myBands().map(b=>bkey(b.name))),on=lb.state==='on';
+  $('topStatus').textContent=on?`Public and live: the bands of the ${lb.n} player${lb.n===1?'':'s'} with JAMBOX open right now.`
+    :lb.state==='connecting'?'Connecting to the public leaderboard…':'You’re offline. Top Bands is a public online leaderboard: connect to the internet to see it.';
+  $('topRetry').hidden=lb.state!=='off';
+  const L=on?lb.bands.slice().sort((a,b)=>b.pts-a.pts||b.songs-a.songs).slice(0,50):[];
   $('topList').innerHTML=L.length?L.map((b,i)=>`<li class="${mine.has(bkey(b.name))?'me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>
-    <span class="bn"><b>${esc(b.name)}${mine.has(bkey(b.name))?'<span class="you">Your band</span>':''}${lb.online.has(bkey(b.name))?'<span class="on">● online</span>':''}</b>
+    <span class="bn"><b>${esc(b.name)}${mine.has(bkey(b.name))?'<span class="you">Your band</span>':''}</b>
     <small>${b.songs} song${b.songs===1?'':'s'} finished${b.best?` · up to ${b.best} players`:''}</small></span><span class="pt">${b.pts.toLocaleString()} pts</span></li>`).join('')
-    :'<li><span class="bn"><b>No band points yet</b><small>Start a band in Band Mode: harmony, AI vocals and finished songs earn points.</small></span></li>'}
-async function openTop(){show('topScreen');lb.online=new Set();paintTop();$('topStatus').textContent='Connecting to see other bands…';
-  const meta=()=>({name:myName()||'Player',at:Date.now(),inst:null,band:prefs.band,ch:null,top:myBands().slice(0,5)});
-  const net=makeNet({onRoster:()=>{if(lb.net!==net)return;const R=net.raw();lb.online=new Set();
-      for(const m of R)for(const b of(Array.isArray(m.top)?m.top.slice(0,5):[])){const c=cleanBand(b);if(c)lb.online.add(bkey(c.name))}
-      mergeSeen(R.flatMap(m=>Array.isArray(m.top)?m.top.slice(0,5):[]));$('topStatus').textContent=`Live: ${R.length} player${R.length===1?'':'s'} with JAMBOX open. Bands seen before are kept on this device.`;paintTop()},
-    onMsg(){},onDrop(){}});
-  lb.net=net;const r=await net.join('jb-top',meta());
-  if(lb.net!==net)return net.leave();
-  if(r!=='ok'){lb.net=null;net.leave();$('topStatus').textContent='Offline: showing the bands saved on this device.'}}
-function closeTop(){if(lb.net){const n=lb.net;lb.net=null;n.leave()}paintHome();show('home')}
-$('topBtn').onclick=openTop;$('topBack').onclick=closeTop;
+    :on?'<li><span class="bn"><b>No band points online right now</b><small>Start a band in Band Mode: harmony, AI vocals and finished songs earn points.</small></span></li>':''}
+function openTop(){show('topScreen');paintTop();lbConnect()}
+$('topBtn').onclick=openTop;$('topBack').onclick=()=>{paintHome();show('home')};$('topRetry').onclick=lbConnect;
+setTimeout(lbConnect,1500);   // share your bands' points while JAMBOX is open
 document.body.classList.toggle('onHome',$('home').classList.contains('show'));
 </script>
 </body>

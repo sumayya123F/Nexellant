@@ -1214,15 +1214,13 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   playing together in at least half of the bars. (Every pad already fits the song's key, so parts never clash.)
 - ✅ Owner: **a band leaderboard** ("Add a band leaderboard") — **Top Bands**:
   - 💡 Points per band song (each counted once): +50 harmony, +25 AI vocals after the harmony, +100 finished song, +10 for each instrument part on it.
-  - 💡 Bands are ranked by points. The list shows your bands (saved on your device) and every band whose players have JAMBOX open
-    (shared live through the same Supabase Realtime service as bands; no database). Bands seen once are remembered on the device for 60 days.
-  - ❓ A permanent leaderboard for everyone, even bands that aren't online, needs a small database table (for example in the same Supabase
-    project). Want that? It also lets scores be checked so nobody can fake points.
+  - ✅ Owner: "Only public online leaderboards" — the list is public and live: the bands of every player who has JAMBOX open right now,
+    shared through the same Supabase Realtime service as bands (no database). Nothing from other players is kept on the device; offline,
+    Top Bands says it needs the internet. Bands are ranked by points.
 - 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
-- ❓ Should the star counter be a separate JAMBOX score (stars) instead of coins?
-- ❓ Harmony needs 3 parts, and only Piano, Drum kit and Vocals are free, so new players buy one more instrument (Bass, 60 coins) to reach it.
-  Should a harmony instrument (for example Bass) be free?
-- ℹ️ Nexellant calls (📞 in a band) connect up to 6 people; with 8 players the band still plays together, but only 6 can be on a call.
+- ✅ Owner: the star counter stays the coin count (no separate JAMBOX stars).
+- ✅ Owner: Bass and the other extra instruments stay for sale ("other players can buy it"); harmony needs 3 parts, so new players buy one.
+- ✅ Owner: "8 players is most" — Nexellant calls (📞, in bands and every room) now connect up to **8** people (were 6).
 
 ### How it plays (💡)
 
@@ -1563,7 +1561,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 
 ### Calls in games (💡)
 - In a game room, **📞 Call** joins a call with everyone in the room: **voice** or **video** (camera optional,
-  switch any time), mute, camera on/off, leave. Up to 6 people, directly between players. Calls need the
+  switch any time), mute, camera on/off, leave. Up to 8 people, directly between players. Calls need the
   internet and may not connect on some school or work networks.
 
 ### AI voice in calls (💡)
