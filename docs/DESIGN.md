@@ -600,7 +600,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - **Level cards** show chests found (🧰 1/3) and whether the gem is found (💎). The level-complete box adds the
   coins from the run and what was found. The map shows chests (gold, dim once open), coin spots and the gem where
   you've been.
-- **Computer balls:** landing on one pays (with "Boing! +2 coins from Echo."), and they never head for a chest's cell.
+- **Computer balls:** ~~landing on one pays (with "Boing! +2 coins from Echo.")~~ ❌ removed (owner, December 2026: "Remove the coins that you can earn from the AI balls. Just bounces on top of them is fine"): landing on one only bounces you. They never head for a chest's cell.
   Up on a ramp or a bridge a computer ball takes most of a bump itself, so it can't knock you off.
 - Preview: `docs/concepts/gridlock-treasure.png` (a gem in its corner, a chest, a coin spot, the gem collection).
 
@@ -661,7 +661,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   - *Mazes:* the 15 single-player levels (no new ones yet); you don't need to have unlocked them.
   - *Computer balls:* in **Together** only, the level's usual ones, moved by the host's game and copied to everyone;
     none in Race (fair) or Team Challenge (the team's own job).
-  - *Coins:* coin spots, chests, gems and computer balls work as in single-player (your own save). A match pays
+  - *Coins:* coin spots, chests and gems work as in single-player (computer balls only bounce you, no coins) (your own save). A match pays
     Together **10** for reaching the gate, Race **30 / 20 / 10** by place, Team Challenge **25** each when complete,
     for up to **10 matches a day** (`gridlock-mp`). No first-finish level coins and no unlocking in multiplayer.
 - **Chat (as in Sunday Driver):** typed messages up to 140 characters, quick phrases (Hi!, Follow me, This way!,

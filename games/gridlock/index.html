@@ -1075,8 +1075,8 @@ function step(dt){
 const COIN_KEY='nexellant-coins';
 const wallet=()=>{try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}};
 let treasure=store.get('gridlock-treasure',{}),spotsAt=store.get('gridlock-spots',{}),run={coins:0,parts:{}};
-const LEVEL_COINS={Easy:10,Medium:25,Hard:50,Endless:25},CHEST_COINS={Easy:5,Medium:8,Hard:12,Endless:8},HIDDEN_COINS=10,SPOT_COINS=1,STOMP_COINS=2;
-const SPOT_REFILL=3600e3,STOMP_WAIT=30e3;          // a coin spot fills up again after an hour; each computer ball pays every 30 seconds at most
+const LEVEL_COINS={Easy:10,Medium:25,Hard:50,Endless:25},CHEST_COINS={Easy:5,Medium:8,Hard:12,Endless:8},HIDDEN_COINS=10,SPOT_COINS=1;
+const SPOT_REFILL=3600e3;          // a coin spot fills up again after an hour
 function earn(n,why){if(n<=0)return;try{localStorage.setItem(COIN_KEY,String(wallet()+n))}catch(e){}run.coins+=n;run.parts[why]=(run.parts[why]||0)+n;paintWallet(n)}
 function paintWallet(n){const w=wallet();$('coinN').textContent=w;$('walletN').textContent=w;
   if(n){const p=$('coinPop');p.textContent=`+${n}`;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}}
@@ -1470,9 +1470,8 @@ function bumpBalls(){
     if(close>.3){const k=close*.65,soft=b=>b===ball&&b.y>1?.25:1,ka=soft(A),kb=soft(B);     // up on a bridge a computer ball never knocks you off: it takes the bump
       A.kx-=nx*k*ka;A.kz-=nz*k*ka;B.kx+=nx*k*kb;B.kz+=nz*k*kb;A.speed*=ka<1?.85:.55;B.speed*=kb<1?.85:.55;
       if(close>1.2&&now-(A.bumpAt||0)>250){A.bumpAt=now;near(A===ball?A:B,()=>SFX.bump(Math.min(.18,.05+close*.02)))}}}}
-// stepping on a computer ball (coins come in section 6)
-function onStomp(a){const now=performance.now();a.stompAt=now;
-  if(state==='play'&&now-(a.payAt||-1e9)>STOMP_WAIT){a.payAt=now;earn(STOMP_COINS,'balls');showHint(`Boing! +${STOMP_COINS} coins from ${a.name}.`)}}
+// stepping on a computer ball: just the bounce, no coins (owner: "Remove the coins that you can earn from the AI balls")
+function onStomp(a){a.stompAt=performance.now()}
 function drawAI(t){
   for(const a of ais){if(!a.grp.visible)continue;
     if(!a.live){const k=Math.min(1,(t-(a.fade||t))/600);a.scale=1-k;if(k>=1)a.grp.visible=false}
@@ -1528,7 +1527,7 @@ function finish(){
   if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;if(window.NX&&NX.ads)setTimeout(()=>{if(state==='done')NX.ads.between()},1800);   // a Nexellant ad now and then, after a level
   $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last level — you\'ve finished GRIDLOCK!':'');
-  const P=run.parts,names={level:'level',chests:'chests',hidden:'hidden corner',spots:'coin spots',balls:'computer balls'},T=lvT(lv.id),tr=world.tr;
+  const P=run.parts,names={level:'level',chests:'chests',hidden:'hidden corner',spots:'coin spots'},T=lvT(lv.id),tr=world.tr;
   $('doneCoins').textContent=(run.coins?`🪙 +${run.coins} this run (${Object.keys(names).filter(k=>P[k]).map(k=>`${names[k]} ${P[k]}`).join(' · ')})`:'🪙 No coins this run')+
     ` · 🧰 ${T.c.length}/${tr.chests.length} chests · 💎 ${tr.gem.found?tr.gem.name:'gem not found yet'}`;
   $('doneBall').innerHTML=mineUrl?`<img src="${mineUrl}" alt="Your ball">`:'🏁';
