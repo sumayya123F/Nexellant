@@ -1733,5 +1733,5 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
 - ❓ Simultaneous matches: one special per moment for the whole board, or one per separate group of flowers?
 - ❓ Board transformations (expanding, splitting, rotating or connecting sections) were "can be explored": not built yet. Which one first, if any?
 - ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
-- ❓ The logo and home screens are in. If there is also a picture of the intended flower pieces or the play screen, please share it so those can match exactly.
+- ✅ Owner pictures received and built: the logo, the main menu and the Blooming Garden level map. (No other pictures needed.)
 
