@@ -304,8 +304,8 @@ function paintPop() { if (!pop || !cur) return; const k = pop.dataset.k, off = !
     ${prof ? '<div class="nx-row"><button class="nx-b s" data-a="link">🔗 Copy invite link</button></div>' : ''}`;
   else pop.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><b>📞 Call with room ${esc(cur.room)}</b>
     <p class="nx-mut">${inCall.length ? `${inCall.map(x => esc(x.n || 'Someone')).join(', ')} ${inCall.length > 1 ? 'are' : 'is'} in the call.` : 'Start a voice call with everyone in this room.'}
-    Calls go straight between players (up to 6) and need the internet; some school or work networks block them.</p>
-    ${off ? '<p class="nx-mut"><b>You’re offline.</b></p>' : inCall.length >= 6 ? '<p class="nx-mut"><b>The call is full (6 people).</b></p>'
+    Calls go straight between players (up to 8) and need the internet; some school or work networks block them.</p>
+    ${off ? '<p class="nx-mut"><b>You’re offline.</b></p>' : inCall.length >= 8 ? '<p class="nx-mut"><b>The call is full (8 people).</b></p>'
     : '<div class="nx-row"><button class="nx-b p" data-v="voice">📞 Join the call</button></div><p class="nx-mut" style="margin:6px 0 0">In the call you can share your game screen. Cameras are never used.</p>'}`;
   placePop() }
 async function joinCall(video) { if (!cur || !callCh) return; if (!callMod) callMod = await import(ROOT + 'nx/call.js');

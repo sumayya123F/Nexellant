@@ -1,5 +1,5 @@
 // Nexellant calls: voice, plus shared game screens (never cameras), between the players in a game room, straight from browser to browser (WebRTC, a
-// "mesh": everyone connects to everyone, up to 6). Signalling goes over the room's call channel (nx/bus.js).
+// "mesh": everyone connects to everyone, up to 8). Signalling goes over the room's call channel (nx/bus.js).
 // What you send is a mix: your microphone plus any 🗣️ AI voice line (ElevenLabs, through the site's /api/voice).
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
 let S = null;   // the call: {ch, me, name, pic, video, ac, mix, micGain, mic, cam, peers, ui, …}
@@ -22,7 +22,7 @@ export async function join(ch, o) { if (S) return;
 function track() { if (S) S.ch.track({ j: S.jid, n: S.name, p: S.pic, v: S.video ? 1 : 0, m: S.muted ? 1 : 0, at: Date.now() }) }
 export function presence(list) { if (!S) return; S.list = list; if (!S.out) return;
   const ids = new Set(list.map(x => x.key));
-  if (list.filter(x => x.key !== S.me).length >= 6 && !ids.has(S.me)) { note('The call is full (6 people).'); return leave() }
+  if (list.filter(x => x.key !== S.me).length >= 8 && !ids.has(S.me)) { note('The call is full (8 people).'); return leave() }
   for (const x of list) { if (x.key === S.me) continue; const p = S.peers.get(x.key);
     if (p && x.j && p.j && p.j !== x.j) drop(x.key); const q = peer(x.key); if (!q.j) q.j = x.j }
   for (const [id, p] of [...S.peers]) if (!ids.has(id) && Date.now() - p.born > 5000) drop(id);   // a newcomer's offer can beat their presence
