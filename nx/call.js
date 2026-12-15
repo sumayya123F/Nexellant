@@ -1,4 +1,4 @@
-// Nexellant calls: voice or video between the players in a game room, straight from browser to browser (WebRTC, a
+// Nexellant calls: voice, plus shared game screens (never cameras), between the players in a game room, straight from browser to browser (WebRTC, a
 // "mesh": everyone connects to everyone, up to 6). Signalling goes over the room's call channel (nx/bus.js).
 // What you send is a mix: your microphone plus any 🗣️ AI voice line (ElevenLabs, through the site's /api/voice).
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
@@ -15,7 +15,7 @@ export async function join(ch, o) { if (S) return;
     ac.createMediaStreamSource(S.mic).connect(S.micGain) }
   catch (_) { S.mic = null; S.muted = true; note('🎙️ No microphone — you can listen, and talk with 🗣️ AI voice.') }
   if (!S) return;
-  if (o.video) { await camera(true); if (!S) return }
+  
   S.out = new MediaStream([S.mix.stream.getAudioTracks()[0]]);   // ready: now connect to the people already here
   ui(); track(); presence(S.list); for (const [ev, d] of S.early.splice(0)) await msg(ev, d); S.onChange() }
 
@@ -54,10 +54,15 @@ async function signal(p, d) { const pc = p.pc; if (pc.signalingState === 'closed
       await pc.setRemoteDescription(d.d); if (d.d.type === 'offer') { await pc.setLocalDescription(); send(d.from, { d: desc(pc) }) } }
     else if (d.c) { try { await pc.addIceCandidate(d.c) } catch (e) { if (!p.ignore) throw e } } } catch (e) { console.warn('call', e) } }
 
+// Video in a call is never a camera: it's the game screen you choose to share (the game's own canvas, or the browser tab)
+function gameCanvas() { let best = null, area = 0; for (const c of document.querySelectorAll('canvas')) { const r = c.getBoundingClientRect(), a = r.width * r.height; if (a > area && c.captureStream) { best = c; area = a } } return area > 40000 ? best : null }
 async function camera(on) { if (!S) return;
-  if (on) { try { S.cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: 'user' } }) }
-    catch (_) { note('🎥 The camera isn’t available — check the browser’s permission.'); return }
-    const t = S.cam.getVideoTracks()[0]; for (const p of S.peers.values()) { if (p.vsend) p.vsend.replaceTrack(t); else p.vsend = p.pc.addTrack(t, S.cam) } S.video = true }
+  if (on) { if (!/\/games\//.test(location.pathname)) return note('🎮 Open a game to share its screen — calls only ever show game screens.');
+    const cv = gameCanvas();
+    try { S.cam = cv ? cv.captureStream(15) : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' }) }
+    catch (_) { S.cam = null; note('🎮 The game screen couldn’t be shared in this browser.'); return }
+    if (!S) return; const t = S.cam.getVideoTracks()[0]; if (!t) { S.cam = null; return } t.onended = () => { if (S && S.cam && S.cam.getVideoTracks()[0] === t) camera(false) };
+    for (const p of S.peers.values()) { if (p.vsend) p.vsend.replaceTrack(t); else p.vsend = p.pc.addTrack(t, S.cam) } S.video = true }
   else { for (const p of S.peers.values()) if (p.vsend) p.vsend.replaceTrack(null); if (S.cam) S.cam.getTracks().forEach(t => t.stop()); S.cam = null; S.video = false }
   track(); paint() }
 function mute(m) { S.muted = m; S.micGain.gain.value = m ? 0 : 1; track(); paint() }
@@ -100,7 +105,7 @@ function paint() { if (!S || !S.box) return; const box = S.box, dockEl = documen
   const keep = new Map([...box.querySelectorAll('video[data-id]')].map(v => [v.dataset.id, v]));
   box.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">📞 Call · ${people.length + 1}</b><button class="nx-b s g" data-c="min" title="Hide the call (it keeps going)">▾</button></div>
     <div class="nx-tiles" style="display:grid;grid-template-columns:repeat(${people.length ? 2 : 1},1fr);gap:6px;margin:8px 0"></div>
-    <div class="nx-row" style="margin:4px 0"><button class="nx-b s" data-c="mute">${S.muted ? '🔇 Unmute' : '🎙️ Mute'}</button><button class="nx-b s" data-c="cam">${S.video ? '📷 Camera off' : '🎥 Camera on'}</button>
+    <div class="nx-row" style="margin:4px 0"><button class="nx-b s" data-c="mute">${S.muted ? '🔇 Unmute' : '🎙️ Mute'}</button><button class="nx-b s" data-c="cam">${S.video ? '⏹️ Stop sharing' : '🎮 Share game screen'}</button>
       <button class="nx-b s" data-c="ai">🗣️ AI voice</button><button class="nx-b s" data-c="leave" style="background:#c0394b">✕ Leave</button></div>
     ${S.ai ? (voices === null ? '<p class="nx-mut">Checking the AI voice…</p>' : !voices.length ? '<p class="nx-mut">AI voice isn’t set up yet on this website (the owner adds an ElevenLabs key on Vercel), or you’re offline.</p>'
       : `<div class="nx-row" style="margin:4px 0"><input id="nxSay" maxlength="200" placeholder="Type a line for the AI voice to say" style="flex:1;min-width:150px">
@@ -110,7 +115,7 @@ function paint() { if (!S || !S.box) return; const box = S.box, dockEl = documen
   const tile = (id, name, pic, stream, vOn, muted, mine) => { const t = document.createElement('div');
     t.style.cssText = 'position:relative;aspect-ratio:4/3;background:#0b1020;border-radius:12px;overflow:hidden;display:grid;place-items:center';
     const v = keep.get(id) || Object.assign(document.createElement('video'), { autoplay: true, playsInline: true }); v.dataset.id = id; v.muted = !!mine;
-    if (v.srcObject !== stream) v.srcObject = stream; v.style.cssText = `width:100%;height:100%;object-fit:cover;${mine ? 'transform:scaleX(-1);' : ''}${vOn ? '' : 'position:absolute;opacity:0;pointer-events:none'}`;
+    if (v.srcObject !== stream) v.srcObject = stream; v.style.cssText = `width:100%;height:100%;object-fit:contain;${vOn ? '' : 'position:absolute;opacity:0;pointer-events:none'}`;
     t.appendChild(v); if (!vOn) t.insertAdjacentHTML('beforeend', `<div style="font-size:34px">${esc(pic || '👤')}</div>`);
     t.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:6px;bottom:5px;font-size:12px;font-weight:700;background:#000a;border-radius:8px;padding:1px 6px">${muted ? '🔇 ' : ''}${esc(name)}</div>`);
     tiles.appendChild(t); v.play && v.play().catch(() => {}) };

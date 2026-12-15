@@ -16,7 +16,9 @@
 
   // A small note at the bottom when the internet goes away or comes back.
   let noteEl = null, noteT = 0;
-  function note(text) {
+  // Settings → Notifications → Little notes: Off hides these; important ones (pass true) always show
+  function note(text, important) {
+    try { if (!important && localStorage.getItem('nexellant-notes') === 'off') return } catch (e) {}
     if (!noteEl) {
       noteEl = document.createElement('div'); noteEl.id = 'nxNote'; noteEl.setAttribute('role', 'status');
       noteEl.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);' +
@@ -28,6 +30,11 @@
     noteT = setTimeout(() => noteEl.style.opacity = '0', 4200);
   }
   window.NX = Object.assign(window.NX || {}, { root: ROOT, note, online: () => navigator.onLine });
+  // Meeting Room calls can pause a game's sound while someone talks (a room setting), so remember the page's audio
+  NX.audioContexts = [];
+  for (const k of ['AudioContext', 'webkitAudioContext']) { const O = window[k]; if (typeof O !== 'function' || O.nxTracked) continue;
+    try { const T = class extends O { constructor(...a) { super(...a); NX.audioContexts.push(window.WeakRef ? new WeakRef(this) : this); if (NX.audioContexts.length > 40) NX.audioContexts.shift() } };
+      T.nxTracked = true; window[k] = T } catch (_) {} }
   addEventListener('offline', () => note("📴 You're offline. Your games still work; playing with friends comes back with the internet."));
   addEventListener('online', () => note('📶 Back online.'));
   if (!navigator.onLine) addEventListener('DOMContentLoaded', () => note("📴 You're offline. Your games still work."));
@@ -42,7 +49,9 @@
   let socialP = null;
   const social = () => socialP || (socialP = import(ROOT + 'nx/social.js').then(m => (m.boot(), m)));
   const pending = { room: null };
+  NX.social = social;
   NX.openAccount = () => social().then(m => m.openAccount());
+  NX.installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   NX.hasProfile = () => !!localStorage.getItem(NX.pkey);
   NX.roomUrl = hash => { const u = new URL(location.href); u.searchParams.delete('as'); u.hash = hash; return u.href };  // an invite link to this room
   NX.room = {
@@ -53,7 +62,8 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); NX.installEvt = e });   // kept for the "Install" ad
   let adsP = null; const ads = () => adsP || (adsP = import(ROOT + 'nx/ads.js'));
   NX.ads = { banner: el => ads().then(m => m.banner(el)), slot: el => ads().then(m => m.slot(el)),
-    between: o => ads().then(m => m.between(o)), reward: (el, give) => ads().then(m => m.reward(el, give)) };
+    between: o => ads().then(m => m.between(o)), reward: (el, give) => ads().then(m => m.reward(el, give)), hint: (el, give) => ads().then(m => m.hint(el, give)) };
   if (NX.hasProfile() || /access_token=|type=recovery|error_description=/.test(location.hash))
-    addEventListener('load', () => setTimeout(social, /access_token|type=recovery/.test(location.hash) ? 0 : 600));
+    addEventListener('load', () => setTimeout(() => social().then(m => {   // My Rooms comes along everywhere (walkie-talkie, the room bar in games)
+      const p = m.api.prof; if (p && p.rooms && p.rooms.length) import(ROOT + 'nx/rooms.js').then(r => r.boot()) }), /access_token|type=recovery/.test(location.hash) ? 0 : 600));
 })();

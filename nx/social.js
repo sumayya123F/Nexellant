@@ -21,10 +21,18 @@ const GAME = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'J
 /* ---------- the profile ---------- */
 function load() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!p || !CODE_RE.test(p.code)) return null;
   p.name = cleanName(p.name) || 'Player'; p.follows = (Array.isArray(p.follows) ? p.follows : []).filter(f => f && CODE_RE.test(f.code) && f.code !== p.code).slice(0, 50)
-    .map(f => ({ code: f.code, name: cleanName(f.name) || f.code })); p.acct = p.acct && p.acct.email ? { email: String(p.acct.email) } : null; p.allow = ['all', 'follows', 'none'].includes(p.allow) ? p.allow : 'all'; return p } catch (_) { return null } }
+    .map(f => ({ code: f.code, name: cleanName(f.name) || f.code, fl: +f.fl || 0, fr: +f.fr || 0 })); p.acct = p.acct && p.acct.email ? { email: String(p.acct.email) } : null; p.allow = ['all', 'follows', 'none'].includes(p.allow) ? p.allow : 'all';
+    p.followers = cleanFollowers(p.followers); p.rooms = Array.isArray(p.rooms) ? p.rooms.slice(0, 4) : []; p.voice = cleanVoice(p.voice); return p } catch (_) { return null } }
+// followers: you only learn a follower's name and a number that's different for every pair of people (never their code),
+// so the people who follow you can't find each other's codes
+// the AI voice chosen for Meeting Room calls: {id, name}; 'own' is your own voice, by choice
+const cleanVoice = v => v && /^([A-Za-z0-9]{10,40}|own)$/.test(v.id || '') ? { id: v.id, name: cleanName(v.name) || 'Voice' } : null;
+function cleanFollowers(a) { return (Array.isArray(a) ? a : []).filter(f => f && /^[0-9a-z]{4,12}$/.test(f.id || '')).slice(0, 300).map(f => ({ id: f.id, name: cleanName(f.name) || 'Someone', at: +f.at || 0 })) }
+// a short hash: pairs of codes (follower ids, and who-may-invite-me checks) without giving the codes away
+export function h32(s) { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36) }
 let prof = load();
 function store(p) { prof = p; if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); NX.profileChanged && NX.profileChanged(p) }
-const publicData = p => ({ code: p.code, name: p.name, follows: p.follows, allow: p.allow || 'all' });
+const publicData = p => ({ code: p.code, name: p.name, follows: p.follows, allow: p.allow || 'all', followers: p.followers || [], rooms: p.rooms || [], voice: p.voice || null });
 let pushT = 0;
 function save(p) { store(p); if (p && p.acct) { clearTimeout(pushT); pushT = setTimeout(pushAccount, 700) } restart() }
 export function profile() { return prof }
@@ -50,9 +58,12 @@ async function pushAccount() { if (!prof || !prof.acct) return; const a = await 
 function adopt(user) { const md = (user.user_metadata || {}).nx, local = prof;
   if (md && CODE_RE.test(md.code || '')) {
     const follows = [...(md.follows || [])]; for (const f of (local && local.code === md.code ? local.follows : [])) if (!follows.some(x => x.code === f.code)) follows.push(f);
-    store({ code: md.code, name: cleanName(md.name) || 'Player', follows: follows.slice(0, 50), acct: { email: user.email }, allow: ['all', 'follows', 'none'].includes(md.allow) ? md.allow : 'all' });
+    const same = local && local.code === md.code;
+    store({ code: md.code, name: cleanName(md.name) || 'Player', follows: follows.slice(0, 50), acct: { email: user.email }, allow: ['all', 'follows', 'none'].includes(md.allow) ? md.allow : 'all',
+      followers: cleanFollowers([...(md.followers || []), ...(same ? local.followers || [] : [])].filter((f, i, a) => a.findIndex(x => x && f && x.id === f.id) === i)),
+      rooms: Array.isArray(md.rooms) && md.rooms.length ? md.rooms.slice(0, 4) : same ? local.rooms || [] : [], voice: cleanVoice(md.voice) || (same ? local.voice || null : null) });
     if (follows.length !== (md.follows || []).length) pushAccount();
-  } else { const p = local ? { ...local } : { code: newCode(), name: cleanName((user.email || '').split('@')[0]) || 'Player', follows: [] };
+  } else { const p = local ? { ...local } : { code: newCode(), name: cleanName((user.email || '').split('@')[0]) || 'Player', follows: [], followers: [], rooms: [] };
     p.acct = { email: user.email }; store(p); pushAccount() }
   restart() }
 
@@ -118,7 +129,7 @@ function paintPanel() { const pn = ov.querySelector('.nx-pn'), off = !navigator.
     <div class="nx-msg${msgOk ? ' ok' : ''}">${esc(msg)}</div>`; return }
   const fr = prof.follows.map(f => { const s = friends.get(f.code) || {}, on = s.online, room = s.r && s.u;
     return `<div class="nx-fr"><div class="nx-av">${esc(s.p || '👤')}</div><div class="nx-who"><b>${esc(s.n || f.name)}</b><span class="nx-mut"><span class="nx-dot ${on ? 'on' : ''}"></span>${off ? 'Offline here' : on ? (s.g ? `Playing ${esc(s.g)}${room ? ` · room ${esc(s.r)}` : ''}` : 'Online') : 'Offline'} · ${esc(f.code)}</span></div>
-      ${on && room ? `<button class="nx-b s p" data-join="${esc(f.code)}">Join</button>` : ''}${on && cur ? (([t, dis]) => `<button class="nx-b s" data-inv="${esc(f.code)}" ${dis ? 'disabled' : ''}>${t}</button>`)(invLabel(f.code)) : ''}
+      ${on && room ? `<button class="nx-b s p" data-join="${esc(f.code)}">Join</button>` : ''}${on && cur ? (([t, dis]) => `<button class="nx-b s" data-inv="${esc(f.code)}" ${dis ? 'disabled' : ''}>${esc(t)}</button>`)(invLabel(f.code)) : ''}
       <button class="nx-b s g" data-unf="${esc(f.code)}" aria-label="Unfollow ${esc(f.name)}">✕</button></div>` }).join('');
   pn.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button>
     <div class="nx-me"><div class="nx-av">${esc(myPic())}</div><div><h2>${esc(prof.name)}</h2><div class="nx-mut">${prof.acct ? 'Signed in as ' + esc(prof.acct.email) : 'Quick profile on this device'}</div></div></div>
@@ -177,19 +188,37 @@ document.addEventListener('keydown', e => { if (!ov || e.key !== 'Enter') return
 /* ---------- presence: you on your own channel, your friends on theirs ---------- */
 const friends = new Map(), watch = new Map(); let mine = null, cur = null, started = false;
 const safeUrl = u => { try { const x = new URL(u, location.href); return x.origin === location.origin && x.href.startsWith(ROOT) ? x.href : '' } catch (_) { return '' } };
-function myMeta() { return { n: prof.name, p: myPic(), g: GAME, r: cur ? cur.room : '', u: cur ? cur.url : '', at: Date.now() } }
+function myMeta() { const allow = allowOf();
+  return { n: prof.name, p: myPic(), g: GAME, r: cur ? cur.room : '', u: cur ? cur.url : '', at: Date.now(), fl: prof.follows.length, fr: (prof.followers || []).length, inv: allow,
+    ih: allow === 'follows' ? prof.follows.map(f => h32(prof.code + ':' + f.code)) : undefined } }
 function start() { if (!prof || !navigator.onLine || started) return; started = true;
-  mine = channel('nx-u-' + prof.code, { key: TAB, onMsg: (ev, d) => { if (ev === 'invite') gotInvite(d); else if (ev === 'reply') gotReply(d) } }); mine.track(myMeta());
+  mine = channel('nx-u-' + prof.code, { key: TAB, onPresence: gotWatchers, onMsg: (ev, d) => { if (ev === 'invite') gotInvite(d); else if (ev === 'reply') gotReply(d); else if (ev === 'unfollow') lostFollower(d) } }); mine.track(myMeta());
   for (const f of prof.follows) watchFriend(f.code) }
 function watchFriend(code) { if (watch.has(code)) return;
-  watch.set(code, channel('nx-u-' + code, { onPresence(list) { const m = list.sort((a, b) => (b.at || 0) - (a.at || 0))[0];
-    friends.set(code, m ? { online: true, n: cleanName(m.n), p: PICS_OK(m.p), g: String(m.g || '').slice(0, 20), r: String(m.r || '').slice(0, 8), u: safeUrl(m.u) } : { online: false });
-    const f = prof && prof.follows.find(x => x.code === code); if (m && f && f.name !== cleanName(m.n) && cleanName(m.n)) { f.name = cleanName(m.n); store(prof) }
-    paint(); paintPop(); NX.friendsChanged && NX.friendsChanged(onlineCount()) } })) }
+  // you also show up on their channel as a follower: your name and a number only they and you can match (never your code)
+  const c = channel('nx-u-' + code, { key: 'f-' + h32(code + '>' + prof.code), onPresence(list) { const m = list.filter(x => !x.f).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+    friends.set(code, m ? { online: true, n: cleanName(m.n), p: PICS_OK(m.p), g: String(m.g || '').slice(0, 20), r: String(m.r || '').slice(0, 8), u: safeUrl(m.u),
+      fl: +m.fl || 0, fr: +m.fr || 0, inv: ['all', 'follows', 'none'].includes(m.inv) ? m.inv : 'all', ih: Array.isArray(m.ih) ? m.ih.slice(0, 50).map(String) : [] } : { online: false });
+    const f = prof && prof.follows.find(x => x.code === code);
+    if (m && f && ((f.name !== cleanName(m.n) && cleanName(m.n)) || f.fl !== (+m.fl || 0) || f.fr !== (+m.fr || 0))) { f.name = cleanName(m.n) || f.name; f.fl = +m.fl || 0; f.fr = +m.fr || 0; store(prof) }
+    paint(); paintPop(); NX.friendsChanged && NX.friendsChanged(onlineCount()); NX.socialChanged && NX.socialChanged() } });
+  c.track({ f: 1, n: prof.name, p: myPic() }); watch.set(code, c) }
+// someone who follows you is on your channel: remember them (name and pair number), count them
+function gotWatchers(list) { if (!prof) return; const fs = [...(prof.followers || [])]; let changed = false;
+  for (const m of list) { if (!m.f || !/^f-[0-9a-z]{4,12}$/.test(m.key || '')) continue; const id = m.key.slice(2), name = cleanName(m.n) || 'Someone', i = fs.findIndex(x => x.id === id);
+    if (i < 0) { fs.unshift({ id, name, at: Date.now() }); changed = true } else if (fs[i].name !== name) { fs[i] = { ...fs[i], name }; changed = true } }
+  if (changed) { save({ ...prof, followers: fs.slice(0, 300) }); NX.socialChanged && NX.socialChanged() } }
+function lostFollower(d) { if (!prof || !d || typeof d.id !== 'string') return; const fs = (prof.followers || []).filter(x => x.id !== d.id);
+  if (fs.length !== (prof.followers || []).length) { save({ ...prof, followers: fs }); NX.socialChanged && NX.socialChanged() } }
+// can I invite them? Their own setting decides, and it's checked before anything is sent
+export function canInvite(code) { const s = friends.get(code) || {}; if (!prof) return [false, 'Create a profile first'];
+  if (!s.online) return [false, 'Offline']; if (s.inv === 'none') return [false, 'Not taking invites'];
+  if (s.inv === 'follows' && !(s.ih || []).includes(h32(code + ':' + prof.code))) return [false, 'Only takes invites from people they follow'];
+  return [true, ''] }
 const PICS_OK = p => Object.values(PICS).includes(p) ? p : '👤';
 function stop() { started = false; if (mine) mine.close(); mine = null; for (const c of watch.values()) c.close(); watch.clear(); friends.clear() }
 function restart() { if (!prof) return stop(); if (!started) return start(); mine.track(myMeta());
-  for (const [code, c] of watch) if (!prof.follows.some(f => f.code === code)) { c.close(); watch.delete(code); friends.delete(code) }
+  for (const [code, c] of watch) if (!prof.follows.some(f => f.code === code)) { c.send('unfollow', { id: h32(code + '>' + prof.code) }); setTimeout(() => c.close(), 400); watch.delete(code); friends.delete(code) }
   for (const f of prof.follows) watchFriend(f.code) }
 export function onlineCount() { let n = 0; for (const s of friends.values()) if (s.online) n++; return n }
 addEventListener('online', () => { stop(); start(); paint(); paintPop() }); addEventListener('offline', () => { paint(); paintPop() });
@@ -199,17 +228,18 @@ addEventListener('scroll', () => placePop(), true); addEventListener('resize', (
 // sent: friend code → {id, state: 'wait' | 'yes' | 'no' | 'off' | 'none', at}; the Invite buttons show it
 const lastInv = new Map(), sent = new Map(), INV_WAIT = 60000;
 const fname = code => ((prof && prof.follows.find(f => f.code === code)) || {}).name || code;
-function invite(code) { if (!cur || !prof) return; const c = watch.get(code); if (!c) return; const s0 = sent.get(code);
+export function invite(code, target) { target = target || cur; if (!target || !prof) return; const c = watch.get(code); if (!c) return; const s0 = sent.get(code);
+  const [ok, why] = canInvite(code); if (!ok) { note(`${fname(code)}: ${why.toLowerCase()} — nothing was sent.`); return }
   if (s0 && s0.state === 'wait' && Date.now() - s0.at < INV_WAIT) return;
   const id = Math.random().toString(36).slice(2, 10); sent.set(code, { id, state: 'wait', at: Date.now() });
-  c.send('invite', { id, from: { code: prof.code, name: prof.name, p: myPic() }, g: GAME, r: cur.room, u: cur.url });
-  setTimeout(() => { const x = sent.get(code); if (x && x.id === id && x.state === 'wait') { x.state = 'none'; paint(); paintPop() } }, INV_WAIT + 2000);
-  note(`📨 Invite sent to ${fname(code)} — waiting for an answer.`); paint(); paintPop() }
-function invLabel(code) { const x = sent.get(code); if (!x) return ['Invite', false];
+  c.send('invite', { id, from: { code: prof.code, name: prof.name, p: myPic() }, g: target.game || GAME, r: target.room || '', rn: target.name || '', u: target.url });
+  setTimeout(() => { const x = sent.get(code); if (x && x.id === id && x.state === 'wait') { x.state = 'none'; paint(); paintPop(); NX.socialChanged && NX.socialChanged() } }, INV_WAIT + 2000);
+  note(`📨 Invite sent to ${fname(code)} — waiting for an answer.`); paint(); paintPop(); NX.socialChanged && NX.socialChanged() }
+export function invLabel(code) { const [ok, why] = canInvite(code), x = sent.get(code); if (!ok && !(x && x.state === 'wait')) return [why === 'Offline' ? 'Invite' : why, true]; if (!x) return ['Invite', false];
   return { wait: ['Waiting…', true], yes: ['Accepted ✓', true], no: ['Declined · retry', false], off: ['Invites off · retry', false], none: ['No answer · retry', false] }[x.state] || ['Invite', false] }
 function gotReply(d) { if (!d || !d.from || !CODE_RE.test(d.from.code || '')) return; const x = sent.get(d.from.code); if (!x || x.id !== d.id) return;
   x.state = d.ok ? 'yes' : d.why === 'off' ? 'off' : 'no'; const n = cleanName(d.from.name) || fname(d.from.code);
-  note(d.ok ? `✅ ${n} accepted your invite — they're on the way!` : d.why === 'off' ? `${n} isn't taking invites right now.` : `${n} said no thanks this time.`); paint(); paintPop() }
+  note(d.ok ? `✅ ${n} accepted your invite — they're on the way!` : d.why === 'off' ? `${n} isn't taking invites right now.` : `${n} said no thanks this time.`); paint(); paintPop(); NX.socialChanged && NX.socialChanged() }
 // answer on the inviter's own channel (watched already if you follow them, otherwise just for this message)
 async function reply(d, ok, why) { if (!prof) return; const msg = { id: d.id, ok: !!ok, why: why || '', from: { code: prof.code, name: prof.name } };
   const w = watch.get(d.from.code); if (w) { await w.ready; return w.send('reply', msg) }
@@ -225,8 +255,8 @@ function gotInvite(d) { if (!d || !d.from || !CODE_RE.test(d.from.code || '') ||
 function ask(d) { css(); const name = cleanName(d.from.name) || d.from.code, following = !!prof && prof.follows.some(f => f.code === d.from.code);
   const box = el(`<div class="nx-ask" role="alertdialog" aria-modal="true" aria-labelledby="nxAskT"><div class="nx-askc">
     <div class="nx-av" style="margin:0 auto 8px">${esc(PICS_OK(d.from.p))}</div>
-    <h2 id="nxAskT">${esc(name)} invites you to play ${esc(String(d.g || 'a game').slice(0, 20))}</h2>
-    <p class="nx-mut">${d.r ? `Room ${esc(String(d.r).slice(0, 8))} · ` : ''}${esc(d.from.code)}${following ? '' : ' · you don’t follow them'}</p>
+    <h2 id="nxAskT">${esc(name)} invites you ${d.rn ? `to the room ${esc(cleanName(d.rn))}` : `to play ${esc(String(d.g || 'a game').slice(0, 20))}`}</h2>
+    <p class="nx-mut">${d.r && !d.rn ? `Room ${esc(String(d.r).slice(0, 8))} · ` : ''}${esc(d.from.code)}${following ? '' : ' · you don’t follow them'}</p>
     <p><b>Do you want to join?</b></p>
     ${following ? '' : '<label class="nx-chk"><input type="checkbox" data-fb> Follow them back</label>'}
     <div class="nx-row" style="justify-content:center"><button class="nx-b p" data-yes>✅ Accept</button><button class="nx-b" data-no>Decline</button></div>
@@ -247,7 +277,7 @@ let dock = null, pop = null, callCh = null, callH = null, callMod = null, inCall
 export function roomEnter(info) { css(); const room = String(info.room || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); if (!room) return;
   if (cur && cur.room === room && cur.game === (info.game || GAME)) return; roomLeave();
   cur = { game: info.game || GAME, room, url: safeUrl(info.url || location.href), name: info.name || '', corner: info.dock || 'bl', dock: info.dock || 'bl' }; if (started) mine.track(myMeta()); else start();
-  dock = el(`<div class="nx-dock"><button class="nx-b" data-d="inv" title="Invite friends to this room" aria-label="Invite friends">📨<span class="nx-t"> Invite</span></button><button class="nx-b" data-d="call" title="Voice or video call with this room" aria-label="Call">📞<span class="nx-t"> Call</span></button></div>`);
+  dock = el(`<div class="nx-dock">${prof ? '<button class="nx-b" data-d="inv" title="Invite friends to this room" aria-label="Invite friends">📨<span class="nx-t"> Invite</span></button>' : ''}<button class="nx-b" data-d="call" title="Voice or video call with this room" aria-label="Call">📞<span class="nx-t"> Call</span></button></div>`);
   roomPlace(info.slot, info.mini); dock.onclick = e => { const b = e.target.closest('[data-d]'); if (b) b.dataset.d === 'inv' ? togglePop('inv') : callMod && callMod.active() ? callMod.toggle() : togglePop('call') };
   callH = { onPresence: l => { inCall = l; paintDock(); if (callMod) callMod.presence(l) }, onMsg: (ev, d) => { if (callMod) callMod.msg(ev, d) } };
   callCh = channel(`nx-call-${cur.game.toLowerCase()}-${room}`, { key: TAB, ...callH, onPresence: l => callH.onPresence(l), onMsg: (ev, d) => callH.onMsg(ev, d) }) }
@@ -270,13 +300,13 @@ function paintPop() { if (!pop || !cur) return; const k = pop.dataset.k, off = !
     ${!prof ? '<p class="nx-mut">Sign in to invite the friends you follow.</p><div class="nx-row"><button class="nx-b p s" data-a="signin">👤 Sign in</button></div>'
     : !prof.follows.length ? '<p class="nx-mut">You don’t follow anyone yet — add friends by their code in 👤 Profile.</p><div class="nx-row"><button class="nx-b s" data-a="signin">👤 Profile</button></div>'
     : prof.follows.map(f => { const s = friends.get(f.code) || {}; return `<div class="nx-fr"><div class="nx-av">${esc(s.p || '👤')}</div><div class="nx-who"><b>${esc(s.n || f.name)}</b><span class="nx-mut"><span class="nx-dot ${s.online ? 'on' : ''}"></span>${s.online ? (s.g ? 'Playing ' + esc(s.g) : 'Online') : 'Offline'}</span></div>
-      ${(([t, dis]) => `<button class="nx-b s p" data-inv="${esc(f.code)}" ${s.online && !off && !dis ? '' : 'disabled'}>${t}</button>`)(invLabel(f.code))}</div>` }).join('')}
-    <div class="nx-row"><button class="nx-b s" data-a="link">🔗 Copy invite link</button></div>`;
+      ${(([t, dis]) => `<button class="nx-b s p" data-inv="${esc(f.code)}" ${s.online && !off && !dis ? '' : 'disabled'}>${esc(t)}</button>`)(invLabel(f.code))}</div>` }).join('')}
+    ${prof ? '<div class="nx-row"><button class="nx-b s" data-a="link">🔗 Copy invite link</button></div>' : ''}`;
   else pop.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><b>📞 Call with room ${esc(cur.room)}</b>
-    <p class="nx-mut">${inCall.length ? `${inCall.map(x => esc(x.n || 'Someone')).join(', ')} ${inCall.length > 1 ? 'are' : 'is'} in the call.` : 'Start a call with everyone in this room.'}
+    <p class="nx-mut">${inCall.length ? `${inCall.map(x => esc(x.n || 'Someone')).join(', ')} ${inCall.length > 1 ? 'are' : 'is'} in the call.` : 'Start a voice call with everyone in this room.'}
     Calls go straight between players (up to 6) and need the internet; some school or work networks block them.</p>
     ${off ? '<p class="nx-mut"><b>You’re offline.</b></p>' : inCall.length >= 6 ? '<p class="nx-mut"><b>The call is full (6 people).</b></p>'
-    : '<div class="nx-row"><button class="nx-b p" data-v="voice">🎙️ Voice call</button><button class="nx-b p" data-v="video">🎥 Video call</button></div>'}`;
+    : '<div class="nx-row"><button class="nx-b p" data-v="voice">📞 Join the call</button></div><p class="nx-mut" style="margin:6px 0 0">In the call you can share your game screen. Cameras are never used.</p>'}`;
   placePop() }
 async function joinCall(video) { if (!cur || !callCh) return; if (!callMod) callMod = await import(ROOT + 'nx/call.js');
   const r = await callCh.ready; if (r !== 'ok') return note('Couldn’t reach the call service — check your internet.');
@@ -298,3 +328,9 @@ function recover() { recovering = true; const pn = ov.querySelector('.nx-pn'); p
   pn.querySelector('#nxSetPw').onclick = async () => { const pw = pn.querySelector('#nxNew').value; if (pw.length < 6) return say('The password needs 6 or more letters.');
     const A = await auth(); const { data, error } = await A.updateUser({ password: pw }); if (error) return say('Couldn’t save it: ' + error.message);
     recovering = false; adopt(data.user); history.replaceState(null, '', location.pathname + location.search); paint(); note('✅ New password saved.') } }
+
+/* ---------- for the website's own pages (nx/views.js) and My Rooms (nx/rooms.js) ---------- */
+export const api = { get prof() { return prof }, friends, save, store, newCode, cleanName, nameProblem, myPic, normCode, CODE_RE, PICS, esc, note, copy, auth, adopt,
+  readMove, publicData, allowOf, ALLOW, invite, invLabel, canInvite, safeUrl, h32, restart, stop, TAB, ROOT, LOCAL, channel, onlineCount,
+  get started() { return started }, myCode: () => prof && prof.code };
+export async function view(el, name, arg) { const m = await import(ROOT + 'nx/views.js'); return m.view(el, name, arg) }

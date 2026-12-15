@@ -21,7 +21,7 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 |---|---|
 | Cards | UNO, Solitaire, Spider, Pyramid |
 | Fights | The Kingdom of Shadows |
-| Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), Petalpop |
+| Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), **PetalPop** (playable) |
 | Arcade | Ping Pong, GRIDLOCK, **VYRO** (playable) |
 | Music | JAMBOX, Sonic Quest, NONOTUNE |
 | Strategy | Chess, Checkers |
@@ -44,6 +44,71 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 - Replace the browser's pop-up search box with one in the site's own design?
 - Online multiplayer, accounts, friends and chat need a backend; the site is static today.
   💡 Use Supabase (free tier), as the owner's *Sunday Driver 2* already does — no server of our own.
+
+### Website redesign (December 2026) — owner's "Website Design and Development Requirements"
+Built on branch `claude/vibrant-hopper-mam5ze`, shown on a Vercel preview, **not merged without the owner's approval**.
+- ✅ **Opening:** always the Nexellant logo intro → homepage → choose a game → the game opens. A reload replays the
+  intro; coming back from a game (Back) skips it. The installed app also opens on the homepage.
+- ✅ **Homepage:** fills the screen; slow layered waves and soft gradients behind a short welcome; calm scrolling.
+  UNO is featured first. The catalogue shows all 20 games; unfinished games open a **preview page** (art, what it
+  is, "Being made for Nexellant", similar games) instead of a "Coming soon" button.
+- ✅ **Categories:** Card games, Fights, Puzzle, Arcade, Music, Strategy, Adventures, Escape Room, Simulation.
+- ✅ **Themes:** dark = dark blue, white, subtle glow; light = light background, red accents, soft shadows. Site-wide,
+  saved (`nexellant-theme`), applied before the page paints.
+- ✅ **Header:** ☰ on the left, logo centred, then on the right Search, Favorites, Theme and the Coins wallet (owner's
+  choice). Search opens a speech-bubble field whose tail points at the icon; tapping the icon again closes it.
+- ✅ **Sidebar order:** Home · My Rooms · Friends + Invite Friends (grouped) · Settings · Update (with Check for
+  updates, separate from Settings) · … · Profile (an icon, never a photo) · Help (under Profile).
+- ✅ **Help** (was "How to Use"): topics plus a Help Assistant that answers questions about Nexellant and each game,
+  on the device, with buttons to the right page. It is separate from any general AI assistant.
+- ✅ **Settings** (sidebar): Appearance (theme, motion), Notifications (little notes on/off), Privacy and invites,
+  App and offline (install, updates), Data. Everything is saved and applies everywhere.
+- ✅ **Accounts are optional.** Guests play everything; they can't be found by name and see no Follow, Invite or Share
+  buttons (rooms and friends pages explain that a profile is needed).
+- ✅ **Follow** shows stats (following, followers, rooms). Followers are seen by name only, never their code.
+- ✅ **Invites respect permission:** "Who can invite me" (anyone with my code / only people I follow / nobody). The
+  button says why it's unavailable, and nothing is sent without permission. Every invite asks Accept/Decline first.
+- ✅ **Meeting Rooms** (owner's "Meeting Rooms, Calls, Video Calls, and Play Check" + "Additional Meeting Room and
+  Gameplay Call Requirements", December 2026). One room system (`nx/rooms.js`); no duplicate:
+  - 💡 **Placement:** sidebar **Meeting Rooms** (find public rooms, see private ones locked, create, join with a code)
+    right under **My Rooms** (the rooms you're in). Both open the same room page. ❓ Owner to confirm this placement.
+  - ✅ Up to 10 members including offline ones (the Chairman can pick 2–10); a member can be in up to 4 rooms. The room
+    stays while it has members (the creator can leave) and is deleted when the last member leaves.
+  - ✅ **Public** rooms can be found and joined by anyone with a profile. **Private** rooms need the code; non-members
+    see only the name, locked 🔒. Rooms are listed while one of their members is online (no database).
+  - ✅ **Chairman (Boss) 👑:** the creator first. Only the Chairman renames the room, chooses public/private and the size,
+    shares or renews the code, hands the role on, and starts calls. Not every member is an administrator. If the
+    Chairman leaves, the longest-standing member takes over. Any member changes the icon, and the room is told.
+  - ✅ **Room chat** with the room code at the top for members, the member list with online status (and the game
+    they're playing), invites, and the 🎲 Play Check button. Announcements (joins, icon, Chairman) appear in the chat.
+    💡 Messages are kept on each member's device (last 150); members who were away catch up from a member who is online.
+  - ✅ **Play Check** (`nx/playcheck.js`): any member types "Play Check" in the chat (or taps 🎲). Nexellant picks one
+    game at random: 💡 Rock Paper Scissors, Dice Duel or Quick Tap. Every member who is online plays, wherever they are
+    on Nexellant (it comes to them inside a game too). A tie replays the **same** game between the tied players until
+    one wins. The winner becomes Chairman, announced in the room. 💡 The member who started it runs the rounds; if they
+    go offline, it stops and anyone can start again. Players who don't play in time are out of that round.
+  - ✅ **Calls only while playing:** started by the Chairman from the room button inside a game (voice, or video).
+    Everyone gets Accept / Decline; only those who accept join; declining doesn't affect chat or play. Members on the
+    website get the same question, and Accept opens the Chairman's game. Leaving a call keeps you in the room; the
+    Chairman's **End call** shows "The call has ended." to everyone, and the chat stays.
+  - ✅ **Walkie-talkie voice:** push-to-talk, one speaker at a time (the button says who is talking), and the speaker's
+    avatar glows. You speak in the voice chosen in **Profile → My call voice** (ElevenLabs speech-to-speech through
+    `/api/voice?sts=`, the key stays on Vercel). Nobody is given a voice: without one, the call shows
+    "[Chairman] called the group! Select a voice." 💡 "My own voice (no AI)" can be chosen on purpose. Messages are up to
+    10 seconds and play one after another.
+  - ✅ **Video calls = game screens only, never cameras.** Your game stays the main screen; the others' games appear as
+    small screens along the side (right by default; ⇄ moves them left, – hides them), clear of the room button.
+    💡 Games drawn on a canvas share automatically; for other games, "Share my game" asks the browser to share the tab
+    (desktop browsers; phones can watch but may not share those games).
+  - 💡 **Room settings** (each member, this device): voice messages play automatically or on tap; read the chat aloud in
+    the sender's voice; pause the game's sound while someone talks; voice volume; plus the call voice. ❓ The owner's
+    "agreed" music and automatic-read controls were never pasted — these are Claude's version until they are.
+- ✅ **Ads (corrected):** short, labelled "Ad · Nexellant", never shaped like navigation. One ad per page view — no
+  rotating banner. After a round, now and then (every 4th round, at most every 5 minutes), a small card in the corner
+  that never covers the game and goes after 8 seconds. **Ads for bonus coins are removed.** Reward ads give a **free
+  hint** in Mind Vault and NONOTUNE (4 seconds, 3 a day). Notifications stay occasional and can be turned off.
+- ✅ **Install:** Settings → Install gives the browser's install prompt, or step-by-step instructions (iPhone, other
+  browsers). The service worker stays; Update compares the installed version with the newest.
 
 ---
 
@@ -1119,6 +1184,45 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - 💡 **Look: a neon stage at night.** Glowing pads in each instrument's colour light up when played; a "song
   strip" shows every track as coloured notes with a playhead sweeping across. In the light theme it becomes a
   warm daytime studio (cream and peach) with the same colours.
+- ✅ Owner: **the JAMBOX logo** (piano, guitar, drums and violin over neon JAMBOX lettering). Used on the home screen, in the studio header,
+  on the site's JAMBOX card, and the ♫ "O" is the tab icon. 💡 Its dark edge was faded smoothly so it sits on any background.
+- ✅ Owner: **the home screen** ("This is how I actually wanted JAMBOX to be"). The title, the piano and guitar, and the drums, violin and flute
+  are the owner's own artwork from the picture (faded at the edges into the background); everything else is live and fits any screen:
+  search top left; coins and a glowing character orb top right; the logo with "Play • Create • Perform"; a big glowing ▶ Play;
+  a grand piano and guitar on a glowing stage on the left, a drum kit, violin and flute on the right; four big tiles (Instruments,
+  Song Workshop, Band Mode, Challenges); three wide buttons (Top Bands, Rewards, Settings). On phones the instruments sit under the logo
+  and the tiles go two by two.
+- 💡 What each button opens (existing parts of JAMBOX, nothing new invented): **Play** → the studio (your current song);
+  **Instruments** → the instrument shop; **Song Workshop** → My songs; **Band Mode** → Play with friends; **Challenges** → the missions
+  (now on their own page); **Rewards** → how coins are earned (finished songs, challenges) and the bonus-coins ad; **Settings** → metronome
+  click, 3D stage, light theme, your character, How it works; **Search** → your songs (title, band, lyrics), instruments and challenges;
+  **orb** → your character.
+- 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
+- ✅ Owner: **the JAMBOX specification** (multi-instrument creation, harmony, AI vocals after harmony, bands of up to 8, no in-game following,
+  How to Play). Checked against the game:
+  - Multiple instruments: 13, each with its own sound and job; **Keys is now called Piano** (one of the instruments, not the only one).
+    The instrument row and the name over the pads show which one you're using.
+  - **Harmony before AI vocals:** a steps bar over the song shows ① Parts → ② Harmony → ③ AI vocals. The AI singer is locked (🔒) until
+    the harmony is complete; tapping it explains what's missing. A message says when the harmony is reached; then the AI singer is offered once.
+  - **Bands: up to 8 players** (was 6). If several people join at the same moment, the latest ones are told the band is full.
+    Each member plays a different instrument, so parts never overlap; everyone's part joins the band's loop.
+  - No following inside JAMBOX (following stays a Nexellant website feature).
+  - **How to play** (Settings → How to play, and the ? in the studio): what JAMBOX is, instruments, making parts, harmony, AI vocals, bands,
+    how members contribute, Top Bands. New players get one short welcome card the first time they open the studio; the steps bar then
+    introduces harmony and AI vocals one at a time.
+- 💡 **What "harmony" means in the game:** at least 3 instrument parts (Vocals not counted), at least 2 of them with notes (not only drums),
+  playing together in at least half of the bars. (Every pad already fits the song's key, so parts never clash.)
+- ✅ Owner: **a band leaderboard** ("Add a band leaderboard") — **Top Bands**:
+  - 💡 Points per band song (each counted once): +50 harmony, +25 AI vocals after the harmony, +100 finished song, +10 for each instrument part on it.
+  - 💡 Bands are ranked by points. The list shows your bands (saved on your device) and every band whose players have JAMBOX open
+    (shared live through the same Supabase Realtime service as bands; no database). Bands seen once are remembered on the device for 60 days.
+  - ❓ A permanent leaderboard for everyone, even bands that aren't online, needs a small database table (for example in the same Supabase
+    project). Want that? It also lets scores be checked so nobody can fake points.
+- 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
+- ❓ Should the star counter be a separate JAMBOX score (stars) instead of coins?
+- ❓ Harmony needs 3 parts, and only Piano, Drum kit and Vocals are free, so new players buy one more instrument (Bass, 60 coins) to reach it.
+  Should a harmony instrument (for example Bass) be free?
+- ℹ️ Nexellant calls (📞 in a band) connect up to 6 people; with 8 players the band still plays together, but only 6 can be on a call.
 
 ### How it plays (💡)
 
@@ -1181,7 +1285,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   player who made the room sets the tempo, key and length.
 - **One instrument per person.** Each member picks an instrument **they own** that **no one else in the room is
   playing**. Everyone owns the two free ones, so two friends can always play; **buying more instruments makes room
-  for more people** — this is how the owner's "buying more instruments for more people" works. Up to **6 players**.
+  for more people** — this is how the owner's "buying more instruments for more people" works. Up to **8 players** (owner's specification).
 - **No lag problems:** what you play is heard by your friends right away (slightly late over the internet) and is
   written into the shared song lined up to the beat, so from the next time round the loop it is exactly in time
   for everyone.
@@ -1235,7 +1339,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 
 - **👥 Play with friends** (home): your name (the site-wide `nexellant-name`), a **band name** (kept in `jambox`
   and also written on your solo songs), **🎸 Start a band** (makes a 4-letter room code) or **Join a band** with a
-  code. Wrong codes, full bands (6) and no internet each get a clear message.
+  code. Wrong codes, full bands (8) and no internet each get a clear message.
 - In the studio a **band bar** shows the band name, the room code, everyone with their instrument (⭐ = leader,
   "(you)", or "listening") and **Leave band**.
 - **Instruments:** you get your usual instrument if it's free, otherwise the first free one you own. If two people
@@ -1405,7 +1509,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   💡 Copied unchanged into `games/boat-simulation/` (from its commit 5707c0a), plus a "← Nexellant" link on the
   start card, and now Available. Future changes are made in the boat repository and copied over again.
   ❓ Is it also the "driving simulation" that uses a joystick? (The boat game is keyboard-only today.)
-- **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
+- **PetalPop** (Puzzle) — see section 13. **Sonic Quest** (Music), **Checkers** (Strategy),
   **The Library** (Escape Room) — ❓ design to come.
 - **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?
 - **The Kingdom of Shadows, Battle Tower** — ❓ design to come. (JAMBOX: see section 8.)
@@ -1418,7 +1522,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - Sign-in, asked which kind: **"Both. Plus ai voice from elevenlabs for calls in games."** (Both = a profile with
   a friend code, and email and password accounts.)
 - Calls, asked voice or video: **"Both options."**
-- Rooms, chairman and meeting rooms: ❓ the owner's design for these is coming from ChatGPT; not built until it
+- Rooms, chairman and meeting rooms: ✅ built from the owner's requirements (see section 1, Meeting Rooms); earlier note:
   arrives ("You do't know? Maybe i didn't send you that from chatgpt yet").
 - "Immediately open pr and merge once you're finished."
 
@@ -1480,7 +1584,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **6. Friends** | Follow, online friends, invites into game rooms | ✅ built |
   | **7. Calls** | Voice and video calls in game rooms | ✅ built |
   | **8. AI voice** | ElevenLabs voice lines in calls through a Vercel function | ✅ built |
-  | Rooms, chairman, meeting rooms | Waiting for the owner's design | ❓ |
+  | Rooms, chairman, meeting rooms | Built (section 1, Meeting Rooms) | ✅ |
 
 ### As built: sign-in, friends, calls and AI voice (💡)
 - **Where:** the **👤** button in the site header opens Profile and friends (a green number shows how many friends
@@ -1582,3 +1686,91 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
     - Starting a level, or any zoom detected while playing, snaps the page back to 1×.
 - ✅ Owner: the ⤒ jump button belongs on the left side.
   - 💡 It sits beside ⟲ ⟳ on the bottom left. On very narrow phones (≤360px) it goes above them, and the chat log moves up out of its way.
+
+## 13. PetalPop — Puzzle (playable, `games/petalpop/`)
+
+✅ Owner: the full "PetalPop: Complete Game Design and Development Specification" (December 2026). An original
+flower-matching puzzle with its own look: not Candy Crush, not Lily's Garden, no garden renovation, no story, no characters.
+There was no earlier PetalPop code to keep (only the catalogue card), so this is the first build.
+
+Files: `engine.js` (rules, no drawing), `levels.js` (30 levels), `demos.js` (the demonstrations), `index.html` (everything you see and hear).
+Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node tools/petalpop-calibrate.mjs` (plays every level with simulated players).
+
+### Built as specified (✅)
+- **Look:** glossy flowers with petals, a centre, a stem and leaf, and a small gold star underneath every piece. Six kinds that differ
+  in shape as well as colour (pink six-petal, yellow many-petal, blue heart-petal, violet tulip, orange four-petal, mint bell). Soft pastel
+  background, no faces or characters.
+- ✅ Owner: **the two home screens** (the owner's pictures), drawn in the game so they fit any screen:
+  - **Main menu:** pink sky with clouds and sparkles, a lilac windmill, lavender and big flowers in the corners; gear (and ?) top left, gold flower coin
+    pill with + top right; the logo, a big pink ▶ PLAY with sparkle dashes, "— Continue playing —", then My Items, Workshop, Levels, Settings.
+    The big pink corner flower blooms open once (about 2.6 s), the windmill turns slowly and a few petals drift (all still with Reduced Animations).
+    PLAY continues at the next level not yet passed.
+  - **Level map:** a garden with a pink castle, trees, a winding cobblestone path, flowers, rocks and a wooden fence; home button and small logo top left,
+    coin pill and gear top right; a wooden sign with the garden's name; levels are glossy five-petal flower badges with their number, three stars
+    (gold when earned) and a stem; the next level glows; locked levels are pale with a lock. Bottom left a tip ("Complete Level 4 to earn 3 stars!"),
+    bottom right a pink My Items button. Landscape on computers, a tall winding path on phones. Font: Fredoka (open licence, bundled for offline play).
+- ✅ Owner: **the PetalPop logo** (the owner's image: cream and pink lettering, a pink lotus, daisies and a vine). Used as the title on the home
+  screen (it pops in once; still with Reduced Animations), on the site's PetalPop cards and game page, and a crop of its pink flower is the tab icon.
+  💡 The faint outer glow was tinted light pink and its ragged edge faded so it sits cleanly on light and dark pages (`logo.webp`, `logo-sm.webp`, `icon.png`).
+- **Swapping:** tap a flower (its neighbours are outlined), tap a neighbour: they swap. Tapping a non-neighbour selects it instead.
+  Keyboard: arrow keys move, Enter or Space taps.
+- **Invalid swap:** both flowers slide back, no move used, no points, board exactly as before, and a note says so. Tested.
+- **Matches:** 3 clear; 4 make a special flower; 5 make a stronger one; L and T shapes make their own special. New flowers drop in.
+- **Simultaneous patterns:** only the strongest counts: one special flower and one pattern bonus per moment (every matched flower still clears).
+  Order: five in a line > L/T > four > three.
+- **Five board shapes, each with its own neighbours and lines**, introduced one at a time (square at level 1, hexagon 5, diamond 9, circle 13, cross 16):
+  - Square: 4 neighbours, rows and columns.
+  - Hexagon: real hexagonal cells, 6 neighbours, matching along 3 lines (6 directions); flowers fall straight down.
+  - Diamond: a lattice turned on its corner: diamond cells, 4 neighbours, lines run corner to corner; flowers fall straight down.
+  - Circle: rings of cells around a golden centre: match around a ring (rings wrap all the way round) or along a spoke;
+    flowers settle toward the centre and new ones come in from the outside.
+  - Cross: only the plus shape exists; arms are 3 or 4 wide, so long lines only fit across the middle.
+- **Pink Lotus:** rare; drawn as a layered pink lotus on a lily pad (not a recoloured flower). Lotus Bloom: pink ripples; clears every flower
+  within two steps and collects water drops within three steps without clearing those flowers.
+- **Water Lily:** white and blue on a blue-green pad. Collects every water drop on the whole board; clears nothing else. Different from the Lotus.
+- **Water and soil:** on the board, collected automatically when a match or a special flower clears them, and they feed level goals and special flowers (below).
+- **Twistvine:** holds a space; three buds show its progress; each match (or special flower effect) right next to it opens one bud; after three it unwinds
+  and disappears. Matches elsewhere don't count. Flowers fall past it.
+- **Stars and coins:** 1 star = level passed, 2 and 3 for higher scores; a star bar shows the targets. Coins in Nexellant's shared purse (`nexellant-coins`).
+- **Levels:** 30, each new idea on its own; every level reached stays open to replay; progress saved (`petalpop-progress`).
+- **Animations:** short (a swap 0.15 s, a clear 0.2 s, falls up to 0.35 s), no screen shake, no flashing.
+- **Settings (saved, `petalpop-settings`):** Music on/off, Sound effects on/off (separate), Reduced Animations (starts on if the device asks for reduced motion).
+  Reduced Animations: no petal particles, no flying drops, no drifting text, a still home flower, effects about half as long. The game plays the same.
+- **Instructions:** How to play covers selecting, swapping, matching, special flowers, shapes, water, soil, Twistvine, stars and coins, each with ▶ demos.
+  The first time a mechanic or shape appears, a short demonstration plays before the level (and the ? button replays it).
+
+### Claude's choices where the specification left details open (💡 — please confirm or change)
+- 💡 **Special flower effects:** four in a line → **Breeze Bloom** (clears its whole line, in the direction it was made);
+  L/T → **Petal Burst** (clears everything within two steps); five → **Sun Blossom** (no colour; swap it with a flower to clear every flower of that colour).
+  Specials caught in another special's effect go off too.
+- 💡 **How the Pink Lotus appears:** when a flower carrying a water drop is cleared on a soil patch, a Lotus grows there. That keeps it rare and ties water and soil together.
+  It is used by swapping it with any neighbour.
+- 💡 **How the Water Lily appears:** collected drops fill a watering can (6 or 7 drops); a full can grows a Water Lily. Swap it to use it.
+- 💡 **Water drops** ride on some flowers (a small blue drop) and move with them. **Soil** patches stay in their place under the flowers; clearing a flower on one plants it (it turns green with a sprout).
+- 💡 **What counts as "nearby" for Twistvine:** a match that touches the Twistvine's space or one of its neighbours. Two separate matches next to it at once count as two.
+  A special flower's effect reaching it counts as one; the Water Lily does not count.
+- 💡 **Simultaneous matches:** "only the strongest counts" is read as one special flower per moment, even when two separate patterns form far apart.
+- 💡 **Level goals:** reach the 1-star score; some levels also ask for water drops, soil or all Twistvines. A level with goals ends as soon as they are done,
+  and each spare move adds 60 points. Score-only levels play all their moves.
+- 💡 **Scores:** 20 per flower, pattern bonus 60 / 120 / 200 (four / L-T / five), drop 40, soil 60, Lotus 100, Twistvine 150; each chain step scores ×1.5, ×2 …
+- 💡 **Coins:** the same as VYRO's levels: 15 the first time a level is passed, plus 5 for every new star (so up to 30 per level). Replaying for the same stars pays nothing.
+- 💡 **Star scores and moves** were set by playing every level with simulated players: a random player passes most early levels; the late levels are harder.
+- 💡 The game has no multiplayer; it can be picked in Meeting Rooms and My Rooms like Mind Vault. A Nexellant ad card may appear between levels (same rule as other games).
+
+- 💡 **Map pages:** five levels per garden, six gardens: Blooming Garden (1–5), Dewdrop Meadow (6–10), Twistvine Hollow (11–15), Lotus Lake (16–20),
+  Sunpetal Hills (21–25), Castle Gardens (26–30). Arrows, a swipe or the arrow keys change garden; each has its own sky colour.
+- 💡 **Tapping a level** opens a small card first (board shape, moves, goals, best stars, anything new) with Play.
+- 💡 **My Items** shows what the player has collected so far: special flowers made, Lotuses and Lilies grown, flowers matched, drops, soil, Twistvines, stars.
+- 💡 **Workshop** shows "coming soon": nothing was specified for it, so no new mechanic was invented.
+- 💡 **The coin +** explains how coins are earned (no shop or purchase).
+
+### Questions for the owner (❓)
+- ❓ What should **My Items** and the **Workshop** be? (For example decorations bought with coins, or boosters.) And should the **coin +** open a shop?
+- ❓ Are the garden names right, and is five levels per garden the intended size?
+- ❓ Are the special flower effects and names above right, or were others agreed (for example a different power for the L/T flower)?
+- ❓ Should the Pink Lotus come from something else (for example only from certain matches), and should the Water Lily come from the watering can?
+- ❓ Simultaneous matches: one special per moment for the whole board, or one per separate group of flowers?
+- ❓ Board transformations (expanding, splitting, rotating or connecting sections) were "can be explored": not built yet. Which one first, if any?
+- ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
+- ✅ Owner pictures received and built: the logo, the main menu and the Blooming Garden level map. (No other pictures needed.)
+

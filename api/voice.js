@@ -6,6 +6,8 @@
 //   POST /api/voice  { text, sing: 'female' | 'male' }  → JSON { audio: base64 mp3, a: { c: chars, s: starts, e: ends } }
 //        JAMBOX's real singing voice: one lyric line spoken by a singer voice, with the time of every letter, so the
 //        page can tune each syllable to the song's notes. Optional: ELEVENLABS_SING_FEMALE / ELEVENLABS_SING_MALE.
+//   POST /api/voice?sts=<voiceId>  (body: a short recording, audio/*)  → audio/mpeg
+//        Meeting Room walkie-talkie: what a member said, in the AI voice they picked in their profile (speech to speech).
 // Optional: ELEVENLABS_VOICES = "voiceId:Name,voiceId:Name" to offer other voices.
 
 const DEFAULT_VOICES = [
@@ -76,6 +78,8 @@ module.exports = async function handler(req, res) {
   const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || '?');
   if (limited(ip, Date.now())) return send(res, 429, { error: 'Slow down a little — try again in a minute.' });
 
+  const sts = /[?&]sts=([A-Za-z0-9]{10,40})/.exec(req.url || '');
+  if (sts) return speechToSpeech(req, res, key, sts[1]);
   const body = await readBody(req), text = clean(body.text || '');
   if (!text || !/[\p{L}\p{N}]/u.test(text)) return send(res, 400, { error: 'Type something to say.' });
   const list = voices(), v = list.find(x => x.id === body.voice) || list[0];
@@ -116,4 +120,26 @@ async function singLine(res, key, text, g) {
   const al = j.alignment || j.normalized_alignment || {};
   if (!j.audio_base64 || !Array.isArray(al.characters)) return send(res, 502, { error: 'The AI voice didn’t answer.' });
   return send(res, 200, { audio: j.audio_base64, a: { c: al.characters, s: al.character_start_times_seconds, e: al.character_end_times_seconds } });
+}
+
+// a walkie-talkie message (up to about 10 seconds) re-spoken in the member's chosen voice
+async function speechToSpeech(req, res, key, voiceId) {
+  if (!voices().some(v => v.id === voiceId)) return send(res, 400, { error: 'Pick one of the Nexellant voices.' });
+  const type = String((req.headers || {})['content-type'] || '').split(';')[0].trim();
+  if (!/^audio\/[a-z0-9.+-]+$/i.test(type)) return send(res, 400, { error: 'Send a recording.' });
+  const parts = []; let size = 0;
+  if (Buffer.isBuffer(req.body)) { parts.push(req.body); size = req.body.length }
+  else for await (const c of req) { size += c.length; if (size > 600000) return send(res, 413, { error: 'That message is too long.' }); parts.push(c) }
+  if (size < 500 || size > 600000) return send(res, 400, { error: 'That recording is too short or too long.' });
+  const form = new FormData();
+  form.append('audio', new Blob([Buffer.concat(parts)], { type }), 'talk.' + (type.split('/')[1] || 'webm').replace(/[^a-z0-9]/gi, ''));
+  form.append('model_id', 'eleven_multilingual_sts_v2');
+  form.append('remove_background_noise', 'true');
+  let r;
+  try { r = await fetch(`https://api.elevenlabs.io/v1/speech-to-speech/${voiceId}?output_format=mp3_44100_64`, { method: 'POST', headers: { 'xi-api-key': key, Accept: 'audio/mpeg' }, body: form }) }
+  catch (_) { return send(res, 502, { error: 'Couldn’t reach the AI voice service.' }) }
+  if (!r.ok) return send(res, 502, { error: r.status === 401 ? 'The AI voice key isn’t working — the website owner needs to check it.' : r.status === 429 ? 'The AI voice is busy — try again in a moment.' : 'The AI voice didn’t answer.' });
+  const audio = Buffer.from(await r.arrayBuffer());
+  res.statusCode = 200; res.setHeader('Content-Type', 'audio/mpeg'); res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Length', String(audio.length)); res.end(audio);
 }

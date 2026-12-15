@@ -14,6 +14,7 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 - **UNO** (`games/uno.html`) — local single-player game against computer opponents.
 - **VYRO** (`games/vyro/`) — a fast rolling-ball game in Beach World, with 8 Levels (checkpoints, finish arch, stars, and forks into a fast-risky or safe-slow route) and an Endless mode: steer and set your speed on a sand track over the sea, dodge waves that push you, jump gaps from ramps, keep your grip on slippery water slides (where your own waves spread out), and grab the surf board to ride the sea for 10 seconds. 4 glossy ball finishes bought with coins. Uses GRIDLOCK's copy of three.js.
 - **Mind Vault** (`games/mind-vault/`) — a riddle game: open four vaults, each with 4 riddles (logic, What Am I?, patterns, codes, detective logic) and a final mystery built from their answers. Easy / Medium / Hard, hints that cost points, personal bests, and a vault door that lights up and opens.
+- **PetalPop** (`games/petalpop/`) — an original flower-matching puzzle: tap a flower, tap a neighbour to swap. 30 levels on square, hexagon, diamond, circle and cross boards; special flowers (Breeze Bloom, Petal Burst, Sun Blossom, Pink Lotus, Water Lily), water drops, soil and Twistvine; stars, Nexellant coins, demos of each mechanic, separate music and sound switches, Reduced Animations. Rules are tested with `node tools/petalpop-test.mjs`.
 - **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch) — including a
   singer (🎤 Vocals) that sings your lyrics — record them one by one
   into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 7 sections are built: the studio; lyrics with
@@ -120,6 +121,6 @@ Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexella
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer, JAMBOX's bands and Boat Simulation's multiplayer are the online features.
 - Accounts, friends, invites, calls and the AI voice were tested between browser tabs and separate browsers with a stand-in for Supabase and a mocked ElevenLabs; not yet against the live Supabase project or real ElevenLabs, and calls not yet across real networks.
-- Rooms with a chairman and meeting rooms are waiting for the owner's design.
+- Meeting Rooms: public and private rooms with a Chairman, chat, Play Check, and in-game push-to-talk calls with shared game screens (`nx/rooms.js`, `nx/playcheck.js`, `nx/meetcall.js`).
 - GRIDLOCK needs WebGL. Its multiplayer was tested between browser tabs (`?net=local`), not yet against the live service.
 - Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.

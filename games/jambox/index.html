@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JAMBOX — Nexellant</title>
+<link rel="icon" href="icon.png">
 <style>
 :root{--bg:#0d0a1c;--panel:#1a1530;--panel2:#241d40;--ink:#f6f2ff;--muted:#a99fc8;--line:#ffffff1c;--pink:#ff5d8f;--cyan:#4cc9f0;
 --gold:#ffd166;--red:#ff6b6b;--green:#06d6a0}
@@ -200,6 +201,97 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
 .box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .rvbar{font-size:13px;color:var(--muted,#aab);margin:-4px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rvbar b{color:var(--text,#fff)}
 .rvbar button{font:inherit;font-size:12px;font-weight:700;padding:5px 10px;min-height:0;border-radius:999px}
+/* the three steps: parts → harmony → AI vocals */
+.path{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.path .st{flex:1 1 150px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14px;min-height:0;text-align:left;justify-content:flex-start}
+.path .st small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.path .st i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);flex:0 0 auto}
+.path .st.done i{background:var(--green);color:#06281e}.path .st.now{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+.path .st.lock{opacity:.6}.path .st.ready{border-color:var(--gold);box-shadow:0 0 14px color-mix(in srgb,var(--gold) 40%,transparent)}
+button.ai.locked{opacity:.55}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.help article{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.help h3{margin:0 0 6px;font-size:18px}.help p{margin:0;color:var(--muted)}.help b{color:var(--ink)}
+.board{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.board li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.board li.me{border-color:var(--pink)}.board .rk{width:40px;text-align:center;font-size:22px;font-weight:900;color:var(--muted)}
+.board .bn{flex:1;min-width:0}.board .bn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}.board .bn small{color:var(--muted)}
+.board .pt{font-weight:900;font-size:18px;color:var(--gold);white-space:nowrap}.board .on{color:var(--green);font-size:12px;font-weight:800;margin-left:6px}
+.board .you{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--pink);color:#fff;margin-left:6px}
+.pts{margin-top:14px;background:var(--panel);border-radius:16px;padding:10px 14px}.pts summary{cursor:pointer;font-weight:700}.pts li{margin:4px 0}
+/* home: the owner's neon galaxy screen (always the night look) */
+@font-face{font-family:Fredoka;src:url(../petalpop/fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.onHome .wrap{max-width:none;padding:0}body.onHome .top{display:none}
+#home{position:relative;min-height:100vh;overflow:hidden;color:#f4f1ff;font-family:Fredoka,system-ui,sans-serif;padding-bottom:22px;
+background:radial-gradient(ellipse 46% 38% at 50% 24%,#3a1f8a88 0,transparent 70%),radial-gradient(ellipse 40% 50% at 0% 55%,#4a1280aa 0,transparent 70%),
+radial-gradient(ellipse 40% 50% at 100% 50%,#1440a0aa 0,transparent 70%),linear-gradient(180deg,#07061f,#100a33 55%,#080620)}
+#home.show{display:flex;flex-direction:column}
+#home>*{position:relative;z-index:1}
+#home .hbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hbg .sw{position:absolute;border-radius:50%;border:3px solid transparent;opacity:.75}
+.hbg .s1{left:-30%;top:12%;width:70%;height:46%;border-top-color:#ff4fd8;filter:drop-shadow(0 0 8px #ff4fd8);transform:rotate(-14deg)}
+.hbg .s2{right:-30%;top:14%;width:70%;height:44%;border-top-color:#b15cff;filter:drop-shadow(0 0 8px #b15cff);transform:rotate(12deg)}
+.hbg .s3{left:-10%;bottom:-24%;width:120%;height:60%;border-top-color:#5ad1ff;filter:drop-shadow(0 0 10px #5ad1ff);opacity:.45}
+.hbg .s4{left:-20%;bottom:-36%;width:140%;height:70%;border-top-color:#ff4fd8;filter:drop-shadow(0 0 10px #ff4fd8);opacity:.35}
+.hbg .spk{position:absolute;inset:0;background:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent),radial-gradient(2px 2px at 44% 6%,#fff 50%,transparent),radial-gradient(2px 2px at 58% 9%,#cfe9ff 50%,transparent),
+radial-gradient(1.5px 1.5px at 74% 12%,#fff 50%,transparent),radial-gradient(2px 2px at 88% 30%,#ffd6fb 50%,transparent),radial-gradient(1.5px 1.5px at 30% 40%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 66% 44%,#fff 50%,transparent),radial-gradient(2px 2px at 6% 64%,#cfe9ff 50%,transparent),radial-gradient(1.5px 1.5px at 95% 70%,#fff 50%,transparent)}
+.htop{display:flex;justify-content:space-between;align-items:center;padding:clamp(12px,2vw,24px) clamp(14px,2.4vw,30px) 0}
+.hright{display:flex;align-items:center}
+.hround{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;background:#171845d9;box-shadow:inset 0 0 0 2px #3a4296,0 0 14px #2b3cff44}
+.hpill{display:flex;align-items:center;gap:10px;padding:6px 18px 6px 10px;border-radius:999px;background:#0e0c2ad9;box-shadow:inset 0 0 0 1.5px #2e2b6e;font-weight:700;font-size:26px}
+.hpill b{min-width:1ch;text-align:right}
+.hsep{width:2px;height:42px;background:#ffffff38;margin:0 16px}
+.orb{width:66px;height:66px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#ff4fd8,#5ad1ff,#8b5cf6,#ff4fd8);box-shadow:0 0 20px #8b5cf6aa}
+.orb .av{width:100%;height:100%;margin:0;border-radius:50%;font-size:28px;background:radial-gradient(circle at 34% 28%,#bfe9ff,#4d6bff 40%,#3b1fb8 70%,#14064a)}
+.hero{display:grid;grid-template-columns:1fr minmax(320px,min(600px,62vh)) 1fr;grid-template-areas:"L head R" "L play R";align-items:end;column-gap:1vw;padding:0 0 0;margin-top:-10px}
+.stL{grid-area:L;align-self:end}.stR{grid-area:R;align-self:end}.stL img,.stR img{display:block;width:100%;height:auto}
+.stL img{width:112%;max-width:none;margin-left:-12%}.stR img{width:112%;max-width:none}
+.hhead{grid-area:head;text-align:center}.hplay{grid-area:play;display:flex;justify-content:center;padding-bottom:12px}
+.htitle{display:block;width:122%;max-width:none;height:auto;margin:-5% -11% -2%}
+.tag{font-size:clamp(20px,2.2vw,32px);font-weight:700;color:#bfe8ff;letter-spacing:.02em;text-shadow:0 0 14px #5ad1ffaa;font-style:italic;transform:rotate(-2deg);margin-top:-2px}
+.tag i{font-style:normal;color:#8fc8ff;margin:0 .25em}
+.bigplay{width:min(540px,92%);height:clamp(80px,min(8vw,12vh),112px);margin-top:clamp(12px,1.6vw,22px);border-radius:999px;display:flex;align-items:center;justify-content:center;gap:.6em;font-family:inherit;
+font-size:clamp(40px,4.4vw,60px);font-weight:700;color:#fff;background:linear-gradient(90deg,#3f5bff,#7a3dff 55%,#b04dff);
+box-shadow:0 0 0 4px #d3c4ff,0 0 34px #7c4dffcc,0 0 70px #5a3dff66,inset 0 8px 16px #ffffff40,inset 0 -10px 20px #2a0a8a66;text-shadow:0 2px 6px #2a0a8a88}
+.bigplay svg{width:.85em;height:.85em;filter:drop-shadow(0 2px 4px #2a0a8a88)}
+.bigplay:hover{filter:brightness(1.1)}.bigplay:active{transform:scale(.98)}
+.tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,30px);width:min(1460px,100%);margin:clamp(8px,1.6vw,22px) auto 0;padding:0 clamp(14px,6vw,110px)}
+.tile{--tc:#4f7bff;height:clamp(140px,min(12vw,19vh),190px);border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:inherit;color:#fff;
+background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 26%,#0d0c2e) 0,#0b0a26 75%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 70%,transparent),0 0 22px color-mix(in srgb,var(--tc) 45%,transparent)}
+.tile.t1{--tc:#4f7bff}.tile.t2{--tc:#c04dff}.tile.t3{--tc:#2f9bff}.tile.t4{--tc:#ff8a4d}
+.tile.t4{background:linear-gradient(180deg,#3a1d2a 0,#150c22 75%)}
+.ti svg{height:clamp(60px,6vw,92px);width:auto;display:block;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tc) 60%,transparent))}
+.tl{font-size:clamp(20px,1.9vw,30px);font-weight:600;display:flex;align-items:center;gap:.5em}.tl i,.row3>i{font-style:normal;font-size:1.3em;line-height:1;opacity:.95}.row3>i{font-size:clamp(28px,2.4vw,38px);font-weight:400}
+.tile:hover,.row3:hover{filter:brightness(1.18)}
+.tiles3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(12px,2.4vw,40px);width:min(1560px,100%);margin:clamp(14px,min(2.2vw,3.4vh),34px) auto 0;padding:0 clamp(14px,4vw,70px)}
+.row3{display:flex;align-items:center;gap:clamp(12px,2vw,28px);min-height:clamp(74px,min(6vw,11vh),104px);padding:10px clamp(16px,2.4vw,36px);border-radius:24px;text-align:left;font-family:inherit;color:#fff;
+background:#11103a99;box-shadow:inset 0 0 0 1.5px #343479;backdrop-filter:blur(4px)}
+.row3 .ri svg{width:clamp(40px,3.6vw,58px);height:clamp(40px,3.6vw,58px);display:block}
+.row3 .rt{flex:1;display:flex;flex-direction:column}.row3 b{font-size:clamp(19px,1.6vw,26px);font-weight:600}.row3 small{font-size:clamp(14px,1.15vw,19px);color:#c0bdf0;font-weight:500}
+.hads{width:min(980px,100%);margin:16px auto 0;padding:0 14px}
+.hfoot{text-align:center;margin-top:14px}.hfoot a{color:#b8b3e6;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:999px;background:#ffffff12}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "L R" "play play";margin-top:0}
+  .htitle{width:104%;margin:0 -2%}
+  .stL img{width:100%;margin:0}.stR img{width:100%}
+  .bigplay{margin-top:4px}
+  .tiles4{grid-template-columns:1fr 1fr}.tile{height:140px}
+  .tiles3{grid-template-columns:1fr}
+  .htop .hround{width:50px;height:50px}.hpill{font-size:21px;padding:4px 14px 4px 8px}.hpill svg{width:30px;height:30px}.hsep{margin:0 10px;height:34px}.orb{width:56px;height:56px}
+}
+@media (prefers-reduced-motion:no-preference){.bigplay{animation:pglow 2.8s ease-in-out infinite}@keyframes pglow{50%{box-shadow:0 0 0 4px #e2d8ff,0 0 44px #8c5cffee,0 0 90px #5a3dff88,inset 0 8px 16px #ffffff40,inset 0 -10px 20px #2a0a8a66}}}
+html.calm .bigplay{animation:none}
+/* the new panels */
+.box.wide{max-width:520px;max-height:calc(100vh - 32px);overflow:auto}
+.brandimg{height:54px;width:auto;margin:-6px 0}
+#searchIn{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin:6px 0 10px}
+.sres{display:grid;gap:6px;max-height:50vh;overflow:auto}.sres button{display:flex;gap:10px;align-items:center;text-align:left;justify-content:flex-start;font-weight:600}.sres small{color:var(--muted);font-weight:500;display:block}
+.rwl{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.rwl li{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px}.rwl li span{flex:1}.rwl li em{font-style:normal;font-weight:800;color:var(--gold)}
+.sets{display:grid;gap:8px;margin:8px 0}.setrow{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:12px;padding:10px 12px}.setrow span{flex:1}.setrow small{display:block;color:var(--muted);font-size:13px}
+.sw2{width:56px;min-height:32px;height:32px;padding:0;border-radius:999px;background:#ffffff26;position:relative;flex:0 0 auto}
+.sw2:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw2[aria-checked=true]{background:linear-gradient(90deg,var(--pink),#9b5de5)}.sw2[aria-checked=true]:after{left:28px}
+.how.one{grid-template-columns:1fr}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -207,31 +299,52 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
 <div class="wrap">
   <header class="top">
     <a href="../../index.html" id="homeLink">← Nexellant</a>
-    <div class="brand">JAM<b>BOX</b></div>
+    <img class="brandimg" src="logo-sm.webp" width="420" height="280" alt="JAMBOX">
     <span class="coins" id="coinPill" title="Nexellant coins — shared by every game">🪙 0</span>
   </header>
 
-  <!-- home -->
+  <!-- home: the owner's neon galaxy home screen -->
   <section class="screen show" id="home">
-    <h1><span class="j">JAM</span><span class="b">BOX</span></h1>
-    <div class="lights" id="lights"></div>
-    <p class="muted" style="font-size:17px;max-width:560px">Play instruments, record them one by one into a loop, and make your own song.</p>
-    <div class="cards">
-      <button class="card" id="playBtnHome"><big>🎸 Play</big><small>Make a song on your own</small></button>
-      <button class="card" id="friendsBtn"><big>👥 Play with friends</big><small>Start a band and make a song together</small></button>
-      <button class="card" id="songsBtnHome"><big>📒 My songs</big><small id="songCount">Your saved songs</small></button>
-      <button class="card" id="charBtnHome"><span class="av" id="homeAv">👤</span><big>Your character</big><small id="charName">Optional — pick one!</small></button>
-      <button class="card" id="shopBtnHome"><big>🛒 Instrument shop</big><small id="shopCount">More instruments for your band</small></button>
+    <div class="hbg" aria-hidden="true"><i class="sw s1"></i><i class="sw s2"></i><i class="sw s3"></i><i class="sw s4"></i><i class="spk"></i></div>
+    <div class="htop">
+      <button class="hround" id="searchBtn" aria-label="Search songs, instruments and challenges" title="Search">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+      <div class="hright">
+        <span class="hpill" id="coinPillHome" title="Nexellant coins — shared by every game" aria-label="Coins"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><defs><linearGradient id="hcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f4a40c"/></linearGradient></defs><path d="M20 3l5.1 10.6 11.6 1.5-8.5 8 2.2 11.5L20 29l-10.4 5.6 2.2-11.5-8.5-8 11.6-1.5z" fill="url(#hcg)" stroke="#c97a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 12l3-1" stroke="#fff8" stroke-width="2.4" stroke-linecap="round"/></svg><b class="coinN">0</b></span>
+        <span class="hsep" aria-hidden="true"></span>
+        <button class="orb" id="charBtnHome" aria-label="Your character" title="Your character"><span class="av" id="homeAv">👤</span><span class="sr" id="charName"></span></button>
+      </div>
     </div>
-    <div id="adSlot" style="margin:16px 0 0"></div>
-    <h2>How it works</h2>
-    <ol class="how">
-      <li><b>Pick an instrument</b><span>Keys and Drum kit are free. Every pad fits the song's key, so nothing sounds wrong.</span></li>
-      <li><b>Record it into the loop</b><span>Press ● Rec, wait for 4 clicks, and play. The loop goes round so you can add more.</span></li>
-      <li><b>Add the next instrument</b><span>Record one instrument after another until it sounds like a band.</span></li>
-    </ol>
-    <h2>🎯 Missions</h2>
-    <p class="muted" style="margin:0">Finish a song (3 instruments, a title and lyrics on half the bars) for <b>+20 🪙</b> — up to 3 songs a day. Missions pay once.</p>
+    <div class="hero">
+      <div class="stL" aria-hidden="true"><img src="home-left.webp" width="548" height="424" alt=""></div>
+      <div class="hhead"><h1 class="sr">JAMBOX</h1><img class="htitle" src="home-title.webp" width="810" height="293" alt="JAMBOX — Play • Create • Perform"></div>
+      <div class="hplay"><button class="bigplay" id="playBtnHome" aria-label="Play: make a song on your own"><svg viewBox="0 0 40 40" width="1em" height="1em" aria-hidden="true"><path d="M10 5.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L13 3.8a2 2 0 0 0-3 1.7z" fill="#fff"/></svg><span>Play</span></button></div>
+      <div class="stR" aria-hidden="true"><img src="home-right.webp" width="560" height="424" alt=""></div>
+    </div>
+    <div class="tiles4">
+      <button class="tile t1" id="shopBtnHome"><span class="ti"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="6" y="6" width="108" height="78" rx="14" fill="#8a7bff"/><rect x="12" y="12" width="96" height="66" rx="9" fill="#ffffff"/><g stroke="#c9c6e8" stroke-width="2"><path d="M28 12v66M44 12v66M60 12v66M76 12v66M92 12v66"/></g><g fill="#1d1a3a"><rect x="22" y="12" width="12" height="40" rx="3"/><rect x="38" y="12" width="12" height="40" rx="3"/><rect x="70" y="12" width="12" height="40" rx="3"/><rect x="86" y="12" width="12" height="40" rx="3"/></g><rect x="6" y="6" width="108" height="78" rx="14" fill="none" stroke="#5ad1ff" stroke-width="3"/></svg></span>
+        <span class="tl">Instruments<i aria-hidden="true">›</i></span><small class="sr" id="shopCount"></small></button>
+      <button class="tile t2" id="songsBtnHome"><span class="ti"><svg viewBox="0 0 90 90" aria-hidden="true"><defs><linearGradient id="tn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9cf0"/><stop offset="1" stop-color="#b13cff"/></linearGradient></defs><path d="M30 18l44-10v52" fill="none" stroke="url(#tn)" stroke-width="9" stroke-linejoin="round"/><path d="M30 18v52" stroke="url(#tn)" stroke-width="9"/><ellipse cx="20" cy="70" rx="13" ry="10" fill="url(#tn)"/><ellipse cx="64" cy="60" rx="13" ry="10" fill="url(#tn)"/></svg></span>
+        <span class="tl">Song Workshop<i aria-hidden="true">›</i></span><small class="sr" id="songCount"></small></button>
+      <button class="tile t3" id="friendsBtn"><span class="ti"><svg viewBox="0 0 120 90" aria-hidden="true"><defs><linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#2f8bff"/></linearGradient></defs><g fill="url(#tp)"><circle cx="30" cy="30" r="12"/><circle cx="90" cy="30" r="12"/><path d="M8 76c0-18 10-28 22-28s22 10 22 28z"/><path d="M68 76c0-18 10-28 22-28s22 10 22 28z"/><circle cx="60" cy="24" r="16"/><path d="M30 82c0-24 13-36 30-36s30 12 30 36z"/></g></svg></span>
+        <span class="tl">Band Mode<i aria-hidden="true">›</i></span></button>
+      <button class="tile t4" id="challBtn"><span class="ti"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".6" stop-color="#f5b400"/><stop offset="1" stop-color="#c98200"/></linearGradient></defs><path d="M26 14h48v18c0 18-10 30-24 30S26 50 26 32z" fill="url(#tt)"/><path d="M26 22H12c0 16 8 24 18 24M74 22h14c0 16-8 24-18 24" fill="none" stroke="url(#tt)" stroke-width="6"/><rect x="44" y="60" width="12" height="14" fill="#e3a000"/><rect x="30" y="74" width="40" height="12" rx="3" fill="url(#tt)"/><path d="M36 20c0 12 2 22 8 28" stroke="#fff8" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>
+        <span class="tl">Challenges<i aria-hidden="true">›</i></span></button>
+    </div>
+    <div class="tiles3">
+      <button class="row3" id="topBtn"><span class="ri"><svg viewBox="0 0 60 50" aria-hidden="true"><path d="M6 14l12 12L30 6l12 20 12-12-5 30H11z" fill="#ffc21a" stroke="#e08c00" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="40" width="38" height="6" rx="2" fill="#ffb000"/></svg></span><span class="rt"><b>Top Bands</b><small>See the best players!</small></span><i aria-hidden="true">›</i></button>
+      <button class="row3" id="rewardBtn"><span class="ri"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="24" width="44" height="30" rx="4" fill="#c25bff"/><rect x="5" y="16" width="50" height="12" rx="3" fill="#e08cff"/><rect x="26" y="16" width="8" height="38" fill="#fff"/><path d="M30 16c-6-10-18-10-16-2 2 5 10 3 16 2zM30 16c6-10 18-10 16-2-2 5-10 3-16 2z" fill="none" stroke="#fff" stroke-width="3.5"/></svg></span><span class="rt"><b>Rewards</b><small>Play to earn!</small></span><i aria-hidden="true">›</i></button>
+      <button class="row3" id="setBtnHome"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3fa9ff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></span><span class="rt"><b>Settings</b><small>Customize your experience.</small></span><i aria-hidden="true">›</i></button>
+    </div>
+    <div id="adSlot" class="hads"></div>
+    <div class="hfoot"><a href="../../index.html">← Nexellant</a></div>
+  </section>
+
+  <!-- challenges -->
+  <section class="screen" id="challScreen">
+    <div class="songhead"><button id="challBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">🏆 Challenges</h2></div>
+    <p class="muted">Finish a song (3 instruments, a title and lyrics on half the bars) for <b>+20 🪙</b> — up to 3 songs a day. Each challenge pays once.</p>
+    <p class="muted" id="challCount"></p>
     <ul class="missions" id="missions"></ul>
   </section>
 
@@ -240,7 +353,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
     <div class="songhead">
       <button id="studioBack" aria-label="Back">←</button>
       <input id="title" maxlength="40" placeholder="Untitled song" aria-label="Song title">
-      <button id="vidBtn" title="Make a video of your song">🎬 Video</button><button id="songsBtn">📒 Songs</button><button id="keepBtn" style="display:none">💾 Save a copy</button>
+      <button id="vidBtn" title="Make a video of your song">🎬 Video</button><button id="songsBtn">📒 Songs</button><button id="helpStudio" title="How to play" aria-label="How to play">?</button><button id="keepBtn" style="display:none">💾 Save a copy</button>
     </div>
     <div class="transport">
       <div class="grp">
@@ -259,6 +372,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
     </div>
     <div class="bandbar" id="bandBar"><b id="bbName"></b><span class="code" id="bbRoom" title="Room code — friends join with it"></span>
       <span class="members" id="bbMembers"></span><span id="bbNx"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
+    <div class="path" id="path" aria-label="Steps: parts, harmony, AI vocals"></div>
     <div class="goal" id="goal"></div>
     <div class="stagebox" id="stageBox"><canvas id="stageCv"></canvas><button id="stageHide" title="Hide the stage">✕ Stage</button></div>
     <button id="stageShow" class="stageshow">🎭 Show the stage</button>
@@ -267,7 +381,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
     <div class="chips" id="chips"></div>
     <div class="stage" id="stage">
       <div class="hd">
-        <h3 id="instName">Keys</h3>
+        <h3 id="instName">Piano</h3>
         <label class="vol">🔉 <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></label>
         <div class="seg" id="vox" title="The singer's voice"><button data-v="female">♀ Female</button><button data-v="male">♂ Male</button></div>
         <button id="muteBtn">Mute</button>
@@ -322,7 +436,7 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
     <h2>How bands work</h2>
     <ol class="how">
       <li><b>One song, the whole band</b><span>Start a band and share its 4-letter code. The leader (whoever started it) picks the tempo, key and length.</span></li>
-      <li><b>One instrument each</b><span>Everyone plays an instrument they own that nobody else is playing. More instruments in the shop = room for more friends (up to 6).</span></li>
+      <li><b>One instrument each</b><span>Everyone plays an instrument they own that nobody else is playing. More instruments in the shop = room for more friends (up to 8).</span></li>
       <li><b>Play together</b><span>Friends hear what you play straight away, and from the next time round the loop it's perfectly in time. Anyone can write lyrics.</span></li>
     </ol>
   </section>
@@ -341,6 +455,32 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
     <div class="songhead"><button id="songsBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">📒 My songs</h2><button class="primary" id="newSong">＋ New</button></div>
     <p><button id="pasteBtn">📋 Add a song from a code</button></p>
     <div class="songs" id="songList"></div>
+  </section>
+
+  <!-- top bands: the band leaderboard -->
+  <section class="screen" id="topScreen">
+    <div class="songhead"><button id="topBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">👑 Top Bands</h2></div>
+    <p class="muted" id="topStatus"></p>
+    <ol class="board" id="topList"></ol>
+    <details class="pts"><summary>How bands earn points</summary>
+      <ul><li><b>+50</b> when a band song reaches harmony</li><li><b>+25</b> when it adds AI vocals after the harmony</li>
+      <li><b>+100</b> when the band finishes the song (3 instruments, a title and lyrics on half the bars)</li><li><b>+10</b> for every instrument part on a finished song</li></ul>
+      <p class="muted">Each band song counts once. Bands are ranked by points. You see bands saved on this device and every band whose players are online with JAMBOX open.</p></details>
+  </section>
+
+  <!-- how to play -->
+  <section class="screen" id="helpScreen">
+    <div class="songhead"><button id="helpBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">📖 How to play</h2></div>
+    <div class="help">
+      <article><h3>🎶 What JAMBOX is</h3><p>A music maker for one or many players. You build a song from parts played on different instruments, combine them into harmony, and can then add an AI singer. With friends you make one song together as a band.</p></article>
+      <article><h3>🎹 Pick an instrument</h3><p>The row of instrument buttons under the song shows every instrument; the one you're using is lit and named above its pads. Piano, Drum kit and Vocals are free; Bass, Guitar, Strings, Marimba and more are in the <b>Instruments</b> shop. Each has its own sound and job: drums keep the beat, bass and chords (Guitar, Strings, Choir) hold the harmony, and Piano, Marimba, Synth and others play melodies.</p></article>
+      <article><h3>● Make a part</h3><p>Tap the pads to play. Every pad fits the song's key, so nothing sounds wrong. Press <b>● Rec</b>, wait for the four clicks, and play: what you play goes into the loop, which keeps going round. ↶ undoes, ✎ Edit notes lets you fix single notes. Each instrument is one part.</p></article>
+      <article><h3>🎼 Build the harmony</h3><p>Record more parts on top of each other. The song has <b>harmony</b> when <b>3 instrument parts</b> (not counting Vocals), at least <b>2 of them with notes</b> (not only drums), play <b>together in half of the bars</b> or more. The steps bar above the song shows how far you are: ① Parts → ② Harmony → ③ AI vocals.</p></article>
+      <article><h3>✨ AI vocals (after the harmony)</h3><p>Once the harmony is complete, the AI singer unlocks. It listens to your parts, writes lyrics and a melody that fit the harmony, and sings them on the Vocals part. It's optional: you can also write the lyrics yourself and sing the Vocals pads.</p></article>
+      <article><h3>👥 Bands (up to 8 players)</h3><p>Open <b>Band Mode</b>, name your band and start it: friends join with its 4-letter code. Up to <b>8 players</b> make one song together. The leader (who started the band) picks the tempo, key and length.</p></article>
+      <article><h3>🤝 How members contribute</h3><p>Everyone plays a different instrument they own, so nobody plays over someone else's part; an instrument someone is playing is locked for the others. Friends hear what you play at once, and every part joins the band's loop. Anyone can write lyrics. Whoever plays Vocals can add the AI singer once the band's harmony is complete.</p></article>
+      <article><h3>👑 Top Bands</h3><p>Bands earn points for harmony, AI vocals and finished songs, and the best are ranked in <b>Top Bands</b>.</p></article>
+    </div>
   </section>
 </div>
 
@@ -368,6 +508,27 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
   <div class="row"><button class="primary" id="aiYes">✨ Add a singer</button><button id="aiNo">No thanks</button></div></div></div>
 <div class="overlay" id="buyBox"><div class="box"><h3 id="buyTitle"></h3><p class="muted" id="buyText"></p>
   <div class="row"><button class="primary" id="buyYes">Buy</button><button id="buyListen">▶ Listen</button><button id="buyNo">Not now</button></div></div></div>
+<div class="overlay" id="searchBox"><div class="box wide"><h3>🔍 Search</h3>
+  <input id="searchIn" type="search" autocomplete="off" placeholder="Songs, lyrics, instruments, challenges…" aria-label="Search">
+  <div class="sres" id="searchRes"></div>
+  <div class="row"><button id="searchClose">Close</button></div></div></div>
+<div class="overlay" id="rewardBox"><div class="box"><h3>🎁 Rewards</h3>
+  <p class="muted">Coins are shared by every Nexellant game. You have <b id="rwCoins">0</b> 🪙.</p>
+  <ul class="rwl" id="rwList"></ul>
+  <div id="rewardAd" style="margin:10px 0 0"></div>
+  <div class="row"><button class="primary" id="rwChall">🏆 Challenges</button><button id="rwShop">🎹 Spend on instruments</button><button id="rwClose">Close</button></div></div></div>
+<div class="overlay" id="setBox"><div class="box wide"><h3>⚙️ Settings</h3>
+  <div class="sets">
+    <label class="setrow"><span><b>Metronome click</b><small>A count-in and click while you record</small></span><button class="sw2" id="setMetro" role="switch"></button></label>
+    <label class="setrow"><span><b>3D stage in the studio</b><small>Your band plays on a stage above the pads</small></span><button class="sw2" id="setStage" role="switch"></button></label>
+    <label class="setrow"><span><b>Light theme</b><small>For the studio and the rest of Nexellant</small></span><button class="sw2" id="setLight" role="switch"></button></label>
+  </div>
+  <div class="row"><button id="setChar">🧑‍🎤 Your character</button><button id="setHelp">📖 How to play</button></div>
+  <div class="row"><button class="primary" id="setClose">Done</button></div></div></div>
+<div class="overlay" id="introBox"><div class="box"><h3>🎶 Welcome to JAMBOX</h3>
+  <p class="muted">Let's start small: <b>pick an instrument</b> below, tap its pads, then press <b>● Rec</b> to put a part into the loop.</p>
+  <p class="muted">Add more parts until they make <b>harmony</b>; then the <b>AI singer</b> unlocks. The steps bar above the song shows where you are.</p>
+  <div class="row"><button class="primary" id="introGo">Let's go</button><button id="introHelp">📖 How to play</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="confirm"><div class="box"><h3 id="cfTitle"></h3><p class="muted" id="cfText"></p>
   <div class="row"><button class="primary" id="cfYes">Yes</button><button id="cfNo">Cancel</button></div></div></div>
@@ -393,7 +554,7 @@ function coins(){try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return 
 function setCoins(v){try{localStorage.setItem(COIN_KEY,String(Math.max(0,Math.floor(v))))}catch(e){}paintCoins(true)}
 function addCoins(k){if(k>0)setCoins(coins()+k)}
 function spend(k){if(coins()<k)return false;setCoins(coins()-k);return true}
-function paintCoins(bump){const e=$('coinPill');e.textContent='🪙 '+coins();if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
+function paintCoins(bump){const e=$('coinPill');e.textContent='🪙 '+coins();document.querySelectorAll('.coinN').forEach(n=>n.textContent=coins().toLocaleString());if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
 window.addEventListener('storage',e=>{if(e.key===COIN_KEY)paintCoins()});
 paintCoins();
 
@@ -401,7 +562,7 @@ paintCoins();
 // kind: notes = 8 notes of the pentatonic scale · bass = the same, low · chords = 6 chords of the key · drums = 8 drums
 // len = how many steps a note lasts when recorded or drawn · hold = the sound lasts as long as the pad is held
 const INST={
-  keys:     {name:'Keys',      icon:'🎹',kind:'notes', col:'#4cc9f0',price:0,  base:60,len:2},
+  keys:     {name:'Piano',     icon:'🎹',kind:'notes', col:'#4cc9f0',price:0,  base:60,len:2},
   drums:    {name:'Drum kit',  icon:'🥁',kind:'drums', col:'#ff5d8f',price:0,  len:1},
   vocals:   {name:'Vocals',    icon:'🎤',kind:'notes', col:'#a7f432',price:0,  base:60,len:2,hold:1,sing:1},
   bass:     {name:'Bass',      icon:'🔊',kind:'bass',  col:'#8f7bff',price:60, base:36,len:2,hold:1},
@@ -934,7 +1095,7 @@ function aiSing(mood){const S=song,H=harmony(S);mood=MOODS[mood]?mood:moodOf(S);
   if(!S.title.trim()){S.title=L.title;$('title').value=S.title}
   return mood}
 let aiMood='auto';
-function openAI(offer){if(!song)return;const auto=moodOf(song);
+function openAI(offer){if(!song)return;if(!aiReady(song)){say('The AI singer unlocks once your parts make harmony: 3 instrument parts, 2 with notes, playing together in half the bars.');paintPath();return}const auto=moodOf(song);
   $('aiTitle').textContent=offer?'🎤 Your music sounds great!':'🎤 AI singer';
   $('aiText').textContent=(offer?'Want an AI singer? ':'')+'It listens to your song, writes lyrics and a melody that fit it, and sings them.'+
     (song.lyrics.some((l,i)=>l&&l.trim()&&!(song.ai||[]).includes(i))?' Lines you wrote stay as they are.':'');
@@ -945,14 +1106,14 @@ function openAI(offer){if(!song)return;const auto=moodOf(song);
   $('aiBox').classList.add('show')}
 function maybeOfferSinger(){const S=song,ae=document.activeElement;if(!S||S.asked||T.rec||$('aiBox').classList.contains('show')||ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
   if(band.net&&S===band.song&&band.inst!=='vocals')return;
-  if((S.tracks.vocals||[]).length||used(S).filter(id=>id!=='vocals').length<3)return;
+  if((S.tracks.vocals||[]).length||!aiReady(S))return;            // the AI singer comes after the harmony
   S.asked=true;if(!(band.net&&S===band.song))store.set('jambox-songs',songs);setTimeout(()=>{if(song===S&&$('studio').classList.contains('show'))openAI(true)},700)}
 $('aiMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;aiMood=b.dataset.m;
   document.querySelectorAll('#aiMood button').forEach(x=>x.classList.toggle('on',x===b))};
 $('aiVox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;song.vox=b.dataset.v;if(!(band.net&&song===band.song))setVox(b.dataset.v);
   document.querySelectorAll('#aiVox button').forEach(x=>x.classList.toggle('on',x===b));const a=audio();if(a)sing(hz(padMidi('vocals',2,song)[0]),a.currentTime+.02,.3,.5,null,{o:'l',v:'AH',w:-1})};
 $('aiNo').onclick=()=>$('aiBox').classList.remove('show');
-$('aiYes').onclick=()=>{$('aiBox').classList.remove('show');if(band.net&&song===band.song&&band.inst!=='vocals')return say("In a band the AI singer sings for whoever plays the Vocals.");
+$('aiYes').onclick=()=>{$('aiBox').classList.remove('show');if(!aiReady(song))return;if(band.net&&song===band.song&&band.inst!=='vocals')return say("In a band the AI singer sings for whoever plays the Vocals.");
   const mood=aiSing(aiMood);if(cur!=='vocals')pickInst('vocals');save();paintLines();drawAll();paintPads();mission('sing');
   say(`✨ The AI singer wrote a ${MOODS[mood].name.toLowerCase()} song for you and is singing it. Press ✨ AI singer for another, or ↶ to undo.`,'good');
   if(!T.playing)start()};
@@ -1178,11 +1339,11 @@ window.addEventListener('resize',()=>{if(song)drawStrip()});
 window.addEventListener('pagehide',saveNow);
 
 /* ---------- screens ---------- */
-function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
+function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen','helpScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));document.body.classList.toggle('onHome',id==='home');window.scrollTo(0,0)}
 function freshSong(){const S=newSong();S.band=prefs.band;return S}
 function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();if(!(band.net&&song===band.song))song.vox=myVox();rvSoon();cur=owned(prefs.inst)?prefs.inst:'keys';
   if(band.net&&song===band.song)cur=band.inst||cur;
-  $('title').value=song.title;show('studio');lyricAt=0;paintGoal();paintTransport();paintPads();paintLines();drawAll();say('');saveNow()}
+  $('title').value=song.title;show('studio');lyricAt=0;paintGoal();paintTransport();paintPads();paintLines();drawAll();say('');saveNow();maybeIntro()}
 /* ---------- coins: finished songs, missions, the shop ---------- */
 const SONG_COINS=20,SONG_DAILY=3;
 const MISSIONS=[
@@ -1209,7 +1370,7 @@ function nextToast(){const t=toastQ.shift();if(!t){toastT=0;$('toast').classList
 function mission(id){if(prefs.missions.includes(id))return;const m=MISSIONS.find(x=>x[0]===id);if(!m)return;
   prefs.missions.push(id);savePrefs();addCoins(m[2]);toast(`🎯 ${m[1]} — +${m[2]} 🪙`);paintMissions()}
 function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function checkRewards(){if(!song)return;const f=finishState(song);
+function checkRewards(){if(!song)return;bandPoints();const f=finishState(song);
   if(f.done){if(!song.paid){const day=store.get('jambox-day',{});if(day.d!==today()){day.d=today();day.n=0}
       if(day.n<SONG_DAILY){day.n++;store.set('jambox-day',day);song.paid=true;store.set('jambox-songs',songs);addCoins(SONG_COINS);
         toast(`🏁 “${title(song)}” is finished! +${SONG_COINS} 🪙`)}}
@@ -1217,12 +1378,12 @@ function checkRewards(){if(!song)return;const f=finishState(song);
   if(f.inst>=5)mission('five');if(song.bars===8&&f.ly===8)mission('eight');
   if(song.tracks.drums&&new Set(song.tracks.drums.filter(x=>x.s<N()).map(x=>x.p)).size===8)mission('drums');
   maybeOfferSinger();paintGoal()}
-function paintGoal(){const g=$('goal');if(!song)return;const f=finishState(song);
+function paintGoal(){const g=$('goal');if(!song)return;paintPath();const f=finishState(song);
   if(song.paid){g.classList.remove('show');return}g.classList.add('show');
   const day=store.get('jambox-day',{}),left=day.d===today()?SONG_DAILY-day.n:SONG_DAILY,ok=(c,t)=>`<span class="${c?'ok':''}">${c?'✓':'○'} ${t}</span>`;
   g.innerHTML=(f.done&&left<=0?`🏁 Song coins are done for today (3 songs) — finish this one tomorrow for <b>+${SONG_COINS} 🪙</b>: `:`🏁 Finish this song for <b>+${SONG_COINS} 🪙</b>: `)+
     [ok(f.inst>=3,`instruments ${Math.min(f.inst,3)}/3`),ok(f.t,'a title'),ok(f.ly>=f.need,`lyrics ${Math.min(f.ly,f.need)}/${f.need} lines`)].join(' · ')}
-function paintMissions(){$('missions').innerHTML=MISSIONS.map(([id,t,k])=>{const d=prefs.missions.includes(id);
+function paintMissions(){$('challCount').textContent=`${prefs.missions.length} of ${MISSIONS.length} challenges done`;$('missions').innerHTML=MISSIONS.map(([id,t,k])=>{const d=prefs.missions.includes(id);
   return `<li class="${d?'done':''}">${d?'✅':'🎯'}<span>${t}</span><em>${d?'done':'+'+k+' 🪙'}</em></li>`}).join('')}
 const KIND={notes:'8 notes',bass:'8 low notes',chords:'6 chords',drums:'8 drums'};
 function demo(id){const a=audio();if(!a)return;const S=song||newSong(),t=a.currentTime+.05,k=INST[id].kind,sv=song;song=S;
@@ -1247,8 +1408,7 @@ $('buyListen').onclick=()=>demo(buying);
 $('buyNo').onclick=()=>$('buyBox').classList.remove('show');
 $('shopBtnHome').onclick=()=>{paintShop();if(window.NX&&NX.ads)NX.ads.reward($('adReward'),n=>{addCoins(n);paintShop()});show('shopScreen')};
 $('shopBack').onclick=()=>{paintHome();show('home')};
-function paintHome(){if(window.NX&&NX.ads)NX.ads.slot($('adSlot'));paintMissions();paintCharCards();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs';
-  $('lights').innerHTML=ORDER.slice(0,8).map((id,i)=>`<i style="--c:${INST[id].col};--n:${i}"></i>`).join('')}
+function paintHome(){if(window.NX&&NX.ads)NX.ads.slot($('adSlot'));paintMissions();paintCharCards();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs'}
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
 function paintSongs(){const L=$('songList');
   if(!songs.length){L.innerHTML='<p class="muted">No songs yet — press ＋ New song.</p>';return}
@@ -1381,7 +1541,7 @@ $('stageShow').onclick=()=>{prefs.stage=true;savePrefs();refreshStage()};
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
 const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
-const BAND_MAX=6,EVENTS=['tr','set','ly','full','want','hit'];
+const BAND_MAX=8,EVENTS=['tr','set','ly','full','want','hit'];
 let sbClient=null;
 // one room = one channel: presence says who is here and what they play; broadcast carries the song's changes
 function makeNet(h){
@@ -1407,6 +1567,7 @@ function makeNet(h){
           else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){if(!done)end('error');else if(alive)h.onDrop()}})})},
     track(m){meta=m;if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
     send(ev,p){if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
+    raw(){const list=[];if(bc){list.push(meta);for(const v of others.values())list.push(v)}else if(ch){for(const ms of Object.values(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push(m)}}return list},
     roster(){const list=[];if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
       else if(ch){for(const[k,ms]of Object.entries(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push({...m,id:k})}}
       return list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',at:+p.at||0,inst:INST[p.inst]?p.inst:null,band:maskWords(cleanText(p.band).slice(0,24)),ch:okChar(p.ch)}))},
@@ -1447,7 +1608,9 @@ function pickFree(){const me=band.net.id,others=band.roster.filter(p=>p.id!==me&
   if(band.inst!==was){band.net.track(myMeta());if(band.inst)cur=band.inst;if(song===band.song)paintPads();
     if(was&&band.inst)say(`Someone else is playing the ${INST[was].name}, so you're on ${INST[band.inst].name} now.`);
     else if(!band.inst)say('All your instruments are being played — get another one (tap a 🔒 instrument) to join in.')}}
-function bandRoster(){if(!band.net)return;const before=band.known;band.roster=band.net.roster();
+function bandRoster(){if(!band.net)return;const before=band.known,all=byJoin(band.net.roster());
+  if(all.findIndex(p=>p.id===band.net.id)>=BAND_MAX){leaveBand(true).then(()=>{openBandScreen();bandSay(`That band is full (${BAND_MAX} players).`,'bad')});return}   // joined at the same moment as others: the latest ones step out
+  band.roster=all.slice(0,BAND_MAX);
   const now=new Set(band.roster.map(p=>p.id)),fresh=band.roster.filter(p=>!before.has(p.id)),gone=[...before].filter(i=>!now.has(i));band.known=now;
   if(isLeader()&&fresh.length)sendFull(fresh.map(p=>p.id));
   for(const p of fresh)if(p.id!==band.net.id)toast(`👋 ${p.name} joined the band`);
@@ -1518,6 +1681,102 @@ window.addEventListener('hashchange',bandHash);
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vid.rec)return cancelVideo();if(e.key==='Escape')document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'))});
 paintHome();bandHash();
+/* ---------- the home screen's new buttons: challenges, rewards, top bands, settings, search ---------- */
+function openChall(){paintMissions();show('challScreen')}
+$('challBtn').onclick=openChall;$('challBack').onclick=()=>{paintHome();show('home')};
+const shut=id=>$(id).classList.remove('show');
+function openRewards(){const day=store.get('jambox-day',{}),n=day.d===today()?day.n:0,done=MISSIONS.filter(m=>prefs.missions.includes(m[0])),
+    earned=done.reduce((a,m)=>a+m[2],0),total=MISSIONS.reduce((a,m)=>a+m[2],0);
+  $('rwCoins').textContent=coins();
+  $('rwList').innerHTML=`<li>🏁<span>Finish a song<small class="muted" style="display:block">${n} of ${SONG_DAILY} paid today</small></span><em>+${SONG_COINS} 🪙</em></li>`+
+    `<li>🏆<span>Challenges<small class="muted" style="display:block">${done.length} of ${MISSIONS.length} done · ${earned} of ${total} 🪙 earned</small></span><em>+10 to +40 🪙</em></li>`;
+  if(window.NX&&NX.ads)NX.ads.reward($('rewardAd'),k=>{addCoins(k);$('rwCoins').textContent=coins()});
+  $('rewardBox').classList.add('show')}
+$('rewardBtn').onclick=openRewards;$('rwClose').onclick=()=>shut('rewardBox');
+$('rwChall').onclick=()=>{shut('rewardBox');openChall()};$('rwShop').onclick=()=>{shut('rewardBox');$('shopBtnHome').click()};
+function paintSet(){const t=(id,on)=>$(id).setAttribute('aria-checked',on?'true':'false');t('setMetro',prefs.metro);t('setStage',prefs.stage);t('setLight',light())}
+$('setBtnHome').onclick=()=>{paintSet();$('setBox').classList.add('show')};$('setClose').onclick=()=>shut('setBox');
+$('setMetro').onclick=()=>{prefs.metro=!prefs.metro;savePrefs();paintSet();if(song)paintTransport()};
+$('setStage').onclick=()=>{prefs.stage=!prefs.stage;savePrefs();paintSet();refreshStage()};
+$('setLight').onclick=()=>{const L=!light();document.body.classList.toggle('light',L);document.documentElement.classList.toggle('light',L);
+  try{localStorage.setItem('nexellant-theme',L?'light':'dark')}catch(e){}paintSet()};
+$('setChar').onclick=()=>{shut('setBox');openChar()};
+function runSearch(){const q=$('searchIn').value.trim().toLowerCase(),R=$('searchRes'),hit=s=>!!s&&String(s).toLowerCase().includes(q);
+  if(!q){R.innerHTML='<p class="muted">Find your songs (by title, band or lyrics), instruments and challenges.</p>';return}
+  const S=songs.filter(s=>hit(title(s))||hit(s.band)||s.lyrics.some(hit)).slice(0,8).map(s=>{const l=s.lyrics.find(hit);
+    return `<button data-sopen="${s.id}">📒<span>${esc(title(s))}<small>Song${s.band?' · 🎸 '+esc(s.band):''}${l?' · “'+esc(l)+'”':''}</small></span></button>`});
+  const I=ORDER.filter(id=>hit(INST[id].name)||hit(KIND[INST[id].kind])).map(id=>`<button data-sinst="${id}">${INST[id].icon}<span>${esc(INST[id].name)}<small>Instrument · ${owned(id)?(INST[id].price?'yours':'free'):INST[id].price+' 🪙'}</small></span></button>`);
+  const M=MISSIONS.filter(m=>hit(m[1])).map(m=>`<button data-schall>${prefs.missions.includes(m[0])?'✅':'🎯'}<span>${esc(m[1])}<small>Challenge · ${prefs.missions.includes(m[0])?'done':'+'+m[2]+' 🪙'}</small></span></button>`);
+  R.innerHTML=[...S,...I,...M].join('')||'<p class="muted">Nothing found.</p>'}
+$('searchBtn').onclick=()=>{$('searchIn').value='';runSearch();$('searchBox').classList.add('show');$('searchIn').focus()};
+$('searchIn').oninput=runSearch;$('searchClose').onclick=()=>shut('searchBox');
+$('searchRes').onclick=e=>{const s=e.target.closest('[data-sopen]'),i=e.target.closest('[data-sinst]'),c=e.target.closest('[data-schall]');if(!s&&!i&&!c)return;shut('searchBox');
+  if(s)openStudio(songs.find(x=>x.id===s.dataset.sopen));if(i){$('shopBtnHome').click();demo(i.dataset.sinst)}if(c)openChall()};
+/* ---------- harmony: parts → harmony → AI vocals ---------- */
+const PITCHED=id=>INST[id].kind!=='drums';
+function harmonyState(S){const parts=used(S).filter(id=>id!=='vocals'),pitched=parts.filter(PITCHED);let together=0;
+  for(let b=0;b<S.bars;b++){const inBar=parts.filter(id=>S.tracks[id].some(x=>Math.floor(x.s/16)===b));if(inBar.length>=3&&inBar.filter(PITCHED).length>=2)together++}
+  const need=Math.ceil(S.bars/2);return{parts:parts.length,pitched:pitched.length,together,need,done:parts.length>=3&&pitched.length>=2&&together>=need}}
+const aiReady=S=>!!S&&harmonyState(S).done;
+let wasHarm=null;
+function paintPath(){const S=song;if(!S)return;const h=harmonyState(S),v=(S.tracks.vocals||[]).length>0&&(S.ai||[]).length>0,p1=h.parts>=3&&h.pitched>=2;
+  const st=(cls,n,t,sm)=>`<div class="st ${cls}"><i>${cls.includes('done')?'✓':n}</i><span>${t}<small>${sm}</small></span></div>`;
+  $('path').innerHTML=st(p1?'done':'now','1','Parts',p1?`${h.parts} instruments`:`${Math.min(h.parts,3)}/3 instruments · ${Math.min(h.pitched,2)}/2 with notes`)+
+    st(h.done?'done':p1?'now':'lock','2','Harmony',h.done?'Your parts play together':`Together in ${h.together}/${h.need} bars`)+
+    `<button class="st ${h.done?(v?'done':'ready'):'lock'}" id="pathAI" ${h.done?'':'aria-disabled="true"'}><i>${v?'✓':h.done?'✨':'🔒'}</i><span>AI vocals<small>${v?'The AI singer is singing':h.done?'Ready: tap to add the AI singer':'Unlocks with the harmony'}</small></span></button>`;
+  $('aiBtn').classList.toggle('locked',!h.done);$('aiBtn').textContent=h.done?'✨ AI singer':'🔒 AI singer';
+  $('aiBtn').title=h.done?'Let the AI singer write and sing lyrics':'The AI singer unlocks once your parts make harmony';
+  if(wasHarm&&wasHarm.id===S.id&&!wasHarm.done&&h.done)toast('🎼 Harmony! The AI singer is now available.');
+  wasHarm={id:S.id,done:h.done}}
+$('path').onclick=e=>{if(!e.target.closest('#pathAI'))return;if(!aiReady(song))return say('Build the harmony first: 3 instrument parts, 2 with notes, playing together in half the bars.');
+  if(band.net&&song===band.song&&band.inst!=='vocals')return say('In a band the AI singer sings for whoever plays the Vocals.');openAI(false)};
+
+/* ---------- How to play, and a first welcome ---------- */
+let helpFrom='home';
+function openHelp(){helpFrom=document.querySelector('.screen.show').id;show('helpScreen')}
+$('helpBack').onclick=()=>{if(helpFrom==='studio'&&song)openStudio(song);else{paintHome();show('home')}};
+$('setHelp').onclick=()=>{shut('setBox');openHelp()};$('helpStudio').onclick=openHelp;
+$('introGo').onclick=()=>shut('introBox');$('introHelp').onclick=()=>{shut('introBox');openHelp()};
+function maybeIntro(){if(store.get('jambox-intro',0))return;store.set('jambox-intro',1);$('introBox').classList.add('show')}
+
+/* ---------- band points and the Top Bands leaderboard ---------- */
+const BKEY='jambox-bands',SEENKEY='jambox-top-seen',bkey=n=>String(n||'').trim().toLowerCase();
+function bandPoints(){const S=song;if(!(band.net&&S===band.song&&S.band))return;const B=store.get(BKEY,{}),k=bkey(S.band);if(!k)return;
+  const b=B[k]||(B[k]={name:S.band,pts:0,songs:0,best:0,last:0}),got=S.got||(S.got={}),h=harmonyState(S),f=finishState(S);let add=0,why=[];
+  if(h.done&&!got.h){got.h=1;add+=50;why.push('harmony')}
+  if(h.done&&(S.ai||[]).length&&(S.tracks.vocals||[]).length&&!got.v){got.v=1;add+=25;why.push('AI vocals')}
+  if(f.done&&!got.f){got.f=1;const n=Math.min(8,used(S).length);add+=100+10*n;b.songs++;why.push('a finished song')}
+  b.best=Math.max(b.best||0,Math.min(8,band.roster.length));if(!add){B[k]=b;store.set(BKEY,B);return}
+  b.pts+=add;b.last=Date.now();b.name=S.band;B[k]=b;store.set(BKEY,B);toast(`👑 ${S.band} +${add} band points for ${why.join(' and ')}`)}
+const cleanBand=x=>{if(!x||typeof x!=='object')return null;const name=maskWords(cleanText(x.name).slice(0,24)),pts=Math.max(0,Math.min(1e6,Math.round(+x.pts||0)));
+  return name?{name,pts,songs:Math.max(0,Math.min(1e4,Math.round(+x.songs||0))),best:Math.max(0,Math.min(8,Math.round(+x.best||0))),last:+x.last||0}:null};
+let lb={net:null,online:new Set()};
+function mergeSeen(list){const C=store.get(SEENKEY,{}),now=Date.now();let ch=false;
+  for(const raw of list){const b=cleanBand(raw);if(!b)continue;const k=bkey(b.name),o=C[k];
+    if(!o||b.pts>o.pts||b.songs>o.songs||b.best>o.best){C[k]={...b,pts:Math.max(b.pts,o?o.pts:0),songs:Math.max(b.songs,o?o.songs:0),best:Math.max(b.best,o?o.best:0),seen:now};ch=true}else if(o){o.seen=now;ch=true}}
+  const keep=Object.entries(C).filter(([,v])=>now-(v.seen||0)<60*864e5).sort((a,b)=>b[1].pts-a[1].pts).slice(0,100);
+  if(ch)store.set(SEENKEY,Object.fromEntries(keep))}
+function myBands(){return Object.values(store.get(BKEY,{})).map(cleanBand).filter(Boolean).sort((a,b)=>b.pts-a.pts)}
+function paintTop(){const mine=new Set(myBands().map(b=>bkey(b.name))),all=new Map();
+  for(const b of Object.values(store.get(SEENKEY,{})).map(cleanBand).filter(Boolean))all.set(bkey(b.name),b);
+  for(const b of myBands()){const o=all.get(bkey(b.name));all.set(bkey(b.name),o&&o.pts>b.pts?o:b)}
+  const L=[...all.values()].filter(b=>b.pts>0).sort((a,b)=>b.pts-a.pts||b.songs-a.songs).slice(0,50);
+  $('topList').innerHTML=L.length?L.map((b,i)=>`<li class="${mine.has(bkey(b.name))?'me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>
+    <span class="bn"><b>${esc(b.name)}${mine.has(bkey(b.name))?'<span class="you">Your band</span>':''}${lb.online.has(bkey(b.name))?'<span class="on">● online</span>':''}</b>
+    <small>${b.songs} song${b.songs===1?'':'s'} finished${b.best?` · up to ${b.best} players`:''}</small></span><span class="pt">${b.pts.toLocaleString()} pts</span></li>`).join('')
+    :'<li><span class="bn"><b>No band points yet</b><small>Start a band in Band Mode: harmony, AI vocals and finished songs earn points.</small></span></li>'}
+async function openTop(){show('topScreen');lb.online=new Set();paintTop();$('topStatus').textContent='Connecting to see other bands…';
+  const meta=()=>({name:myName()||'Player',at:Date.now(),inst:null,band:prefs.band,ch:null,top:myBands().slice(0,5)});
+  const net=makeNet({onRoster:()=>{if(lb.net!==net)return;const R=net.raw();lb.online=new Set();
+      for(const m of R)for(const b of(Array.isArray(m.top)?m.top.slice(0,5):[])){const c=cleanBand(b);if(c)lb.online.add(bkey(c.name))}
+      mergeSeen(R.flatMap(m=>Array.isArray(m.top)?m.top.slice(0,5):[]));$('topStatus').textContent=`Live: ${R.length} player${R.length===1?'':'s'} with JAMBOX open. Bands seen before are kept on this device.`;paintTop()},
+    onMsg(){},onDrop(){}});
+  lb.net=net;const r=await net.join('jb-top',meta());
+  if(lb.net!==net)return net.leave();
+  if(r!=='ok'){lb.net=null;net.leave();$('topStatus').textContent='Offline: showing the bands saved on this device.'}}
+function closeTop(){if(lb.net){const n=lb.net;lb.net=null;n.leave()}paintHome();show('home')}
+$('topBtn').onclick=openTop;$('topBack').onclick=closeTop;
+document.body.classList.toggle('onHome',$('home').classList.contains('show'));
 </script>
 </body>
 </html>
