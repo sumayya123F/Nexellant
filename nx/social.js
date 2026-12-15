@@ -22,15 +22,17 @@ const GAME = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'J
 function load() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!p || !CODE_RE.test(p.code)) return null;
   p.name = cleanName(p.name) || 'Player'; p.follows = (Array.isArray(p.follows) ? p.follows : []).filter(f => f && CODE_RE.test(f.code) && f.code !== p.code).slice(0, 50)
     .map(f => ({ code: f.code, name: cleanName(f.name) || f.code, fl: +f.fl || 0, fr: +f.fr || 0 })); p.acct = p.acct && p.acct.email ? { email: String(p.acct.email) } : null; p.allow = ['all', 'follows', 'none'].includes(p.allow) ? p.allow : 'all';
-    p.followers = cleanFollowers(p.followers); p.rooms = Array.isArray(p.rooms) ? p.rooms.slice(0, 4) : []; return p } catch (_) { return null } }
+    p.followers = cleanFollowers(p.followers); p.rooms = Array.isArray(p.rooms) ? p.rooms.slice(0, 4) : []; p.voice = cleanVoice(p.voice); return p } catch (_) { return null } }
 // followers: you only learn a follower's name and a number that's different for every pair of people (never their code),
 // so the people who follow you can't find each other's codes
+// the AI voice chosen for Meeting Room calls: {id, name}; 'own' is your own voice, by choice
+const cleanVoice = v => v && /^([A-Za-z0-9]{10,40}|own)$/.test(v.id || '') ? { id: v.id, name: cleanName(v.name) || 'Voice' } : null;
 function cleanFollowers(a) { return (Array.isArray(a) ? a : []).filter(f => f && /^[0-9a-z]{4,12}$/.test(f.id || '')).slice(0, 300).map(f => ({ id: f.id, name: cleanName(f.name) || 'Someone', at: +f.at || 0 })) }
 // a short hash: pairs of codes (follower ids, and who-may-invite-me checks) without giving the codes away
 export function h32(s) { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36) }
 let prof = load();
 function store(p) { prof = p; if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); NX.profileChanged && NX.profileChanged(p) }
-const publicData = p => ({ code: p.code, name: p.name, follows: p.follows, allow: p.allow || 'all', followers: p.followers || [], rooms: p.rooms || [] });
+const publicData = p => ({ code: p.code, name: p.name, follows: p.follows, allow: p.allow || 'all', followers: p.followers || [], rooms: p.rooms || [], voice: p.voice || null });
 let pushT = 0;
 function save(p) { store(p); if (p && p.acct) { clearTimeout(pushT); pushT = setTimeout(pushAccount, 700) } restart() }
 export function profile() { return prof }
@@ -59,7 +61,7 @@ function adopt(user) { const md = (user.user_metadata || {}).nx, local = prof;
     const same = local && local.code === md.code;
     store({ code: md.code, name: cleanName(md.name) || 'Player', follows: follows.slice(0, 50), acct: { email: user.email }, allow: ['all', 'follows', 'none'].includes(md.allow) ? md.allow : 'all',
       followers: cleanFollowers([...(md.followers || []), ...(same ? local.followers || [] : [])].filter((f, i, a) => a.findIndex(x => x && f && x.id === f.id) === i)),
-      rooms: Array.isArray(md.rooms) && md.rooms.length ? md.rooms.slice(0, 4) : same ? local.rooms || [] : [] });
+      rooms: Array.isArray(md.rooms) && md.rooms.length ? md.rooms.slice(0, 4) : same ? local.rooms || [] : [], voice: cleanVoice(md.voice) || (same ? local.voice || null : null) });
     if (follows.length !== (md.follows || []).length) pushAccount();
   } else { const p = local ? { ...local } : { code: newCode(), name: cleanName((user.email || '').split('@')[0]) || 'Player', follows: [], followers: [], rooms: [] };
     p.acct = { email: user.email }; store(p); pushAccount() }

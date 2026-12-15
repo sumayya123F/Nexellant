@@ -5,7 +5,7 @@ const esc = A.esc, NX = window.NX, ROOT = A.ROOT;
 let cur = null, tab = 'quick', msg = '', msgOk = false;
 
 export async function view(el, name, arg) {
-  if (name === 'rooms' || name === 'room') { const m = await import(ROOT + 'nx/rooms.js'); return m.view(el, name, arg) }
+  if (name === 'rooms' || name === 'room' || name === 'meet') { const m = await import(ROOT + 'nx/rooms.js'); return m.view(el, name, arg) }
   cur = { el, name, arg }; if (name !== 'settings') msg = ''; draw() }
 // a friend came online, someone followed you…: draw again, keeping what's being typed
 NX.socialChanged = () => { if (cur && document.body.contains(cur.el)) draw(true); if (window.NX_roomsChanged) window.NX_roomsChanged() };
@@ -56,7 +56,18 @@ function profile() { const p = P();
     <div id="vMove"></div>
     <div class="row"><div class="t"><b>Sign out</b><small>${p.acct ? 'Your profile stays on your account.' : 'Your quick profile is removed from this device. Copy its sign-in code first to keep it.'}</small></div><button class="btn s" data-act="signout">Sign out</button></div>
     ${msgBox()}</div>
+  ${voiceCard(p)}
   ${helpCard()}</div>` }
+// the AI voice you speak with in Meeting Room calls (ElevenLabs, through the site's /api/voice); nothing is chosen for you
+let VO = null;   // null: not asked yet; [] : none available; [{id,name}]
+function voiceCard(p) { if (VO === null) { VO = 'loading'; fetch(ROOT + 'api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(j => { VO = j && j.ok && Array.isArray(j.voices) ? j.voices : []; if (cur && cur.name === 'profile') draw(true) }) }
+  const v = p.voice, list = Array.isArray(VO) ? VO : [];
+  return `<div class="card" id="voiceCard"><h3>My call voice</h3><p class="muted" style="margin:0 0 12px;font-size:14px">In Meeting Room calls you talk with push-to-talk, and the room hears you in this voice.</p>
+    <p style="margin:0 0 10px"><b>${v ? (v.id === 'own' ? 'Your own voice' : esc(v.name)) : 'Not chosen yet'}</b></p>
+    ${VO === 'loading' ? '<p class="muted">Loading the voices…</p>' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="f" id="vVoice" style="flex:1;min-width:180px"><option value="">Choose a voice…</option>${list.map(x => `<option value="${esc(x.id)}" ${v && v.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="own" ${v && v.id === 'own' ? 'selected' : ''}>My own voice (no AI)</option></select>
+      <button class="btn s" data-act="hearvoice">▶ Hear it</button><button class="btn s p" data-act="savevoice">Save</button></div>
+      ${list.length ? '' : '<p class="muted" style="font-size:13px;margin:8px 0 0">The AI voices aren\'t available right now (offline, or not set up on this website yet). You can still choose your own voice.</p>'}`}</div>` }
 const helpCard = () => `<div class="card"><h3>Help</h3><p class="muted" style="margin:0 0 12px">How to use Nexellant, and an assistant that answers your questions about it.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="help">Open Help</button><button class="btn g" data-go="settings">Settings</button></div></div>`;
 
@@ -125,6 +136,12 @@ async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).v
   if (a === 'copylink') return A.copy(ROOT + '#/friends/follow/' + p.code, 'Link copied — send it to a friend.');
   if (a === 'share') { const url = ROOT + '#/friends/follow/' + p.code; if (navigator.share) { try { await navigator.share({ title: 'Follow me on Nexellant', text: `Follow me on Nexellant: my friend code is ${p.code}.`, url }) } catch (_) {} return } return A.copy(url, 'Link copied — send it to a friend.') }
   if (a === 'follow') return follow(v('vFollow'));
+  if (a === 'savevoice' || a === 'hearvoice') { const sel = cur.el.querySelector('#vVoice'), id = sel && sel.value; if (!id) return NX.note('Choose a voice first.', true);
+    const name = id === 'own' ? 'My own voice' : (Array.isArray(VO) && (VO.find(x => x.id === id) || {}).name) || 'Voice';
+    if (a === 'savevoice') { A.save({ ...P(), voice: { id, name } }); draw(true); return NX.note(`🗣️ Your call voice: ${id === 'own' ? 'your own voice' : name}.`) }
+    if (id === 'own') return NX.note('That\'s your own voice — no AI.');
+    try { const r = await fetch(ROOT + 'api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: `Hi, it's ${P().name}. This is my Nexellant voice.`, voice: id }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The voice didn\'t answer.'); new Audio(URL.createObjectURL(await r.blob())).play() } catch (e) { NX.note(e.message || 'The voice didn\'t answer.', true) } return }
   if (a === 'rename') { const n = A.cleanName(v('vName')), pr = A.nameProblem(n); if (pr) return say(pr); A.save({ ...p, name: n }); msg = 'Name saved.'; msgOk = true; return draw() }
   if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify({ c: p.code, n: p.name, f: p.follows.map(f => [f.code, f.name]) })))).replace(/=+$/, '');
     cur.el.querySelector('#vMove').innerHTML = `<p class="muted" style="font-size:14px">On your other device, open Nexellant → Profile → Sign-in code, and paste this. Keep it private: it is your profile.</p><textarea class="f" readonly rows="3" style="font-family:ui-monospace,monospace;font-size:12px">${code}</textarea><div style="margin-top:8px"><button class="btn s" data-act="copymove">Copy</button></div>`;

@@ -68,17 +68,41 @@ Built on branch `claude/vibrant-hopper-mam5ze`, shown on a Vercel preview, **not
 - ✅ **Follow** shows stats (following, followers, rooms). Followers are seen by name only, never their code.
 - ✅ **Invites respect permission:** "Who can invite me" (anyone with my code / only people I follow / nobody). The
   button says why it's unavailable, and nothing is sent without permission. Every invite asks Accept/Decline first.
-- ✅ **My Rooms** (`nx/rooms.js`, a website feature): up to 10 members including offline ones (the Boss can pick 2–10),
-  and you can be in up to 4 rooms. Only the Boss renames the room, sets its size and sees/shares its code (and can
-  make a new one, or hand the Boss role on; if the Boss leaves, the longest member becomes Boss). Anyone changes the
-  icon, and the room is told. Join with the code or from an invite (a one-time ticket, so the code stays with the
-  Boss); someone from the room must be online to let you in. Walkie-talkie: hold to talk, up to 10 seconds. Calls
-  are voice plus **shared game screens only — never cameras** (this now applies to every Nexellant call). Opening a
-  game from a room brings a small room button (walkie-talkie, call) into the game.
-  💡 No database: every member keeps a copy in their profile and copies catch up when members meet online.
-- ❓ **Meeting Rooms:** the owner will paste the agreed text (placement and behaviour). A placeholder card sits on
-  My Rooms until then; Meeting Rooms will not be merged into My Rooms.
-- ❓ **Room music and automatic-read controls:** the owner will paste the agreed text.
+- ✅ **Meeting Rooms** (owner's "Meeting Rooms, Calls, Video Calls, and Play Check" + "Additional Meeting Room and
+  Gameplay Call Requirements", December 2026). One room system (`nx/rooms.js`); no duplicate:
+  - 💡 **Placement:** sidebar **Meeting Rooms** (find public rooms, see private ones locked, create, join with a code)
+    right under **My Rooms** (the rooms you're in). Both open the same room page. ❓ Owner to confirm this placement.
+  - ✅ Up to 10 members including offline ones (the Chairman can pick 2–10); a member can be in up to 4 rooms. The room
+    stays while it has members (the creator can leave) and is deleted when the last member leaves.
+  - ✅ **Public** rooms can be found and joined by anyone with a profile. **Private** rooms need the code; non-members
+    see only the name, locked 🔒. Rooms are listed while one of their members is online (no database).
+  - ✅ **Chairman (Boss) 👑:** the creator first. Only the Chairman renames the room, chooses public/private and the size,
+    shares or renews the code, hands the role on, and starts calls. Not every member is an administrator. If the
+    Chairman leaves, the longest-standing member takes over. Any member changes the icon, and the room is told.
+  - ✅ **Room chat** with the room code at the top for members, the member list with online status (and the game
+    they're playing), invites, and the 🎲 Play Check button. Announcements (joins, icon, Chairman) appear in the chat.
+    💡 Messages are kept on each member's device (last 150); members who were away catch up from a member who is online.
+  - ✅ **Play Check** (`nx/playcheck.js`): any member types "Play Check" in the chat (or taps 🎲). Nexellant picks one
+    game at random: 💡 Rock Paper Scissors, Dice Duel or Quick Tap. Every member who is online plays, wherever they are
+    on Nexellant (it comes to them inside a game too). A tie replays the **same** game between the tied players until
+    one wins. The winner becomes Chairman, announced in the room. 💡 The member who started it runs the rounds; if they
+    go offline, it stops and anyone can start again. Players who don't play in time are out of that round.
+  - ✅ **Calls only while playing:** started by the Chairman from the room button inside a game (voice, or video).
+    Everyone gets Accept / Decline; only those who accept join; declining doesn't affect chat or play. Members on the
+    website get the same question, and Accept opens the Chairman's game. Leaving a call keeps you in the room; the
+    Chairman's **End call** shows "The call has ended." to everyone, and the chat stays.
+  - ✅ **Walkie-talkie voice:** push-to-talk, one speaker at a time (the button says who is talking), and the speaker's
+    avatar glows. You speak in the voice chosen in **Profile → My call voice** (ElevenLabs speech-to-speech through
+    `/api/voice?sts=`, the key stays on Vercel). Nobody is given a voice: without one, the call shows
+    "[Chairman] called the group! Select a voice." 💡 "My own voice (no AI)" can be chosen on purpose. Messages are up to
+    10 seconds and play one after another.
+  - ✅ **Video calls = game screens only, never cameras.** Your game stays the main screen; the others' games appear as
+    small screens along the side (right by default; ⇄ moves them left, – hides them), clear of the room button.
+    💡 Games drawn on a canvas share automatically; for other games, "Share my game" asks the browser to share the tab
+    (desktop browsers; phones can watch but may not share those games).
+  - 💡 **Room settings** (each member, this device): voice messages play automatically or on tap; read the chat aloud in
+    the sender's voice; pause the game's sound while someone talks; voice volume; plus the call voice. ❓ The owner's
+    "agreed" music and automatic-read controls were never pasted — these are Claude's version until they are.
 - ✅ **Ads (corrected):** short, labelled "Ad · Nexellant", never shaped like navigation. One ad per page view — no
   rotating banner. After a round, now and then (every 4th round, at most every 5 minutes), a small card in the corner
   that never covers the game and goes after 8 seconds. **Ads for bonus coins are removed.** Reward ads give a **free
@@ -1459,7 +1483,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - Sign-in, asked which kind: **"Both. Plus ai voice from elevenlabs for calls in games."** (Both = a profile with
   a friend code, and email and password accounts.)
 - Calls, asked voice or video: **"Both options."**
-- Rooms, chairman and meeting rooms: ❓ the owner's design for these is coming from ChatGPT; not built until it
+- Rooms, chairman and meeting rooms: ✅ built from the owner's requirements (see section 1, Meeting Rooms); earlier note:
   arrives ("You do't know? Maybe i didn't send you that from chatgpt yet").
 - "Immediately open pr and merge once you're finished."
 
@@ -1521,7 +1545,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   | **6. Friends** | Follow, online friends, invites into game rooms | ✅ built |
   | **7. Calls** | Voice and video calls in game rooms | ✅ built |
   | **8. AI voice** | ElevenLabs voice lines in calls through a Vercel function | ✅ built |
-  | Rooms, chairman, meeting rooms | Waiting for the owner's design | ❓ |
+  | Rooms, chairman, meeting rooms | Built (section 1, Meeting Rooms) | ✅ |
 
 ### As built: sign-in, friends, calls and AI voice (💡)
 - **Where:** the **👤** button in the site header opens Profile and friends (a green number shows how many friends

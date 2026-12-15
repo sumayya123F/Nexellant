@@ -30,6 +30,11 @@
     noteT = setTimeout(() => noteEl.style.opacity = '0', 4200);
   }
   window.NX = Object.assign(window.NX || {}, { root: ROOT, note, online: () => navigator.onLine });
+  // Meeting Room calls can pause a game's sound while someone talks (a room setting), so remember the page's audio
+  NX.audioContexts = [];
+  for (const k of ['AudioContext', 'webkitAudioContext']) { const O = window[k]; if (typeof O !== 'function' || O.nxTracked) continue;
+    try { const T = class extends O { constructor(...a) { super(...a); NX.audioContexts.push(window.WeakRef ? new WeakRef(this) : this); if (NX.audioContexts.length > 40) NX.audioContexts.shift() } };
+      T.nxTracked = true; window[k] = T } catch (_) {} }
   addEventListener('offline', () => note("📴 You're offline. Your games still work; playing with friends comes back with the internet."));
   addEventListener('online', () => note('📶 Back online.'));
   if (!navigator.onLine) addEventListener('DOMContentLoaded', () => note("📴 You're offline. Your games still work."));

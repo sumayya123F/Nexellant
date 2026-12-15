@@ -120,6 +120,6 @@ Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexella
 ## Honest limitations
 - UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer, JAMBOX's bands and Boat Simulation's multiplayer are the online features.
 - Accounts, friends, invites, calls and the AI voice were tested between browser tabs and separate browsers with a stand-in for Supabase and a mocked ElevenLabs; not yet against the live Supabase project or real ElevenLabs, and calls not yet across real networks.
-- Rooms with a chairman and meeting rooms are waiting for the owner's design.
+- Meeting Rooms: public and private rooms with a Chairman, chat, Play Check, and in-game push-to-talk calls with shared game screens (`nx/rooms.js`, `nx/playcheck.js`, `nx/meetcall.js`).
 - GRIDLOCK needs WebGL. Its multiplayer was tested between browser tabs (`?net=local`), not yet against the live service.
 - Tested in Chromium on computer and phone screen sizes; not yet tested on every device and browser.

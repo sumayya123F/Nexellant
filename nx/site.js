@@ -192,7 +192,8 @@ $('nav').addEventListener('click', e => { const b = e.target.closest('[data-go]'
 /* ---------- search: a chat bubble that grows out of the search icon ---------- */
 const PAGES = [
   { t: 'Home', go: '', k: 'home start welcome main' }, { t: 'Favorites', go: 'favorites', k: 'favorites saved heart liked' },
-  { t: 'My Rooms', go: 'rooms', k: 'rooms party room code boss chairman walkie talkie call group' },
+  { t: 'My Rooms', go: 'rooms', k: 'rooms my room list group' },
+  { t: 'Meeting Rooms', go: 'meet', k: 'meeting rooms public private join create code chairman boss play check chat meet' },
   { t: 'Friends', go: 'friends', k: 'friends follow following followers online friend code' }, { t: 'Invite Friends', go: 'invite', k: 'invite share friends link code' },
   { t: 'Settings', go: 'settings', k: 'settings theme dark light motion animation notifications privacy install offline preferences' },
   { t: 'Update', go: 'update', k: 'update check for updates version new what\'s new' },
@@ -312,10 +313,12 @@ const HELP = [
     a: () => `<b>Invite Friends</b> lets you share your friend code or a link to Nexellant. To invite a friend into a room, open the room and tap <b>Invite</b> next to a friend who is online. Invites always ask first: your friend chooses Accept or Decline. If a friend only takes invites from people they follow, or has invites turned off, the Invite button tells you so and nothing is sent.`, go: [['Invite Friends', 'invite']] },
   { id: 'invited', t: 'Who can invite me', k: 'stop invites block invites who can invite me spam turn off',
     a: () => `In <b>Settings → Privacy and invites</b>, choose who can invite you: anyone with your friend code, only people you follow, or nobody.`, go: [['Settings', 'settings']] },
-  { id: 'rooms', t: 'My Rooms', k: 'room rooms party create join code boss chairman members icon name rename leave',
-    a: () => `A room is your group's place on Nexellant: up to 10 members, and you can be in up to 4 rooms. Create one in <b>My Rooms</b>, or join with a room code. The <b>Boss</b> renames the room and shares its code; anyone can change the room's icon, and the room is told. Rooms keep their members even when they're offline.`, go: [['My Rooms', 'rooms']] },
-  { id: 'walkie', t: 'Walkie-talkie and calls in rooms', k: 'walkie talkie voice talk push hold call video screen share microphone mic camera hear',
-    a: () => `In a room, hold the <b>walkie-talkie</b> button and speak; let go to send. Everyone in the room who is online hears it. <b>Calls</b> show the game screens you share, never cameras. If nobody hears you, allow the microphone when your browser asks.`, go: [['My Rooms', 'rooms']] },
+  { id: 'rooms', t: 'Meeting Rooms and My Rooms', k: 'room rooms meeting meet party create join code boss chairman members icon name rename leave public private chat',
+    a: () => `A <b>Meeting Room</b> is a group's place on Nexellant: up to 10 members (offline ones count), and you can be in up to 4 rooms. In <b>Meeting Rooms</b> you create one (public or private), join a public one, or join a private one with its code. <b>My Rooms</b> lists the rooms you're in. Each room has a chat, with the room code at the top. The <b>Chairman</b> 👑 renames the room, chooses public or private and starts calls; anyone can change the room's icon, and the room is told. If the Chairman leaves, the longest-standing member takes over, and a room is deleted when its last member leaves.`, go: [['Meeting Rooms', 'meet'], ['My Rooms', 'rooms']] },
+  { id: 'playcheck', t: 'Play Check: choosing the Chairman', k: 'play check chairman boss leader choose vote rock paper scissors dice tap tie',
+    a: () => `Type <b>Play Check</b> in a room's chat, or tap 🎲 <b>Play Check</b>. Nexellant picks a quick game at random (Rock Paper Scissors, Dice Duel or Quick Tap) and every member who is online plays, even from inside a game. A tie replays the same game between the tied players. The winner becomes the Chairman.`, go: [['Meeting Rooms', 'meet']] },
+  { id: 'walkie', t: 'Calls while you play', k: 'walkie talkie voice talk push hold call video screen share microphone mic camera hear voice ai elevenlabs decline accept',
+    a: () => `Calls happen while you play. Open a game from your room; the <b>Chairman</b> starts a voice or video call from the room button in the game, and everyone gets Accept or Decline (declining doesn't affect the chat or your game). Talking is <b>push-to-talk</b>: hold the button, speak, let go; one person at a time, and the speaker's avatar glows. You speak in the AI voice you choose in <b>Profile</b>. Video calls show the other players' <b>game screens</b> in small screens at the side, never cameras, while you keep playing your own game.`, go: [['Profile', 'profile'], ['Meeting Rooms', 'meet']] },
   { id: 'favorites', t: 'Favorites', k: 'favorite favourites heart save saved like quick access',
     a: () => `Tap the ♡ on any game to save it. Your favorites are always at the top-right of every page (the heart). You have ${favs.length} right now.`, go: [['Favorites', 'favorites']] },
   { id: 'search', t: 'Searching', k: 'search find look for where',
@@ -382,7 +385,7 @@ $('helpView').addEventListener('click', e => { const s = e.target.closest('[data
 const route = { name: '' };
 function go(path) { const h = '#/' + path; if (location.hash === h) render(); else location.hash = h }
 function render() { const raw = decodeURIComponent((location.hash.match(/^#\/(.*)$/) || [, ''])[1]), [name0, ...rest] = raw.split('/'), arg = rest.join('/');
-  const name = name0 || 'home', known = ['home', 'game', 'favorites', 'rooms', 'room', 'friends', 'invite', 'settings', 'update', 'profile', 'help'];
+  const name = name0 || 'home', known = ['home', 'game', 'favorites', 'rooms', 'room', 'meet', 'friends', 'invite', 'settings', 'update', 'profile', 'help'];
   const page = known.includes(name) ? name : 'home'; route.name = page; route.arg = arg;
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + page));
   document.querySelectorAll('#nav [data-go]').forEach(b => { const on = (b.dataset.go || 'home') === (page === 'room' ? 'rooms' : page); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current') });
