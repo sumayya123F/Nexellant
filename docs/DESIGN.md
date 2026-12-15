@@ -1184,6 +1184,22 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 - 💡 **Look: a neon stage at night.** Glowing pads in each instrument's colour light up when played; a "song
   strip" shows every track as coloured notes with a playhead sweeping across. In the light theme it becomes a
   warm daytime studio (cream and peach) with the same colours.
+- ✅ Owner: **the JAMBOX logo** (piano, guitar, drums and violin over neon JAMBOX lettering). Used on the home screen, in the studio header,
+  on the site's JAMBOX card, and the ♫ "O" is the tab icon. 💡 Its dark edge was faded smoothly so it sits on any background.
+- ✅ Owner: **the home screen** ("This is how I actually wanted JAMBOX to be"), drawn to fit any screen and always in the neon night look:
+  search top left; coins and a glowing character orb top right; the logo with "Play • Create • Perform"; a big glowing ▶ Play;
+  a grand piano and guitar on a glowing stage on the left, a drum kit, violin and flute on the right; four big tiles (Instruments,
+  Song Workshop, Band Mode, Challenges); three wide buttons (Top Bands, Rewards, Settings). On phones the instruments sit under the logo
+  and the tiles go two by two.
+- 💡 What each button opens (existing parts of JAMBOX, nothing new invented): **Play** → the studio (your current song);
+  **Instruments** → the instrument shop; **Song Workshop** → My songs; **Band Mode** → Play with friends; **Challenges** → the missions
+  (now on their own page); **Rewards** → how coins are earned (finished songs, challenges) and the bonus-coins ad; **Settings** → metronome
+  click, 3D stage, light theme, your character, How it works; **Search** → your songs (title, band, lyrics), instruments and challenges;
+  **orb** → your character.
+- 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
+- 💡 **Top Bands** says a ranking is coming: it needs online scores, which JAMBOX doesn't keep yet, so nothing is ranked.
+- ❓ Should the star counter be a separate JAMBOX score (stars) instead of coins? What should rank bands in **Top Bands** (songs finished,
+  challenges, likes from friends)?
 
 ### How it plays (💡)
 

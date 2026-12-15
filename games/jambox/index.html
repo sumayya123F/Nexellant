@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JAMBOX — Nexellant</title>
+<link rel="icon" href="icon.png">
 <style>
 :root{--bg:#0d0a1c;--panel:#1a1530;--panel2:#241d40;--ink:#f6f2ff;--muted:#a99fc8;--line:#ffffff1c;--pink:#ff5d8f;--cyan:#4cc9f0;
 --gold:#ffd166;--red:#ff6b6b;--green:#06d6a0}
@@ -200,6 +201,80 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
 .box h3{margin:0 0 6px;font-size:22px}.box .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .rvbar{font-size:13px;color:var(--muted,#aab);margin:-4px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rvbar b{color:var(--text,#fff)}
 .rvbar button{font:inherit;font-size:12px;font-weight:700;padding:5px 10px;min-height:0;border-radius:999px}
+/* home: the owner's neon galaxy screen (always the night look) */
+@font-face{font-family:Fredoka;src:url(../petalpop/fonts/fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.onHome .wrap{max-width:none;padding:0}body.onHome .top{display:none}
+#home{position:relative;min-height:100vh;overflow:hidden;color:#f4f1ff;font-family:Fredoka,system-ui,sans-serif;padding-bottom:22px;
+background:radial-gradient(ellipse 46% 38% at 50% 24%,#3a1f8a88 0,transparent 70%),radial-gradient(ellipse 40% 50% at 0% 55%,#4a1280aa 0,transparent 70%),
+radial-gradient(ellipse 40% 50% at 100% 50%,#1440a0aa 0,transparent 70%),linear-gradient(180deg,#07061f,#100a33 55%,#080620)}
+#home.show{display:flex;flex-direction:column}
+#home>*{position:relative;z-index:1}
+#home .hbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hbg .sw{position:absolute;border-radius:50%;border:3px solid transparent;opacity:.75}
+.hbg .s1{left:-30%;top:12%;width:70%;height:46%;border-top-color:#ff4fd8;filter:drop-shadow(0 0 8px #ff4fd8);transform:rotate(-14deg)}
+.hbg .s2{right:-30%;top:14%;width:70%;height:44%;border-top-color:#b15cff;filter:drop-shadow(0 0 8px #b15cff);transform:rotate(12deg)}
+.hbg .s3{left:-10%;bottom:-24%;width:120%;height:60%;border-top-color:#5ad1ff;filter:drop-shadow(0 0 10px #5ad1ff);opacity:.45}
+.hbg .s4{left:-20%;bottom:-36%;width:140%;height:70%;border-top-color:#ff4fd8;filter:drop-shadow(0 0 10px #ff4fd8);opacity:.35}
+.hbg .spk{position:absolute;inset:0;background:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent),radial-gradient(2px 2px at 44% 6%,#fff 50%,transparent),radial-gradient(2px 2px at 58% 9%,#cfe9ff 50%,transparent),
+radial-gradient(1.5px 1.5px at 74% 12%,#fff 50%,transparent),radial-gradient(2px 2px at 88% 30%,#ffd6fb 50%,transparent),radial-gradient(1.5px 1.5px at 30% 40%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 66% 44%,#fff 50%,transparent),radial-gradient(2px 2px at 6% 64%,#cfe9ff 50%,transparent),radial-gradient(1.5px 1.5px at 95% 70%,#fff 50%,transparent)}
+.htop{display:flex;justify-content:space-between;align-items:center;padding:clamp(12px,2vw,24px) clamp(14px,2.4vw,30px) 0}
+.hright{display:flex;align-items:center}
+.hround{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;background:#171845d9;box-shadow:inset 0 0 0 2px #3a4296,0 0 14px #2b3cff44}
+.hpill{display:flex;align-items:center;gap:10px;padding:6px 18px 6px 10px;border-radius:999px;background:#0e0c2ad9;box-shadow:inset 0 0 0 1.5px #2e2b6e;font-weight:700;font-size:26px}
+.hpill b{min-width:1ch;text-align:right}
+.hsep{width:2px;height:42px;background:#ffffff38;margin:0 16px}
+.orb{width:66px;height:66px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#ff4fd8,#5ad1ff,#8b5cf6,#ff4fd8);box-shadow:0 0 20px #8b5cf6aa}
+.orb .av{width:100%;height:100%;margin:0;border-radius:50%;font-size:28px;background:radial-gradient(circle at 34% 28%,#bfe9ff,#4d6bff 40%,#3b1fb8 70%,#14064a)}
+.hero{display:grid;grid-template-columns:1fr minmax(320px,600px) 1fr;grid-template-areas:"L head R" "L play R";align-items:end;column-gap:1vw;padding:0 0 0;margin-top:-10px}
+.stL{grid-area:L;align-self:end}.stR{grid-area:R;align-self:end}.stL svg,.stR svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 24px #000a)}
+.stL svg{transform:translateX(-6%)}.stR svg{transform:translateX(5%)}
+.hhead{grid-area:head;text-align:center}.hplay{grid-area:play;display:flex;justify-content:center;padding-bottom:12px}
+.hlogo{display:block;width:100%;max-width:min(560px,52vh);height:auto;margin:-2% auto -5%}
+.tag{font-size:clamp(20px,2.2vw,32px);font-weight:700;color:#bfe8ff;letter-spacing:.02em;text-shadow:0 0 14px #5ad1ffaa;font-style:italic;transform:rotate(-2deg);margin-top:-2px}
+.tag i{font-style:normal;color:#8fc8ff;margin:0 .25em}
+.bigplay{width:min(540px,92%);height:clamp(80px,min(8vw,12vh),112px);margin-top:clamp(12px,1.6vw,22px);border-radius:999px;display:flex;align-items:center;justify-content:center;gap:.6em;font-family:inherit;
+font-size:clamp(40px,4.4vw,60px);font-weight:700;color:#fff;background:linear-gradient(90deg,#3f5bff,#7a3dff 55%,#b04dff);
+box-shadow:0 0 0 4px #d3c4ff,0 0 34px #7c4dffcc,0 0 70px #5a3dff66,inset 0 8px 16px #ffffff40,inset 0 -10px 20px #2a0a8a66;text-shadow:0 2px 6px #2a0a8a88}
+.bigplay svg{width:.85em;height:.85em;filter:drop-shadow(0 2px 4px #2a0a8a88)}
+.bigplay:hover{filter:brightness(1.1)}.bigplay:active{transform:scale(.98)}
+.tiles4{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,30px);width:min(1460px,100%);margin:clamp(8px,1.6vw,22px) auto 0;padding:0 clamp(14px,6vw,110px)}
+.tile{--tc:#4f7bff;height:clamp(140px,min(12vw,19vh),190px);border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:inherit;color:#fff;
+background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 26%,#0d0c2e) 0,#0b0a26 75%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 70%,transparent),0 0 22px color-mix(in srgb,var(--tc) 45%,transparent)}
+.tile.t1{--tc:#4f7bff}.tile.t2{--tc:#c04dff}.tile.t3{--tc:#2f9bff}.tile.t4{--tc:#ff8a4d}
+.tile.t4{background:linear-gradient(180deg,#3a1d2a 0,#150c22 75%)}
+.ti svg{height:clamp(60px,6vw,92px);width:auto;display:block;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tc) 60%,transparent))}
+.tl{font-size:clamp(20px,1.9vw,30px);font-weight:600;display:flex;align-items:center;gap:.5em}.tl i,.row3>i{font-style:normal;font-size:1.3em;line-height:1;opacity:.95}.row3>i{font-size:clamp(28px,2.4vw,38px);font-weight:400}
+.tile:hover,.row3:hover{filter:brightness(1.18)}
+.tiles3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(12px,2.4vw,40px);width:min(1560px,100%);margin:clamp(14px,min(2.2vw,3.4vh),34px) auto 0;padding:0 clamp(14px,4vw,70px)}
+.row3{display:flex;align-items:center;gap:clamp(12px,2vw,28px);min-height:clamp(74px,min(6vw,11vh),104px);padding:10px clamp(16px,2.4vw,36px);border-radius:24px;text-align:left;font-family:inherit;color:#fff;
+background:#11103a99;box-shadow:inset 0 0 0 1.5px #343479;backdrop-filter:blur(4px)}
+.row3 .ri svg{width:clamp(40px,3.6vw,58px);height:clamp(40px,3.6vw,58px);display:block}
+.row3 .rt{flex:1;display:flex;flex-direction:column}.row3 b{font-size:clamp(19px,1.6vw,26px);font-weight:600}.row3 small{font-size:clamp(14px,1.15vw,19px);color:#c0bdf0;font-weight:500}
+.hads{width:min(980px,100%);margin:16px auto 0;padding:0 14px}
+.hfoot{text-align:center;margin-top:14px}.hfoot a{color:#b8b3e6;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:999px;background:#ffffff12}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "L R" "play play";margin-top:0}
+  .hlogo{max-width:440px;width:96%;margin:0 auto -4%}
+  .stL svg,.stR svg{transform:none}
+  .bigplay{margin-top:4px}
+  .tiles4{grid-template-columns:1fr 1fr}.tile{height:140px}
+  .tiles3{grid-template-columns:1fr}
+  .htop .hround{width:50px;height:50px}.hpill{font-size:21px;padding:4px 14px 4px 8px}.hpill svg{width:30px;height:30px}.hsep{margin:0 10px;height:34px}.orb{width:56px;height:56px}
+}
+@media (prefers-reduced-motion:no-preference){.bigplay{animation:pglow 2.8s ease-in-out infinite}@keyframes pglow{50%{box-shadow:0 0 0 4px #e2d8ff,0 0 44px #8c5cffee,0 0 90px #5a3dff88,inset 0 8px 16px #ffffff40,inset 0 -10px 20px #2a0a8a66}}}
+html.calm .bigplay{animation:none}
+/* the new panels */
+.box.wide{max-width:520px;max-height:calc(100vh - 32px);overflow:auto}
+.brandimg{height:54px;width:auto;margin:-6px 0}
+#searchIn{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin:6px 0 10px}
+.sres{display:grid;gap:6px;max-height:50vh;overflow:auto}.sres button{display:flex;gap:10px;align-items:center;text-align:left;justify-content:flex-start;font-weight:600}.sres small{color:var(--muted);font-weight:500;display:block}
+.rwl{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.rwl li{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px}.rwl li span{flex:1}.rwl li em{font-style:normal;font-weight:800;color:var(--gold)}
+.sets{display:grid;gap:8px;margin:8px 0}.setrow{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:12px;padding:10px 12px}.setrow span{flex:1}.setrow small{display:block;color:var(--muted);font-size:13px}
+.sw2{width:56px;min-height:32px;height:32px;padding:0;border-radius:999px;background:#ffffff26;position:relative;flex:0 0 auto}
+.sw2:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw2[aria-checked=true]{background:linear-gradient(90deg,var(--pink),#9b5de5)}.sw2[aria-checked=true]:after{left:28px}
+.how.one{grid-template-columns:1fr}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -207,31 +282,148 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
 <div class="wrap">
   <header class="top">
     <a href="../../index.html" id="homeLink">← Nexellant</a>
-    <div class="brand">JAM<b>BOX</b></div>
+    <img class="brandimg" src="logo-sm.webp" width="420" height="280" alt="JAMBOX">
     <span class="coins" id="coinPill" title="Nexellant coins — shared by every game">🪙 0</span>
   </header>
 
-  <!-- home -->
+  <!-- home: the owner's neon galaxy home screen -->
   <section class="screen show" id="home">
-    <h1><span class="j">JAM</span><span class="b">BOX</span></h1>
-    <div class="lights" id="lights"></div>
-    <p class="muted" style="font-size:17px;max-width:560px">Play instruments, record them one by one into a loop, and make your own song.</p>
-    <div class="cards">
-      <button class="card" id="playBtnHome"><big>🎸 Play</big><small>Make a song on your own</small></button>
-      <button class="card" id="friendsBtn"><big>👥 Play with friends</big><small>Start a band and make a song together</small></button>
-      <button class="card" id="songsBtnHome"><big>📒 My songs</big><small id="songCount">Your saved songs</small></button>
-      <button class="card" id="charBtnHome"><span class="av" id="homeAv">👤</span><big>Your character</big><small id="charName">Optional — pick one!</small></button>
-      <button class="card" id="shopBtnHome"><big>🛒 Instrument shop</big><small id="shopCount">More instruments for your band</small></button>
+    <div class="hbg" aria-hidden="true"><i class="sw s1"></i><i class="sw s2"></i><i class="sw s3"></i><i class="sw s4"></i><i class="spk"></i></div>
+    <div class="htop">
+      <button class="hround" id="searchBtn" aria-label="Search songs, instruments and challenges" title="Search">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+      <div class="hright">
+        <span class="hpill" id="coinPillHome" title="Nexellant coins — shared by every game" aria-label="Coins"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><defs><linearGradient id="hcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f4a40c"/></linearGradient></defs><path d="M20 3l5.1 10.6 11.6 1.5-8.5 8 2.2 11.5L20 29l-10.4 5.6 2.2-11.5-8.5-8 11.6-1.5z" fill="url(#hcg)" stroke="#c97a00" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 12l3-1" stroke="#fff8" stroke-width="2.4" stroke-linecap="round"/></svg><b class="coinN">0</b></span>
+        <span class="hsep" aria-hidden="true"></span>
+        <button class="orb" id="charBtnHome" aria-label="Your character" title="Your character"><span class="av" id="homeAv">👤</span><span class="sr" id="charName"></span></button>
+      </div>
     </div>
-    <div id="adSlot" style="margin:16px 0 0"></div>
-    <h2>How it works</h2>
-    <ol class="how">
-      <li><b>Pick an instrument</b><span>Keys and Drum kit are free. Every pad fits the song's key, so nothing sounds wrong.</span></li>
-      <li><b>Record it into the loop</b><span>Press ● Rec, wait for 4 clicks, and play. The loop goes round so you can add more.</span></li>
-      <li><b>Add the next instrument</b><span>Record one instrument after another until it sounds like a band.</span></li>
-    </ol>
-    <h2>🎯 Missions</h2>
-    <p class="muted" style="margin:0">Finish a song (3 instruments, a title and lyrics on half the bars) for <b>+20 🪙</b> — up to 3 songs a day. Missions pay once.</p>
+    <div class="hero">
+      <div class="stL" aria-hidden="true">
+        <svg viewBox="0 0 420 320">
+          <defs>
+            <linearGradient id="pB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2660"/><stop offset="1" stop-color="#07061a"/></linearGradient>
+            <linearGradient id="pL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3f9a"/><stop offset=".45" stop-color="#16123a"/><stop offset="1" stop-color="#05040f"/></linearGradient>
+            <linearGradient id="wd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7bb74"/><stop offset=".6" stop-color="#d9873c"/><stop offset="1" stop-color="#9c4f18"/></linearGradient>
+            <radialGradient id="stG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5a7bff" stop-opacity=".55"/><stop offset="1" stop-color="#5a7bff" stop-opacity="0"/></radialGradient>
+          </defs>
+          <ellipse cx="210" cy="292" rx="215" ry="40" fill="url(#stG)"/>
+          <ellipse cx="210" cy="292" rx="196" ry="24" fill="#120c36" stroke="#5ad1ff" stroke-width="3"/>
+          <ellipse cx="210" cy="290" rx="160" ry="15" fill="none" stroke="#a78bfa" stroke-width="2" opacity=".6"/>
+          <!-- grand piano -->
+          <g>
+            <rect x="48" y="200" width="11" height="80" rx="3" fill="#0b0a1c"/><rect x="262" y="206" width="12" height="76" rx="3" fill="#0b0a1c"/>
+            <rect x="190" y="210" width="10" height="64" fill="#0b0a1c"/><rect x="183" y="270" width="24" height="6" rx="2" fill="#c9a24a"/>
+            <path d="M24 186C22 132 86 104 150 116C204 126 232 152 292 154L292 212L24 212Z" fill="url(#pB)" stroke="#5c52b8" stroke-width="2"/>
+            <path d="M30 168L112 26C170 34 232 102 286 150Z" fill="url(#pL)" stroke="#7d6fe0" stroke-width="2"/>
+            <path d="M112 26C150 32 196 70 236 108" stroke="#b9adff" stroke-width="3" opacity=".55" fill="none"/>
+            <path d="M178 150L166 74" stroke="#1d1838" stroke-width="5" stroke-linecap="round"/>
+            <rect x="150" y="166" width="150" height="30" rx="3" fill="#f6f4ff"/>
+            <g stroke="#b8b4d0" stroke-width="1">
+              <path d="M161 166v30M172 166v30M183 166v30M194 166v30M205 166v30M216 166v30M227 166v30M238 166v30M249 166v30M260 166v30M271 166v30M282 166v30M293 166v30"/></g>
+            <g fill="#14112a"><rect x="157" y="166" width="7" height="18"/><rect x="168" y="166" width="7" height="18"/><rect x="190" y="166" width="7" height="18"/><rect x="201" y="166" width="7" height="18"/><rect x="212" y="166" width="7" height="18"/><rect x="234" y="166" width="7" height="18"/><rect x="245" y="166" width="7" height="18"/><rect x="267" y="166" width="7" height="18"/><rect x="278" y="166" width="7" height="18"/></g>
+            <rect x="142" y="194" width="166" height="16" rx="4" fill="#0d0b22" stroke="#4b43a0" stroke-width="1.5"/>
+            <rect x="142" y="158" width="10" height="40" rx="3" fill="#15123a"/><rect x="298" y="158" width="10" height="40" rx="3" fill="#15123a"/>
+            <path d="M40 182C44 146 82 124 132 128" stroke="#fff" stroke-opacity=".18" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- acoustic guitar leaning on it -->
+          <g transform="translate(338 176) rotate(-16)">
+            <path d="M-6-168h12v126h-12z" fill="#6b3a1a"/>
+            <g stroke="#e9d9b0" stroke-width="1.4"><path d="M-6-150h12M-6-134h12M-6-119h12M-6-105h12M-6-92h12M-6-80h12M-6-69h12M-6-59h12"/></g>
+            <rect x="-11" y="-206" width="22" height="40" rx="5" fill="#4a2610"/>
+            <g fill="#d9d4c4"><circle cx="-14" cy="-198" r="3.2"/><circle cx="-14" cy="-187" r="3.2"/><circle cx="-14" cy="-176" r="3.2"/><circle cx="14" cy="-198" r="3.2"/><circle cx="14" cy="-187" r="3.2"/><circle cx="14" cy="-176" r="3.2"/></g>
+            <path d="M0-50C30-50 40-30 34-10C30 5 54 14 54 50C54 92 26 108 0 108C-26 108-54 92-54 50C-54 14-30 5-34-10C-40-30-30-50 0-50Z" fill="url(#wd)" stroke="#6b3410" stroke-width="3"/>
+            <path d="M-20-30C-30-12-22 6-36 22" stroke="#fff" stroke-opacity=".25" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M14 18C30 22 36 40 28 52C20 46 12 36 14 18Z" fill="#7a3a12" opacity=".75"/>
+            <circle cx="0" cy="8" r="17" fill="#2a1406"/><circle cx="0" cy="8" r="21" fill="none" stroke="#e8b979" stroke-width="2.4"/>
+            <rect x="-20" y="64" width="40" height="8" rx="3" fill="#3b1d0a"/>
+            <g stroke="#fff6dc" stroke-width=".9" opacity=".85"><path d="M-4.5-200V68M-2.7-200V68M-.9-200V68M.9-200V68M2.7-200V68M4.5-200V68"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="hhead">
+        <img class="hlogo" src="logo.webp" width="1000" height="667" alt="JAMBOX">
+        <div class="tag">Play <i>•</i> Create <i>•</i> Perform</div>
+      </div>
+      <div class="hplay"><button class="bigplay" id="playBtnHome" aria-label="Play: make a song on your own"><svg viewBox="0 0 40 40" width="1em" height="1em" aria-hidden="true"><path d="M10 5.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L13 3.8a2 2 0 0 0-3 1.7z" fill="#fff"/></svg><span>Play</span></button></div>
+      <div class="stR" aria-hidden="true">
+        <svg viewBox="0 0 460 320">
+          <defs>
+            <linearGradient id="dB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f1d7a"/><stop offset=".45" stop-color="#3552f0"/><stop offset="1" stop-color="#0b1560"/></linearGradient>
+            <linearGradient id="cy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#e0a83a"/><stop offset="1" stop-color="#9c6a12"/></linearGradient>
+            <radialGradient id="hd" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9cde6"/></radialGradient>
+            <linearGradient id="vn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset=".5" stop-color="#d4570f"/><stop offset="1" stop-color="#7d2a06"/></linearGradient>
+            <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3c9d9"/><stop offset="1" stop-color="#6f7890"/></linearGradient>
+            <radialGradient id="stG2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#b15cff" stop-opacity=".5"/><stop offset="1" stop-color="#b15cff" stop-opacity="0"/></radialGradient>
+          </defs>
+          <ellipse cx="220" cy="292" rx="235" ry="40" fill="url(#stG2)"/>
+          <ellipse cx="220" cy="292" rx="214" ry="24" fill="#120c36" stroke="#5ad1ff" stroke-width="3"/>
+          <ellipse cx="220" cy="290" rx="176" ry="15" fill="none" stroke="#a78bfa" stroke-width="2" opacity=".6"/>
+          <!-- drum kit -->
+          <g stroke="#a9b2c8" stroke-width="3" stroke-linecap="round" fill="none">
+            <path d="M62 284L92 110M40 284L62 166M300 284L292 94M276 284l-6-40M318 284l6-40"/>
+            <path d="M80 284l12-22 12 22M30 284l10-16 10 16"/>
+          </g>
+          <ellipse cx="92" cy="108" rx="50" ry="9" fill="url(#cy)" stroke="#fff2b8" stroke-opacity=".6" transform="rotate(-9 92 108)"/>
+          <ellipse cx="292" cy="92" rx="46" ry="8" fill="url(#cy)" stroke="#fff2b8" stroke-opacity=".6" transform="rotate(8 292 92)"/>
+          <ellipse cx="62" cy="164" rx="30" ry="6" fill="url(#cy)"/><ellipse cx="62" cy="170" rx="30" ry="6" fill="url(#cy)" opacity=".9"/>
+          <!-- snare -->
+          <path d="M70 206h64v24c0 6-64 6-64 0z" fill="#d7dcea" stroke="#8d96ad" stroke-width="2"/><ellipse cx="102" cy="206" rx="32" ry="8" fill="url(#hd)" stroke="#8d96ad" stroke-width="2"/>
+          <!-- floor tom -->
+          <path d="M268 196h66v54c0 7-66 7-66 0z" fill="url(#dB)" stroke="#c9d1e6" stroke-width="2"/><ellipse cx="301" cy="196" rx="33" ry="9" fill="url(#hd)" stroke="#c9d1e6" stroke-width="2"/>
+          <!-- bass drum -->
+          <circle cx="196" cy="226" r="62" fill="url(#dB)" stroke="#c9d1e6" stroke-width="5"/>
+          <circle cx="196" cy="226" r="50" fill="url(#hd)"/><circle cx="196" cy="226" r="18" fill="none" stroke="#3552f0" stroke-width="3" opacity=".6"/>
+          <!-- rack toms -->
+          <path d="M126 134h56v34c0 7-56 7-56 0z" fill="url(#dB)" stroke="#c9d1e6" stroke-width="2"/><ellipse cx="154" cy="134" rx="28" ry="8" fill="url(#hd)" stroke="#c9d1e6" stroke-width="2"/>
+          <path d="M204 128h62v38c0 7-62 7-62 0z" fill="url(#dB)" stroke="#c9d1e6" stroke-width="2"/><ellipse cx="235" cy="128" rx="31" ry="9" fill="url(#hd)" stroke="#c9d1e6" stroke-width="2"/>
+          <path d="M180 156l-8 8M206 154l8 10" stroke="#a9b2c8" stroke-width="3"/>
+          <!-- violin -->
+          <g transform="translate(392 168) rotate(14)">
+            <path d="M-5-112h10v60h-10z" fill="#3a1606"/>
+            <circle cx="0" cy="-124" r="9" fill="#9b3d0e" stroke="#5a1f05" stroke-width="2"/><circle cx="0" cy="-124" r="3.5" fill="#5a1f05"/>
+            <g fill="#2a0d02"><rect x="-12" y="-114" width="7" height="3.5" rx="1.5"/><rect x="5" y="-108" width="7" height="3.5" rx="1.5"/><rect x="-12" y="-102" width="7" height="3.5" rx="1.5"/><rect x="5" y="-96" width="7" height="3.5" rx="1.5"/></g>
+            <path d="M0-42C22-42 34-32 32-16C30-4 20 0 20 10C20 20 38 24 40 46C42 78 22 98 0 98C-22 98-42 78-40 46C-38 24-20 20-20 10C-20 0-30-4-32-16C-34-32-22-42 0-42Z" fill="url(#vn)" stroke="#4a1704" stroke-width="2.5"/>
+            <path d="M-22-28C-28-12-18 4-30 26" stroke="#fff" stroke-opacity=".3" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M-12 30c6 6-6 14 0 22M12 30c-6 6 6 14 0 22" stroke="#2a0d02" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M-5-60L5-60L8 46L-8 46Z" fill="#141010"/>
+            <rect x="-11" y="56" width="22" height="4" rx="1.5" fill="#e9c58a"/>
+            <path d="M-8 66h16l-5 26h-6z" fill="#141010"/>
+            <g stroke="#f3e6c6" stroke-width=".8" opacity=".9"><path d="M-3-110V70M-1-110V70M1-110V70M3-110V70"/></g>
+          </g>
+          <!-- flute -->
+          <g transform="translate(330 278) rotate(-14)">
+            <rect x="-120" y="-6" width="250" height="12" rx="6" fill="url(#fl)" stroke="#5d667e" stroke-width="1.2"/>
+            <rect x="-96" y="-9" width="14" height="5" rx="2" fill="#dfe3ee" stroke="#5d667e" stroke-width="1"/>
+            <g fill="#eef1f8" stroke="#5d667e" stroke-width="1.2"><circle cx="-40" cy="0" r="4.2"/><circle cx="-22" cy="0" r="4.2"/><circle cx="-4" cy="0" r="4.2"/><circle cx="22" cy="0" r="4.2"/><circle cx="40" cy="0" r="4.2"/><circle cx="58" cy="0" r="4.2"/><circle cx="84" cy="0" r="4.2"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="tiles4">
+      <button class="tile t1" id="shopBtnHome"><span class="ti"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="6" y="6" width="108" height="78" rx="14" fill="#8a7bff"/><rect x="12" y="12" width="96" height="66" rx="9" fill="#ffffff"/><g stroke="#c9c6e8" stroke-width="2"><path d="M28 12v66M44 12v66M60 12v66M76 12v66M92 12v66"/></g><g fill="#1d1a3a"><rect x="22" y="12" width="12" height="40" rx="3"/><rect x="38" y="12" width="12" height="40" rx="3"/><rect x="70" y="12" width="12" height="40" rx="3"/><rect x="86" y="12" width="12" height="40" rx="3"/></g><rect x="6" y="6" width="108" height="78" rx="14" fill="none" stroke="#5ad1ff" stroke-width="3"/></svg></span>
+        <span class="tl">Instruments<i aria-hidden="true">›</i></span><small class="sr" id="shopCount"></small></button>
+      <button class="tile t2" id="songsBtnHome"><span class="ti"><svg viewBox="0 0 90 90" aria-hidden="true"><defs><linearGradient id="tn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9cf0"/><stop offset="1" stop-color="#b13cff"/></linearGradient></defs><path d="M30 18l44-10v52" fill="none" stroke="url(#tn)" stroke-width="9" stroke-linejoin="round"/><path d="M30 18v52" stroke="url(#tn)" stroke-width="9"/><ellipse cx="20" cy="70" rx="13" ry="10" fill="url(#tn)"/><ellipse cx="64" cy="60" rx="13" ry="10" fill="url(#tn)"/></svg></span>
+        <span class="tl">Song Workshop<i aria-hidden="true">›</i></span><small class="sr" id="songCount"></small></button>
+      <button class="tile t3" id="friendsBtn"><span class="ti"><svg viewBox="0 0 120 90" aria-hidden="true"><defs><linearGradient id="tp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0ff"/><stop offset="1" stop-color="#2f8bff"/></linearGradient></defs><g fill="url(#tp)"><circle cx="30" cy="30" r="12"/><circle cx="90" cy="30" r="12"/><path d="M8 76c0-18 10-28 22-28s22 10 22 28z"/><path d="M68 76c0-18 10-28 22-28s22 10 22 28z"/><circle cx="60" cy="24" r="16"/><path d="M30 82c0-24 13-36 30-36s30 12 30 36z"/></g></svg></span>
+        <span class="tl">Band Mode<i aria-hidden="true">›</i></span></button>
+      <button class="tile t4" id="challBtn"><span class="ti"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="tt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset=".6" stop-color="#f5b400"/><stop offset="1" stop-color="#c98200"/></linearGradient></defs><path d="M26 14h48v18c0 18-10 30-24 30S26 50 26 32z" fill="url(#tt)"/><path d="M26 22H12c0 16 8 24 18 24M74 22h14c0 16-8 24-18 24" fill="none" stroke="url(#tt)" stroke-width="6"/><rect x="44" y="60" width="12" height="14" fill="#e3a000"/><rect x="30" y="74" width="40" height="12" rx="3" fill="url(#tt)"/><path d="M36 20c0 12 2 22 8 28" stroke="#fff8" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>
+        <span class="tl">Challenges<i aria-hidden="true">›</i></span></button>
+    </div>
+    <div class="tiles3">
+      <button class="row3" id="topBtn"><span class="ri"><svg viewBox="0 0 60 50" aria-hidden="true"><path d="M6 14l12 12L30 6l12 20 12-12-5 30H11z" fill="#ffc21a" stroke="#e08c00" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="40" width="38" height="6" rx="2" fill="#ffb000"/></svg></span><span class="rt"><b>Top Bands</b><small>See the best players!</small></span><i aria-hidden="true">›</i></button>
+      <button class="row3" id="rewardBtn"><span class="ri"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="24" width="44" height="30" rx="4" fill="#c25bff"/><rect x="5" y="16" width="50" height="12" rx="3" fill="#e08cff"/><rect x="26" y="16" width="8" height="38" fill="#fff"/><path d="M30 16c-6-10-18-10-16-2 2 5 10 3 16 2zM30 16c6-10 18-10 16-2-2 5-10 3-16 2z" fill="none" stroke="#fff" stroke-width="3.5"/></svg></span><span class="rt"><b>Rewards</b><small>Play to earn!</small></span><i aria-hidden="true">›</i></button>
+      <button class="row3" id="setBtnHome"><span class="ri"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3fa9ff" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.7h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.7h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></span><span class="rt"><b>Settings</b><small>Customize your experience.</small></span><i aria-hidden="true">›</i></button>
+    </div>
+    <div id="adSlot" class="hads"></div>
+    <div class="hfoot"><a href="../../index.html">← Nexellant</a></div>
+  </section>
+
+  <!-- challenges -->
+  <section class="screen" id="challScreen">
+    <div class="songhead"><button id="challBack" aria-label="Back">←</button><h2 style="flex:1;margin:0">🏆 Challenges</h2></div>
+    <p class="muted">Finish a song (3 instruments, a title and lyrics on half the bars) for <b>+20 🪙</b> — up to 3 songs a day. Each challenge pays once.</p>
+    <p class="muted" id="challCount"></p>
     <ul class="missions" id="missions"></ul>
   </section>
 
@@ -368,6 +560,33 @@ button.ai{background:linear-gradient(135deg,#a7f43233,#3ad7ff33);border:1px soli
   <div class="row"><button class="primary" id="aiYes">✨ Add a singer</button><button id="aiNo">No thanks</button></div></div></div>
 <div class="overlay" id="buyBox"><div class="box"><h3 id="buyTitle"></h3><p class="muted" id="buyText"></p>
   <div class="row"><button class="primary" id="buyYes">Buy</button><button id="buyListen">▶ Listen</button><button id="buyNo">Not now</button></div></div></div>
+<div class="overlay" id="searchBox"><div class="box wide"><h3>🔍 Search</h3>
+  <input id="searchIn" type="search" autocomplete="off" placeholder="Songs, lyrics, instruments, challenges…" aria-label="Search">
+  <div class="sres" id="searchRes"></div>
+  <div class="row"><button id="searchClose">Close</button></div></div></div>
+<div class="overlay" id="rewardBox"><div class="box"><h3>🎁 Rewards</h3>
+  <p class="muted">Coins are shared by every Nexellant game. You have <b id="rwCoins">0</b> 🪙.</p>
+  <ul class="rwl" id="rwList"></ul>
+  <div id="rewardAd" style="margin:10px 0 0"></div>
+  <div class="row"><button class="primary" id="rwChall">🏆 Challenges</button><button id="rwShop">🎹 Spend on instruments</button><button id="rwClose">Close</button></div></div></div>
+<div class="overlay" id="topBox"><div class="box"><h3>👑 Top Bands</h3>
+  <p class="muted">A list of the best bands and players is coming. It needs online scores, which JAMBOX doesn't keep yet, so nothing is ranked for now.</p>
+  <p id="topMine"></p>
+  <div class="row"><button class="primary" id="topBand">👥 Band Mode</button><button id="topClose">Close</button></div></div></div>
+<div class="overlay" id="setBox"><div class="box wide"><h3>⚙️ Settings</h3>
+  <div class="sets">
+    <label class="setrow"><span><b>Metronome click</b><small>A count-in and click while you record</small></span><button class="sw2" id="setMetro" role="switch"></button></label>
+    <label class="setrow"><span><b>3D stage in the studio</b><small>Your band plays on a stage above the pads</small></span><button class="sw2" id="setStage" role="switch"></button></label>
+    <label class="setrow"><span><b>Light theme</b><small>For the studio and the rest of Nexellant</small></span><button class="sw2" id="setLight" role="switch"></button></label>
+  </div>
+  <div class="row"><button id="setChar">🧑‍🎤 Your character</button></div>
+  <h3 style="margin-top:16px">How it works</h3>
+  <ol class="how one">
+    <li><b>Pick an instrument</b><span>Keys and Drum kit are free. Every pad fits the song's key, so nothing sounds wrong.</span></li>
+    <li><b>Record it into the loop</b><span>Press ● Rec, wait for 4 clicks, and play. The loop goes round so you can add more.</span></li>
+    <li><b>Add the next instrument</b><span>Record one instrument after another until it sounds like a band.</span></li>
+  </ol>
+  <div class="row"><button class="primary" id="setClose">Done</button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="overlay" id="confirm"><div class="box"><h3 id="cfTitle"></h3><p class="muted" id="cfText"></p>
   <div class="row"><button class="primary" id="cfYes">Yes</button><button id="cfNo">Cancel</button></div></div></div>
@@ -393,7 +612,7 @@ function coins(){try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return 
 function setCoins(v){try{localStorage.setItem(COIN_KEY,String(Math.max(0,Math.floor(v))))}catch(e){}paintCoins(true)}
 function addCoins(k){if(k>0)setCoins(coins()+k)}
 function spend(k){if(coins()<k)return false;setCoins(coins()-k);return true}
-function paintCoins(bump){const e=$('coinPill');e.textContent='🪙 '+coins();if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
+function paintCoins(bump){const e=$('coinPill');e.textContent='🪙 '+coins();document.querySelectorAll('.coinN').forEach(n=>n.textContent=coins().toLocaleString());if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
 window.addEventListener('storage',e=>{if(e.key===COIN_KEY)paintCoins()});
 paintCoins();
 
@@ -1178,7 +1397,7 @@ window.addEventListener('resize',()=>{if(song)drawStrip()});
 window.addEventListener('pagehide',saveNow);
 
 /* ---------- screens ---------- */
-function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0)}
+function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));document.body.classList.toggle('onHome',id==='home');window.scrollTo(0,0)}
 function freshSong(){const S=newSong();S.band=prefs.band;return S}
 function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();if(!(band.net&&song===band.song))song.vox=myVox();rvSoon();cur=owned(prefs.inst)?prefs.inst:'keys';
   if(band.net&&song===band.song)cur=band.inst||cur;
@@ -1222,7 +1441,7 @@ function paintGoal(){const g=$('goal');if(!song)return;const f=finishState(song)
   const day=store.get('jambox-day',{}),left=day.d===today()?SONG_DAILY-day.n:SONG_DAILY,ok=(c,t)=>`<span class="${c?'ok':''}">${c?'✓':'○'} ${t}</span>`;
   g.innerHTML=(f.done&&left<=0?`🏁 Song coins are done for today (3 songs) — finish this one tomorrow for <b>+${SONG_COINS} 🪙</b>: `:`🏁 Finish this song for <b>+${SONG_COINS} 🪙</b>: `)+
     [ok(f.inst>=3,`instruments ${Math.min(f.inst,3)}/3`),ok(f.t,'a title'),ok(f.ly>=f.need,`lyrics ${Math.min(f.ly,f.need)}/${f.need} lines`)].join(' · ')}
-function paintMissions(){$('missions').innerHTML=MISSIONS.map(([id,t,k])=>{const d=prefs.missions.includes(id);
+function paintMissions(){$('challCount').textContent=`${prefs.missions.length} of ${MISSIONS.length} challenges done`;$('missions').innerHTML=MISSIONS.map(([id,t,k])=>{const d=prefs.missions.includes(id);
   return `<li class="${d?'done':''}">${d?'✅':'🎯'}<span>${t}</span><em>${d?'done':'+'+k+' 🪙'}</em></li>`}).join('')}
 const KIND={notes:'8 notes',bass:'8 low notes',chords:'6 chords',drums:'8 drums'};
 function demo(id){const a=audio();if(!a)return;const S=song||newSong(),t=a.currentTime+.05,k=INST[id].kind,sv=song;song=S;
@@ -1247,8 +1466,7 @@ $('buyListen').onclick=()=>demo(buying);
 $('buyNo').onclick=()=>$('buyBox').classList.remove('show');
 $('shopBtnHome').onclick=()=>{paintShop();if(window.NX&&NX.ads)NX.ads.reward($('adReward'),n=>{addCoins(n);paintShop()});show('shopScreen')};
 $('shopBack').onclick=()=>{paintHome();show('home')};
-function paintHome(){if(window.NX&&NX.ads)NX.ads.slot($('adSlot'));paintMissions();paintCharCards();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs';
-  $('lights').innerHTML=ORDER.slice(0,8).map((id,i)=>`<i style="--c:${INST[id].col};--n:${i}"></i>`).join('')}
+function paintHome(){if(window.NX&&NX.ads)NX.ads.slot($('adSlot'));paintMissions();paintCharCards();paintShop();$('songCount').textContent=songs.length?`${songs.length} saved song${songs.length>1?'s':''}`:'Your saved songs'}
 function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
 function paintSongs(){const L=$('songList');
   if(!songs.length){L.innerHTML='<p class="muted">No songs yet — press ＋ New song.</p>';return}
@@ -1518,6 +1736,40 @@ window.addEventListener('hashchange',bandHash);
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vid.rec)return cancelVideo();if(e.key==='Escape')document.querySelectorAll('.overlay.show').forEach(o=>o.classList.remove('show'))});
 paintHome();bandHash();
+/* ---------- the home screen's new buttons: challenges, rewards, top bands, settings, search ---------- */
+function openChall(){paintMissions();show('challScreen')}
+$('challBtn').onclick=openChall;$('challBack').onclick=()=>{paintHome();show('home')};
+const shut=id=>$(id).classList.remove('show');
+function openRewards(){const day=store.get('jambox-day',{}),n=day.d===today()?day.n:0,done=MISSIONS.filter(m=>prefs.missions.includes(m[0])),
+    earned=done.reduce((a,m)=>a+m[2],0),total=MISSIONS.reduce((a,m)=>a+m[2],0);
+  $('rwCoins').textContent=coins();
+  $('rwList').innerHTML=`<li>🏁<span>Finish a song<small class="muted" style="display:block">${n} of ${SONG_DAILY} paid today</small></span><em>+${SONG_COINS} 🪙</em></li>`+
+    `<li>🏆<span>Challenges<small class="muted" style="display:block">${done.length} of ${MISSIONS.length} done · ${earned} of ${total} 🪙 earned</small></span><em>+10 to +40 🪙</em></li>`;
+  if(window.NX&&NX.ads)NX.ads.reward($('rewardAd'),k=>{addCoins(k);$('rwCoins').textContent=coins()});
+  $('rewardBox').classList.add('show')}
+$('rewardBtn').onclick=openRewards;$('rwClose').onclick=()=>shut('rewardBox');
+$('rwChall').onclick=()=>{shut('rewardBox');openChall()};$('rwShop').onclick=()=>{shut('rewardBox');$('shopBtnHome').click()};
+$('topBtn').onclick=()=>{$('topMine').innerHTML=prefs.band?`Your band: <b>${esc(prefs.band)}</b>`:'<span class="muted">Start a band in Band Mode and play with friends.</span>';$('topBox').classList.add('show')};
+$('topClose').onclick=()=>shut('topBox');$('topBand').onclick=()=>{shut('topBox');$('friendsBtn').click()};
+function paintSet(){const t=(id,on)=>$(id).setAttribute('aria-checked',on?'true':'false');t('setMetro',prefs.metro);t('setStage',prefs.stage);t('setLight',light())}
+$('setBtnHome').onclick=()=>{paintSet();$('setBox').classList.add('show')};$('setClose').onclick=()=>shut('setBox');
+$('setMetro').onclick=()=>{prefs.metro=!prefs.metro;savePrefs();paintSet();if(song)paintTransport()};
+$('setStage').onclick=()=>{prefs.stage=!prefs.stage;savePrefs();paintSet();refreshStage()};
+$('setLight').onclick=()=>{const L=!light();document.body.classList.toggle('light',L);document.documentElement.classList.toggle('light',L);
+  try{localStorage.setItem('nexellant-theme',L?'light':'dark')}catch(e){}paintSet()};
+$('setChar').onclick=()=>{shut('setBox');openChar()};
+function runSearch(){const q=$('searchIn').value.trim().toLowerCase(),R=$('searchRes'),hit=s=>!!s&&String(s).toLowerCase().includes(q);
+  if(!q){R.innerHTML='<p class="muted">Find your songs (by title, band or lyrics), instruments and challenges.</p>';return}
+  const S=songs.filter(s=>hit(title(s))||hit(s.band)||s.lyrics.some(hit)).slice(0,8).map(s=>{const l=s.lyrics.find(hit);
+    return `<button data-sopen="${s.id}">📒<span>${esc(title(s))}<small>Song${s.band?' · 🎸 '+esc(s.band):''}${l?' · “'+esc(l)+'”':''}</small></span></button>`});
+  const I=ORDER.filter(id=>hit(INST[id].name)||hit(KIND[INST[id].kind])).map(id=>`<button data-sinst="${id}">${INST[id].icon}<span>${esc(INST[id].name)}<small>Instrument · ${owned(id)?(INST[id].price?'yours':'free'):INST[id].price+' 🪙'}</small></span></button>`);
+  const M=MISSIONS.filter(m=>hit(m[1])).map(m=>`<button data-schall>${prefs.missions.includes(m[0])?'✅':'🎯'}<span>${esc(m[1])}<small>Challenge · ${prefs.missions.includes(m[0])?'done':'+'+m[2]+' 🪙'}</small></span></button>`);
+  R.innerHTML=[...S,...I,...M].join('')||'<p class="muted">Nothing found.</p>'}
+$('searchBtn').onclick=()=>{$('searchIn').value='';runSearch();$('searchBox').classList.add('show');$('searchIn').focus()};
+$('searchIn').oninput=runSearch;$('searchClose').onclick=()=>shut('searchBox');
+$('searchRes').onclick=e=>{const s=e.target.closest('[data-sopen]'),i=e.target.closest('[data-sinst]'),c=e.target.closest('[data-schall]');if(!s&&!i&&!c)return;shut('searchBox');
+  if(s)openStudio(songs.find(x=>x.id===s.dataset.sopen));if(i){$('shopBtnHome').click();demo(i.dataset.sinst)}if(c)openChall()};
+document.body.classList.toggle('onHome',$('home').classList.contains('show'));
 </script>
 </body>
 </html>

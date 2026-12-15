@@ -38,7 +38,7 @@ const GAMES = [
     about: 'Find the glowing exit in mazes across 16 worlds, from meadows to a library. Collect coins, open treasure chests, find the hidden gem, and keep going in the endless levels.', facts: ['3D mazes', 'Endless levels', 'Multiplayer'] },
   { name: 'VYRO', cat: 'arcade', glyph: '🌊', url: 'games/vyro/index.html', c: ['#ff8a5b', '#0e7490'], line: 'Roll down a beach track, dodge the waves, or surf them.',
     about: 'A ball rolls down a beach track while the waves rise around it. Dodge them, or grab the surf tool and ride them.', facts: ['Endless mode', 'Levels', 'Surf tool'] },
-  { name: 'JAMBOX', cat: 'music', glyph: '🎤', url: 'games/jambox/index.html', c: ['#ff5d8f', '#6d28d9'], line: 'Make a song in minutes, add an AI singer, play in a band.',
+  { name: 'JAMBOX', cat: 'music', glyph: '🎤', url: 'games/jambox/index.html', img: { sm: 'games/jambox/logo-sm.webp', big: 'games/jambox/logo.webp' }, c: ['#ff5d8f', '#6d28d9'], line: 'Make a song in minutes, add an AI singer, play in a band.',
     about: 'A music studio: pick instruments, record loops, write lyrics, add a singer and turn your song into a music video. Form a band with friends.', facts: ['Studio', 'AI singer', 'Bands'] },
   { name: 'Sonic Quest', cat: 'music', glyph: '🎧', c: ['#3fa0d6', '#152e5a'], line: 'A music adventure.' },
   { name: 'NONOTUNE', cat: 'music', glyph: '🎼', url: 'games/nonotune/index.html', c: ['#f2b544', '#b83b67'], line: 'Picture puzzles that play a tune when you solve them.',
