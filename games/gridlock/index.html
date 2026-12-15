@@ -83,7 +83,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
 .gems{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .gem{border-radius:14px;padding:10px 6px;text-align:center;background:#ffffff0d;font-size:12px;font-weight:700;color:var(--muted)}body.light .gem{background:#00000008}
 .gem i{display:block;font-style:normal;font-size:28px;line-height:1.2;opacity:.5}.gem.got{color:var(--ink)}.gem.got i{opacity:1;text-shadow:0 0 12px currentColor}
-.gem .gi{width:30px;height:30px;fill:currentColor;filter:drop-shadow(0 0 6px currentColor)}.gem .gi .ln{fill:none;stroke:#ffffff99;stroke-width:1.2;stroke-linejoin:round}
+.gem .gi{width:38px;height:38px;object-fit:contain;display:inline-block;vertical-align:middle}.gem.got i{text-shadow:none}
 /* your ball */
 .mine{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px;border-radius:18px;margin:16px 0 0;background:linear-gradient(145deg,#18265a,#0f1838);color:var(--ink)}
 body.light .mine{background:linear-gradient(145deg,#fff,#f6e6d8);box-shadow:0 4px 16px #0001;color:var(--ink)}
@@ -317,7 +317,7 @@ function drawLevels(){
       <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}</button>`}).join('');
   const n=LEVELS.filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${LEVELS.length}`;
   $('gems').innerHTML=LEVELS.map((l,i)=>{const [name,col,kind]=gemOf(i),got=!!lvT(l.id).g,hex='#'+col.toString(16).padStart(6,'0');
-    return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(kind,hex):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
+    return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(name):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
   paintWallet();paintKinds();
 }
 const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}</i>`};
@@ -1082,13 +1082,9 @@ const lvT=id=>treasure[id]||(treasure[id]={c:[],g:0});
 const GEMS=[['Ruby',0xe0115f,'oct'],['Topaz',0xf5a742,'cluster'],['Emerald',0x22c46e,'emerald'],['Sapphire',0x2e6bff,'dia'],['Amethyst',0x9b59d6,'drop'],
   ['Moonstone',0xbfdcf5,'drop'],['Garnet',0xb3203d,'dia'],['Aquamarine',0x5fe0d2,'emerald'],['Citrine',0xf7cf2a,'cluster'],['Opal',0xf2c9ff,'drop'],
   ['Jade',0x00a86b,'emerald'],['Peridot',0xa6d608,'oct'],['Tourmaline',0xff5fa2,'cluster'],['Lapis',0x2f55c8,'oct'],['Diamond',0xe8f6ff,'dia']];
-// the same shapes, flat, for the gem collection
-const GEM_SVG={dia:'<path d="M9 5h22l6 8-17 23L3 13z"/><path d="M3 13h34M15 5l-3 8 8 23 8-23-3-8" class="ln"/>',
-  drop:'<path d="M20 3C14 13 7 19 7 26a13 11 0 0 0 26 0c0-7-7-13-13-23z"/><path d="M20 3l-5 23 5 11 5-11z" class="ln"/>',
-  emerald:'<path d="M13 3h14l7 7v20l-7 7H13l-7-7V10z"/><path d="M16 9h8l4 4v14l-4 4h-8l-4-4V13z" class="ln"/>',
-  oct:'<path d="M20 2l15 18-15 18L5 20z"/><path d="M5 20h30M20 2l-6 18 6 18 6-18z" class="ln"/>',
-  cluster:'<path d="M17 37V12l3-9 3 9v25zM11 37V19l-4-6 1 24zM29 37V17l3-6 2 26zM23 37V22l3-5 2 20z"/><path d="M20 3v34" class="ln"/>'};
-const gemIcon=(kind,col)=>`<svg viewBox="0 0 40 40" class="gi" style="color:${col}">${GEM_SVG[kind]||GEM_SVG.dia}</svg>`;
+// the gem collection shows the same pictures as the gems in the levels
+const gemImg=name=>`img/gem-${name.toLowerCase()}.webp`;
+const gemIcon=name=>`<img class="gi" src="${gemImg(name)}" alt="">`;
 const gemOf=i=>GEMS[i%GEMS.length];
 // where a level's chests, gem and coin spots are: worked out from the maze itself, so they never move
 const LAYOUT={};
@@ -1135,49 +1131,13 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   for(const j of lv.bridges||[]){const r=j.span?j.r0+2:Math.round((j.r0+j.r1)/2);out.spots.push([0,r,j.c,1])}     // over a bridge (not on a moving part)
   return LAYOUT[lv.id]=out}
 // the 3D things: a chest that opens, a floating gem, faceted gold coins
-// the coin: a glossy gold octagon — a raised, bevelled rim around a slightly lower face, every facet catching the light, no star
-let coinGeo=null,coinMats=null,coinShine=null,coinGlow=null;
-// a soft ring of light that hugs an object's outline (clear in the middle, so the object itself stays crisp)
-let haloTex=null;
-function haloTexture(){if(haloTex)return haloTex;const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);
-  gr.addColorStop(0,'rgba(255,255,255,.15)');gr.addColorStop(.42,'rgba(255,255,255,.12)');gr.addColorStop(.56,'rgba(255,255,255,.9)');gr.addColorStop(.7,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');
-  x.fillStyle=gr;x.fillRect(0,0,128,128);haloTex=new THREE.CanvasTexture(cv);haloTex.userData.shared=true;return haloTex}
-function coinParts(){if(coinGeo)return;
-  const pr=[[0,-.05],[.25,-.05],[.3,-.085],[.39,-.068],[.43,0],[.39,.068],[.3,.085],[.25,.05],[0,.05]].map(([r,y])=>new THREE.Vector2(r,y));
-  coinGeo=new THREE.LatheGeometry(pr,8,Math.PI/8);coinGeo.userData.keep=true;
-  const gold=new THREE.MeshPhysicalMaterial({color:0xffc21f,metalness:.85,roughness:.14,clearcoat:1,clearcoatRoughness:.04,envMap:ballEnv(),envMapIntensity:1.8,
-    emissive:0xffa000,emissiveIntensity:.55,flatShading:true});
-  gold.userData.keep=true;coinMats=gold;
-  // the diagonal streak of light across each face
-  const sm=new THREE.MeshBasicMaterial({color:0xfffbe8,transparent:true,opacity:.85,depthWrite:false});sm.userData.keep=true;
-  // a glowing halo around the edge and a twinkle that flashes now and then
-  coinGlow={halo:new THREE.SpriteMaterial({map:haloTexture(),color:0xffc23a,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending}),
-    tw:new THREE.SpriteMaterial({map:twinkleTexture(),color:0xfff3c4,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})};coinGlow.halo.userData.keep=coinGlow.tw.userData.keep=true;
-  coinShine={m:sm,g:[new THREE.PlaneGeometry(.075,.4).translate(-.035,0,0),new THREE.PlaneGeometry(.028,.3).translate(.07,0,0)]}}
-function coinMesh(yaw=0){coinParts();const grp=new THREE.Group(),m=new THREE.Mesh(coinGeo,coinMats);m.rotation.x=Math.PI/2;m.castShadow=true;
-  for(const sd of[1,-1])for(const g of coinShine.g){const sh=new THREE.Mesh(g,coinShine.m);sh.position.y=.052*sd;sh.rotation.set(-Math.PI/2*sd,0,Math.PI/4);m.add(sh)}
-  const halo=new THREE.Sprite(coinGlow.halo);halo.scale.setScalar(1.6);const tw=new THREE.Sprite(coinGlow.tw);tw.position.set(.24,.26,0);tw.scale.setScalar(.01);
-  grp.add(m,halo,tw);grp.rotation.y=yaw;grp.userData.keep=true;grp.userData.tw=tw;return grp}
-// gem shapes, as in the reward designs: brilliant cut, teardrop, emerald cut, ruby diamond and a golden crystal cluster
-function gemGeo(kind){
-  if(kind==='oct')return new THREE.OctahedronGeometry(.4,0).scale(1,1.18,.8);
-  if(kind==='drop')return new THREE.LatheGeometry([[0,-.33],[.15,-.3],[.26,-.19],[.3,-.04],[.25,.12],[.13,.3],[0,.45]].map(([x,y])=>new THREE.Vector2(x,y)),8);
-  if(kind==='emerald'){const w=.25,h=.33,c=.1,sh=new THREE.Shape();sh.moveTo(-w+c,-h);sh.lineTo(w-c,-h);sh.lineTo(w,-h+c);sh.lineTo(w,h-c);sh.lineTo(w-c,h);sh.lineTo(-w+c,h);sh.lineTo(-w,h-c);sh.lineTo(-w,-h+c);sh.closePath();
-    return new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelThickness:.1,bevelSize:.08,bevelSegments:1,curveSegments:1}).translate(0,0,-.04)}
-  if(kind==='cluster'){const parts=[],cyl=new THREE.CylinderGeometry(1,1,1,6),cone=new THREE.ConeGeometry(1,1,6);
-    for(const [x,z,h,r,tx,tz] of [[0,0,.5,.1,0,0],[.13,.04,.36,.08,0,-.45],[-.13,.03,.34,.08,0,.45],[.05,-.12,.3,.07,.4,0],[-.04,.12,.26,.065,-.4,.1]]){
-      const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tx,0,tz)),b=new THREE.Vector3(x,-.28,z);
-      const up=new THREE.Vector3(0,1,0).applyMatrix4(m);
-      parts.push([cyl,new THREE.Matrix4().compose(b.clone().addScaledVector(up,h/2),new THREE.Quaternion().setFromRotationMatrix(m),new THREE.Vector3(r,h,r)),0xffffff]);
-      parts.push([cone,new THREE.Matrix4().compose(b.clone().addScaledVector(up,h+r*.9),new THREE.Quaternion().setFromRotationMatrix(m),new THREE.Vector3(r,r*1.8,r)),0xffffff])}
-    const g=merged(parts);cyl.dispose();cone.dispose();return g}
-  return new THREE.LatheGeometry([[0,-.42],[.36,.02],[.3,.14],[.17,.22],[0,.22]].map(([x,y])=>new THREE.Vector2(x,y)),10)}
-// a little four-point twinkle beside the gem
-let twinkleTex=null;
-function twinkleTexture(){if(twinkleTex)return twinkleTex;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');
-  const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.5)');gr.addColorStop(.5,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
-  x.fillStyle='#fff';x.beginPath();x.moveTo(32,2);x.lineTo(35,29);x.lineTo(62,32);x.lineTo(35,35);x.lineTo(32,62);x.lineTo(29,35);x.lineTo(2,32);x.lineTo(29,29);x.closePath();x.fill();
-  twinkleTex=new THREE.CanvasTexture(cv);twinkleTex.userData.shared=true;return twinkleTex}
+// the coin and the gems are the approved pictures themselves (img/), shown as flat cut-outs that always face you
+const texCache={};
+function imgTex(src){if(texCache[src])return texCache[src];const t=new THREE.TextureLoader().load(src);t.colorSpace=THREE.SRGBColorSpace;t.userData.shared=true;return texCache[src]=t}
+const imgMat=(src,op=1)=>new THREE.SpriteMaterial({map:imgTex(src),transparent:true,opacity:op,depthWrite:false,toneMapped:false});
+let coinMat=null;
+function coinMesh(){if(!coinMat){coinMat=imgMat('img/coin.webp');coinMat.userData.keep=true}
+  const grp=new THREE.Group(),sp=new THREE.Sprite(coinMat);sp.scale.set(1.05,1.05*224/232,1);grp.add(sp);grp.userData.keep=true;return grp}
 let glowTex=null;
 function glowTexture(){if(glowTex)return glowTex;const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);
   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
@@ -1191,35 +1151,36 @@ function buildTreasure(lv,g,cellCenter,solids,open){
     const dirs=[[-1,0,0],[1,0,Math.PI],[0,-1,Math.PI/2],[0,1,-Math.PI/2]],opens=dirs.filter(([dr,dc])=>open(f,r+dr,c+dc));let d=opens[0]||dirs[0];
     if(opens.length>1){const w=dirs.find(([dr,dc])=>!open(f,r+dr,c+dc));if(w){d=dirs.find(([dr,dc])=>dr===-w[0]&&dc===-w[1]);p.x+=w[1]*1.45;p.z+=w[0]*1.45}}
     const grp=new THREE.Group();grp.position.copy(p);grp.rotation.y=d[2];
-    const woodM=new THREE.MeshStandardMaterial({color:0x8a4f24,roughness:.75,side:THREE.DoubleSide}),goldM=new THREE.MeshStandardMaterial({color:0xf2b632,metalness:.8,roughness:.3,emissive:0xffb020,emissiveIntensity:found?.1:.6});
+    const woodM=new THREE.MeshPhysicalMaterial({color:0x6b2fd0,roughness:.35,clearcoat:1,clearcoatRoughness:.1,emissive:0x5a1fb0,emissiveIntensity:found?.08:.35,side:THREE.DoubleSide}),goldM=new THREE.MeshStandardMaterial({color:0xffc23a,metalness:.85,roughness:.22,emissive:0xffa000,emissiveIntensity:found?.1:.6});
     const body=own_(new THREE.Mesh(new THREE.BoxGeometry(1.5,.72,1),woodM));body.position.y=.36;body.castShadow=body.receiveShadow=true;
     const band=(x)=>{const b=own_(new THREE.Mesh(new THREE.BoxGeometry(.12,.74,1.02),goldM));b.position.set(x,.36,0);return b};
     const lid=new THREE.Group();lid.position.set(0,.72,.5);
     const lg=new THREE.CylinderGeometry(.5,.5,1.5,20,1,false,0,Math.PI);const lm=own_(new THREE.Mesh(lg,woodM));lm.rotation.z=Math.PI/2;lm.position.z=-.5;lm.castShadow=true;
     const lb=own_(new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.12,20,1,false,0,Math.PI),goldM));lb.rotation.z=Math.PI/2;lb.position.set(-.5,0,-.5);
     const lb2=lb.clone();lb2.position.x=.5;lid.add(lm,lb,lb2);if(found)lid.rotation.x=1.9;
-    const lock=own_(new THREE.Mesh(new THREE.BoxGeometry(.26,.3,.06),goldM));lock.position.set(0,.52,-.53);     // the front (local -z) faces the way in; the hinge is at the back
-    grp.add(body,band(-.5),band(.5),lid,lock);
-    const glow=glowDisc(0xffc94a,3.2,found?0:.55);glow.position.y=.02;grp.add(glow);
+    const lock=own_(new THREE.Mesh(new THREE.BoxGeometry(.34,.38,.06),goldM));lock.position.set(0,.52,-.53);     // the front (local -z) faces the way in; the hinge is at the back
+    const jewel=own_(new THREE.Mesh(new THREE.OctahedronGeometry(.13,0).scale(1,1.15,.5),new THREE.MeshStandardMaterial({color:0xe06bff,emissive:0xc040ff,emissiveIntensity:found?.15:.9,roughness:.1,metalness:.1,flatShading:true})));jewel.position.set(0,.53,-.58);
+    // gold trim along the top and bottom edges, as in the picture
+    const rim=(y)=>{const b=own_(new THREE.Mesh(new THREE.BoxGeometry(1.54,.08,1.04),goldM));b.position.y=y;return b};
+    grp.add(body,band(-.5),band(.5),band(-.75+.06),band(.75-.06),rim(.04),rim(.7),lid,lock,jewel);
+    const glow=glowDisc(0xb45cff,3.2,found?0:.6);glow.position.y=.02;grp.add(glow);
     const inside=own_(new THREE.Mesh(new THREE.BoxGeometry(1.3,.1,.8),new THREE.MeshStandardMaterial({color:0xffd75e,emissive:0xffb020,emissiveIntensity:.9,metalness:.7,roughness:.3})));inside.position.y=.66;inside.visible=!found;grp.add(inside);
     g.add(grp);
     // it's solid: you roll up against it
     const w=d[2]%Math.PI===0?[.75,.5]:[.5,.75];solids.push({x0:p.x-w[0],x1:p.x+w[0],z0:p.z-w[1],z1:p.z+w[1],bot:y0(f),top:y0(f)+.95});
     return{i,f,x:p.x,z:p.z,y:y0(f),found,open:found?1:0,openAt:0,lid,goldM,glow,inside,grp}});
   // the gem
-  const [gf,gr,gc]=L.gem,gp=cellCenter(gr,gc,y0(gf)),[gname,gcol,gkind]=gemOf(li),gfound=!!T.g;
-  const gm=own_(new THREE.Mesh(gemGeo(gkind),new THREE.MeshPhysicalMaterial({color:gcol,emissive:gcol,emissiveIntensity:gfound?.12:.62,metalness:.05,roughness:.05,clearcoat:1,clearcoatRoughness:.02,
-    envMap:ballEnv(),envMapIntensity:1.6,flatShading:true,transparent:gfound,opacity:gfound?.35:1})));
-  const gtw=[];let ghalo=null;
-  if(!gfound){for(const [x,y,z] of [[.26,.3,.12],[-.24,-.1,.1],[.05,-.32,-.12]]){const tw=own_(new THREE.Sprite(new THREE.SpriteMaterial({map:twinkleTexture(),color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));tw.position.set(x,y,z);tw.scale.setScalar(.01);gm.add(tw);gtw.push(tw)}
-    ghalo=own_(new THREE.Sprite(new THREE.SpriteMaterial({map:haloTexture(),color:gcol,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending})));ghalo.scale.setScalar(1.75);gm.add(ghalo)}
-  gm.position.set(gp.x,gp.y+1,gp.z);gm.castShadow=!gfound;g.add(gm);
+  const [gf,gr,gc]=L.gem,gp=cellCenter(gr,gc,y0(gf)),[gname,gcol]=gemOf(li),gfound=!!T.g;
+  const GSZ={amethyst:[160,198],moonstone:[160,198],opal:[160,198],aquamarine:[162,208],emerald:[162,208],jade:[162,208],citrine:[176,218],topaz:[176,218],tourmaline:[176,218],
+    diamond:[203,192],garnet:[203,192],sapphire:[203,192],lapis:[178,184],peridot:[178,184],ruby:[178,184]}[gname.toLowerCase()]||[1,1];
+  const gm=new THREE.Group(),gsp=own_(new THREE.Sprite(imgMat(gemImg(gname),gfound?.35:1))),gh=1.05;gsp.scale.set(gh*GSZ[0]/GSZ[1],gh,1);gm.add(gsp);
+  gm.position.set(gp.x,gp.y+1,gp.z);g.add(gm);
   const gglow=glowDisc(gcol,2.8,gfound?.1:.75);gglow.position.set(gp.x,gp.y+.02,gp.z);g.add(gglow);
-  const gem={tw:gtw,halo:ghalo,f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
+  const gem={f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
   // coin spots
-  const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh(open(f,r-1,c)||open(f,r+1,c)?0:Math.PI/2);m.position.set(p.x,p.y+.95,p.z);
+  const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh();m.position.set(p.x,p.y+.95,p.z);
     const cg=glowDisc(0xffc94a,1.8,.55);cg.position.y=-.93;m.add(cg);
-    const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,tw:m.userData.tw,ready,got:0}});
+    const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,ready,got:0}});
   return{chests,gem,spots}}
 function checkTreasure(){
   const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
@@ -1238,14 +1199,10 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
     if(ch.openAt)ch.lid.rotation.x=1.9*e;
     if(!ch.found){const p=.5+.5*Math.sin(t*.004+ch.i);ch.goldM.emissiveIntensity=ch.open?.6*(1-e)+.1:.45+.4*p;ch.glow.material.opacity=ch.open?.55*(1-e):.35+.25*p;
       if(ch.open&&k>=1)ch.inside.visible=false}}
-  const gm=tr.gem;gm.mesh.rotation.y=t*.0012;
+  const gm=tr.gem;
   if(gm.got){const k=Math.min(1,(t-gm.got)/900);gm.mesh.position.y=gm.y+1+k*1.6;gm.mesh.scale.setScalar(1-k*.9);gm.glow.material.opacity=.6*(1-k);if(k>=1)gm.mesh.visible=false}
   else gm.mesh.position.y=gm.y+1+Math.sin(t*.002)*.12;
-  const flash=ph=>Math.pow(Math.max(0,Math.sin(ph)),6);
-  gm.tw.forEach((tw,j)=>tw.scale.setScalar(.02+flash(t*.0035+j*2.1)*.5));
-  if(gm.halo)gm.halo.material.opacity=.6+.25*Math.sin(t*.003);
-  if(coinGlow)coinGlow.halo.opacity=.6+.2*Math.sin(t*.003);
-  for(const sp of tr.spots){if(!sp.mesh.visible)continue;sp.tw.scale.setScalar(.01+flash(t*.0025+sp.i*1.7)*.42);
+  for(const sp of tr.spots){if(!sp.mesh.visible)continue;
     if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}}}
 
 /* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
