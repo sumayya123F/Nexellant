@@ -1186,7 +1186,8 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   warm daytime studio (cream and peach) with the same colours.
 - ✅ Owner: **the JAMBOX logo** (piano, guitar, drums and violin over neon JAMBOX lettering). Used on the home screen, in the studio header,
   on the site's JAMBOX card, and the ♫ "O" is the tab icon. 💡 Its dark edge was faded smoothly so it sits on any background.
-- ✅ Owner: **the home screen** ("This is how I actually wanted JAMBOX to be"), drawn to fit any screen and always in the neon night look:
+- ✅ Owner: **the home screen** ("This is how I actually wanted JAMBOX to be"). The title, the piano and guitar, and the drums, violin and flute
+  are the owner's own artwork from the picture (faded at the edges into the background); everything else is live and fits any screen:
   search top left; coins and a glowing character orb top right; the logo with "Play • Create • Perform"; a big glowing ▶ Play;
   a grand piano and guitar on a glowing stage on the left, a drum kit, violin and flute on the right; four big tiles (Instruments,
   Song Workshop, Band Mode, Challenges); three wide buttons (Top Bands, Rewards, Settings). On phones the instruments sit under the logo
@@ -1197,9 +1198,31 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   click, 3D stage, light theme, your character, How it works; **Search** → your songs (title, band, lyrics), instruments and challenges;
   **orb** → your character.
 - 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
-- 💡 **Top Bands** says a ranking is coming: it needs online scores, which JAMBOX doesn't keep yet, so nothing is ranked.
-- ❓ Should the star counter be a separate JAMBOX score (stars) instead of coins? What should rank bands in **Top Bands** (songs finished,
-  challenges, likes from friends)?
+- ✅ Owner: **the JAMBOX specification** (multi-instrument creation, harmony, AI vocals after harmony, bands of up to 8, no in-game following,
+  How to Play). Checked against the game:
+  - Multiple instruments: 13, each with its own sound and job; **Keys is now called Piano** (one of the instruments, not the only one).
+    The instrument row and the name over the pads show which one you're using.
+  - **Harmony before AI vocals:** a steps bar over the song shows ① Parts → ② Harmony → ③ AI vocals. The AI singer is locked (🔒) until
+    the harmony is complete; tapping it explains what's missing. A message says when the harmony is reached; then the AI singer is offered once.
+  - **Bands: up to 8 players** (was 6). If several people join at the same moment, the latest ones are told the band is full.
+    Each member plays a different instrument, so parts never overlap; everyone's part joins the band's loop.
+  - No following inside JAMBOX (following stays a Nexellant website feature).
+  - **How to play** (Settings → How to play, and the ? in the studio): what JAMBOX is, instruments, making parts, harmony, AI vocals, bands,
+    how members contribute, Top Bands. New players get one short welcome card the first time they open the studio; the steps bar then
+    introduces harmony and AI vocals one at a time.
+- 💡 **What "harmony" means in the game:** at least 3 instrument parts (Vocals not counted), at least 2 of them with notes (not only drums),
+  playing together in at least half of the bars. (Every pad already fits the song's key, so parts never clash.)
+- ✅ Owner: **a band leaderboard** ("Add a band leaderboard") — **Top Bands**:
+  - 💡 Points per band song (each counted once): +50 harmony, +25 AI vocals after the harmony, +100 finished song, +10 for each instrument part on it.
+  - 💡 Bands are ranked by points. The list shows your bands (saved on your device) and every band whose players have JAMBOX open
+    (shared live through the same Supabase Realtime service as bands; no database). Bands seen once are remembered on the device for 60 days.
+  - ❓ A permanent leaderboard for everyone, even bands that aren't online, needs a small database table (for example in the same Supabase
+    project). Want that? It also lets scores be checked so nobody can fake points.
+- 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
+- ❓ Should the star counter be a separate JAMBOX score (stars) instead of coins?
+- ❓ Harmony needs 3 parts, and only Piano, Drum kit and Vocals are free, so new players buy one more instrument (Bass, 60 coins) to reach it.
+  Should a harmony instrument (for example Bass) be free?
+- ℹ️ Nexellant calls (📞 in a band) connect up to 6 people; with 8 players the band still plays together, but only 6 can be on a call.
 
 ### How it plays (💡)
 
@@ -1262,7 +1285,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   player who made the room sets the tempo, key and length.
 - **One instrument per person.** Each member picks an instrument **they own** that **no one else in the room is
   playing**. Everyone owns the two free ones, so two friends can always play; **buying more instruments makes room
-  for more people** — this is how the owner's "buying more instruments for more people" works. Up to **6 players**.
+  for more people** — this is how the owner's "buying more instruments for more people" works. Up to **8 players** (owner's specification).
 - **No lag problems:** what you play is heard by your friends right away (slightly late over the internet) and is
   written into the shared song lined up to the beat, so from the next time round the loop it is exactly in time
   for everyone.
@@ -1316,7 +1339,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
 
 - **👥 Play with friends** (home): your name (the site-wide `nexellant-name`), a **band name** (kept in `jambox`
   and also written on your solo songs), **🎸 Start a band** (makes a 4-letter room code) or **Join a band** with a
-  code. Wrong codes, full bands (6) and no internet each get a clear message.
+  code. Wrong codes, full bands (8) and no internet each get a clear message.
 - In the studio a **band bar** shows the band name, the room code, everyone with their instrument (⭐ = leader,
   "(you)", or "listening") and **Leave band**.
 - **Instruments:** you get your usual instrument if it's free, otherwise the first free one you own. If two people
