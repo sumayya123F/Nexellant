@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PetalPop — Nexellant</title>
+<meta name="description" content="PetalPop: an original flower-matching puzzle on square, hexagon, diamond, circle and cross boards.">
+<meta name="theme-color" content="#ffe9f2">
+<style>
+:root{--ink:#4a2b45;--muted:#86697f;--pink:#ff4f8b;--card:#fffffff0;--line:#f3d9e7;--blue:#3d9bff}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable Display",system-ui,-apple-system,sans-serif;
+  background:linear-gradient(160deg,#ffe9f2 0%,#fff6e8 48%,#e6f3ff 100%);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:
+  radial-gradient(circle at 10% 16%,#ffd3e6 0,transparent 26%),radial-gradient(circle at 90% 10%,#d9edff 0,transparent 28%),
+  radial-gradient(circle at 82% 88%,#fff0c4 0,transparent 26%),radial-gradient(circle at 14% 92%,#dff7ec 0,transparent 24%)}
+button{font:inherit;font-weight:800;color:var(--ink);border:0;border-radius:999px;padding:11px 20px;min-height:46px;cursor:pointer;
+  background:linear-gradient(180deg,#fff,#ffeef6);box-shadow:0 3px 0 #efc3d8,0 8px 18px #e48bb024;touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #efc3d8}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{color:#fff;background:linear-gradient(180deg,#ff8ab6,#ff4f8b);box-shadow:0 3px 0 #d63a72,0 10px 22px #ff4f8b3d}
+button.ghost{background:transparent;box-shadow:none}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+a{color:inherit}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;max-width:980px;margin:auto}
+.bar a{font-weight:800;text-decoration:none;color:var(--muted);padding:10px 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:800;background:#ffffffc9;border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.screen{display:none}.screen.show{display:block}
+.wrap{max-width:980px;margin:auto;padding:0 16px 30px}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+.muted{color:var(--muted)}
+/* home */
+#home .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:4px}
+#bloom{width:min(300px,70vw);height:min(300px,70vw)}
+.logo{font-size:clamp(44px,11vw,76px);font-weight:900;line-height:1;margin-top:-6px;
+  background:linear-gradient(90deg,#ff4f8b,#ff8a3d 35%,#ffc21a 55%,#19c2a0 75%,#3d9bff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 6px 10px #ff4f8b33)}
+.tag{margin:8px 0 18px;font-weight:700;color:var(--muted)}
+.menu{display:grid;gap:12px;width:min(340px,100%)}
+.menu button{font-size:18px}
+.menu .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.totals{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+/* level list */
+.shapehead{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-weight:900;font-size:18px}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.lvb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:20px;min-height:86px}
+.lvb b{font-size:22px}.lvb small{font-size:13px;letter-spacing:2px;color:#f5b316}.lvb small .off{color:#e8d6df}
+.lvb.locked{opacity:.5}
+.lvb.next{outline:3px solid #ff8ab6}
+/* play */
+#play{position:fixed;inset:0;display:none;flex-direction:column}
+#play.show{display:flex}
+.hud{display:flex;align-items:center;gap:8px;padding:8px 10px 4px;max-width:980px;width:100%;margin:0 auto;flex-wrap:wrap}
+.hud .grow{flex:1}
+.hudbox{background:#ffffffd6;border:1px solid var(--line);border-radius:18px;padding:4px 12px;text-align:center;min-width:72px}
+.hudbox small{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.hudbox b{font-size:22px}
+.hudbox.low b{color:#e0386f}
+.starbar{position:relative;height:10px;border-radius:9px;background:#f6e3ec;overflow:visible;margin:6px 4px 2px;min-width:120px}
+.starbar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#ffc21a,#ff8ab6);transition:width .3s}
+.starbar span{position:absolute;top:-8px;font-size:16px;transform:translateX(-50%);color:#e7cfdb;text-shadow:0 1px 0 #fff}
+.starbar span.on{color:#f5b316}
+.goals{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:2px 10px;min-height:8px}
+.goal{display:inline-flex;align-items:center;gap:6px;font-weight:800;background:#ffffffd6;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;transition:transform .15s}
+.goal canvas{width:26px;height:26px}
+.goal.done{background:#e3f9ee;border-color:#a8e6c6}
+.goal.bump{transform:scale(1.12)}
+.can{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:var(--muted)}
+.can i{display:inline-block;width:56px;height:8px;border-radius:6px;background:#e1effb;overflow:hidden;position:relative}
+.can i b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7cc4ff,#3d9bff);transition:width .3s}
+#stage{flex:1;min-height:0;position:relative}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
+#status{min-height:22px;text-align:center;font-weight:700;color:var(--muted);padding:0 10px;font-size:14px}
+/* cards */
+.veil{position:fixed;inset:0;background:#4a2b4540;backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:30;padding:14px}
+.veil.show{display:flex}
+.card{background:var(--card);border-radius:28px;padding:20px;width:min(440px,100%);max-height:calc(100vh - 28px);overflow:auto;box-shadow:0 20px 60px #8d4a7340;text-align:center}
+.card h2{font-size:26px;margin-bottom:6px}
+.card .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.bigstars{font-size:46px;letter-spacing:6px;margin:6px 0;color:#eddce5}
+.bigstars span{display:inline-block;transition:transform .25s,color .25s}
+.bigstars span.on{color:#f5b316;text-shadow:0 3px 0 #fff,0 6px 14px #f5b31666}
+.bigstars span.pop{transform:scale(1.25)}
+#demoCv{width:min(300px,78vw);height:min(300px,78vw);display:block;margin:8px auto 4px}
+#demoText{min-height:66px;font-weight:700}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left}
+.switch:last-of-type{border:0}
+.switch small{display:block;color:var(--muted);font-weight:600}
+.tog{min-width:76px}
+.tog[aria-pressed=true]{color:#fff;background:linear-gradient(180deg,#5fd39a,#2fb67a);box-shadow:0 3px 0 #23905f}
+/* how to play */
+.help{display:grid;gap:12px;margin-top:12px}
+.hcard{background:#ffffffd9;border:1px solid var(--line);border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:start}
+.hcard img{width:56px;height:56px}
+.hcard h3{font-size:18px;margin-bottom:2px}
+.hcard p{margin:4px 0}
+.hcard .watch{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hcard .watch button{min-height:38px;padding:7px 14px;font-size:14px}
+.flydrop{position:fixed;width:16px;height:20px;z-index:40;pointer-events:none;transition:transform .45s cubic-bezier(.5,-0.2,.6,1),opacity .45s;
+  background:radial-gradient(circle at 35% 40%,#fff 0 18%,#7cc4ff 30%,#3d9bff 70%);border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;clip-path:polygon(50% 0,85% 45%,100% 70%,80% 95%,50% 100%,20% 95%,0 70%,15% 45%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:520px){.hudbox{min-width:60px;padding:3px 8px}.hudbox b{font-size:19px}.starbar{min-width:90px}}
+</style>
+</head>
+<body>
+<div class="bar" id="topbar">
+  <a href="../../index.html" aria-label="Back to Nexellant">← Nexellant</a>
+  <span class="chip" title="Nexellant coins"><span aria-hidden="true">🪙</span> <b id="coins">0</b></span>
+</div>
+
+<section class="screen show" id="home">
+  <div class="wrap hero">
+    <canvas id="bloom" aria-hidden="true"></canvas>
+    <div class="logo">PetalPop</div>
+    <p class="tag">Match glossy flowers on boards of every shape.</p>
+    <div class="menu">
+      <button class="primary" id="playBtn">Play</button>
+      <div class="row"><button id="levelsBtn">Levels</button><button id="helpBtn">How to play</button></div>
+      <button id="setBtn">Settings</button>
+    </div>
+    <div class="totals"><span class="chip" id="starTotal">★ 0</span><span class="chip" id="lvTotal">Level 1</span></div>
+  </div>
+</section>
+
+<section class="screen" id="levels">
+  <div class="wrap">
+    <div class="bar" style="padding:0"><button class="ghost" data-back>← Back</button><h2>Levels</h2><span style="width:70px"></span></div>
+    <p class="muted" style="text-align:center;margin:4px 0 0">Every level you have reached stays open to replay.</p>
+    <div id="lvList"></div>
+  </div>
+</section>
+
+<section class="screen" id="help">
+  <div class="wrap">
+    <div class="bar" style="padding:0"><button class="ghost" data-back>← Back</button><h2>How to play</h2><span style="width:70px"></span></div>
+    <div class="help" id="helpList"></div>
+  </div>
+</section>
+
+<section id="play" aria-label="PetalPop board">
+  <div class="hud">
+    <button class="ghost" id="pauseBtn" aria-label="Pause menu" style="font-size:22px;padding:6px 12px">☰</button>
+    <div class="hudbox"><small>Level</small><b id="hLevel">1</b></div>
+    <div class="hudbox" id="movesBox"><small>Moves</small><b id="hMoves">0</b></div>
+    <div class="hudbox grow"><small>Score <span id="hScore">0</span></small><div class="starbar" id="starbar"><i></i><span>★</span><span>★</span><span>★</span></div></div>
+  </div>
+  <div class="goals" id="goals"></div>
+  <div id="stage"><canvas id="board" tabindex="0" aria-label="Flower board. Arrow keys move, Enter selects."></canvas></div>
+  <div id="status" aria-live="polite"></div>
+  <div class="foot"><button id="hintBtn">💡 Hint</button><button id="introBtn" aria-label="Show this level's demonstration">?</button></div>
+</section>
+
+<div class="veil" id="setCard" role="dialog" aria-modal="true" aria-labelledby="setH"><div class="card">
+  <h2 id="setH">Settings</h2>
+  <div class="switch"><span>Music<small>Soft background music</small></span><button class="tog" id="tMusic" aria-pressed="true">On</button></div>
+  <div class="switch"><span>Sound effects<small>Pops, chimes and splashes</small></span><button class="tog" id="tSfx" aria-pressed="true">On</button></div>
+  <div class="switch"><span>Reduced Animations<small>Less movement and shorter effects. The game plays the same.</small></span><button class="tog" id="tReduced" aria-pressed="false">Off</button></div>
+  <div class="btns"><button class="primary" data-close>Done</button></div>
+</div></div>
+
+<div class="veil" id="pauseCard" role="dialog" aria-modal="true" aria-labelledby="pauseH"><div class="card">
+  <h2 id="pauseH">Paused</h2>
+  <div class="menu" style="margin:10px auto 0">
+    <button class="primary" data-close>Resume</button>
+    <button id="restartBtn">Restart level</button>
+    <div class="row"><button id="pHelp">How to play</button><button id="pSet">Settings</button></div>
+    <div class="row"><button id="pLevels">Levels</button><button id="pHome">Home</button></div>
+  </div>
+</div></div>
+
+<div class="veil" id="endCard" role="dialog" aria-modal="true" aria-labelledby="endH"><div class="card">
+  <h2 id="endH">Level complete!</h2>
+  <div class="bigstars" id="endStars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>
+  <p id="endLine" style="font-weight:800;margin:4px 0"></p>
+  <p id="endCoins" class="muted" style="margin:4px 0"></p>
+  <div class="btns"><button id="endLevels">Levels</button><button id="endRetry">Replay</button><button class="primary" id="endNext">Next level</button></div>
+</div></div>
+
+<div class="veil" id="demoCard" role="dialog" aria-modal="true" aria-labelledby="demoH"><div class="card">
+  <small class="muted" id="demoNew" style="font-weight:800;letter-spacing:.08em">NEW</small>
+  <h2 id="demoH">How it works</h2>
+  <canvas id="demoCv" aria-hidden="true"></canvas>
+  <p id="demoText" aria-live="polite"></p>
+  <div class="btns"><button id="demoAgain">Watch again</button><button class="primary" id="demoGo">Play</button></div>
+</div></div>
+<div id="sr" class="sr" aria-live="assertive"></div>
+
+<script type="module">
+import { Game, COLORLESS } from './engine.js';
+import { LEVELS, SHAPE_NAMES } from './levels.js';
+import { DEMOS, sceneGame, sceneSwap } from './demos.js';
+
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+
+// ---------- settings, progress and coins (saved) ----------
+const SKEY = 'petalpop-settings', PKEY = 'petalpop-progress', COIN_KEY = 'nexellant-coins';
+const reducedDefault = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const set = { music: true, sfx: true, reduced: reducedDefault, ...store.get(SKEY, {}) };
+const prog = { stars: {}, best: {}, seen: {}, ...store.get(PKEY, {}) };
+const saveSet = () => store.set(SKEY, set), saveProg = () => store.set(PKEY, prog);
+const coins = () => +(localStorage.getItem(COIN_KEY) || 0);
+const addCoins = k => { localStorage.setItem(COIN_KEY, String(coins() + k)); paintCoins() };
+const paintCoins = () => { $('coins').textContent = coins().toLocaleString() };
+addEventListener('storage', e => { if (e.key === COIN_KEY) paintCoins() });
+const reached = () => { let n = 1; for (const l of LEVELS) if (prog.stars[l.n]) n = Math.max(n, l.n + 1); return Math.min(n, LEVELS.length) };
+const slow = () => set.reduced ? 0.55 : 1;   // Reduced Animations: shorter effects, no drifting particles
+const wait = ms => new Promise(r => setTimeout(r, ms * slow()));
+
+// ---------- sound: separate music and effects ----------
+const AU = { ctx: null, music: null, sfx: null, timer: 0, next: 0, bar: 0, notes: 0, sounds: 0 };
+function audio() {
+  if (AU.ctx) return AU.ctx;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+  AU.ctx = new C();
+  AU.music = AU.ctx.createGain(); AU.music.gain.value = 0.0; AU.music.connect(AU.ctx.destination);
+  AU.sfx = AU.ctx.createGain(); AU.sfx.gain.value = 0.5; AU.sfx.connect(AU.ctx.destination);
+  return AU.ctx;
+}
+function tone(f, d = 0.18, type = 'sine', v = 0.25, when = 0, glide = 0, out) {
+  const c = audio(); if (!c) return;
+  if (out) AU.notes++; else AU.sounds++;
+  const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (glide) o.frequency.exponentialRampToValueAtTime(f * glide, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(out || AU.sfx); o.start(t); o.stop(t + d + 0.05);
+}
+function noise(d = 0.2, v = 0.12, f = 1200, when = 0) {
+  const c = audio(); if (!c) return;
+  const b = c.createBuffer(1, Math.floor(c.sampleRate * d), c.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length);
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = b; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 0.8; g.gain.value = v;
+  s.connect(fl); fl.connect(g); g.connect(AU.sfx); s.start(c.currentTime + when);
+}
+const SFX = {
+  tap: () => tone(880, 0.06, 'sine', 0.12),
+  swap: () => { tone(520, 0.1, 'triangle', 0.12, 0, 1.3) },
+  back: () => { tone(440, 0.09, 'triangle', 0.12, 0, 0.8); tone(330, 0.12, 'triangle', 0.1, 0.1, 0.85) },
+  pop: k => { const f = 523 * Math.pow(1.122, Math.min(k, 8)); tone(f, 0.16, 'sine', 0.22); tone(f * 2, 0.08, 'triangle', 0.06, 0.01) },
+  made: () => [660, 880, 1100].forEach((f, i) => tone(f, 0.2, 'triangle', 0.14, i * 0.06)),
+  breeze: () => noise(0.35, 0.16, 900),
+  burst: () => { [392, 523, 659].forEach(f => tone(f, 0.3, 'sine', 0.12)); noise(0.15, 0.08, 2500) },
+  sun: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.25, 'sine', 0.1, i * 0.05)),
+  lotus: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.6, 'sine', 0.12, i * 0.09)),
+  lily: () => [1319, 1175, 1568, 1319, 1760].forEach((f, i) => tone(f, 0.14, 'sine', 0.1, i * 0.06)),
+  drop: () => tone(1568, 0.1, 'sine', 0.14, 0, 0.7),
+  soil: () => { tone(160, 0.14, 'sine', 0.25, 0, 0.7); noise(0.08, 0.06, 400) },
+  vine: () => noise(0.12, 0.1, 3000),
+  vineGone: () => { noise(0.25, 0.1, 2000); [880, 1175].forEach((f, i) => tone(f, 0.22, 'sine', 0.12, 0.05 + i * 0.08)) },
+  star: i => tone([1047, 1319, 1568][i] || 1568, 0.3, 'sine', 0.18),
+  coin: () => { tone(1319, 0.08, 'square', 0.05); tone(1760, 0.14, 'square', 0.05, 0.07) },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.28, 'triangle', 0.14, i * 0.1)),
+  lose: () => [523, 440, 392].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, i * 0.14)),
+};
+function sfx(name, ...a) { if (!set.sfx) return; try { audio() && SFX[name](...a) } catch {} }
+// Background music: a gentle, slowly changing tune made on the spot.
+const CHORDS = [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
+function musicTick() {
+  const c = AU.ctx; if (!c) return;
+  while (AU.next < c.currentTime + 0.4) {
+    const beat = AU.bar % 8, ch = CHORDS[Math.floor(AU.bar / 8) % 4], t = AU.next - c.currentTime;
+    if (beat === 0) ch.forEach(f => tone(f / 2, 3.2, 'sine', 0.05, t, 0, AU.music));
+    const seq = [0, 1, 2, 1, 2, 0, 1, 2], f = ch[seq[beat]] * (beat % 4 === 3 ? 2 : 1);
+    if (beat !== 7 || AU.bar % 16 > 7) tone(f * 2, 0.5, 'triangle', 0.035, t, 0, AU.music);
+    AU.bar++; AU.next += 0.42;
+  }
+}
+function syncMusic() {
+  const on = set.music && !document.hidden;
+  if (on && !AU.ctx) { if (!userTouched) return; audio() }
+  if (!AU.ctx) return;
+  AU.music.gain.setTargetAtTime(on ? 0.9 : 0, AU.ctx.currentTime, 0.3);
+  if (on && !AU.timer) { AU.next = AU.ctx.currentTime + 0.1; AU.timer = setInterval(musicTick, 120) }
+  if (!on && AU.timer) { clearInterval(AU.timer); AU.timer = 0 }
+}
+let userTouched = false;
+addEventListener('pointerdown', () => { if (!userTouched) { userTouched = true; audio(); AU.ctx && AU.ctx.resume && AU.ctx.resume(); syncMusic() } }, true);
+addEventListener('keydown', () => { if (!userTouched) { userTouched = true; audio(); syncMusic() } }, true);
+document.addEventListener('visibilitychange', syncMusic);
+
+// ---------- drawing flowers ----------
+const PAL = [
+  { name: 'pink', c: '#ff4f8b', l: '#ffc4da', d: '#c4245c', ce: '#ffd34d', ced: '#e8a400' },
+  { name: 'yellow', c: '#ffc21a', l: '#fff1a6', d: '#d88a00', ce: '#9a5523', ced: '#5c2e0f' },
+  { name: 'blue', c: '#3d9bff', l: '#c3e2ff', d: '#1d5fc4', ce: '#fff8dc', ced: '#ffd34d' },
+  { name: 'violet', c: '#9a62ff', l: '#dfcfff', d: '#5f2fc4', ce: '#ffe38a', ced: '#d9a400' },
+  { name: 'orange', c: '#ff7a2e', l: '#ffd2b0', d: '#c4470a', ce: '#4a2410', ced: '#2a1206' },
+  { name: 'mint', c: '#19c2a0', l: '#b8f4e5', d: '#0a876f', ce: '#fff3b0', ced: '#f0c430' },
+];
+function rot(ctx, a, fn) { ctx.save(); ctx.rotate(a); fn(); ctx.restore() }
+function glossFill(ctx, R, p) {
+  const g = ctx.createRadialGradient(-R * 0.35, -R * 0.45, R * 0.05, 0, 0, R * 1.25);
+  g.addColorStop(0, p.l); g.addColorStop(0.45, p.c); g.addColorStop(1, p.d); return g;
+}
+function petals(ctx, n, R, p, shape, off = 0) {
+  const fill = glossFill(ctx, R, p);
+  for (let k = 0; k < n; k++) {
+    const a = off + k * 2 * Math.PI / n;
+    ctx.beginPath();
+    rot(ctx, a, () => {
+      if (shape === 'round') ctx.ellipse(0, -R * 0.52, R * 0.36, R * 0.52, 0, 0, 7);
+      else if (shape === 'point') { ctx.moveTo(0, 0); ctx.quadraticCurveTo(R * 0.26, -R * 0.55, 0, -R * 1.02); ctx.quadraticCurveTo(-R * 0.26, -R * 0.55, 0, 0) }
+      else if (shape === 'heart') { ctx.moveTo(0, 0); ctx.bezierCurveTo(R * 0.62, -R * 0.25, R * 0.6, -R * 1.05, R * 0.02, -R * 0.84); ctx.bezierCurveTo(-R * 0.6, -R * 1.05, -R * 0.62, -R * 0.25, 0, 0) }
+      else if (shape === 'wide') ctx.ellipse(0, -R * 0.46, R * 0.56, R * 0.5, 0, 0, 7);
+    });
+    ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = Math.max(1, R * 0.05); ctx.strokeStyle = p.d + 'aa'; ctx.stroke();
+  }
+}
+function centre(ctx, r, p, dots) {
+  const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+  g.addColorStop(0, '#fffbe6'); g.addColorStop(0.35, p.ce); g.addColorStop(1, p.ced);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fillStyle = g; ctx.fill();
+  if (dots) { ctx.fillStyle = p.ced + 'cc'; for (let k = 0; k < 7; k++) { const a = k * 0.9, d = r * (k % 2 ? 0.55 : 0.3); ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, r * 0.1, 0, 7); ctx.fill() } }
+}
+function shine(ctx, R) {
+  ctx.save(); ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(-R * 0.32, -R * 0.5, R * 0.34, R * 0.16, -0.55, 0, 7);
+  const g = ctx.createLinearGradient(0, -R * 0.7, 0, -R * 0.3); g.addColorStop(0, '#fff'); g.addColorStop(1, '#ffffff00'); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+}
+function star(ctx, x, y, r) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, d = k % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d) }
+  ctx.closePath(); const g = ctx.createLinearGradient(x, y - r, x, y + r); g.addColorStop(0, '#fff3a8'); g.addColorStop(1, '#f5a800');
+  ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(0.8, r * 0.16); ctx.strokeStyle = '#d68f00'; ctx.stroke();
+}
+function stem(ctx, u) {
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#3aa858'; ctx.lineWidth = u * 0.055;
+  ctx.beginPath(); ctx.moveTo(0, -u * 0.02); ctx.quadraticCurveTo(u * 0.04, u * 0.18, 0, u * 0.33); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(u * 0.09, u * 0.2, u * 0.1, u * 0.042, -0.6, 0, 7); ctx.fillStyle = '#5cc46f'; ctx.fill();
+}
+function pad(ctx, u, col) {
+  ctx.beginPath(); ctx.ellipse(0, u * 0.16, u * 0.42, u * 0.2, 0, 0.25, Math.PI * 2 - 0.05); ctx.lineTo(0, u * 0.16); ctx.closePath();
+  const g = ctx.createLinearGradient(0, 0, 0, u * 0.36); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]); ctx.fillStyle = g; ctx.fill();
+}
+// One flower, centred on (0,0), for a cell u pixels wide: head, stem, and the small star underneath.
+function drawPiece(ctx, P, u) {
+  const R = u * 0.29;
+  if (P.sp === 'lotus') {   // Pink Lotus: layered pointed petals on a lily pad, unlike any ordinary flower
+    star(ctx, 0, u * 0.4, u * 0.07); pad(ctx, u, ['#7bd88f', '#2f9a52']);
+    ctx.save(); ctx.translate(0, -u * 0.04);
+    const pk = [{ c: '#ffd0e4', l: '#fff3f8', d: '#f08cb6' }, { c: '#ff9cc6', l: '#ffe3ef', d: '#e0558f' }, { c: '#ff5c9f', l: '#ffc6de', d: '#c22a6a' }];
+    [[7, 1.15, -Math.PI / 2 - 1.2, 2.4], [5, 1.0, -Math.PI / 2 - 0.9, 1.8], [3, 0.86, -Math.PI / 2 - 0.5, 1.0]].forEach(([n, s, a0, span], L) => {
+      for (let k = 0; k < n; k++) {
+        const a = a0 + span * k / (n - 1) + Math.PI / 2;
+        ctx.beginPath(); rot(ctx, a, () => { ctx.moveTo(0, R * 0.25); ctx.quadraticCurveTo(R * 0.4 * s, -R * 0.4 * s, 0, -R * 1.05 * s); ctx.quadraticCurveTo(-R * 0.4 * s, -R * 0.4 * s, 0, R * 0.25) });
+        const g = ctx.createLinearGradient(0, R * 0.3, 0, -R * 1.1); g.addColorStop(0, pk[L].d); g.addColorStop(0.5, pk[L].c); g.addColorStop(1, pk[L].l);
+        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = pk[L].d; ctx.lineWidth = Math.max(1, R * 0.04); ctx.stroke();
+      }
+    });
+    ctx.beginPath(); ctx.arc(0, R * 0.12, R * 0.16, 0, 7); ctx.fillStyle = '#ffd34d'; ctx.fill();
+    ctx.restore(); shine(ctx, R); return;
+  }
+  if (P.sp === 'lily') {   // Water Lily: white and blue, on a blue-green pad with ripples
+    star(ctx, 0, u * 0.4, u * 0.07);
+    ctx.strokeStyle = '#7cc4ffaa'; ctx.lineWidth = u * 0.02; ctx.beginPath(); ctx.ellipse(0, u * 0.17, u * 0.46, u * 0.23, 0, 0, 7); ctx.stroke();
+    pad(ctx, u, ['#6fd6c4', '#1f8f8a']);
+    ctx.save(); ctx.translate(0, -u * 0.02); ctx.scale(1, 0.78);
+    petals(ctx, 8, R * 1.05, { c: '#ffffff', l: '#ffffff', d: '#8cc8ff' }, 'point', Math.PI / 8);
+    petals(ctx, 6, R * 0.8, { c: '#eaf6ff', l: '#ffffff', d: '#5fb0ff' }, 'point');
+    ctx.restore(); centre(ctx, R * 0.22, PAL[0], false);
+    ctx.save(); ctx.translate(0, -R * 0.15); dropShape(ctx, 0, -R * 0.15, R * 0.26); ctx.restore(); return;
+  }
+  stem(ctx, u); star(ctx, 0, u * 0.4, u * 0.07);
+  ctx.save(); ctx.translate(0, -u * 0.09);
+  if (P.sp === 'sun') {   // Sun Blossom: rainbow petals around a golden glow
+    ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#ffd34d';
+    for (let k = 0; k < 12; k++) { ctx.beginPath(); rot(ctx, k * Math.PI / 6, () => { ctx.moveTo(-R * 0.12, -R * 0.9); ctx.lineTo(0, -R * 1.3); ctx.lineTo(R * 0.12, -R * 0.9) }); ctx.fill() }
+    ctx.restore();
+    for (let k = 0; k < 6; k++) { ctx.save(); ctx.rotate(k * Math.PI / 3); ctx.beginPath(); ctx.ellipse(0, -R * 0.52, R * 0.34, R * 0.5, 0, 0, 7); const p = PAL[k]; const g = ctx.createLinearGradient(0, 0, 0, -R); g.addColorStop(0, p.d); g.addColorStop(1, p.l); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = p.d; ctx.lineWidth = Math.max(1, R * 0.05); ctx.stroke(); ctx.restore() }
+    const g = ctx.createRadialGradient(-R * 0.1, -R * 0.12, R * 0.05, 0, 0, R * 0.42); g.addColorStop(0, '#fffbe0'); g.addColorStop(0.5, '#ffd34d'); g.addColorStop(1, '#f5a000');
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.42, 0, 7); ctx.fillStyle = g; ctx.fill(); shine(ctx, R); ctx.restore(); return;
+  }
+  const p = PAL[P.c] || PAL[0];
+  if (P.sp === 'burst') {   // Petal Burst: a halo of extra petals and sparkles
+    ctx.save(); ctx.globalAlpha = 0.9; petals(ctx, 12, R * 1.45, { c: p.l, l: '#ffffff', d: p.c }, 'point', Math.PI / 12); ctx.restore();
+  }
+  if (P.c === 0) { petals(ctx, 6, R, p, 'round'); centre(ctx, R * 0.33, p, true) }
+  else if (P.c === 1) { petals(ctx, 12, R * 1.05, p, 'point'); centre(ctx, R * 0.42, p, true) }
+  else if (P.c === 2) { petals(ctx, 5, R * 1.02, p, 'heart'); centre(ctx, R * 0.26, p, false) }
+  else if (P.c === 3) {   // a tulip cup
+    const fill = glossFill(ctx, R, p);
+    [[-0.42, -R * 0.2], [0.42, R * 0.2], [0, 0]].forEach(([a, dx]) => {
+      ctx.beginPath(); ctx.save(); ctx.translate(dx, R * 0.55); ctx.rotate(a); ctx.moveTo(0, 0); ctx.bezierCurveTo(R * 0.62, -R * 0.2, R * 0.5, -R * 1.2, 0, -R * 1.42); ctx.bezierCurveTo(-R * 0.5, -R * 1.2, -R * 0.62, -R * 0.2, 0, 0); ctx.restore();
+      ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = p.d + 'aa'; ctx.lineWidth = Math.max(1, R * 0.05); ctx.stroke();
+    });
+  }
+  else if (P.c === 4) { petals(ctx, 4, R * 1.02, p, 'wide', Math.PI / 4); centre(ctx, R * 0.3, p, true) }
+  else {   // a bell
+    const fill = glossFill(ctx, R, p);
+    ctx.beginPath(); ctx.moveTo(-R * 0.82, R * 0.45); ctx.bezierCurveTo(-R * 0.95, -R * 0.55, -R * 0.4, -R * 0.95, 0, -R * 0.95); ctx.bezierCurveTo(R * 0.4, -R * 0.95, R * 0.95, -R * 0.55, R * 0.82, R * 0.45);
+    for (let k = 0; k < 4; k++) { const x0 = R * 0.82 - k * R * 0.41; ctx.quadraticCurveTo(x0 - R * 0.2, R * 0.72, x0 - R * 0.41, R * 0.45) }
+    ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = p.d + 'aa'; ctx.lineWidth = Math.max(1, R * 0.05); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, R * 0.72, R * 0.14, 0, 7); ctx.fillStyle = p.ce; ctx.fill();
+  }
+  if (P.sp === 'breeze') {   // Breeze Bloom: a white swirl in the middle (the wind marks are drawn along its line on the board)
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, R * 0.12); ctx.lineCap = 'round'; ctx.beginPath();
+    for (let a = 0; a < 9.5; a += 0.3) { const d = R * 0.06 + a * R * 0.042; ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) }
+    ctx.stroke();
+  }
+  shine(ctx, R);
+  ctx.restore();
+}
+function dropShape(ctx, x, y, s) {
+  ctx.beginPath(); ctx.moveTo(x, y - s); ctx.bezierCurveTo(x + s * 0.2, y - s * 0.55, x + s * 0.75, y - s * 0.05, x + s * 0.72, y + s * 0.32);
+  ctx.arc(x, y + s * 0.3, s * 0.72, 0, Math.PI); ctx.bezierCurveTo(x - s * 0.75, y - s * 0.05, x - s * 0.2, y - s * 0.55, x, y - s);
+  const g = ctx.createRadialGradient(x - s * 0.25, y, s * 0.05, x, y + s * 0.2, s); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, '#8fd0ff'); g.addColorStop(1, '#2f86f0');
+  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#1f6fd0'; ctx.lineWidth = Math.max(1, s * 0.12); ctx.stroke();
+}
+function soilShape(ctx, u, planted) {
+  ctx.beginPath(); ctx.ellipse(0, u * 0.08, u * 0.4, u * 0.32, 0, 0, 7);
+  const g = ctx.createRadialGradient(-u * 0.1, 0, u * 0.05, 0, u * 0.08, u * 0.42);
+  if (planted) { g.addColorStop(0, '#d9f5c8'); g.addColorStop(1, '#a6dd8c') } else { g.addColorStop(0, '#c4936a'); g.addColorStop(1, '#8a5a36') }
+  ctx.fillStyle = g; ctx.fill();
+  if (!planted) { ctx.fillStyle = '#6e4426aa'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(Math.cos(k * 1.7) * u * 0.25, u * 0.08 + Math.sin(k * 2.3) * u * 0.18, u * 0.028, 0, 7); ctx.fill() } }
+  else { ctx.strokeStyle = '#3aa858'; ctx.lineWidth = u * 0.035; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-u * 0.22, u * 0.28); ctx.quadraticCurveTo(-u * 0.22, u * 0.14, -u * 0.17, u * 0.1); ctx.stroke(); ctx.beginPath(); ctx.ellipse(-u * 0.13, u * 0.12, u * 0.06, u * 0.03, -0.5, 0, 7); ctx.fillStyle = '#5cc46f'; ctx.fill() }
+}
+function vineShape(ctx, u, n, fade = 1) {   // Twistvine with three buds: one opens for each nearby match
+  ctx.save(); ctx.globalAlpha *= fade;
+  ctx.lineCap = 'round';
+  for (let s = 0; s < 2; s++) {
+    ctx.beginPath();
+    for (let t = 0; t <= 1.001; t += 0.05) { const x = -u * 0.38 + t * u * 0.76, y = Math.sin(t * Math.PI * 2 + s * Math.PI) * u * 0.2 + u * 0.06; t ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
+    ctx.strokeStyle = s ? '#2f8f4a' : '#4fbf63'; ctx.lineWidth = u * 0.075; ctx.stroke();
+  }
+  ctx.beginPath(); for (let t = 0; t <= 1.001; t += 0.05) { const y = -u * 0.38 + t * u * 0.76, x = Math.sin(t * Math.PI * 2) * u * 0.16; t ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
+  ctx.strokeStyle = '#3aa858'; ctx.lineWidth = u * 0.06; ctx.stroke();
+  [[-0.22, 0.2, 0.6], [0.24, -0.1, -0.7], [0.05, 0.32, 0.3]].forEach(([x, y, a]) => { ctx.beginPath(); ctx.ellipse(x * u, y * u, u * 0.09, u * 0.045, a, 0, 7); ctx.fillStyle = '#6fd27f'; ctx.fill() });
+  // three buds in a little white band: each nearby match opens one
+  ctx.beginPath(); ctx.roundRect(-u * 0.36, -u * 0.43, u * 0.72, u * 0.24, u * 0.12); ctx.fillStyle = '#ffffffd9'; ctx.fill(); ctx.strokeStyle = '#a8e6c6'; ctx.lineWidth = 1; ctx.stroke();
+  for (let k = 0; k < 3; k++) {
+    const x = (k - 1) * u * 0.22, y = -u * 0.31;
+    if (k < n) { ctx.fillStyle = '#ff6fa6'; for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.arc(x + Math.cos(q * 1.257) * u * 0.045, y + Math.sin(q * 1.257) * u * 0.045, u * 0.042, 0, 7); ctx.fill() } ctx.beginPath(); ctx.arc(x, y, u * 0.032, 0, 7); ctx.fillStyle = '#ffd34d'; ctx.fill() }
+    else { ctx.beginPath(); ctx.ellipse(x, y + u * 0.01, u * 0.04, u * 0.06, 0, 0, 7); ctx.fillStyle = '#4fbf63'; ctx.fill(); ctx.strokeStyle = '#2a7a3e'; ctx.lineWidth = 1.2; ctx.stroke() }
+  }
+  ctx.restore();
+}
+// Sprites: each kind of flower is drawn once per size and reused.
+const spriteCache = new Map();
+function sprite(P, u) {
+  const key = `${P.c}|${P.sp || ''}|${Math.round(u)}|${DPR}`;
+  let s = spriteCache.get(key);
+  if (!s) {
+    const px = Math.ceil(u * 1.3 * DPR); s = document.createElement('canvas'); s.width = s.height = px;
+    const c = s.getContext('2d'); c.scale(DPR, DPR); c.translate(u * 0.65, u * 0.65); drawPiece(c, P, u); spriteCache.set(key, s);
+  }
+  return s;
+}
+let DPR = Math.min(2, window.devicePixelRatio || 1);
+function iconURL(P, size = 56) { const c = document.createElement('canvas'); c.width = c.height = size * 2; const x = c.getContext('2d'); x.scale(2, 2); x.translate(size / 2, size / 2); drawPiece(x, P, size * 0.92); return c.toDataURL() }
+function iconCanvas(draw, size = 26) { const c = document.createElement('canvas'); c.width = c.height = size * 2; const x = c.getContext('2d'); x.scale(2, 2); x.translate(size / 2, size / 2); draw(x, size); return c }
+
+// ---------- the board view: draws a game and animates its steps ----------
+const ease = { out: t => 1 - (1 - t) * (1 - t), in: t => t * t, inOut: t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, back: t => { const c = 1.6; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2 } };
+const views = new Set();
+class BoardView {
+  constructor(cv, opts = {}) { this.cv = cv; this.ctx = cv.getContext('2d'); this.o = opts; this.tw = []; this.fx = []; this.parts = []; this.texts = []; this.sel = -1; this.hint = null; this.cursor = -1; this.busy = false; this.finger = null; views.add(this) }
+  setGame(g) {
+    this.g = g; this.G = g.G; const N = this.G.cells.length;
+    this.soil = [...g.soil]; this.planted = new Array(N).fill(false); this.vine = [...g.vine]; this.vineGo = new Array(N).fill(null);
+    this.spr = new Map(); this.at = new Array(N).fill(null);
+    g.p.forEach((P, i) => { if (P) this.place(P, i) });
+    this.sel = -1; this.hint = null; this.fx = []; this.parts = []; this.texts = []; this.tw = [];
+    this.resize();
+  }
+  place(P, i, from) { const c = this.G.cells[i], s = { P, i, x: from ? from.x : c.x, y: from ? from.y : c.y, sc: 1, a: 1, drop: P.drop, rot: 0 }; this.spr.set(P.id, s); this.at[i] = s; return s }
+  resize() {
+    const r = this.cv.getBoundingClientRect(); if (!r.width || !this.G) return;
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    this.cv.width = Math.round(r.width * DPR); this.cv.height = Math.round(r.height * DPR); this.W = r.width; this.H = r.height;
+    const b = this.G.box, padPx = this.o.pad ?? 10;
+    this.u = Math.min((this.W - padPx * 2) / b.w, (this.H - padPx * 2) / b.h, this.o.maxU || 72);
+    this.ox = (this.W - b.w * this.u) / 2 - b.x * this.u; this.oy = (this.H - b.h * this.u) / 2 - b.y * this.u;
+    this.bg = null;
+  }
+  px(x, y) { return [this.ox + x * this.u, this.oy + y * this.u] }
+  cellAt(cx, cy) {
+    let best = -1, bd = Infinity;
+    this.G.cells.forEach((c, i) => { const [x, y] = this.px(c.x, c.y), d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = i } });
+    return bd < this.u * 0.75 ? best : -1;
+  }
+  tween(o, to, d, e = ease.out) { return new Promise(res => { const from = {}; for (const k in to) from[k] = o[k]; this.tw.push({ o, from, to, t0: performance.now(), d: Math.max(1, d * slow()), e, res }) }) }
+  axisAngle(i, ax) {   // the on-screen direction of a cell's line along an axis
+    const G = this.G, li = G.lineOf[i].find(l => G.lines[l].axis === ax); if (li === undefined) return 0;
+    const L = G.lines[li].cells, k = L.indexOf(i), j = L[k + 1] ?? L[k - 1], s = L[k + 1] !== undefined ? 1 : -1;
+    const a = G.cells[i], b = G.cells[j]; return Math.atan2((b.y - a.y) * s, (b.x - a.x) * s);
+  }
+  tilePath(ctx, c, inset) {
+    const u = this.u, [x, y] = this.px(c.x, c.y);
+    ctx.beginPath();
+    if (c.tile === 'sq') { const h = u * (0.5 - inset); ctx.roundRect(x - h, y - h, h * 2, h * 2, u * 0.2) }
+    else if (c.tile === 'hex') { const r = u * (this.G.hexR - inset * 1.1); for (let k = 0; k < 6; k++) ctx.lineTo(x + Math.cos(k * Math.PI / 3) * r, y + Math.sin(k * Math.PI / 3) * r); ctx.closePath() }
+    else if (c.tile === 'dia') { const r = u * (Math.SQRT1_2 - inset * 1.3); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath() }
+    else if (c.tile === 'ring') {
+      const [cx, cy] = this.px(0, 0), N = this.G.ring.N, da = Math.PI / N - inset / c.rad;
+      ctx.arc(cx, cy, (c.rad + 0.5 - inset) * u, c.th - da, c.th + da); ctx.arc(cx, cy, (c.rad - 0.5 + inset) * u, c.th + da, c.th - da, true); ctx.closePath();
+    }
+  }
+  drawBackground() {   // the board itself, drawn once per size
+    const bg = document.createElement('canvas'); bg.width = this.cv.width; bg.height = this.cv.height;
+    const ctx = bg.getContext('2d'); ctx.scale(DPR, DPR);
+    ctx.save(); ctx.shadowColor = '#c46a9a40'; ctx.shadowBlur = this.u * 0.4; ctx.shadowOffsetY = this.u * 0.08; ctx.fillStyle = '#fff';
+    this.G.cells.forEach(c => { this.tilePath(ctx, c, -0.08); ctx.fill() }); ctx.restore();
+    ctx.fillStyle = '#fff'; this.G.cells.forEach(c => { this.tilePath(ctx, c, -0.08); ctx.fill() });
+    if (this.G.shape === 'circle') {   // the board is a flower: a golden centre in the middle of the rings
+      const [cx, cy] = this.px(0, 0), r = (this.G.ring.r0 - 0.62) * this.u;
+      const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r); g.addColorStop(0, '#fff6c8'); g.addColorStop(0.6, '#ffd34d'); g.addColorStop(1, '#f0a800');
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fillStyle = g; ctx.fill();
+      ctx.fillStyle = '#c98a00aa'; for (let k = 0; k < 19; k++) { const a = k * 2.4, d = Math.sqrt(k / 19) * r * 0.75; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * 0.06, 0, 7); ctx.fill() }
+    }
+    const tone = c => c.tile === 'hex' ? (((c.q - c.r) % 3) + 3) % 3 : c.tile === 'ring' ? (c.k + c.s) % 2 : c.tile === 'dia' ? (c.i + c.j) % 2 : (c.gx + c.gy) % 2;
+    const cols = ['#fff4f9', '#f1f8ff', '#fffbea'];
+    this.G.cells.forEach(c => { this.tilePath(ctx, c, 0.035); ctx.fillStyle = cols[tone(c)]; ctx.fill(); ctx.strokeStyle = '#f3dbe8'; ctx.lineWidth = 1; ctx.stroke() });
+    this.bg = bg;
+  }
+  draw(now) {
+    const ctx = this.ctx, u = this.u; if (!this.G || !u) return;
+    if (!this.bg) this.drawBackground();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.cv.width, this.cv.height); ctx.drawImage(this.bg, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const G = this.G, pulse = set.reduced ? 0.6 : 0.5 + 0.5 * Math.sin(now / 260);
+    G.cells.forEach((c, i) => {
+      if (this.soil[i] || this.planted[i]) { const [x, y] = this.px(c.x, c.y); ctx.save(); ctx.translate(x, y); soilShape(ctx, u, !this.soil[i]); ctx.restore() }
+    });
+    // selection: the chosen flower and the neighbours it can swap with
+    if (this.sel >= 0) {
+      for (const n of G.nb[this.sel]) { this.tilePath(ctx, G.cells[n], 0.09); ctx.strokeStyle = '#ff8ab6' + (set.reduced ? '99' : Math.round(80 + 100 * pulse).toString(16)); ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]) }
+      this.tilePath(ctx, G.cells[this.sel], 0.05); ctx.fillStyle = '#ffe1ee'; ctx.fill(); ctx.strokeStyle = '#ff4f8b'; ctx.lineWidth = 3; ctx.stroke();
+    }
+    if (this.hint) for (const h of this.hint) { this.tilePath(ctx, G.cells[h], 0.05); ctx.strokeStyle = `rgba(245,168,0,${0.45 + 0.55 * pulse})`; ctx.lineWidth = 3.5; ctx.stroke() }
+    if (this.cursor >= 0 && document.activeElement === this.cv) { this.tilePath(ctx, G.cells[this.cursor], 0.02); ctx.strokeStyle = '#3d9bff'; ctx.lineWidth = 2.5; ctx.stroke() }
+    // flowers
+    for (const s of this.spr.values()) {
+      if (s.a <= 0.01) continue;
+      const [x, y] = this.px(s.x, s.y), img = sprite(s.P, u), w = u * 1.3 * s.sc;
+      ctx.save(); ctx.globalAlpha = s.a; ctx.translate(x, y);
+      if (s.rot) ctx.rotate(s.rot);
+      ctx.drawImage(img, -w / 2, -w / 2, w, w);
+      if (s.P.sp === 'breeze') {   // wind marks along the line it will clear
+        ctx.rotate(this.axisAngle(s.i, s.P.ax) - (s.rot || 0)); ctx.strokeStyle = '#ffffffee'; ctx.lineWidth = Math.max(1.5, u * 0.045); ctx.lineCap = 'round';
+        const k = set.reduced ? 0 : Math.sin(now / 300) * u * 0.03;
+        for (const sgn of [-1, 1]) for (const off of [-0.1, 0.1]) { ctx.beginPath(); ctx.moveTo(sgn * (u * 0.36 + k), off * u - u * 0.08); ctx.quadraticCurveTo(sgn * (u * 0.46 + k), off * u * 1.6 - u * 0.08, sgn * (u * 0.5 + k), off * u * 0.4 - u * 0.08); ctx.stroke() }
+        ctx.strokeStyle = PAL[s.P.c].d; ctx.lineWidth = 1; for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sgn * (u * 0.36 + k), -u * 0.08); ctx.lineTo(sgn * (u * 0.48 + k), -u * 0.08); ctx.stroke() }
+      }
+      ctx.restore();
+      if (s.drop && s.P.sp !== 'lily') { ctx.save(); ctx.globalAlpha = s.a; dropShape(ctx, x + u * 0.27 * s.sc, y - u * 0.3 * s.sc, u * 0.11 * s.sc); ctx.restore() }
+    }
+    // Twistvine sits above its space
+    G.cells.forEach((c, i) => { const go = this.vineGo[i]; if (this.vine[i] >= 0 || (go && go.f > 0)) { const [x, y] = this.px(c.x, c.y); ctx.save(); ctx.translate(x, y); if (go) ctx.scale(1 + (1 - go.f) * 0.3, 1 + (1 - go.f) * 0.3); vineShape(ctx, u, this.vine[i] >= 0 ? this.vine[i] : 3, this.vine[i] >= 0 ? 1 : go.f); ctx.restore() } });
+    // effects
+    this.fx = this.fx.filter(f => {
+      const t = (now - f.t0) / (f.d * slow()); if (t >= 1) return false;
+      f.draw(ctx, Math.max(0, t)); return true;
+    });
+    this.parts = this.parts.filter(p => {
+      const t = (now - p.t0) / p.d; if (t >= 1) return false;
+      const x = p.x + p.vx * t, y = p.y + p.vy * t + 40 * t * t;
+      ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(x, y); ctx.rotate(p.r + t * p.vr); ctx.beginPath(); ctx.ellipse(0, 0, u * 0.08, u * 0.045, 0, 0, 7); ctx.fillStyle = p.c; ctx.fill(); ctx.restore(); return true;
+    });
+    this.texts = this.texts.filter(p => {
+      const t = (now - p.t0) / (900 * slow()); if (t >= 1) return false;
+      ctx.save(); ctx.globalAlpha = t < .7 ? 1 : (1 - t) / .3; ctx.font = `900 ${Math.round(u * 0.42)}px ui-rounded,system-ui,sans-serif`; ctx.textAlign = 'center';
+      const y = p.y - (set.reduced ? 0 : t * u * 0.6); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(p.s, p.x, y); ctx.fillStyle = p.c || '#ff4f8b'; ctx.fillText(p.s, p.x, y); ctx.restore(); return true;
+    });
+    if (this.finger) { const [x, y] = this.px(G.cells[this.finger.i].x, G.cells[this.finger.i].y), t = Math.min(1, (now - this.finger.t0) / 350); ctx.beginPath(); ctx.arc(x + u * 0.12, y + u * 0.18, u * (0.24 - 0.06 * t), 0, 7); ctx.fillStyle = `rgba(74,43,69,${0.35 - 0.15 * t})`; ctx.fill(); ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 2; ctx.stroke() }
+  }
+  step(now) {
+    this.tw = this.tw.filter(w => { const t = Math.min(1, (now - w.t0) / w.d), k = w.e(t); for (const p in w.to) w.o[p] = w.from[p] + (w.to[p] - w.from[p]) * k; if (t >= 1) { w.res(); return false } return true });
+    this.draw(now);
+  }
+  addFx(d, draw) { this.fx.push({ t0: performance.now(), d, draw }) }
+  petalsAt(i, col, n = 5) {
+    if (set.reduced) return;
+    const [x, y] = this.px(this.G.cells[i].x, this.G.cells[i].y);
+    for (let k = 0; k < n; k++) { const a = Math.random() * 6.28; this.parts.push({ x, y, vx: Math.cos(a) * this.u * 0.9, vy: Math.sin(a) * this.u * 0.9 - this.u * 0.3, r: a, vr: 3 - Math.random() * 6, c: col, t0: performance.now(), d: 420 + Math.random() * 200 }) }
+  }
+
+  // ---- animating the game's steps ----
+  async swapAnim(a, b, back) {
+    const A = this.at[a], B = this.at[b], ca = this.G.cells[a], cb = this.G.cells[b];
+    await Promise.all([A && this.tween(A, { x: cb.x, y: cb.y }, 150, ease.inOut), B && this.tween(B, { x: ca.x, y: ca.y }, 150, ease.inOut)]);
+    if (back) {
+      if (!set.reduced) await new Promise(r => setTimeout(r, 60));
+      await Promise.all([A && this.tween(A, { x: ca.x, y: ca.y }, 160, ease.inOut), B && this.tween(B, { x: cb.x, y: cb.y }, 160, ease.inOut)]);
+      return;
+    }
+    this.at[a] = B; this.at[b] = A; if (A) A.i = b; if (B) B.i = a;
+  }
+  async play(res, hooks = {}) {
+    for (const st of res.steps) await this.playStep(st, hooks);
+    if (res.shuffle) {
+      hooks.say && hooks.say('No swaps left: the flowers rearrange themselves. No move used.');
+      if (res.shuffle.some(m => m.piece)) { this.setGame(this.g); return }
+      const moves = res.shuffle.map(m => ({ s: this.spr.get(m.id), to: m.to }));
+      this.at.fill(null);
+      await Promise.all(moves.map(m => { m.s.i = m.to; this.at[m.to] = m.s; const c = this.G.cells[m.to]; return this.tween(m.s, { x: c.x, y: c.y }, 420, ease.inOut) }));
+    }
+    this.sync();
+  }
+  sync() {   // the view must always show exactly the game's board
+    const bad = this.g.p.some((P, i) => (P ? P.id : null) !== (this.at[i] ? this.at[i].P.id : null));
+    if (bad) { const keep = [this.planted]; this.setGame(this.g); this.planted = keep[0] }
+  }
+  async playStep(st, hooks) {
+    const G = this.G, u = this.u;
+    sfx('pop', st.k);
+    if (st.made) sfx('made');
+    const kinds = new Set(st.fx.map(f => f.sp)); kinds.forEach(k => sfx(k));
+    // special effects
+    for (const f of st.fx) this.effectAnim(f);
+    // pattern spot glows where a special flower is about to grow
+    const madeAt = st.made ? st.made.i : -1;
+    if (madeAt >= 0) {
+      const target = G.cells[madeAt], best = st.groups.reduce((x, g) => g.str > x.str ? g : x, st.groups[0]);
+      await Promise.all(best.cells.filter(c => c !== madeAt && this.at[c]).map(c => this.tween(this.at[c], { x: target.x, y: target.y, sc: 0.7 }, 120, ease.in)));
+    }
+    // clear
+    const clears = [];
+    for (const x of st.cleared) {
+      const s = this.at[x.i]; if (!s) continue;
+      this.at[x.i] = null;
+      clears.push(this.tween(s, { sc: set.reduced ? 0.6 : 1.18 }, 70).then(() => this.tween(s, { sc: 0, a: 0 }, 140, ease.in)).then(() => this.spr.delete(s.P.id)));
+      this.petalsAt(x.i, s.P.c >= 0 ? PAL[s.P.c].c : '#ffd34d');
+    }
+    for (const c of st.dropsOnly) { const s = this.at[c]; if (s) s.drop = false }
+    if (st.drops.length + st.dropsOnly.length) { sfx('drop'); hooks.drops && hooks.drops([...st.drops, ...st.dropsOnly].map(c => this.px(G.cells[c].x, G.cells[c].y))) }
+    if (st.soil.length) { sfx('soil'); st.soil.forEach(c => { this.soil[c] = false; this.planted[c] = true }); hooks.soil && hooks.soil() }
+    for (const v of st.vines) {
+      if (v.gone) { sfx('vineGone'); this.vine[v.i] = -1; const go = this.vineGo[v.i] = { f: 1 }; this.tween(go, { f: 0 }, 420); this.petalsAt(v.i, '#5cc46f', 7) }
+      else { sfx('vine'); this.vine[v.i] = v.n }
+      hooks.vine && hooks.vine(v);
+    }
+    // score text over the strongest pattern
+    if (st.score) {
+      const cells = st.cleared.length ? st.cleared.map(x => x.i) : [madeAt];
+      const cx = cells.reduce((a, c) => a + G.cells[c].x, 0) / cells.length, cy = cells.reduce((a, c) => a + G.cells[c].y, 0) / cells.length;
+      const [x, y] = this.px(cx, cy); this.texts.push({ x, y, s: '+' + st.score, t0: performance.now(), c: st.k > 1 ? '#9a62ff' : '#ff4f8b' });
+    }
+    hooks.score && hooks.score(st);
+    await Promise.all(clears);
+    // new special flowers bloom in place
+    const blooms = [];
+    const grow = (P, i) => { const s = this.place(P, i); s.sc = 0.2; blooms.push(this.tween(s, { sc: 1 }, set.reduced ? 120 : 260, ease.back)) };
+    if (st.made) grow(st.made.piece, st.made.i);
+    for (const g of st.grow) { grow(g.piece, g.i); sfx('lotus') }
+    for (const l of st.lily) { if (l.replaced) { const s = this.spr.get(l.replaced.id); if (s) this.spr.delete(s.P.id) } grow(l.piece, l.i); sfx('lily') }
+    if (blooms.length) await Promise.all(blooms);
+    // fall and refill
+    const moves = [];
+    const fall = st.fall.map(f => ({ s: this.spr.get(f.id), f })).filter(x => x.s);
+    fall.forEach(({ f }) => { if (this.at[f.from] && this.at[f.from].P.id === f.id) this.at[f.from] = null });
+    for (const { s, f } of fall) {
+      this.at[f.to] = s; s.i = f.to; const c = G.cells[f.to], d = Math.hypot(c.x - s.x, c.y - s.y);
+      moves.push(this.tween(s, { x: c.x, y: c.y }, Math.min(340, 110 + d * 60), ease.in));
+    }
+    for (const sp of st.spawn) {
+      const col = G.cols[sp.col], top = G.cells[col.cells[col.cells.length - 1]], up = col.up, k = sp.h + 1;
+      const from = { x: top.x + up.x * k, y: top.y + up.y * k }, s = this.place(sp.piece, sp.to, from), c = G.cells[sp.to];
+      s.a = 0; const d = Math.hypot(c.x - from.x, c.y - from.y);
+      moves.push(this.tween(s, { x: c.x, y: c.y, a: 1 }, Math.min(360, 130 + d * 60), ease.in));
+    }
+    await Promise.all(moves);
+    await new Promise(r => setTimeout(r, 40 * slow()));
+  }
+  effectAnim(f) {
+    const G = this.G, u = this.u, [x, y] = this.px(G.cells[f.i].x, G.cells[f.i].y);
+    if (f.sp === 'breeze') {
+      const a = f.cells.map(c => this.px(G.cells[c].x, G.cells[c].y));
+      this.addFx(320, (ctx, t) => { ctx.save(); ctx.globalAlpha = 1 - t; ctx.lineCap = 'round'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = u * 0.5 * (1 - t * 0.5); ctx.shadowColor = '#bfe0ff'; ctx.shadowBlur = 14; ctx.beginPath(); a.forEach(([px, py], k) => k ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.stroke(); ctx.restore() });
+    } else if (f.sp === 'burst') {
+      this.addFx(360, (ctx, t) => { ctx.save(); ctx.globalAlpha = 1 - t; ctx.lineWidth = u * 0.25; ctx.beginPath(); ctx.arc(x, y, u * (0.3 + 2.2 * ease.out(t)), 0, 7); ctx.strokeStyle = '#ffd6e7'; ctx.stroke(); ctx.restore() });
+    } else if (f.sp === 'sun') {
+      const pts = f.cells.map(c => this.px(G.cells[c].x, G.cells[c].y));
+      this.addFx(420, (ctx, t) => { ctx.save(); ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = u * 0.12; ctx.lineCap = 'round'; for (const [px, py] of pts) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (px - x) * Math.min(1, t * 2), y + (py - y) * Math.min(1, t * 2)); ctx.stroke() } ctx.restore() });
+    } else if (f.sp === 'lotus') {   // Lotus Bloom: pink rings ripple outward
+      const rings = set.reduced ? [0] : [0, 0.18, 0.36];
+      this.addFx(620, (ctx, t) => { ctx.save(); for (const o of rings) { const k = Math.max(0, Math.min(1, (t - o) / 0.64)); if (!k || k >= 1) continue; ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ff7eb0'; ctx.lineWidth = u * 0.16; ctx.beginPath(); ctx.ellipse(x, y, u * 2.8 * ease.out(k), u * 2.5 * ease.out(k), 0, 0, 7); ctx.stroke() } ctx.restore() });
+    } else if (f.sp === 'lily') {   // Water Lily: one wide blue wave across the whole board
+      this.addFx(700, (ctx, t) => { ctx.save(); ctx.globalAlpha = (1 - t) * 0.8; ctx.strokeStyle = '#7cc4ff'; ctx.lineWidth = u * 0.3; ctx.beginPath(); ctx.arc(x, y, Math.max(this.W, this.H) * ease.out(t), 0, 7); ctx.stroke(); ctx.restore() });
+    }
+  }
+}
+function loop(now) { for (const v of views) if (v.cv.offsetParent !== null) v.step(now); requestAnimationFrame(loop) }
+requestAnimationFrame(loop);
+
+// ---------- home: a flower that slowly blooms ----------
+const bloomCv = $('bloom'), bctx = bloomCv.getContext('2d');
+let bloomT0 = performance.now();
+function drawBloom(now) {
+  const r = bloomCv.getBoundingClientRect(); if (!r.width) return;
+  if (bloomCv.width !== Math.round(r.width * DPR) || bloomCv.height !== Math.round(r.height * DPR)) { bloomCv.width = Math.round(r.width * DPR); bloomCv.height = Math.round(r.height * DPR) }
+  const W = r.width, ctx = bctx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, W);
+  const t = set.reduced ? 1 : Math.min(1, (now - bloomT0) / 2600), open = ease.out(t), sway = set.reduced ? 0 : Math.sin(now / 2400) * 0.035 * open;
+  ctx.save(); ctx.translate(W / 2, W * 0.5);
+  // stem and leaves
+  ctx.strokeStyle = '#3aa858'; ctx.lineWidth = W * 0.035; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, W * 0.46); ctx.quadraticCurveTo(W * 0.04, W * 0.2, Math.sin(sway) * W * 0.3, -W * 0.02); ctx.stroke();
+  [[1, 0.28, -0.5], [-1, 0.33, 0.6]].forEach(([s, y, a]) => { ctx.beginPath(); ctx.ellipse(s * W * 0.08, W * y, W * 0.09 * (0.4 + 0.6 * open), W * 0.035, a, 0, 7); ctx.fillStyle = '#5cc46f'; ctx.fill() });
+  star(ctx, 0, W * 0.46, W * 0.04);
+  ctx.translate(Math.sin(sway) * W * 0.3, -W * 0.06); ctx.rotate(sway);
+  const R = W * 0.3;
+  [[10, 1.0, PAL[0], 0.15], [8, 0.82, { c: '#ff8ab6', l: '#ffe1ee', d: '#e0558f' }, 0.5], [6, 0.6, { c: '#ffb3d1', l: '#fff3f8', d: '#f07aa8' }, 0.2]].forEach(([n, s, p, off], L) => {
+    const lo = Math.max(0, Math.min(1, open * 1.4 - L * 0.2));
+    for (let k = 0; k < n; k++) {
+      const a = off + k * 2 * Math.PI / n;
+      ctx.save(); ctx.rotate(a); ctx.scale(0.35 + 0.65 * lo, 0.2 + 0.8 * lo);
+      ctx.beginPath(); ctx.ellipse(0, -R * s * 0.55, R * s * 0.3, R * s * 0.55, 0, 0, 7);
+      const g = ctx.createLinearGradient(0, 0, 0, -R * s * 1.1); g.addColorStop(0, p.d); g.addColorStop(0.55, p.c); g.addColorStop(1, p.l);
+      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = p.d + '88'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+    }
+  });
+  ctx.scale(0.5 + 0.5 * open, 0.5 + 0.5 * open); centre(ctx, R * 0.24, PAL[0], true); shine(ctx, R * 0.9);
+  ctx.restore();
+  // a few small stars resting under the flower
+  [[-0.3, 0.42, 0.025], [0.28, 0.4, 0.03], [-0.16, 0.47, 0.018], [0.17, 0.47, 0.02]].forEach(([x, y, s]) => { ctx.save(); ctx.globalAlpha = open; star(ctx, W / 2 + x * W, y * W + W * 0.04, s * W); ctx.restore() });
+}
+(function homeLoop(now) { if ($('home').classList.contains('show')) drawBloom(now); requestAnimationFrame(homeLoop) })(performance.now());
+
+// ---------- screens ----------
+const screens = ['home', 'levels', 'help'];
+function show(id) {
+  screens.forEach(s => $(s).classList.toggle('show', s === id));
+  $('play').classList.toggle('show', id === 'play'); $('topbar').style.display = id === 'play' ? 'none' : '';
+  if (id === 'home') { bloomT0 = performance.now(); paintHome() }
+  if (id === 'levels') paintLevels();
+  if (id === 'help') paintHelp();
+  if (id === 'play') requestAnimationFrame(() => { view.resize() });
+  scrollTo(0, 0);
+}
+let backTo = 'home';
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(backTo === 'play' ? 'play' : 'home'));
+const openCard = id => { $(id).classList.add('show'); const f = $(id).querySelector('button.primary,button'); f && f.focus() };
+const closeCard = id => $(id).classList.remove('show');
+document.querySelectorAll('.veil [data-close]').forEach(b => b.onclick = () => b.closest('.veil').classList.remove('show'));
+addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.veil.show').forEach(v => { if (v.id !== 'endCard') v.classList.remove('show') }) });
+
+function paintHome() {
+  const total = Object.values(prog.stars).reduce((a, b) => a + b, 0);
+  $('starTotal').textContent = `★ ${total} / ${LEVELS.length * 3}`;
+  $('lvTotal').textContent = `Level ${reached()} of ${LEVELS.length}`;
+  $('playBtn').textContent = Object.keys(prog.stars).length ? `Play level ${reached()}` : 'Play';
+}
+$('playBtn').onclick = () => startLevel(reached());
+$('levelsBtn').onclick = () => { backTo = 'home'; show('levels') };
+$('helpBtn').onclick = () => { backTo = 'home'; show('help') };
+$('setBtn').onclick = () => openCard('setCard');
+
+const SHAPE_ICON = { square: '■', hexagon: '⬢', diamond: '◆', circle: '●', cross: '✚' };
+function paintLevels() {
+  const top = reached(), box = $('lvList'); box.innerHTML = '';
+  let grid = null, last = null;
+  for (const lv of LEVELS) {
+    const sh = lv.board.shape;
+    if (!grid || sh !== last) {
+      const h = document.createElement('div'); h.className = 'shapehead'; h.innerHTML = `<span aria-hidden="true">${SHAPE_ICON[sh]}</span> ${SHAPE_NAMES[sh]}`;
+      grid = document.createElement('div'); grid.className = 'lv'; box.append(h, grid); last = sh;
+    }
+    const b = document.createElement('button'), st = prog.stars[lv.n] || 0, locked = lv.n > top;
+    b.className = 'lvb' + (locked ? ' locked' : '') + (lv.n === top ? ' next' : '');
+    b.disabled = locked;
+    b.innerHTML = `<b>${lv.n}</b><small>${'★'.repeat(st)}<span class="off">${'★'.repeat(3 - st)}</span></small><span class="muted" style="font-size:12px">${locked ? '🔒' : goalWords(lv)}</span>`;
+    b.setAttribute('aria-label', `Level ${lv.n}, ${SHAPE_NAMES[sh]}, ${locked ? 'locked' : st + ' stars'}`);
+    b.onclick = () => startLevel(lv.n);
+    grid.append(b);
+  }
+}
+function goalWords(lv) { const g = lv.goals || {}; const w = []; if (g.water) w.push('💧'); if (g.soil) w.push('🌱'); if (g.vine) w.push('🌿'); return w.join(' ') || 'score' }
+
+// ---------- how to play ----------
+const HELP = [
+  { icon: { c: 0 }, h: 'Select and swap', p: ['Tap a flower to select it. Its neighbours are outlined.', 'Tap one of those neighbours and the two swap places.', 'A swap must make a match. If it doesn\'t, the flowers swap back and you keep your move.'], demos: ['swap'] },
+  { icon: { c: 2 }, h: 'Matching', p: ['Line up three or more flowers of the same kind and they bloom away for points. New flowers drop in to fill the spaces.', 'Chain reactions score more each time.'], demos: ['swap'] },
+  { icon: { c: 1, sp: 'breeze' }, h: 'Special flowers', p: ['Four in a line grows a Breeze Bloom: match it to clear its whole line.', 'An L or T shape grows a Petal Burst: match it to clear everything within two steps.', 'Five in a line grows a Sun Blossom: swap it with any flower to clear every flower of that colour.', 'When several patterns form at once, only the strongest one counts, so you get one special flower.'], demos: ['four', 'lt', 'five'] },
+  { icon: { c: -1, sp: 'sun' }, h: 'Board shapes', p: ['Square boards match across and down.', 'Hexagon boards have six neighbours per flower and match in three directions.', 'Diamond boards match corner to corner.', 'Circle boards match around each ring (it wraps) or along the spokes; flowers settle toward the centre.', 'Cross boards have narrow arms: long lines only fit across the middle.'], demos: ['hexagon', 'diamond', 'circle', 'cross'] },
+  { icon: { c: -1, sp: 'lily' }, h: 'Water drops and the Water Lily', p: ['Some flowers carry a water drop. Clear them and the drop is collected for you.', 'Drops fill the watering can. A full can grows a Water Lily.', 'Swap a Water Lily to collect every drop on the whole board.'], demos: ['water', 'lily'] },
+  { icon: { c: -1, sp: 'lotus' }, h: 'Soil and the Pink Lotus', p: ['Soil patches lie under some flowers. Clear a flower on soil to plant it.', 'Clear a flower carrying a water drop on soil and a rare Pink Lotus grows.', 'Swap the Lotus for Lotus Bloom: a ripple that clears nearby flowers and collects nearby drops.'], demos: ['soil', 'lotus'] },
+  { icon: 'vine', h: 'Twistvine', p: ['Twistvine holds a space. It has three buds.', 'Each match (or special flower) right next to it opens a bud. After three nearby matches it disappears. Matches elsewhere don\'t count.', 'Flowers fall past a Twistvine.'], demos: ['vine'] },
+  { icon: 'star', h: 'Stars and coins', p: ['Each level has a goal: reach the score, and collect the drops, soil or Twistvines it asks for, within the moves you have.', 'Finishing early turns your spare moves into bonus points.', '1 star for passing, 2 and 3 stars for higher scores.', 'Your first pass earns 15 Nexellant coins, and every new star earns 5 more.', 'Every level you have reached stays open to replay.'] },
+];
+function paintHelp() {
+  const box = $('helpList'); if (box.childElementCount) return;
+  for (const s of HELP) {
+    const d = document.createElement('div'); d.className = 'hcard';
+    let src;
+    if (s.icon === 'vine') src = iconCanvas((x, n) => vineShape(x, n * 0.9, 1), 56).toDataURL();
+    else if (s.icon === 'star') src = iconCanvas((x, n) => star(x, 0, 0, n * 0.4), 56).toDataURL();
+    else src = iconURL(s.icon);
+    d.innerHTML = `<img alt="" src="${src}"><div><h3>${s.h}</h3>${s.p.map(t => `<p>${t}</p>`).join('')}<div class="watch"></div></div>`;
+    for (const k of s.demos || []) { const b = document.createElement('button'); b.textContent = '▶ ' + DEMOS[k].title; b.onclick = () => openDemo([k], false); d.querySelector('.watch').append(b) }
+    box.append(d);
+  }
+}
+
+// ---------- settings ----------
+function paintSet() {
+  [['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced']].forEach(([id, k]) => { $(id).setAttribute('aria-pressed', String(!!set[k])); $(id).textContent = set[k] ? 'On' : 'Off' });
+}
+[['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced']].forEach(([id, k]) => $(id).onclick = () => { set[k] = !set[k]; saveSet(); paintSet(); if (k === 'music') syncMusic(); if (k === 'sfx' && set.sfx) sfx('tap') });
+paintSet();
+
+// ---------- playing a level ----------
+const view = new BoardView($('board'), { pad: 12, maxU: 70 });
+let game = null, level = null, idleT = 0;
+const say = t => { $('status').textContent = t };
+function startLevel(n) {
+  level = LEVELS[n - 1]; game = new Game(level);
+  closeCard('endCard'); closeCard('pauseCard');
+  show('play'); view.setGame(game); paintHud(); paintGoals();
+  say(`${SHAPE_NAMES[level.board.shape]} board. Tap a flower, then a neighbour.`);
+  $('introBtn').style.display = level.intro ? '' : 'none';
+  const fresh = (level.intro || []).filter(k => !prog.seen[k]);
+  if (fresh.length) openDemo(fresh, true);
+  bumpIdle();
+}
+function paintHud(score = game.score) {
+  $('hLevel').textContent = level.n; $('hMoves').textContent = game.moves; $('movesBox').classList.toggle('low', game.moves <= 3);
+  $('hScore').textContent = score.toLocaleString();
+  const max = level.stars[2] * 1.08, bar = $('starbar');
+  bar.querySelector('i').style.width = Math.min(100, score / max * 100) + '%';
+  bar.querySelectorAll('span').forEach((s, k) => { s.style.left = (level.stars[k] / max * 100) + '%'; s.classList.toggle('on', score >= level.stars[k]) });
+}
+const uiGot = { water: 0, soil: 0, vine: 0 };
+function paintGoals() {
+  const g = $('goals'); g.innerHTML = ''; Object.assign(uiGot, game.got);
+  const add = (key, draw, label) => { if (!game.goal[key]) return; const d = document.createElement('span'); d.className = 'goal'; d.id = 'goal-' + key; d.append(iconCanvas(draw)); const b = document.createElement('b'); d.append(b); d.title = label; g.append(d) };
+  add('water', (x, n) => dropShape(x, 0, 0, n * 0.34), 'Water drops');
+  add('soil', (x, n) => { x.translate(0, -n * 0.05); soilShape(x, n * 1.15, false) }, 'Soil patches to plant');
+  add('vine', (x, n) => vineShape(x, n * 0.95, 0), 'Twistvines to clear');
+  if (game.canMax) { const c = document.createElement('span'); c.className = 'can'; c.innerHTML = `🪴 Watering can <i><b id="canFill"></b></i>`; c.title = 'A full watering can grows a Water Lily'; g.append(c) }
+  paintGoalNumbers(game.can);
+}
+function paintGoalNumbers(can) {
+  for (const k of ['water', 'soil', 'vine']) { const el = $('goal-' + k); if (!el) continue; const n = Math.min(uiGot[k], game.goal[k]); el.querySelector('b').textContent = `${n} / ${game.goal[k]}`; el.classList.toggle('done', n >= game.goal[k]); el.setAttribute('aria-label', `${el.title}: ${n} of ${game.goal[k]}`) }
+  const f = $('canFill'); if (f) f.style.width = (can / game.canMax * 100) + '%';
+}
+function bump(k) { const el = $('goal-' + k); if (!el) return; el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 160) }
+function flyDrops(points) {
+  const target = $('goal-water'); if (!target || set.reduced) { bump('water'); return }
+  const r = view.cv.getBoundingClientRect(), t = target.getBoundingClientRect();
+  points.slice(0, 8).forEach(([x, y], k) => {
+    const d = document.createElement('div'); d.className = 'flydrop'; d.style.left = (r.left + x - 8) + 'px'; d.style.top = (r.top + y - 10) + 'px'; document.body.append(d);
+    setTimeout(() => { d.style.transform = `translate(${t.left + 14 - r.left - x}px,${t.top + 6 - r.top - y}px) scale(.7)`; d.style.opacity = '.4' }, 20 + k * 40);
+    setTimeout(() => { d.remove(); bump('water') }, 520 + k * 40);
+  });
+}
+const hooks = {
+  say,
+  score: st => { paintHud(st.total); uiGot.water += st.drops.length + st.dropsOnly.length; uiGot.soil += st.soil.length; paintGoalNumbers(st.can) },
+  drops: pts => flyDrops(pts),
+  soil: () => bump('soil'),
+  vine: v => { if (v.gone) { uiGot.vine++; bump('vine'); paintGoalNumbers(game.can) } },
+};
+
+// tapping: select, then a neighbour to swap
+async function tapCell(i) {
+  if (view.busy || !game || game.over || i < 0) return;
+  bumpIdle(); view.hint = null;
+  if (game.vine[i] >= 0) { say('Twistvine holds this space. Match right next to it three times.'); sfx('back'); return }
+  if (view.sel < 0) { view.sel = i; sfx('tap'); return }
+  if (view.sel === i) { view.sel = -1; return }
+  if (!game.G.nb[view.sel].includes(i)) { view.sel = i; sfx('tap'); return }
+  const a = view.sel; view.sel = -1;
+  view.busy = true;
+  const res = game.swap(a, i);
+  if (!res.ok) {
+    sfx('back'); await view.swapAnim(a, i, true);
+    say('No match there, so the flowers swapped back. No move used.');
+    view.busy = false; return;
+  }
+  sfx('swap'); await view.swapAnim(a, i, false);
+  $('hMoves').textContent = game.moves;
+  describe(res);
+  await view.play(res, hooks);
+  paintHud(); Object.assign(uiGot, game.got); paintGoalNumbers(game.can);
+  view.busy = false;
+  if (res.end) finish(res.end);
+}
+function describe(res) {
+  const s = res.steps[0], names = { breeze: 'Breeze Bloom', burst: 'Petal Burst', sun: 'Sun Blossom', lotus: 'Lotus Bloom', lily: 'Water Lily' };
+  const bits = [];
+  if (s.made) bits.push(`A ${names[s.made.piece.sp]} grew!`);
+  const fx = [...new Set(res.steps.flatMap(x => x.fx.map(f => names[f.sp])))]; if (fx.length) bits.push(fx.join(', ') + '!');
+  if (res.steps.some(x => x.grow.length)) bits.push('A Pink Lotus grew!');
+  if (res.steps.some(x => x.lily.length)) bits.push('The watering can grew a Water Lily!');
+  const v = res.steps.flatMap(x => x.vines); if (v.some(x => x.gone)) bits.push('A Twistvine let go!'); else if (v.length) bits.push(`Twistvine: ${Math.max(...v.map(x => x.n))} of 3 buds open.`);
+  if (res.steps.length > 1) bits.push(`Chain of ${res.steps.length}!`);
+  say(`+${res.gained.toLocaleString()} ${bits.join(' ')}`);
+}
+$('board').addEventListener('pointerdown', e => { const r = view.cv.getBoundingClientRect(); const i = view.cellAt(e.clientX - r.left, e.clientY - r.top); if (i >= 0) { view.cursor = i; tapCell(i) } });
+$('board').addEventListener('keydown', e => {   // keyboard: arrows move between neighbours, Enter or Space taps
+  if (!game) return;
+  const dirs = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  if (view.cursor < 0) view.cursor = view.sel >= 0 ? view.sel : 0;
+  if (dirs[e.key]) {
+    e.preventDefault(); const [dx, dy] = dirs[e.key], c = game.G.cells[view.cursor];
+    let best = -1, bs = 0.35;
+    game.G.cells.forEach((o, i) => { if (i === view.cursor) return; const vx = o.x - c.x, vy = o.y - c.y, d = Math.hypot(vx, vy), s = (vx * dx + vy * dy) / d - d * 0.08; if (d < 1.6 && s > bs) { bs = s; best = i } });
+    if (best >= 0) view.cursor = best;
+  } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapCell(view.cursor) }
+});
+function bumpIdle() { clearTimeout(idleT); idleT = setTimeout(() => { if (game && !game.over && !view.busy && view.sel < 0 && $('play').classList.contains('show')) { const h = game.hint(); if (h) view.hint = [h.a, h.b] } }, 15000) }
+$('hintBtn').onclick = () => { if (!game || game.over || view.busy) return; const h = game.hint(); if (h) { view.hint = [h.a, h.b]; view.sel = -1; say('Try swapping the two outlined flowers.') } };
+$('introBtn').onclick = () => level && level.intro && openDemo(level.intro, false);
+$('pauseBtn').onclick = () => openCard('pauseCard');
+$('restartBtn').onclick = () => startLevel(level.n);
+$('pHelp').onclick = () => { closeCard('pauseCard'); backTo = 'play'; show('help') };
+$('pSet').onclick = () => { closeCard('pauseCard'); openCard('setCard') };
+$('pLevels').onclick = () => { closeCard('pauseCard'); backTo = 'home'; show('levels') };
+$('pHome').onclick = () => { closeCard('pauseCard'); show('home') };
+addEventListener('resize', () => { for (const v of views) v.resize() });
+
+async function finish(end) {
+  await wait(350);
+  const n = level.n, old = prog.stars[n] || 0;
+  let earned = 0;
+  if (end.win) {
+    earned = (old ? 0 : 15) + Math.max(0, end.stars - old) * 5;   // the same rewards as Nexellant's other level games
+    prog.stars[n] = Math.max(old, end.stars); prog.best[n] = Math.max(prog.best[n] || 0, end.score); saveProg();
+    if (earned) addCoins(earned);
+  }
+  $('endH').textContent = end.win ? (n === LEVELS.length ? 'You finished PetalPop!' : 'Level complete!') : 'Out of moves';
+  $('endLine').textContent = end.win ? `Score ${end.score.toLocaleString()}${end.bonus ? ` (including +${end.bonus.toLocaleString()} for ${end.movesLeft} moves left)` : ''}` : missing();
+  $('endCoins').textContent = end.win ? (earned ? `+${earned} 🪙 Nexellant coins` : 'Replay for more stars and coins.') : 'Try again: the board is new every time.';
+  $('endNext').style.display = end.win && n < LEVELS.length ? '' : 'none';
+  $('endRetry').textContent = end.win ? 'Replay' : 'Try again';
+  const ss = $('endStars').querySelectorAll('span'); ss.forEach(s => s.className = '');
+  $('endStars').setAttribute('aria-label', `${end.stars} stars`);
+  openCard('endCard');
+  sfx(end.win ? 'win' : 'lose');
+  for (let k = 0; k < end.stars; k++) { await wait(260); ss[k].className = 'on pop'; sfx('star', k); setTimeout(() => ss[k].classList.remove('pop'), 220) }
+  if (earned) { await wait(200); sfx('coin') }
+  $('sr').textContent = end.win ? `Level ${n} complete with ${end.stars} stars.` : 'Out of moves.';
+  if (window.NX && NX.ads) setTimeout(() => NX.ads.between(), 1800);   // a Nexellant ad now and then, between levels
+}
+function missing() {
+  const m = [];
+  if (game.score < level.stars[0]) m.push(`score ${level.stars[0].toLocaleString()} (you have ${game.score.toLocaleString()})`);
+  if (game.got.water < game.goal.water) m.push(`${game.goal.water - game.got.water} more water drops`);
+  if (game.got.soil < game.goal.soil) m.push(`${game.goal.soil - game.got.soil} more soil`);
+  if (game.got.vine < game.goal.vine) m.push(`${game.goal.vine - game.got.vine} more Twistvines`);
+  return 'Still needed: ' + m.join(', ') + '.';
+}
+$('endNext').onclick = () => startLevel(Math.min(LEVELS.length, level.n + 1));
+$('endRetry').onclick = () => startLevel(level.n);
+$('endLevels').onclick = () => { closeCard('endCard'); backTo = 'home'; show('levels') };
+
+// ---------- demonstrations ----------
+const demoView = new BoardView($('demoCv'), { pad: 8, maxU: 64 });
+let demoRun = 0, demoKeys = [], demoIntro = false;
+function openDemo(keys, intro) {
+  demoKeys = keys; demoIntro = intro;
+  $('demoNew').style.visibility = intro ? 'visible' : 'hidden';
+  $('demoGo').textContent = intro ? 'Play' : 'Close';
+  openCard('demoCard'); runDemos();
+}
+async function runDemos() {
+  const run = ++demoRun;
+  for (const k of demoKeys) {
+    const D = DEMOS[k]; $('demoH').textContent = D.title;
+    let g = null;
+    for (const sc of D.scenes) {
+      if (run !== demoRun) return;
+      const fresh = !g || sc.layout;
+      g = sceneGame(Game, D, sc, g);
+      if (fresh) { demoView.setGame(g); await new Promise(r => requestAnimationFrame(r)); demoView.resize() }
+      $('demoText').textContent = sc.text;
+      await wait(1300); if (run !== demoRun) return;
+      const pair = sceneSwap(D, sc, g); if (!pair) continue;
+      const [a, b] = pair;
+      demoView.finger = { i: a, t0: performance.now() }; demoView.sel = a; sfx('tap');
+      await wait(700); if (run !== demoRun) return;
+      demoView.finger = { i: b, t0: performance.now() };
+      await wait(300); if (run !== demoRun) return;
+      demoView.sel = -1; demoView.finger = null;
+      const res = g.swap(a, b);
+      if (!res.ok) { sfx('back'); await demoView.swapAnim(a, b, true) }
+      else { sfx('swap'); await demoView.swapAnim(a, b, false); await demoView.play(res, {}) }
+      if (run !== demoRun) return;
+      if (sc.after) $('demoText').textContent = sc.after;
+      await wait(sc.after ? 2200 : 1200);
+    }
+  }
+}
+$('demoAgain').onclick = () => runDemos();
+$('demoGo').onclick = () => { demoRun++; closeCard('demoCard'); if (demoIntro) { demoKeys.forEach(k => prog.seen[k] = 1); saveProg() } };
+
+paintCoins(); paintHome();
+if (location.hash.startsWith('#level=')) startLevel(Math.max(1, Math.min(reached(), +location.hash.slice(7) || 1)));   // a direct link to a level you have reached
+window.PetalPop = { get game() { return game }, get view() { return view }, demoView, startLevel, tapCell, set, prog, LEVELS, AU };   // used by the automated tests
+</script>
+<script src="../../nx/nx.js"></script>
+</body>
+</html>

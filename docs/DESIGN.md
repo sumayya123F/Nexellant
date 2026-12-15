@@ -21,7 +21,7 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 |---|---|
 | Cards | UNO, Solitaire, Spider, Pyramid |
 | Fights | The Kingdom of Shadows |
-| Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), Petalpop |
+| Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), **PetalPop** (playable) |
 | Arcade | Ping Pong, GRIDLOCK, **VYRO** (playable) |
 | Music | JAMBOX, Sonic Quest, NONOTUNE |
 | Strategy | Chess, Checkers |
@@ -1470,7 +1470,7 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
   💡 Copied unchanged into `games/boat-simulation/` (from its commit 5707c0a), plus a "← Nexellant" link on the
   start card, and now Available. Future changes are made in the boat repository and copied over again.
   ❓ Is it also the "driving simulation" that uses a joystick? (The boat game is keyboard-only today.)
-- **Petalpop** (Puzzle), **Sonic Quest** (Music), **Checkers** (Strategy),
+- **PetalPop** (Puzzle) — see section 13. **Sonic Quest** (Music), **Checkers** (Strategy),
   **The Library** (Escape Room) — ❓ design to come.
 - **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?
 - **The Kingdom of Shadows, Battle Tower** — ❓ design to come. (JAMBOX: see section 8.)
@@ -1647,3 +1647,72 @@ A music studio game: **play instruments to make songs and write their lyrics**, 
     - Starting a level, or any zoom detected while playing, snaps the page back to 1×.
 - ✅ Owner: the ⤒ jump button belongs on the left side.
   - 💡 It sits beside ⟲ ⟳ on the bottom left. On very narrow phones (≤360px) it goes above them, and the chat log moves up out of its way.
+
+## 13. PetalPop — Puzzle (playable, `games/petalpop/`)
+
+✅ Owner: the full "PetalPop: Complete Game Design and Development Specification" (December 2026). An original
+flower-matching puzzle with its own look: not Candy Crush, not Lily's Garden, no garden renovation, no story, no characters.
+There was no earlier PetalPop code to keep (only the catalogue card), so this is the first build.
+
+Files: `engine.js` (rules, no drawing), `levels.js` (30 levels), `demos.js` (the demonstrations), `index.html` (everything you see and hear).
+Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node tools/petalpop-calibrate.mjs` (plays every level with simulated players).
+
+### Built as specified (✅)
+- **Look:** glossy flowers with petals, a centre, a stem and leaf, and a small gold star underneath every piece. Six kinds that differ
+  in shape as well as colour (pink six-petal, yellow many-petal, blue heart-petal, violet tulip, orange four-petal, mint bell). Soft pastel
+  background, no faces or characters.
+- **Home screen:** pastel background and a flower that blooms open once (about 2.5 s), then only sways very gently. Play, Levels,
+  How to play, Settings. Total stars and the level reached.
+- **Swapping:** tap a flower (its neighbours are outlined), tap a neighbour: they swap. Tapping a non-neighbour selects it instead.
+  Keyboard: arrow keys move, Enter or Space taps.
+- **Invalid swap:** both flowers slide back, no move used, no points, board exactly as before, and a note says so. Tested.
+- **Matches:** 3 clear; 4 make a special flower; 5 make a stronger one; L and T shapes make their own special. New flowers drop in.
+- **Simultaneous patterns:** only the strongest counts: one special flower and one pattern bonus per moment (every matched flower still clears).
+  Order: five in a line > L/T > four > three.
+- **Five board shapes, each with its own neighbours and lines**, introduced one at a time (square at level 1, hexagon 5, diamond 9, circle 13, cross 16):
+  - Square: 4 neighbours, rows and columns.
+  - Hexagon: real hexagonal cells, 6 neighbours, matching along 3 lines (6 directions); flowers fall straight down.
+  - Diamond: a lattice turned on its corner: diamond cells, 4 neighbours, lines run corner to corner; flowers fall straight down.
+  - Circle: rings of cells around a golden centre: match around a ring (rings wrap all the way round) or along a spoke;
+    flowers settle toward the centre and new ones come in from the outside.
+  - Cross: only the plus shape exists; arms are 3 or 4 wide, so long lines only fit across the middle.
+- **Pink Lotus:** rare; drawn as a layered pink lotus on a lily pad (not a recoloured flower). Lotus Bloom: pink ripples; clears every flower
+  within two steps and collects water drops within three steps without clearing those flowers.
+- **Water Lily:** white and blue on a blue-green pad. Collects every water drop on the whole board; clears nothing else. Different from the Lotus.
+- **Water and soil:** on the board, collected automatically when a match or a special flower clears them, and they feed level goals and special flowers (below).
+- **Twistvine:** holds a space; three buds show its progress; each match (or special flower effect) right next to it opens one bud; after three it unwinds
+  and disappears. Matches elsewhere don't count. Flowers fall past it.
+- **Stars and coins:** 1 star = level passed, 2 and 3 for higher scores; a star bar shows the targets. Coins in Nexellant's shared purse (`nexellant-coins`).
+- **Levels:** 30, each new idea on its own; every level reached stays open to replay; progress saved (`petalpop-progress`).
+- **Animations:** short (a swap 0.15 s, a clear 0.2 s, falls up to 0.35 s), no screen shake, no flashing.
+- **Settings (saved, `petalpop-settings`):** Music on/off, Sound effects on/off (separate), Reduced Animations (starts on if the device asks for reduced motion).
+  Reduced Animations: no petal particles, no flying drops, no drifting text, a still home flower, effects about half as long. The game plays the same.
+- **Instructions:** How to play covers selecting, swapping, matching, special flowers, shapes, water, soil, Twistvine, stars and coins, each with ▶ demos.
+  The first time a mechanic or shape appears, a short demonstration plays before the level (and the ? button replays it).
+
+### Claude's choices where the specification left details open (💡 — please confirm or change)
+- 💡 **Special flower effects:** four in a line → **Breeze Bloom** (clears its whole line, in the direction it was made);
+  L/T → **Petal Burst** (clears everything within two steps); five → **Sun Blossom** (no colour; swap it with a flower to clear every flower of that colour).
+  Specials caught in another special's effect go off too.
+- 💡 **How the Pink Lotus appears:** when a flower carrying a water drop is cleared on a soil patch, a Lotus grows there. That keeps it rare and ties water and soil together.
+  It is used by swapping it with any neighbour.
+- 💡 **How the Water Lily appears:** collected drops fill a watering can (6 or 7 drops); a full can grows a Water Lily. Swap it to use it.
+- 💡 **Water drops** ride on some flowers (a small blue drop) and move with them. **Soil** patches stay in their place under the flowers; clearing a flower on one plants it (it turns green with a sprout).
+- 💡 **What counts as "nearby" for Twistvine:** a match that touches the Twistvine's space or one of its neighbours. Two separate matches next to it at once count as two.
+  A special flower's effect reaching it counts as one; the Water Lily does not count.
+- 💡 **Simultaneous matches:** "only the strongest counts" is read as one special flower per moment, even when two separate patterns form far apart.
+- 💡 **Level goals:** reach the 1-star score; some levels also ask for water drops, soil or all Twistvines. A level with goals ends as soon as they are done,
+  and each spare move adds 60 points. Score-only levels play all their moves.
+- 💡 **Scores:** 20 per flower, pattern bonus 60 / 120 / 200 (four / L-T / five), drop 40, soil 60, Lotus 100, Twistvine 150; each chain step scores ×1.5, ×2 …
+- 💡 **Coins:** the same as VYRO's levels: 15 the first time a level is passed, plus 5 for every new star (so up to 30 per level). Replaying for the same stars pays nothing.
+- 💡 **Star scores and moves** were set by playing every level with simulated players: a random player passes most early levels; the late levels are harder.
+- 💡 The game has no multiplayer; it can be picked in Meeting Rooms and My Rooms like Mind Vault. A Nexellant ad card may appear between levels (same rule as other games).
+
+### Questions for the owner (❓)
+- ❓ Are the special flower effects and names above right, or were others agreed (for example a different power for the L/T flower)?
+- ❓ Should the Pink Lotus come from something else (for example only from certain matches), and should the Water Lily come from the watering can?
+- ❓ Simultaneous matches: one special per moment for the whole board, or one per separate group of flowers?
+- ❓ Board transformations (expanding, splitting, rotating or connecting sections) were "can be explored": not built yet. Which one first, if any?
+- ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
+- ❓ The specification mentions "the established PetalPop appearance": if there is a picture of the intended flowers or home screen, please share it so the look can match exactly.
+
