@@ -16,7 +16,9 @@
 
   // A small note at the bottom when the internet goes away or comes back.
   let noteEl = null, noteT = 0;
-  function note(text) {
+  // Settings → Notifications → Little notes: Off hides these; important ones (pass true) always show
+  function note(text, important) {
+    try { if (!important && localStorage.getItem('nexellant-notes') === 'off') return } catch (e) {}
     if (!noteEl) {
       noteEl = document.createElement('div'); noteEl.id = 'nxNote'; noteEl.setAttribute('role', 'status');
       noteEl.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);' +
@@ -42,7 +44,9 @@
   let socialP = null;
   const social = () => socialP || (socialP = import(ROOT + 'nx/social.js').then(m => (m.boot(), m)));
   const pending = { room: null };
+  NX.social = social;
   NX.openAccount = () => social().then(m => m.openAccount());
+  NX.installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   NX.hasProfile = () => !!localStorage.getItem(NX.pkey);
   NX.roomUrl = hash => { const u = new URL(location.href); u.searchParams.delete('as'); u.hash = hash; return u.href };  // an invite link to this room
   NX.room = {
@@ -55,5 +59,6 @@
   NX.ads = { banner: el => ads().then(m => m.banner(el)), slot: el => ads().then(m => m.slot(el)),
     between: o => ads().then(m => m.between(o)), reward: (el, give) => ads().then(m => m.reward(el, give)) };
   if (NX.hasProfile() || /access_token=|type=recovery|error_description=/.test(location.hash))
-    addEventListener('load', () => setTimeout(social, /access_token|type=recovery/.test(location.hash) ? 0 : 600));
+    addEventListener('load', () => setTimeout(() => social().then(m => {   // My Rooms comes along everywhere (walkie-talkie, the room bar in games)
+      const p = m.api.prof; if (p && p.rooms && p.rooms.length) import(ROOT + 'nx/rooms.js').then(r => r.boot()) }), /access_token|type=recovery/.test(location.hash) ? 0 : 600));
 })();
