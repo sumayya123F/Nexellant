@@ -711,6 +711,22 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
 - 💡 **Finishing a level** lifts the camera above the maze, slowly circling it, so the whole world shows behind the
   "complete" box (in the room it stays under the ceiling).
 
+
+### New coin, gem shapes and sound (December 2026)
+- ✅ **Coins and gems look like the owner's reward designs** (owner: "the image on top is how i want the coins and gems to be").
+  - **Coin:** the gold "Classic Luxe" design, the standard coin in the image: a glossy gold **octagon** with a raised, bevelled rim around a slightly lower face. Every facet catches the light, and a diagonal streak of light crosses each face. **No star** ✅. **Coins stand still** ✅ (no spinning, no bobbing). They face along the corridor so you see them face-on, with a soft gold glow under them. 💡 Easy to switch to the blue "Crystal Core" if that was the one meant.
+  - **Gems:** the five shapes from the image: brilliant cut (Sapphire, Garnet, Diamond), teardrop (Amethyst, Moonstone, Opal), emerald cut (Emerald, Aquamarine, Jade), ruby diamond (Ruby, Peridot, Lapis) and a crystal cluster (Topaz, Citrine, Tourmaline). Gem names and colours are unchanged. They are glossy and faceted, with a twinkle beside them. The gem collection on the menu shows each gem's own shape.
+  - Rewards, collecting, chests, the wallet and saved progress are unchanged ✅.
+- ✅ **GRIDLOCK's own sound** (owner: a distinct, polished sound for every event, nothing startling or piling up).
+  - 💡 Glassy bells tuned to **D major**, with soft wood and air sounds, all through one gentle room and a limiter.
+    The same sound never stacks on itself.
+  - Coin: two quick bell notes. Gem: a rising four-bell shimmer. Chest: a wooden creak, a warm chord and a sprinkle of bells.
+    Gate switch: a click and an unlock chime, plus a whoosh when it opens a gate or the last gate switch. Level complete: a short four-chord cadence.
+    A computer ball reaching the gate: two distant bells. Jump, jump pad, landing, bumps, bouncing on a ball and moving bridges each have their own sound.
+    The match countdown has ticks and a "go" chime. Menu buttons give a soft click. Wearing or buying a ball look has its own sound.
+    Warnings (sealed gate, lost connection) use a gentle two-note "uh-oh".
+  - The existing Sound on/off setting works as before. GRIDLOCK has no music, so there is no separate music control.
+
 ---
 
 

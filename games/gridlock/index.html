@@ -83,6 +83,7 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
 .gems{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .gem{border-radius:14px;padding:10px 6px;text-align:center;background:#ffffff0d;font-size:12px;font-weight:700;color:var(--muted)}body.light .gem{background:#00000008}
 .gem i{display:block;font-style:normal;font-size:28px;line-height:1.2;opacity:.5}.gem.got{color:var(--ink)}.gem.got i{opacity:1;text-shadow:0 0 12px currentColor}
+.gem .gi{width:30px;height:30px;fill:currentColor;filter:drop-shadow(0 0 6px currentColor)}.gem .gi .ln{fill:none;stroke:#ffffff99;stroke-width:1.2;stroke-linejoin:round}
 /* your ball */
 .mine{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px;border-radius:18px;margin:16px 0 0;background:linear-gradient(145deg,#18265a,#0f1838);color:var(--ink)}
 body.light .mine{background:linear-gradient(145deg,#fff,#f6e6d8);box-shadow:0 4px 16px #0001;color:var(--ink)}
@@ -315,23 +316,68 @@ function drawLevels(){
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
       <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}</button>`}).join('');
   const n=LEVELS.filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${LEVELS.length}`;
-  $('gems').innerHTML=LEVELS.map((l,i)=>{const [name,col]=gemOf(i),got=!!lvT(l.id).g;
-    return `<div class="gem${got?' got':''}"><i style="color:#${col.toString(16).padStart(6,'0')}">${got?'◆':'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
+  $('gems').innerHTML=LEVELS.map((l,i)=>{const [name,col,kind]=gemOf(i),got=!!lvT(l.id).g,hex='#'+col.toString(16).padStart(6,'0');
+    return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(kind,hex):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
   paintWallet();paintKinds();
 }
 const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}</i>`};
 ['easy','medium','hard'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
 
-/* ---------- sound ---------- */
-let ac=null;
-function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();return ac}
+/* ---------- sound: GRIDLOCK's own sound — glassy bells tuned to D major, soft wood and air, one gentle room ---------- */
+let ac=null,bus=null,noiseBuf=null;
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state==='suspended')ac.resume();if(!bus)makeBus();return ac}
+// every sound goes through one soft room and a gentle limiter, so nothing jumps out or stacks up too loud
+function makeBus(){const a=ac,comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.2;
+  const len=Math.floor(a.sampleRate*1.3),ir=a.createBuffer(2,len,a.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
+  const rev=a.createConvolver();rev.buffer=ir;const wet=a.createGain();wet.gain.value=.16;
+  bus=a.createGain();bus.gain.value=.9;bus.connect(comp);bus.connect(rev);rev.connect(wet);wet.connect(comp);comp.connect(a.destination);
+  noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
 let VOLK=1;            // sounds from a computer ball are quieter the further away it is
-function blip(f,t0,len,vol,type='sine'){const a=audio();if(!a||!settings.sound||VOLK<=0)return;vol*=VOLK;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
-  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.05)}
-const thud=v=>blip(70+v*6,0,.18,Math.min(.25,.05+v*.03));
+const live=()=>{if(!settings.sound||VOLK<=0)return null;return audio()};
+// a note with a soft start, which can slide to another pitch
+function tone(f,t0,len,vol,o={}){const a=live();if(!a)return;const t=a.currentTime+t0,osc=a.createOscillator(),g=a.createGain();
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+(o.slide||len));
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*VOLK,t+(o.attack||.008));g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  osc.connect(g);g.connect(bus);osc.start(t);osc.stop(t+len+.05)}
+// a glassy bell: one tone shaped by another whose brightness fades quickly — GRIDLOCK's signature
+function bell(f,t0,len,vol){const a=live();if(!a)return;const t=a.currentTime+t0,c=a.createOscillator(),m=a.createOscillator(),mg=a.createGain(),g=a.createGain();
+  c.frequency.value=f;m.frequency.value=f*3.01;mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(f*.04,t+len*.6);m.connect(mg);mg.connect(c.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*VOLK,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);c.connect(g);g.connect(bus);
+  c.start(t);m.start(t);c.stop(t+len+.05);m.stop(t+len+.05)}
+// air and wood: filtered noise, which can sweep
+function hiss(t0,len,vol,o={}){const a=live();if(!a)return;const t=a.currentTime+t0,src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();
+  src.buffer=noiseBuf;src.loop=true;fl.type=o.type||'bandpass';fl.Q.value=o.q||1;fl.frequency.setValueAtTime(o.f||1000,t);if(o.to)fl.frequency.exponentialRampToValueAtTime(o.to,t+len);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*VOLK,t+(o.attack||.005));g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  src.connect(fl);fl.connect(g);g.connect(bus);src.start(t,Math.random()*.5);src.stop(t+len+.05)}
+// the same sound never piles up on itself
+const lastAt={},gap=(k,ms)=>{const n=performance.now();if(n-(lastAt[k]||0)<ms)return false;lastAt[k]=n;return true};
+const NT={D3:146.83,D4:293.66,E4:329.63,Fs4:369.99,G4:392,A4:440,B4:493.88,Cs5:554.37,D5:587.33,E5:659.25,Fs5:739.99,A5:880,B5:987.77,D6:1174.66,E6:1318.51,Fs6:1479.98,A6:1760,D7:2349.32};
+const SFX={
+  coin(){if(!gap('coin',60))return;bell(NT.D6,0,.32,.12);bell(NT.A6,.06,.5,.1)},
+  gem(){[NT.D6,NT.Fs6,NT.A6,NT.D7].forEach((f,i)=>bell(f,i*.08,1,.085));tone(NT.D5,0,1.2,.05,{type:'triangle',attack:.06});hiss(.2,.7,.03,{type:'highpass',f:7000,q:.5})},
+  chest(){hiss(0,.3,.06,{f:380,to:950,q:5});tone(NT.D3,.02,.22,.14,{to:100});[NT.D5,NT.Fs5,NT.A5].forEach(f=>tone(f,.14,.9,.04,{type:'triangle',attack:.04}));
+    [NT.A6,NT.Fs6,NT.D7].forEach((f,i)=>bell(f,.3+i*.07,.45,.06))},
+  sw(open){hiss(0,.035,.12,{f:3200,q:2});tone(NT.A4,.01,.08,.07,{type:'triangle'});bell(NT.A5,.07,.4,.08);bell(NT.E6,.15,.55,.08);
+    if(open){hiss(.2,.9,.05,{f:400,to:3000,q:.8,attack:.3});[NT.D5,NT.A5,NT.D6].forEach((f,i)=>bell(f,.35+i*.09,.9,.07))}},
+  exit(){bell(NT.A5,0,.4,.08);bell(NT.D6,.1,.6,.07)},
+  finish(){const ch=[[NT.D4,NT.A4,NT.D5],[NT.G4,NT.B4,NT.D5],[NT.A4,NT.Cs5,NT.E5],[NT.D4,NT.Fs4,NT.A4,NT.D5]],top=[NT.A5,NT.B5,NT.E6,NT.D6];
+    ch.forEach((c,i)=>{const t=i*.2,L=i===3?1.8:.42;c.forEach(f=>tone(f,t,L,.045,{type:'triangle',attack:.02}));bell(top[i],t,i===3?1.6:.5,.08)});hiss(.6,1.4,.025,{type:'highpass',f:6000,q:.5,attack:.2})},
+  jump(){if(!gap('jump',80))return;tone(240,0,.16,.11,{to:480});hiss(0,.09,.025,{f:1400,to:2600})},
+  pad(){if(!gap('pad',150))return;tone(170,0,.38,.1,{to:700,slide:.25});tone(340,.02,.3,.04,{type:'triangle',to:1100,slide:.22});hiss(0,.25,.03,{f:800,to:4000,q:.7})},
+  land(v){if(!gap('land',90))return;tone(95+v*5,0,.18,Math.min(.24,.06+v*.03),{to:48});hiss(0,.07,Math.min(.06,.01+v*.008),{type:'lowpass',f:600})},
+  bump(k){if(!gap('bump',110))return;tone(196,0,.1,k,{type:'triangle',to:140});hiss(0,.04,k*.6,{f:900,q:1.5})},
+  boing(){if(!gap('boing',120))return;tone(196,0,.32,.12,{to:620,slide:.18});tone(294,.03,.26,.05,{type:'triangle',to:880,slide:.16})},
+  rumble(){if(!gap('rumble',1500))return;hiss(0,1,.06,{type:'lowpass',f:220,to:140});tone(55,0,1,.05,{attack:.15})},
+  count(go){if(go){bell(NT.D6,0,.6,.12);tone(NT.D5,0,.5,.06,{type:'triangle'})}else bell(NT.D5,0,.3,.14)},
+  ui(){if(!gap('ui',50))return;hiss(0,.022,.09,{f:2600,q:3});tone(NT.E6,0,.05,.06)},
+  wear(){tone(NT.B5,0,.08,.06,{type:'triangle'});tone(NT.E6,.05,.12,.05,{type:'triangle'})},
+  buy(){SFX.coin();[NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,.12+i*.08,.5,.08))},
+  warn(){if(!gap('warn',800))return;tone(NT.A4,0,.16,.07,{type:'triangle'});tone(NT.E4,.14,.26,.07,{type:'triangle'})}};
+const thud=v=>SFX.land(v);
 const near=(b,fn)=>{if(b===ball)return fn();const k=Math.max(0,1-Math.hypot(b.x-ball.x,b.z-ball.z,b.y-ball.y)/24)*.8;if(k<.05)return;VOLK=k;try{fn()}finally{VOLK=1}};
-const fanfare=()=>[523,659,784,1047].forEach((f,i)=>blip(f,i*.12,.5,.16,'triangle'));
+const fanfare=()=>SFX.finish();
+// a soft click for menu buttons (not the steering pads, and not where a button has its own sound)
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.closest('.pad')||b.id==='buyBtn')return;SFX.ui()},true);
 
 /* ---------- the 3D world ---------- */
 let renderer,scene,camera,world=null,mats=null,lights=null;
@@ -959,11 +1005,11 @@ function moverOff(mv,t){const c=(t+mv.ph)%10,e=k=>k*k*(3-2*k);return mv.dx*(c<5?
 function moveBridges(dt){world.t+=dt;
   for(const mv of world.movers){const o=moverOff(mv,world.t),d=o-mv.off;if(!d)continue;
     for(const B of balls())if(!B.air&&Math.abs(B.y-BH)<.12&&inside(mv,B.x,B.z,mv.off))B.x+=d;     // it carries every ball on it
-    if(mv.off===0&&Math.hypot(ball.x-(mv.x0+mv.x1)/2,ball.z-(mv.z0+mv.z1)/2)<22){blip(140,0,.5,.06,'sawtooth');blip(110,.1,.5,.05,'sawtooth')}
+    if(mv.off===0&&Math.hypot(ball.x-(mv.x0+mv.x1)/2,ball.z-(mv.z0+mv.z1)/2)<22)SFX.rumble()
     mv.off=o;for(const r of mv.rails){r.x0=r.bx+o;r.x1=r.bx+.12+o}}}
 function pressSwitch(sw,B){
   sw.on=true;sw.mat.color.set(0x5fd39a);sw.mat.emissive.set(0x5fd39a);sw.at=performance.now();
-  near(B,()=>{[523,659,784,1047,1319].forEach((f,i)=>blip(f,i*.07,.35,.12,'triangle'));blip(90,0,.3,.2)});
+  near(B,()=>SFX.sw(sw.team?!teamLeft():world.doors.some(d=>!d.open&&d.sw.includes(sw.i))));
   let what='';for(const door of world.doors)if(!door.open&&door.sw.includes(sw.i)){door.open=true;door.openAt=performance.now();what=door.what}
   if(mp.match&&mp.net&&!B.peer&&(B===ball||isLeader()))mp.net.send('g',{t:'sw',i:sw.i,by:B===ball?mp.net.id:null,ai:B===ball?null:B.name});
   if(sw.team){const left=teamLeft(),all=world.switches.filter(s=>s.team).length;if(!left)world.sealed=false;
@@ -995,9 +1041,9 @@ function simulate(B,inp,dt){
   // up and down: jumping, pads, landing on blocks and rolling off them
   let gh=groundAt(B,B.x,B.z);const now=performance.now();
   if(!B.air&&(B.y<gh||B.y-gh<.35))B.y=gh;            // stick to ramps (up and down) instead of flying off them
-  if(!B.air&&B.jumpAt&&now-B.jumpAt<150){B.vy=JUMP;B.air=true;B.jumpAt=0;near(B,()=>{blip(330,0,.12,.08,'triangle');blip(520,.05,.12,.06,'triangle')})}
+  if(!B.air&&B.jumpAt&&now-B.jumpAt<150){B.vy=JUMP;B.air=true;B.jumpAt=0;near(B,()=>SFX.jump())}
   if(!B.air&&B.y<.05)for(const p of world.pads)if(B.x>p.x0&&B.x<p.x1&&B.z>p.z0&&B.z<p.z1){
-    B.vy=world.padV;B.air=true;if(B.speed>=0)B.speed=Math.max(B.speed,VMAX);near(B,()=>[392,523,659].forEach((f,i)=>blip(f,i*.05,.18,.09,'square')));break}
+    B.vy=world.padV;B.air=true;if(B.speed>=0)B.speed=Math.max(B.speed,VMAX);near(B,()=>SFX.pad());break}
   B.landed=0;
   if(B.air||B.y>gh){B.vy-=GRAV*dt;B.y+=B.vy*dt;B.air=true;B.peak=Math.max(B.peak==null?B.y:B.peak,B.y);
     if(B.y<=gh){if(B.vy<-7)near(B,()=>thud(Math.min(6,-B.vy*.4)));B.landed=(B.peak||gh)-gh;B.peak=null;B.y=gh;B.vy=0;B.air=false}}
@@ -1033,9 +1079,16 @@ function paintWallet(n){const w=wallet();$('coinN').textContent=w;$('walletN').t
 window.addEventListener('storage',e=>{if(e.key===COIN_KEY)paintWallet()});
 const lvT=id=>treasure[id]||(treasure[id]={c:[],g:0});
 // one gem in every level, each a different one, kept in the collection on the menu
-const GEMS=[['Ruby',0xe0115f,'oct'],['Topaz',0xf5a742,'ico'],['Emerald',0x22c46e,'oct'],['Sapphire',0x2e6bff,'dia'],['Amethyst',0x9b59d6,'ico'],
-  ['Moonstone',0xbfdcf5,'oct'],['Garnet',0xb3203d,'dia'],['Aquamarine',0x5fe0d2,'ico'],['Citrine',0xf7cf2a,'oct'],['Opal',0xf2c9ff,'dia'],
-  ['Jade',0x00a86b,'ico'],['Peridot',0xa6d608,'oct'],['Tourmaline',0xff5fa2,'dia'],['Lapis',0x2f55c8,'ico'],['Diamond',0xe8f6ff,'dia']];
+const GEMS=[['Ruby',0xe0115f,'oct'],['Topaz',0xf5a742,'cluster'],['Emerald',0x22c46e,'emerald'],['Sapphire',0x2e6bff,'dia'],['Amethyst',0x9b59d6,'drop'],
+  ['Moonstone',0xbfdcf5,'drop'],['Garnet',0xb3203d,'dia'],['Aquamarine',0x5fe0d2,'emerald'],['Citrine',0xf7cf2a,'cluster'],['Opal',0xf2c9ff,'drop'],
+  ['Jade',0x00a86b,'emerald'],['Peridot',0xa6d608,'oct'],['Tourmaline',0xff5fa2,'cluster'],['Lapis',0x2f55c8,'oct'],['Diamond',0xe8f6ff,'dia']];
+// the same shapes, flat, for the gem collection
+const GEM_SVG={dia:'<path d="M9 5h22l6 8-17 23L3 13z"/><path d="M3 13h34M15 5l-3 8 8 23 8-23-3-8" class="ln"/>',
+  drop:'<path d="M20 3C14 13 7 19 7 26a13 11 0 0 0 26 0c0-7-7-13-13-23z"/><path d="M20 3l-5 23 5 11 5-11z" class="ln"/>',
+  emerald:'<path d="M13 3h14l7 7v20l-7 7H13l-7-7V10z"/><path d="M16 9h8l4 4v14l-4 4h-8l-4-4V13z" class="ln"/>',
+  oct:'<path d="M20 2l15 18-15 18L5 20z"/><path d="M5 20h30M20 2l-6 18 6 18 6-18z" class="ln"/>',
+  cluster:'<path d="M17 37V12l3-9 3 9v25zM11 37V19l-4-6 1 24zM29 37V17l3-6 2 26zM23 37V22l3-5 2 20z"/><path d="M20 3v34" class="ln"/>'};
+const gemIcon=(kind,col)=>`<svg viewBox="0 0 40 40" class="gi" style="color:${col}">${GEM_SVG[kind]||GEM_SVG.dia}</svg>`;
 const gemOf=i=>GEMS[i%GEMS.length];
 // where a level's chests, gem and coin spots are: worked out from the maze itself, so they never move
 const LAYOUT={};
@@ -1081,19 +1134,41 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc)};
   for(const j of lv.bridges||[]){const r=j.span?j.r0+2:Math.round((j.r0+j.r1)/2);out.spots.push([0,r,j.c,1])}     // over a bridge (not on a moving part)
   return LAYOUT[lv.id]=out}
-// the 3D things: a chest that opens, a spinning gem, gold coins with a star
-let coinGeo=null,coinMats=null;
-function coinParts(){if(coinGeo)return;coinGeo=new THREE.CylinderGeometry(.42,.42,.09,32);coinGeo.userData.keep=true;
-  const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#f6c445';x.fillRect(0,0,128,128);
-  x.strokeStyle='#c98a12';x.lineWidth=8;x.beginPath();x.arc(64,64,54,0,Math.PI*2);x.stroke();
-  x.fillStyle='#fff2b0';x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?17:40;x.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}x.closePath();x.fill();
-  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.userData.shared=true;
-  const side=new THREE.MeshStandardMaterial({color:0xf2b330,metalness:.3,roughness:.35,emissive:0xc07a00,emissiveIntensity:.55});
-  const face=new THREE.MeshStandardMaterial({map:tex,metalness:.25,roughness:.4,emissive:0xffffff,emissiveIntensity:.55,emissiveMap:tex});
-  side.userData.keep=face.userData.keep=true;coinMats=[side,face,face]}
-function coinMesh(){coinParts();const m=new THREE.Mesh(coinGeo,coinMats);m.rotation.x=Math.PI/2;m.castShadow=true;m.userData.keep=true;return m}
-function gemGeo(kind){if(kind==='ico')return new THREE.IcosahedronGeometry(.36,0);if(kind==='oct')return new THREE.OctahedronGeometry(.42,0);
-  const pts=[[0,-.42],[.36,.02],[.3,.14],[.17,.22],[0,.22]].map(([x,y])=>new THREE.Vector2(x,y));return new THREE.LatheGeometry(pts,8)}
+// the 3D things: a chest that opens, a floating gem, faceted gold coins
+// the coin: a glossy gold octagon — a raised, bevelled rim around a slightly lower face, every facet catching the light, no star
+let coinGeo=null,coinMats=null,coinShine=null;
+function coinParts(){if(coinGeo)return;
+  const pr=[[0,-.05],[.25,-.05],[.3,-.085],[.39,-.068],[.43,0],[.39,.068],[.3,.085],[.25,.05],[0,.05]].map(([r,y])=>new THREE.Vector2(r,y));
+  coinGeo=new THREE.LatheGeometry(pr,8,Math.PI/8);coinGeo.userData.keep=true;
+  const gold=new THREE.MeshPhysicalMaterial({color:0xffb81c,metalness:.9,roughness:.17,clearcoat:1,clearcoatRoughness:.06,envMap:ballEnv(),envMapIntensity:1.5,
+    emissive:0xd07a00,emissiveIntensity:.32,flatShading:true});
+  gold.userData.keep=true;coinMats=gold;
+  // the diagonal streak of light across each face
+  const sm=new THREE.MeshBasicMaterial({color:0xfff6d8,transparent:true,opacity:.55,depthWrite:false});sm.userData.keep=true;
+  coinShine={m:sm,g:[new THREE.PlaneGeometry(.075,.4).translate(-.035,0,0),new THREE.PlaneGeometry(.028,.3).translate(.07,0,0)]}}
+function coinMesh(yaw=0){coinParts();const grp=new THREE.Group(),m=new THREE.Mesh(coinGeo,coinMats);m.rotation.x=Math.PI/2;m.castShadow=true;
+  for(const sd of[1,-1])for(const g of coinShine.g){const sh=new THREE.Mesh(g,coinShine.m);sh.position.y=.052*sd;sh.rotation.set(-Math.PI/2*sd,0,Math.PI/4);m.add(sh)}
+  grp.add(m);grp.rotation.y=yaw;grp.userData.keep=true;return grp}
+// gem shapes, as in the reward designs: brilliant cut, teardrop, emerald cut, ruby diamond and a golden crystal cluster
+function gemGeo(kind){
+  if(kind==='oct')return new THREE.OctahedronGeometry(.4,0).scale(1,1.18,.8);
+  if(kind==='drop')return new THREE.LatheGeometry([[0,-.33],[.15,-.3],[.26,-.19],[.3,-.04],[.25,.12],[.13,.3],[0,.45]].map(([x,y])=>new THREE.Vector2(x,y)),8);
+  if(kind==='emerald'){const w=.25,h=.33,c=.1,sh=new THREE.Shape();sh.moveTo(-w+c,-h);sh.lineTo(w-c,-h);sh.lineTo(w,-h+c);sh.lineTo(w,h-c);sh.lineTo(w-c,h);sh.lineTo(-w+c,h);sh.lineTo(-w,h-c);sh.lineTo(-w,-h+c);sh.closePath();
+    return new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelThickness:.1,bevelSize:.08,bevelSegments:1,curveSegments:1}).translate(0,0,-.04)}
+  if(kind==='cluster'){const parts=[],cyl=new THREE.CylinderGeometry(1,1,1,6),cone=new THREE.ConeGeometry(1,1,6);
+    for(const [x,z,h,r,tx,tz] of [[0,0,.5,.1,0,0],[.13,.04,.36,.08,0,-.45],[-.13,.03,.34,.08,0,.45],[.05,-.12,.3,.07,.4,0],[-.04,.12,.26,.065,-.4,.1]]){
+      const m=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tx,0,tz)),b=new THREE.Vector3(x,-.28,z);
+      const up=new THREE.Vector3(0,1,0).applyMatrix4(m);
+      parts.push([cyl,new THREE.Matrix4().compose(b.clone().addScaledVector(up,h/2),new THREE.Quaternion().setFromRotationMatrix(m),new THREE.Vector3(r,h,r)),0xffffff]);
+      parts.push([cone,new THREE.Matrix4().compose(b.clone().addScaledVector(up,h+r*.9),new THREE.Quaternion().setFromRotationMatrix(m),new THREE.Vector3(r,r*1.8,r)),0xffffff])}
+    const g=merged(parts);cyl.dispose();cone.dispose();return g}
+  return new THREE.LatheGeometry([[0,-.42],[.36,.02],[.3,.14],[.17,.22],[0,.22]].map(([x,y])=>new THREE.Vector2(x,y)),10)}
+// a little four-point twinkle beside the gem
+let twinkleTex=null;
+function twinkleTexture(){if(twinkleTex)return twinkleTex;const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');
+  const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.5)');gr.addColorStop(.5,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+  x.fillStyle='#fff';x.beginPath();x.moveTo(32,2);x.lineTo(35,29);x.lineTo(62,32);x.lineTo(35,35);x.lineTo(32,62);x.lineTo(29,35);x.lineTo(2,32);x.lineTo(29,29);x.closePath();x.fill();
+  twinkleTex=new THREE.CanvasTexture(cv);twinkleTex.userData.shared=true;return twinkleTex}
 let glowTex=null;
 function glowTexture(){if(glowTex)return glowTex;const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);
   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
@@ -1124,26 +1199,29 @@ function buildTreasure(lv,g,cellCenter,solids,open){
     return{i,f,x:p.x,z:p.z,y:y0(f),found,open:found?1:0,openAt:0,lid,goldM,glow,inside,grp}});
   // the gem
   const [gf,gr,gc]=L.gem,gp=cellCenter(gr,gc,y0(gf)),[gname,gcol,gkind]=gemOf(li),gfound=!!T.g;
-  const gm=own_(new THREE.Mesh(gemGeo(gkind),new THREE.MeshStandardMaterial({color:gcol,emissive:gcol,emissiveIntensity:gfound?.15:.55,metalness:.3,roughness:.12,flatShading:true,transparent:gfound,opacity:gfound?.35:1})));
+  const gm=own_(new THREE.Mesh(gemGeo(gkind),new THREE.MeshPhysicalMaterial({color:gcol,emissive:gcol,emissiveIntensity:gfound?.12:.42,metalness:.05,roughness:.05,clearcoat:1,clearcoatRoughness:.02,
+    envMap:ballEnv(),envMapIntensity:1.6,flatShading:true,transparent:gfound,opacity:gfound?.35:1})));
+  if(!gfound){const tw=own_(new THREE.Sprite(new THREE.SpriteMaterial({map:twinkleTexture(),color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));tw.position.set(.26,.3,.12);tw.scale.setScalar(.4);gm.add(tw);gm.userData.tw=tw}
   gm.position.set(gp.x,gp.y+1,gp.z);gm.castShadow=!gfound;g.add(gm);
   const gglow=glowDisc(gcol,2.6,gfound?.1:.6);gglow.position.set(gp.x,gp.y+.02,gp.z);g.add(gglow);
-  const gem={f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
+  const gem={tw:gm.userData.tw,f:gf,x:gp.x,z:gp.z,y:gp.y,found:gfound,got:0,mesh:gm,glow:gglow,name:gname,col:gcol};
   // coin spots
-  const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh();m.position.set(p.x,p.y+.95,p.z);
+  const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh(open(f,r-1,c)||open(f,r+1,c)?0:Math.PI/2);m.position.set(p.x,p.y+.95,p.z);
+    const cg=glowDisc(0xffc94a,1.5,.4);cg.position.y=-.93;m.add(cg);
     const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,ready,got:0}});
   return{chests,gem,spots}}
 function checkTreasure(){
   const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
   for(const ch of tr.chests)if(!ch.open&&(ch.f?1:0)===fl&&Math.abs(ball.y-ch.y)<1.2&&Math.hypot(ball.x-ch.x,ball.z-ch.z)<1.95){
     ch.open=1;ch.openAt=now;T.c.push(ch.i);store.set('gridlock-treasure',treasure);const n=CHEST_COINS[lv.difficulty]||5;earn(n,'chests');
-    [392,523,659,784,1047].forEach((f,i)=>blip(f,i*.06,.4,.12,'triangle'));blip(1568,.32,.5,.06,'sine');
+    SFX.chest();
     showHint(`A treasure chest! +${n} coins`+(T.c.length===tr.chests.length?' — that\'s every chest in this level.':` (${T.c.length} of ${tr.chests.length} chests here).`))}
   const gm=tr.gem;if(!gm.found&&gm.f===fl&&Math.abs(ball.y-gm.y)<1.5&&Math.hypot(ball.x-gm.x,ball.z-gm.z)<1.5){
     gm.found=true;gm.got=now;T.g=1;store.set('gridlock-treasure',treasure);earn(HIDDEN_COINS,'hidden');
-    [659,880,1175,1568].forEach((f,i)=>blip(f,i*.09,.6,.1,'sine'));blip(2093,.4,.8,.05,'sine');
+    SFX.gem();
     showHint(`You found the level's hidden corner, and the ${gm.name}! +${HIDDEN_COINS} coins. It's in your gem collection now.`)}
   for(const sp of tr.spots)if(sp.ready&&!sp.got&&Math.abs(ball.y-sp.y)<1.4&&Math.hypot(ball.x-sp.x,ball.z-sp.z)<1.3){
-    sp.got=now;(spotsAt[lv.id]=spotsAt[lv.id]||{})[sp.i]=Date.now();store.set('gridlock-spots',spotsAt);earn(SPOT_COINS,'spots');blip(1319,0,.12,.09,'square');blip(1760,.06,.2,.07,'square')}}
+    sp.got=now;(spotsAt[lv.id]=spotsAt[lv.id]||{})[sp.i]=Date.now();store.set('gridlock-spots',spotsAt);earn(SPOT_COINS,'spots');SFX.coin()}}
 function drawTreasure(t){const tr=world.tr;if(!tr)return;
   for(const ch of tr.chests){const k=ch.openAt?Math.min(1,(t-ch.openAt)/700):ch.open;const e=1-(1-k)*(1-k);
     if(ch.openAt)ch.lid.rotation.x=1.9*e;
@@ -1152,9 +1230,9 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
   const gm=tr.gem;gm.mesh.rotation.y=t*.0012;
   if(gm.got){const k=Math.min(1,(t-gm.got)/900);gm.mesh.position.y=gm.y+1+k*1.6;gm.mesh.scale.setScalar(1-k*.9);gm.glow.material.opacity=.6*(1-k);if(k>=1)gm.mesh.visible=false}
   else gm.mesh.position.y=gm.y+1+Math.sin(t*.002)*.12;
-  for(const sp of tr.spots){if(!sp.mesh.visible)continue;sp.mesh.rotation.z=t*.003+sp.i;
-    if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}
-    else sp.mesh.position.y=sp.y+.95+Math.sin(t*.003+sp.i)*.08}}
+  if(gm.tw){const k=.5+.5*Math.sin(t*.005);gm.tw.scale.setScalar(.18+k*.32);gm.tw.material.opacity=.4+k*.6}
+  for(const sp of tr.spots){if(!sp.mesh.visible)continue;
+    if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}}}
 
 /* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
 // a computer ball's colour tells you its personality (owner: yellow is the curious one)
@@ -1334,7 +1412,7 @@ function stepAI(dt){
       a.stuckT=0;a.lastP=[a.x,a.z]}
     // the racer reached the gate
     if(a.kind==='competitive'&&Math.hypot(a.x-world.exit.x,a.z-world.exit.z)<1.6&&Math.abs(a.y-world.exit.y)<1.5){
-      a.live=false;a.gone=8;a.fade=now;a.path=null;near(a,()=>[784,1047].forEach((f,i)=>blip(f,i*.1,.3,.1,'triangle')));
+      a.live=false;a.gone=8;a.fade=now;a.path=null;near(a,()=>SFX.exit());
       if(!world.raced&&state==='play'){world.raced=true;showHint(`${a.name} reached the gate first — keep going, there's no losing here!`)}}}
 }
 // balls meeting balls: a bump pushes both apart; landing on top bounces you up
@@ -1344,14 +1422,14 @@ function bumpBalls(){
     if(d>=2*BR-.02)continue;
     if(Math.abs(dy)>.85){const up=dy>0?B:A,lo=dy>0?A:B;if(up.vy>0)continue;     // landed on top of another ball: boing!
       up.vy=7.2;up.air=true;up.peak=null;lo.squish=now;
-      near(up,()=>{blip(220,0,.25,.13,'sine');blip(440,.04,.2,.09,'sine');blip(660,.1,.18,.06,'triangle')});
+      near(up,()=>SFX.boing());
       if(up===ball&&lo.name)onStomp(lo);continue}
     const nx=dh>1e-4?dx/dh:1,nz=dh>1e-4?dz/dh:0,over=2*BR-dh;
     for(const [b,s] of [[A,-.5],[B,.5]]){const [x,z]=collide(b,b.x+nx*over*s,b.z+nz*over*s);b.x=x;b.z=z}
     const va=-Math.sin(A.yaw)*A.speed*nx-Math.cos(A.yaw)*A.speed*nz+A.kx*nx+A.kz*nz,vb=-Math.sin(B.yaw)*B.speed*nx-Math.cos(B.yaw)*B.speed*nz+B.kx*nx+B.kz*nz,close=va-vb;
     if(close>.3){const k=close*.65,soft=b=>b===ball&&b.y>1?.25:1,ka=soft(A),kb=soft(B);     // up on a bridge a computer ball never knocks you off: it takes the bump
       A.kx-=nx*k*ka;A.kz-=nz*k*ka;B.kx+=nx*k*kb;B.kz+=nz*k*kb;A.speed*=ka<1?.85:.55;B.speed*=kb<1?.85:.55;
-      if(close>1.2&&now-(A.bumpAt||0)>250){A.bumpAt=now;near(A===ball?A:B,()=>{blip(160,0,.12,Math.min(.18,.05+close*.02),'triangle');blip(95,0,.15,.12)})}}}}
+      if(close>1.2&&now-(A.bumpAt||0)>250){A.bumpAt=now;near(A===ball?A:B,()=>SFX.bump(Math.min(.18,.05+close*.02)))}}}}
 // stepping on a computer ball (coins come in section 6)
 function onStomp(a){const now=performance.now();a.stompAt=now;
   if(state==='play'&&now-(a.payAt||-1e9)>STOMP_WAIT){a.payAt=now;earn(STOMP_COINS,'balls');showHint(`Boing! +${STOMP_COINS} coins from ${a.name}.`)}}
@@ -1626,10 +1704,10 @@ function paintTab(){
   $('tryBar').innerHTML=T?`<p style="margin:0 0 8px">Trying on <b>${T.name}</b> · 🪙 ${T.price}</p>${w<T.price?`<p class="muted" style="margin:0 0 8px;font-size:13px">You need ${T.price-w} more coins. Finish levels, open treasure chests and find gems to earn them.</p>`:''}
       <div class="row" style="margin:0"><button class="primary" id="buyBtn"${w<T.price?' disabled':''}>Buy and wear</button><button id="offBtn">Take it off</button></div>`
     :`<p class="muted" style="margin:0;font-size:13px">Colours are free. Patterns, decorations and finishes cost coins; tap one to try it on first. You see your ball on the map and in menus, and other players see it in the maze.</p>`}
-function pick(id){const it=ITEMS[id];if(!it)return;if(owns(id)){look[it.kind]=id;trying=null;saveLook();blip(660,0,.08,.08)}else trying=trying===id?null:id;paintTab()}
+function pick(id){const it=ITEMS[id];if(!it)return;if(owns(id)){look[it.kind]=id;trying=null;saveLook();SFX.wear()}else trying=trying===id?null:id;paintTab()}
 function buy(){const it=trying&&ITEMS[trying];if(!it||owns(it.id))return;const w=wallet();if(w<it.price)return;
   try{localStorage.setItem(COIN_KEY,String(w-it.price))}catch(e){return}look.owned.push(it.id);look[it.kind]=it.id;trying=null;saveLook();paintWallet();
-  [784,988,1319].forEach((f,i)=>blip(f,i*.09,.25,.12,'triangle'));paintTab()}
+  SFX.buy();paintTab()}
 $('myBall').onclick=openBall;$('ballBack').onclick=closeBall;
 $('ballTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;paintTab()}});
 $('tabBody').addEventListener('click',e=>{const s=e.target.closest('[data-v]');if(s){look[s.dataset.c]=s.dataset.v;saveLook();paintTab();return}
@@ -1770,7 +1848,7 @@ async function connect(room,create){
   onRoster();addEvent(room?`You're in room ${room}.`:`You're in the ${MODES[mp.mode].name} lobby.`,null);paintLobby();
   if(room&&window.NX&&NX.room)NX.room.enter({room,url:NX.roomUrl('room='+room),name:myName,dock:'br'})}   // private rooms only: 📨 Invite · 📞 Call
 async function disconnect(){if(mp.room&&window.NX&&NX.room)NX.room.leave();const n=mp.net;mp.net=null;mp.status='off';mp.roster=[];mp.room=null;mp.match=null;mp.waitEnd=0;mp.waitSent=false;if(n)await n.leave();paintLobby()}
-function onDrop(){if(!mp.net)return;const room=mp.room;if(mp.match)showHint('Connection lost. Trying to reconnect…');addEvent('Connection lost. Trying again…',null);
+function onDrop(){if(!mp.net)return;const room=mp.room;if(mp.match){SFX.warn();showHint('Connection lost. Trying to reconnect…')}addEvent('Connection lost. Trying again…',null);
   setTimeout(()=>{if(mp.net&&mp.status==='online'&&!mp.match)connect(room,false)},4000)}
 window.addEventListener('pagehide',()=>{if(mp.net)mp.net.leave()});
 
@@ -1823,8 +1901,8 @@ const teamLeft=()=>world.switches.filter(s=>s.team&&!s.on).length;
 function mpFrame(dt,now){
   const m=mp.match;if(!m||!world)return;
   if(state==='count'){const s=Math.ceil((m.startAt-now)/1000);$('count').textContent=s>0?s:'Go!';
-    if(now>=m.startAt){state='play';clock=0;world.t=0;last=now;blip(880,0,.25,.12,'triangle');setTimeout(()=>$('count').classList.remove('show'),600)}
-    else if(s!==m.lastCount){m.lastCount=s;blip(440,0,.15,.08,'triangle')}}
+    if(now>=m.startAt){state='play';clock=0;world.t=0;last=now;SFX.count(true);setTimeout(()=>$('count').classList.remove('show'),600)}
+    else if(s!==m.lastCount){m.lastCount=s;SFX.count(false)}}
   // other players' balls: glide towards where they said they are (a little ahead, by their speed)
   for(const pr of mp.peers.values()){const live=pr.seenOnce&&!pr.gone&&now-pr.last<SILENT_MS;pr.mesh.visible=live;if(!live)continue;
     const age=Math.min(.25,(now-pr.last)/1000),fx=-Math.sin(pr.tw),fz=-Math.cos(pr.tw),k=Math.min(1,dt*10);
@@ -1848,7 +1926,7 @@ function resultsOf(m){return byJoin(m.ids.map(id=>mp.roster.find(p=>p.id===id)||
   .sort((a,b)=>(a.time==null)-(b.time==null)||(a.time||0)-(b.time||0))}
 // reaching the gate in a match: a ✓, and you can keep rolling around
 function mpFinish(){const m=mp.match;if(!m||m.fin.has(mp.net.id))return;
-  if(m.mode==='team'&&teamLeft()){const now=performance.now();if(now-mp.sealT>4000){mp.sealT=now;showHint(`The gate is sealed: ${teamLeft()} gold gate switch${teamLeft()>1?'es':''} still to press.`)}return}
+  if(m.mode==='team'&&teamLeft()){const now=performance.now();if(now-mp.sealT>4000){mp.sealT=now;SFX.warn();showHint(`The gate is sealed: ${teamLeft()} gold gate switch${teamLeft()>1?'es':''} still to press.`)}return}
   const t=Math.round(clock*10)/10;m.fin.set(mp.net.id,t);mp.net.send('g',{t:'fin',time:t});fanfare();onFinished(mp.net.id)}
 function onFinished(id){const m=mp.match,n=m.fin.size,me=id===mp.net.id,who=me?'You':nameOf(id);
   if(m.mode==='race'&&!m.first){m.first=id;m.tailEnd=performance.now()+RACE_TAIL*1000;addEvent(`${me?'You win':nameOf(id)+' wins'} the race!`,id);
@@ -1875,10 +1953,10 @@ function leaveMatch(){mp.match=null;mp.peers.clear();state='menu';cancelAnimatio
 // gentle pushes between people; landing on someone bounces you (no coins for that)
 function bumpPeers(){if(!mp.match)return;const now=performance.now();
   for(const pr of mp.peers.values()){if(!pr.mesh.visible)continue;const dx=ball.x-pr.x,dz=ball.z-pr.z,dy=ball.y-pr.y,dh=Math.hypot(dx,dz);if(Math.hypot(dh,dy)>=2*BR-.02)continue;
-    if(dy>.85){if(ball.vy<=0){ball.vy=7.2;ball.air=true;ball.peak=null;blip(220,0,.25,.13);blip(440,.04,.2,.09)}continue}
+    if(dy>.85){if(ball.vy<=0){ball.vy=7.2;ball.air=true;ball.peak=null;SFX.boing()}continue}
     if(dy<-.85)continue;
     const tie=mp.net.id<pr.id?1:-1,nx=dh>1e-3?dx/dh:tie,nz=dh>1e-3?dz/dh:0,over=Math.min(.25,2*BR-dh),[x,z]=collide(ball,ball.x+nx*over,ball.z+nz*over);ball.x=x;ball.z=z;     // a little at a time, so nobody is ever pushed through a wall
-    const v=-Math.sin(ball.yaw)*ball.speed*nx-Math.cos(ball.yaw)*ball.speed*nz;if(v<-.3){ball.speed*=.6;if(now-(pr.bumpAt||0)>300){pr.bumpAt=now;blip(160,0,.12,.08,'triangle')}}
+    const v=-Math.sin(ball.yaw)*ball.speed*nx-Math.cos(ball.yaw)*ball.speed*nz;if(v<-.3){ball.speed*=.6;if(now-(pr.bumpAt||0)>300){pr.bumpAt=now;SFX.bump(.08)}}
     const pv=-Math.sin(pr.yaw)*pr.sp*nx-Math.cos(pr.yaw)*pr.sp*nz;if(pv>.3){const k=Math.min(3,pv*.5)*(ball.y>1?.3:1);ball.kx+=nx*k;ball.kz+=nz*k}}}
 
 // the match bar at the top
