@@ -1663,6 +1663,9 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
   background, no faces or characters.
 - **Home screen:** pastel background and a flower that blooms open once (about 2.5 s), then only sways very gently. Play, Levels,
   How to play, Settings. Total stars and the level reached.
+- ✅ Owner: **the PetalPop logo** (the owner's image: cream and pink lettering, a pink lotus, daisies and a vine). Used as the title on the home
+  screen (it pops in once; still with Reduced Animations), on the site's PetalPop cards and game page, and a crop of its pink flower is the tab icon.
+  💡 The faint outer glow was tinted light pink and its ragged edge faded so it sits cleanly on light and dark pages (`logo.webp`, `logo-sm.webp`, `icon.png`).
 - **Swapping:** tap a flower (its neighbours are outlined), tap a neighbour: they swap. Tapping a non-neighbour selects it instead.
   Keyboard: arrow keys move, Enter or Space taps.
 - **Invalid swap:** both flowers slide back, no move used, no points, board exactly as before, and a note says so. Tested.
@@ -1714,5 +1717,5 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
 - ❓ Simultaneous matches: one special per moment for the whole board, or one per separate group of flowers?
 - ❓ Board transformations (expanding, splitting, rotating or connecting sections) were "can be explored": not built yet. Which one first, if any?
 - ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
-- ❓ The specification mentions "the established PetalPop appearance": if there is a picture of the intended flowers or home screen, please share it so the look can match exactly.
+- ❓ The logo is in. If there is also a picture of the intended flower pieces or home screen, please share it so those can match exactly.
 

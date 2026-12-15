@@ -31,7 +31,7 @@ const GAMES = [
   { name: 'Memorix', cat: 'puzzle', glyph: '🧠', c: ['#7b5cd6', '#25174f'], line: 'A memory matching game: one single, complete game.' },
   { name: 'Mind Vault', cat: 'puzzle', glyph: '🔐', url: 'games/mind-vault/index.html', c: ['#21c7b6', '#3b2f9e'], line: 'Solve riddles, crack codes and open the vaults.',
     about: 'Enter a series of locked vaults, each holding a mystery: number patterns, logic, riddles and detective puzzles. Hints help when you\'re stuck.', facts: ['Riddles and logic', 'Hints', 'Three difficulties'] },
-  { name: 'PetalPop', cat: 'puzzle', glyph: '🌸', url: 'games/petalpop/index.html', c: ['#ff7eb0', '#7c3aed'], line: 'Match glossy flowers on boards of five shapes.',
+  { name: 'PetalPop', cat: 'puzzle', glyph: '🌸', url: 'games/petalpop/index.html', img: { sm: 'games/petalpop/logo-sm.webp', big: 'games/petalpop/logo.webp' }, c: ['#ffd1e3', '#c4a8ff'], line: 'Match glossy flowers on boards of five shapes.',
     about: 'An original flower-matching puzzle. Swap neighbouring flowers to make matches on square, hexagon, diamond, circle and cross boards, grow special flowers, collect water and soil, and free spaces from Twistvine across 30 levels.', facts: ['30 levels', 'Five board shapes', 'Special flowers'] },
   { name: 'Ping Pong', cat: 'arcade', glyph: '🏓', c: ['#e0703a', '#4a1d0c'], line: 'Table tennis: quick rallies and fast reflexes.' },
   { name: 'GRIDLOCK', cat: 'arcade', glyph: '🔵', url: 'games/gridlock/index.html', c: ['#38bdf8', '#3730a3'], line: 'Roll a glossy ball through 3D mazes, or race up to 8 friends.',
@@ -99,7 +99,7 @@ function paintFavs() { $('favN').textContent = favs.length; $('favN').classList.
 
 /* ---------- game cards ---------- */
 const HEART = '<svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>';
-const art = (g, big) => `<div class="art" style="--c1:${g.c[0]};--c2:${g.c[1]}"><span>${g.glyph}</span></div>`;
+const art = (g, big) => `<div class="art" style="--c1:${g.c[0]};--c2:${g.c[1]}">${g.img ? `<span class="logo"><img src="${big ? g.img.big : g.img.sm}" alt="" loading="lazy"></span>` : `<span>${g.glyph}</span>`}</div>`;   // a game's own logo when it has one
 function card(g) { const cat = catOf(g), on = favs.includes(g.name);
   return `<article class="game" data-open="${esc(g.name)}" tabindex="0" aria-label="${esc(g.name)}, ${esc(cat.name)}${g.url ? '' : ', in development'}">${art(g)}
     <button class="heart" data-fav="${esc(g.name)}" aria-pressed="${on}" aria-label="${on ? 'Remove' : 'Add'} ${esc(g.name)} ${on ? 'from' : 'to'} favorites">${HEART}</button>
