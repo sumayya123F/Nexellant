@@ -153,19 +153,19 @@ end $$;
 -- create or update my profile (my avatar picture can only be set by the server, after its check)
 create or replace function nx_sync(p_code text, p_key text, p_name text, p_bio text, p_avatar jsonb, p_game jsonb, p_follows text[])
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare r nx_profiles; nm text := nx_clean(p_name, 20); bio text := nx_clean(p_bio, 150); f text[];
+declare r nx_profiles; nm text := nx_clean(p_name, 20); v_bio text := nx_clean(p_bio, 150); f text[];
 begin
   if not nx_code_ok(p_code) or length(coalesce(p_key, '')) < 20 then raise exception 'nx:auth'; end if;
   if length(nm) < 2 or nx_rude(nm) then raise exception 'nx:name'; end if;
-  if nx_rude(bio) then raise exception 'nx:rude'; end if;
+  if nx_rude(v_bio) then raise exception 'nx:rude'; end if;
   select coalesce(array_agg(distinct c), '{}') into f from unnest(coalesce(p_follows, '{}')) c where nx_code_ok(c) and c <> p_code;
   f := f[1:50];
   select * into r from nx_profiles where code = p_code;
   if r.code is null then
-    insert into nx_profiles(code, pid, secret_hash, name, bio, follows) values (p_code, nx_id(12), nx_hash(p_key), nm, bio, f) returning * into r;
+    insert into nx_profiles(code, pid, secret_hash, name, bio, follows) values (p_code, nx_id(12), nx_hash(p_key), nm, v_bio, f) returning * into r;
   elsif r.secret_hash <> nx_hash(p_key) then raise exception 'nx:auth';
   end if;
-  update nx_profiles set name = nm, bio = bio, follows = f, updated_at = now(),
+  update nx_profiles set name = nm, bio = v_bio, follows = f, updated_at = now(),
     game = case when p_game is not null and jsonb_typeof(p_game) = 'object' and octet_length(p_game::text) < 30000 then p_game else game end,
     avatar = case when p_avatar->>'k' = 'nx' and coalesce(p_avatar->>'id', '') ~ '^[a-z]+:[A-Za-z0-9_ .-]{1,40}$' then jsonb_build_object('k', 'nx', 'id', p_avatar->>'id') else avatar end,
     avatar_img = case when p_avatar->>'k' = 'nx' then null else avatar_img end
@@ -306,15 +306,15 @@ begin delete from nx_game_comments where id = p_id and author = v.code; end $$;
 
 /* ---------------- Meeting Rooms: a copy of each room and its chat ---------------- */
 create or replace function nx_room_put(p_code text, p_key text, p_room jsonb) returns void language plpgsql security definer set search_path = public as $$
-declare v nx_profiles := nx_me(p_code, p_key); r nx_rooms; id text := p_room->>'id'; mem text[];
+declare v nx_profiles := nx_me(p_code, p_key); r nx_rooms; v_id text := p_room->>'id'; mem text[];
 begin
-  if coalesce(id, '') !~ '^r[0-9a-z]{10}$' then raise exception 'nx:room'; end if;
+  if coalesce(v_id, '') !~ '^r[0-9a-z]{10}$' then raise exception 'nx:room'; end if;
   select coalesce(array_agg(distinct m), '{}') into mem from jsonb_array_elements_text(coalesce(p_room->'members', '[]')) m where nx_code_ok(m);
   mem := mem[1:10];
   select * into r from nx_rooms where nx_rooms.id = p_room->>'id';
   if r.id is null then
     if not v.code = any(mem) then raise exception 'nx:room'; end if;
-    insert into nx_rooms(id, name, icon, pub, members, v) values (id, nx_clean(p_room->>'name', 20), left(coalesce(p_room->>'icon', '🎮'), 8),
+    insert into nx_rooms(id, name, icon, pub, members, v) values (v_id, nx_clean(p_room->>'name', 20), left(coalesce(p_room->>'icon', '🎮'), 8),
       coalesce((p_room->>'pub')::boolean, false), mem, coalesce((p_room->>'v')::bigint, 0));
   else
     if not v.code = any(r.members) then raise exception 'nx:room'; end if;
