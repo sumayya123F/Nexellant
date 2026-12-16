@@ -59,12 +59,37 @@ const fake = (() => { const U = () => JSON.parse(localStorage.getItem('nx-fake-u
       u[email] = { pw: password, meta: (options && options.data) || {} }; setU(u); const s = { user: user(email) }; localStorage.setItem('nx-fake-session', JSON.stringify({ e: email })); fire('SIGNED_IN', s); return { data: { user: s.user, session: s }, error: null } },
     async signInWithPassword({ email, password }) { const u = U()[email]; if (!u || u.pw !== password) return { data: {}, error: { message: 'Invalid login credentials' } };
       localStorage.setItem('nx-fake-session', JSON.stringify({ e: email })); const s = { user: user(email) }; fire('SIGNED_IN', s); return { data: { user: s.user, session: s }, error: null } },
+    async signInWithOtp({ email, options }) { const u = U(); if (!u[email] && !(options && options.shouldCreateUser)) return { data: {}, error: { message: 'Signups not allowed for otp' } };
+      localStorage.setItem('nx-fake-otp', JSON.stringify({ e: email, code: '246810', meta: (options && options.data) || {} })); return { data: {}, error: null } },
+    async verifyOtp({ email, token }) { const o = JSON.parse(localStorage.getItem('nx-fake-otp') || 'null'); if (!o || o.e !== email || o.code !== token) return { data: {}, error: { message: 'Token has expired or is invalid' } };
+      const u = U(); if (!u[email]) u[email] = { meta: o.meta }; setU(u); localStorage.removeItem('nx-fake-otp'); localStorage.setItem('nx-fake-session', JSON.stringify({ e: email }));
+      const s = { user: user(email) }; fire('SIGNED_IN', s); return { data: { user: s.user, session: s }, error: null } },
     async signOut() { localStorage.removeItem('nx-fake-session'); fire('SIGNED_OUT', null); return { error: null } },
     async getSession() { const s = S(); return { data: { session: s ? { user: user(s.e) } : null }, error: null } },
     async updateUser({ data, password }) { const s = S(); if (!s) return { error: { message: 'Not signed in' } }; const u = U(); if (data) u[s.e].meta = { ...u[s.e].meta, ...data }; if (password) u[s.e].pw = password; setU(u); return { data: { user: user(s.e) }, error: null } },
     async resetPasswordForEmail() { return { error: null } },
     onAuthStateChange(cb) { cbs.push(cb); const s = S(); setTimeout(() => cb('INITIAL_SESSION', s ? { user: user(s.e) } : null), 0); return { data: { subscription: { unsubscribe() { cbs = cbs.filter(x => x !== cb) } } } } } } })();
 async function auth() { if (LOCAL) return fake; const c = await supa(); return c ? c.auth : null }
+// Email accounts with a Nexellant code, no password (owner: "I want the code to be for Nexellant only, not using Apple or
+// anything else"). Nexellant emails a 6-digit code; typing it in signs you up, or back in. The email's link works too.
+const PEND = 'nx-email-code';
+export const emailCode = {
+  get pending() { try { const p = JSON.parse(sessionStorage.getItem(PEND) || 'null'); return p && Date.now() - p.at < 3600e3 ? p : null } catch (_) { return null } },
+  clear() { sessionStorage.removeItem(PEND) },
+  okEmail: e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e),
+  async send(email, signup, nx) { const A = await auth(); if (!A) return 'This isn\'t available right now — check your internet.';
+    const { error } = await A.signInWithOtp({ email, options: { shouldCreateUser: !!signup, ...(signup ? { data: { nx } } : {}), emailRedirectTo: ROOT } });
+    if (error) return /signups? not allowed|not found|no user/i.test(error.message) ? `There's no Nexellant account for ${email} yet. Tap Sign up to make one.`
+      : /security purposes|rate limit|seconds|too many/i.test(error.message) ? 'Too many emails just now. Wait a minute, then try again.' : 'Couldn\'t send the code: ' + error.message;
+    sessionStorage.setItem(PEND, JSON.stringify({ email, signup: !!signup, nx: signup ? nx : null, at: Date.now() })); return '' },
+  async check(token) { const p = emailCode.pending; if (!p) return { error: 'Send yourself a new code first.' };
+    const t = String(token || '').replace(/\D/g, ''); if (t.length < 6) return { error: 'Type the code from the email (6 numbers).' };
+    const A = await auth(); if (!A) return { error: 'This isn\'t available right now — check your internet.' };
+    let r = await A.verifyOtp({ email: p.email, token: t, type: 'email' });
+    if (r.error && p.signup) {   // a brand-new account's code can be Supabase's sign-up kind
+      const r2 = await A.verifyOtp({ email: p.email, token: t, type: 'signup' }); if (!r2.error) r = r2 }
+    if (r.error) return { error: /expired|invalid/i.test(r.error.message) ? 'That code isn\'t right, or it has run out. Check it, or send a new one.' : 'Couldn\'t check the code: ' + r.error.message };
+    emailCode.clear(); adopt(r.data.user); return { user: r.data.user, signup: p.signup } } };
 async function pushAccount() { if (!prof || !prof.acct) return; const a = await auth(); if (!a) return;
   const { error } = await a.updateUser({ data: { nx: publicData(prof) } }); if (error) note('Couldn’t save your profile to your account — sign in again to keep it in sync.') }
 function adopt(user) { const md = (user.user_metadata || {}).nx, local = prof;
@@ -115,7 +140,7 @@ function el(html) { const d = document.createElement('div'); d.innerHTML = html.
 async function copy(text, okMsg) { try { await navigator.clipboard.writeText(text); note(okMsg || 'Copied.') } catch (_) { prompt('Copy this:', text) } }
 
 /* ---------- the account panel ---------- */
-let ov = null, tab = 'quick', msg = '', msgOk = false;
+let ov = null, tab = 'quick', msg = '', msgOk = false, emode = 'signup';
 export function openAccount(t) { css(); if (t) tab = t; if (!ov) { ov = el('<div class="nx-ov" role="dialog" aria-modal="true" aria-label="Profile and friends"><div class="nx-pn"></div></div>');
     ov.addEventListener('click', e => { if (e.target === ov) closeAccount() }); document.body.appendChild(ov);
     document.addEventListener('keydown', escClose) } paint() }
@@ -127,16 +152,23 @@ function paint() { if (!ov || recovering) return; const keep = {}, f = document.
   const mode = prof ? 'p' : tab; if (ov.dataset.mode === mode) ov.querySelectorAll('input[id],textarea[id]').forEach(i => { if (!i.readOnly) keep[i.id] = i.value });
   ov.dataset.mode = mode; paintPanel();
   for (const id in keep) { const i = ov.querySelector('#' + id); if (i && keep[id]) i.value = keep[id] } if (f) { const i = ov.querySelector('#' + f); if (i) i.focus() } }
+const NOFILL = 'autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true"';
+function emailPanel(off) { const pe = emailCode.pending, dis = off ? 'disabled' : '';
+  if (pe) return `<p class="nx-mut">We emailed a Nexellant code to <b>${esc(pe.email)}</b>. Type it here to ${pe.signup ? 'finish signing up' : 'sign in'}. (No email? Look in your spam folder.)</p>
+    <input id="nxOtp" inputmode="numeric" maxlength="10" placeholder="Type the code" ${NOFILL} style="font-family:ui-monospace,monospace;letter-spacing:.12em;font-size:18px">
+    <div class="nx-row"><button class="nx-b p" data-a="otp" ${dis}>${pe.signup ? 'Finish signing up' : 'Sign in'}</button><button class="nx-b" data-a="resend" ${dis}>Send a new code</button><button class="nx-b g s" data-a="newemail">Use another email</button></div>`;
+  const up = emode === 'signup';
+  return `<p class="nx-mut">${up ? 'Sign up with your email. Nexellant sends you a code, so there\'s no password to remember.' : 'Welcome back! Nexellant emails you a code to sign in.'} Your profile follows you to every device.${off ? ' <b>You need the internet for this.</b>' : ''}</p>
+    <input id="nxEmail" type="email" inputmode="email" placeholder="Email" ${NOFILL}>${up ? '<input id="nxName" maxlength="20" placeholder="Your name" autocomplete="off">' : ''}
+    <div class="nx-row">${up ? `<button class="nx-b p" data-a="signup" ${dis}>Sign up</button><button class="nx-b g s" data-a="emode">I already have an account</button>`
+      : `<button class="nx-b p" data-a="signin" ${dis}>Email me a code</button><button class="nx-b g s" data-a="emode">New here? Sign up</button>`}</div>` }
 function paintPanel() { const pn = ov.querySelector('.nx-pn'), off = !navigator.onLine;
-  if (!prof) { pn.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><h2>👤 Sign in</h2>
-    <p class="nx-mut">Sign in to follow friends, see when they're online and invite them to play. Your games and songs stay on this device either way.</p>
-    <div class="nx-tabs">${[['quick', 'Quick profile'], ['email', 'Email'], ['code', 'Sign-in code']].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+  if (!prof) { pn.innerHTML = `<button class="nx-x" data-a="close" aria-label="Close">✕</button><h2>👤 Sign up</h2>
+    <p class="nx-mut">Sign up to follow friends, see when they're online and invite them to play. Your games and songs stay on this device either way.</p>
+    <div class="nx-tabs">${[['quick', 'Quick profile'], ['email', 'Email'], ['code', 'Other device']].map(([k, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${tab === 'quick' ? `<p class="nx-mut">No password: your profile lives on this device. You can move it to another device later.</p>
       <input id="nxName" maxlength="20" placeholder="Your name" autocomplete="nickname"><div class="nx-row"><button class="nx-b p" data-a="quick">Create my profile</button></div>`
-    : tab === 'email' ? `<p class="nx-mut">Your profile is kept on your account, so it follows you to every device.${off ? ' <b>You need the internet for this.</b>' : ''}</p>
-      <input id="nxEmail" type="email" placeholder="Email" autocomplete="email"><input id="nxPw" type="password" placeholder="Password (6 or more letters)" autocomplete="current-password">
-      <input id="nxName" maxlength="20" placeholder="Your name (for a new account)" autocomplete="nickname">
-      <div class="nx-row"><button class="nx-b p" data-a="signin" ${off ? 'disabled' : ''}>Sign in</button><button class="nx-b" data-a="signup" ${off ? 'disabled' : ''}>Create account</button><button class="nx-b g s" data-a="forgot" ${off ? 'disabled' : ''}>Forgot password?</button></div>`
+    : tab === 'email' ? emailPanel(off)
     : `<p class="nx-mut">Paste the sign-in code from your other device (Profile → Move to another device).</p><textarea id="nxPaste" placeholder="NXP-…"></textarea>
       <div class="nx-row"><button class="nx-b p" data-a="paste">Sign in</button></div>`}
     <div class="nx-msg${msgOk ? ' ok' : ''}">${esc(msg)}</div>`; return }
@@ -160,20 +192,16 @@ function paintPanel() { const pn = ov.querySelector('.nx-pn'), off = !navigator.
 async function act(a, t) { const v = id => (ov.querySelector('#' + id) || {}).value || '';
   if (a === 'close') return closeAccount();
   if (a === 'quick') { const n = cleanName(v('nxName')), p = nameProblem(n); if (p) return say(p); store({ code: newCode(), name: n, follows: [], acct: null }); msg = ''; restart(); paint(); return note(`👋 Hi ${n}! Your friend code is ${prof.code}.`) }
-  if (a === 'signin' || a === 'signup') { const email = v('nxEmail').trim(), pw = v('nxPw');
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Type your email address.'); if (pw.length < 6) return say('The password needs 6 or more letters.');
-    const A = await auth(); if (!A) return say('Sign-in isn’t available right now — check your internet.'); say('…', true);
-    if (a === 'signin') { const { data, error } = await A.signInWithPassword({ email, password: pw }); if (error) return say(/confirm/i.test(error.message) ? 'Confirm your email first: tap the link we sent you.' : /invalid/i.test(error.message) ? 'That email and password don’t match.' : 'Couldn’t sign in: ' + error.message);
-      msg = ''; adopt(data.user); paint(); return note('✅ Signed in.') }
-    const n = cleanName(v('nxName')) || (prof && prof.name) || ''; const np = nameProblem(n); if (np) return say(np);
-    const base = prof || { code: newCode(), name: n, follows: [] };
-    const { data, error } = await A.signUp({ email, password: pw, options: { data: { nx: publicData({ ...base, name: n }) }, emailRedirectTo: ROOT } });
-    if (error) return say(/registered/i.test(error.message) ? 'There’s already an account with that email — sign in instead.' : 'Couldn’t create the account: ' + error.message);
-    if (!data.session) return say(`Almost done! We sent a link to ${email}. Tap it, then come back and sign in.`, true);
-    msg = ''; adopt(data.user); paint(); return note('✅ Account created.') }
-  if (a === 'forgot') { const email = v('nxEmail').trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say('Type your email address first.');
-    const A = await auth(); if (!A) return say('Not available right now — check your internet.'); const { error } = await A.resetPasswordForEmail(email, { redirectTo: ROOT });
-    return error ? say('Couldn’t send it: ' + error.message) : say(`If there's an account for ${email}, we've sent it a link to choose a new password.`, true) }
+  if (a === 'emode') { emode = emode === 'signup' ? 'signin' : 'signup'; msg = ''; return paint() }
+  if (a === 'newemail') { emailCode.clear(); msg = ''; return paint() }
+  if (a === 'signin' || a === 'signup' || a === 'resend') { const pe = emailCode.pending, up = a === 'resend' ? !!(pe && pe.signup) : a === 'signup', email = a === 'resend' ? (pe ? pe.email : '') : v('nxEmail').trim();
+    if (!emailCode.okEmail(email)) return say('Type your email address.');
+    let nx = a === 'resend' && pe ? pe.nx : null; if (up && !nx) { const n = cleanName(v('nxName')) || (prof && prof.name) || '', np = nameProblem(n); if (np) return say(np);
+      nx = publicData({ ...(prof || { code: newCode(), follows: [] }), name: n }) }
+    say('Sending your code…', true); const err = await emailCode.send(email, up, nx); if (err) return say(err);
+    msg = ''; paint(); return say(`Code sent to ${email}. It works for one hour.`, true) }
+  if (a === 'otp') { say('Checking…', true); const r = await emailCode.check(v('nxOtp')); if (r.error) return say(r.error);
+    msg = ''; paint(); return note(r.signup ? '✅ You\'re signed up! Your profile is on your Nexellant account now.' : '✅ Signed in.') }
   if (a === 'paste') { const p = readMove(v('nxPaste')); if (!p) return say('That code doesn’t look right — copy all of it again.'); store(p); msg = ''; restart(); paint(); return note(`👋 Welcome back, ${p.name}.`) }
   if (a === 'copycode') return copy(prof.code, 'Friend code copied.');
   if (a === 'follow') { const c = normCode(v('nxFollow')); if (!c) return say('A friend code looks like NX-7Q4K-M2.'); if (c === prof.code) return say('That’s your own code!');
@@ -181,9 +209,9 @@ async function act(a, t) { const v = id => (ov.querySelector('#' + id) || {}).va
     save({ ...prof, follows: [...prof.follows, { code: c, name: c }] }); msg = ''; ov.querySelector('#nxFollow').value = ''; paint(); return say('Following! You’ll see them here when they’re online.', true) }
   if (a === 'rename') { const n = cleanName(v('nxName')), p = nameProblem(n); if (p) return say(p); save({ ...prof, name: n }); msg = ''; paint(); return say('Name saved.', true) }
   if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify(moveData(prof))))).replace(/=+$/, '');
-    ov.querySelector('#nxMove').innerHTML = `<p class="nx-mut">On your other device, open Nexellant → 👤 → Sign-in code, and paste this. Keep it private: it is your profile.</p><textarea readonly>${code}</textarea><div class="nx-row"><button class="nx-b s" data-a="copymove">Copy</button></div>`;
+    ov.querySelector('#nxMove').innerHTML = `<p class="nx-mut">On your other device, open Nexellant → 👤 → Other device, and paste this. Keep it private: it is your profile.</p><textarea readonly>${code}</textarea><div class="nx-row"><button class="nx-b s" data-a="copymove">Copy</button></div>`;
     ov.querySelector('#nxMove').dataset.code = code; return }
-  if (a === 'copymove') return copy(ov.querySelector('#nxMove').dataset.code, 'Sign-in code copied.');
+  if (a === 'copymove') return copy(ov.querySelector('#nxMove').dataset.code, 'Move code copied.');
   if (a === 'signout') { if (!confirm(prof.acct ? 'Sign out? Your profile stays on your account.' : 'Sign out? Your quick profile will be removed from this device — copy its sign-in code first (Move to another device) if you want it back.')) return;
     if (prof.acct) { const A = await auth(); if (A) await A.signOut() } store(null); stop(); tab = 'quick'; msg = ''; paint(); return note('Signed out.') } }
 // what a sign-in code carries: code, name, follows, and the profile's key, bio and Nexellant picture
@@ -199,7 +227,8 @@ document.addEventListener('click', e => { if (!ov || !ov.contains(e.target)) ret
   if (b.dataset.inv) return invite(b.dataset.inv) });
 document.addEventListener('change', e => { if (!ov || !prof || e.target.id !== 'nxAllow') return; save({ ...prof, allow: e.target.value }); say(e.target.value === 'none' ? 'Invites are off.' : 'Saved.', true) });
 document.addEventListener('keydown', e => { if (!ov || e.key !== 'Enter') return; const id = e.target && e.target.id;
-  if (id === 'nxFollow') act('follow'); else if (id === 'nxPw') act('signin'); else if (id === 'nxName' && !prof) act('quick') });
+  if (id === 'nxFollow') act('follow'); else if (id === 'nxOtp') act('otp'); else if (id === 'nxEmail') act(emode === 'signup' ? 'signup' : 'signin');
+  else if (id === 'nxName' && !prof) act(tab === 'email' ? 'signup' : 'quick') });
 
 /* ---------- presence: you on your own channel, your friends on theirs ---------- */
 const friends = new Map(), watch = new Map(); let mine = null, cur = null, started = false;
@@ -346,7 +375,7 @@ function recover() { recovering = true; const pn = ov.querySelector('.nx-pn'); p
     recovering = false; adopt(data.user); history.replaceState(null, '', location.pathname + location.search); paint(); note('✅ New password saved.') } }
 
 /* ---------- for the website's own pages (nx/views.js) and My Rooms (nx/rooms.js) ---------- */
-export const api = { get prof() { return prof }, friends, save, store, newCode, cleanName, nameProblem, myPic, normCode, CODE_RE, PICS, esc, note, copy, auth, adopt,
+export const api = { get prof() { return prof }, emailCode, friends, save, store, newCode, cleanName, nameProblem, myPic, normCode, CODE_RE, PICS, esc, note, copy, auth, adopt,
   rude, readMove, moveData, publicData, allowOf, dbSync, cleanBio, cleanAvatar, ALLOW, invite, invLabel, canInvite, safeUrl, h32, restart, stop, TAB, ROOT, LOCAL, channel, onlineCount,
   get started() { return started }, myCode: () => prof && prof.code };
 export async function view(el, name, arg) { const m = await import(ROOT + 'nx/views.js'); return m.view(el, name, arg) }

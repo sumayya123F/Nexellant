@@ -128,8 +128,9 @@ the `ADS` list at the top of `nx/ads.js`.
    per line, 12 lines a minute per person).
 2. **Email accounts:** in Supabase → Authentication → Sign In / Providers, make sure **Email** is enabled. In
    Authentication → URL Configuration set the **Site URL** to the site's address (for example
-   `https://nexellant-game.vercel.app/`) and add it to **Redirect URLs**, so confirmation and password-reset emails
-   come back to Nexellant. Supabase's built-in email sender only sends a few emails an hour; for more, add your own
+   `https://nexellant-game.vercel.app/`) and add it to **Redirect URLs**, so the links in the emails come back to
+   Nexellant. People sign up with a code Nexellant emails them (no password): change the two email templates as in
+   [docs/supabase/email-templates.md](docs/supabase/email-templates.md) so the email says Nexellant and shows the code. Supabase's built-in email sender only sends a few emails an hour; for more, add your own
    SMTP in Authentication → Emails.
 3. Testing without the internet: add `?net=local` to any page (and `&as=name` to be a different person in each tab);
    friends, invites, calls and email accounts then run between tabs of one browser with a stand-in for Supabase.
