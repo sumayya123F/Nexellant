@@ -57,7 +57,7 @@ body.light .hint{background:#fffc;color:#3a2418}
 @media (max-width:360px){.pad.j{left:16px;bottom:calc(env(safe-area-inset-bottom) + 96px)}#chatLog{bottom:calc(env(safe-area-inset-bottom) + 180px)!important}}
 html{touch-action:manipulation}#stage,#stage *{touch-action:none}
 input,select,textarea{font-size:max(16px,1em)}
-.pad button{width:70px;height:70px;border-radius:20px;font-size:28px;padding:0;background:#ffffff26;color:#fff;border:2px solid #ffffff40;backdrop-filter:blur(4px);touch-action:none}
+.pad button{width:70px;height:70px;border-radius:20px;font-size:28px;padding:0;background:#ffffff26;color:#fff;border:2px solid #ffffff40;backdrop-filter:blur(4px);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66}
 .pad button.on{background:#49b6ff88}body.light .pad button.on{background:#d9774a99;color:#fff}
 .mini{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 64px);width:140px;height:140px;border-radius:50%;padding:0;min-height:0;
@@ -220,7 +220,7 @@ body.light .stag{background:#fff9;color:#3a2418}
     <div class="aikinds" id="aiKinds"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
-      On a phone, use the arrow buttons (⤒ jump is on the left, next to turning), swipe to look, and tap the map to open it.</p>
+      On a phone, hold ▲ ▼ to roll; tap ⟲ ⟳ to turn a corner, hold to turn freely (⤒ jump is on the left, next to turning); swipe to look, and tap the map to open it.</p>
   </section>
   <section class="screen" id="modesScreen">
     <button id="modesBack" style="margin-top:14px">← All levels</button>
@@ -326,7 +326,7 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing exit gate and roll into it. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
   <h4>⌨️ Keyboard</h4><ul><li><b>W</b> or <b>↑</b> roll forward (hold longer to go faster) · <b>S</b> or <b>↓</b> roll back</li><li><b>A D</b> or <b>← →</b> turn</li>
     <li><b>Space</b> jump, in levels with blocks · bounce pads launch you over tall blocks</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
-  <h4>📱 Touch</h4><ul><li>The arrow buttons roll and turn; ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
+  <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Tap ⟲ ⟳ to turn a corner, hold to turn freely. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it.</p>
   <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. Mirror walls show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
@@ -1164,11 +1164,11 @@ function startLevel(i,inMatch){
   endSplit();
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
-  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
+  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,snapTo:null,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Some walls are mirrors: that ball in them is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Tap ⟲ ⟳ to turn a corner, hold to turn freely (A / D on a keyboard). Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Some walls are mirrors: that ball in them is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
   musicStart(levelIdx);paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -1271,7 +1271,11 @@ function step(dt){
 function rollMe(dt,K){         // your ball, from the keys or buttons held
   const f=K.fwd||K.KeyW||K.ArrowUp,bk=K.back||K.KeyS||K.ArrowDown,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
-  ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump&&!ball.onGlass)thud(bump);
+  // a tap on ⟲ ⟳ finishes as a smooth quarter turn (see snapTurn); holding a turn key or button always turns freely
+  let turn=lt&&!rt?1:rt&&!lt?-1:0;const snap=!lt&&!rt&&ball.snapTo!=null;
+  if(snap){const r=ball.snapTo-ball.yaw;turn=Math.sign(r)*Math.max(.3,Math.min(1,Math.abs(r)*2.5))}
+  ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn},dt);if(bump&&!ball.onGlass)thud(bump);
+  if(snap&&(ball.snapTo-ball.yaw)*ball.snapDir<=.01){ball.yaw=ball.snapTo;ball.turnV=0;ball.snapTo=null}
   if(ball.onGlass&&!ball.wasGlass&&Math.abs(ball.speed)+(bump||0)>.6)SFX.tink();ball.wasGlass=ball.onGlass;rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
@@ -1286,7 +1290,7 @@ function atExit(fin){      // the exit (on the floor it's on)
     else if(gap('locked',5000)){SFX.locked();showHint('The gate is locked 🔒 Find the golden key 🔑 somewhere in this maze. Once you\'ve seen it, it\'s on your map.')}}        // the ring stays in view as you roll up to it
 }
 /* ---------- coins and treasures ---------- */
-// the shared Nexellant wallet (the same one NONOTUNE uses)
+// the shared Nexellant wallet (one for every Nexellant game)
 const COIN_KEY='nexellant-coins';
 const wallet=()=>{try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}};
 let treasure=store.get('gridlock-treasure',{}),spotsAt=store.get('gridlock-spots',{}),run={coins:0,parts:{}};
@@ -1798,9 +1802,17 @@ window.addEventListener('pointermove',e=>{if(!lookDrag||e.pointerId!==lookDrag.i
 const endLook=e=>{if(lookDrag&&e.pointerId===lookDrag.id){const B=pl(lookDrag.p);lookDrag=null;B.dragging=false;B.lastDrag=performance.now()}};
 window.addEventListener('pointerup',endLook);window.addEventListener('pointercancel',endLook);
 // on-screen buttons: hold to roll / turn; several fingers at once
-document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
-  const on=e=>{e.preventDefault();if(state!=='play')return;keys[k]=true;if(k==='jump'||k==='jump2')pl(k==='jump'?0:1).jumpAt=performance.now();b.classList.add('on');audio();try{b.setPointerCapture(e.pointerId)}catch(x){}};
-  const off=()=>{keys[k]=false;b.classList.remove('on')};
+// A quick tap on ⟲ or ⟳ turns only a few degrees while held, so when it's let go (or the phone cancels the touch) the turn
+// carries on to the next right angle: you face the next corridor. Held for longer, it turns freely and stops where you let go.
+const TURNB={left:[0,1],right:[0,-1],left2:[1,1],right2:[1,-1]};     // button: [player, direction]
+function snapTurn(B,y0,d){const q=Math.PI/2;if(Math.abs(B.yaw-y0)>=1.4)return;
+  const n=Math.round(y0/q);let tg=Math.abs(y0-n*q)<.15?(n+d)*q:(d>0?Math.ceil(y0/q):Math.floor(y0/q))*q;
+  while((tg-B.yaw)*d<.05)tg+=d*q;B.snapTo=tg;B.snapDir=d}
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,T=TURNB[k];let held=null;
+  const on=e=>{e.preventDefault();if(state!=='play')return;keys[k]=true;if(k==='jump'||k==='jump2')pl(k==='jump'?0:1).jumpAt=performance.now();
+    if(T){const B=pl(T[0]);B.snapTo=null;held=B.yaw}     // a new turn replaces one still finishing
+    b.classList.add('on');audio();try{b.setPointerCapture(e.pointerId)}catch(x){}};
+  const off=()=>{keys[k]=false;b.classList.remove('on');if(T&&held!=null){const y0=held;held=null;if(state==='play'||state==='paused')snapTurn(pl(T[0]),y0,T[1])}};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 const coarse=()=>window.matchMedia&&matchMedia('(pointer: coarse)').matches;
@@ -2025,7 +2037,7 @@ window.addEventListener('storage',e=>{if(e.key===COIN_KEY){paintWallet();if(ball
 
 /* ---------- multiplayer: Together, Race and Team Challenge ---------- */
 // Supabase Realtime (Broadcast + Presence only, no tables), the site's live-rooms service from games/realtime-config.js,
-// as NONOTUNE's rooms use: no server of our own. ?net=local swaps it for BroadcastChannel between tabs of one browser
+// as the other Nexellant rooms use: no server of our own. ?net=local swaps it for BroadcastChannel between tabs of one browser
 // (for testing on one computer). Nearby play ('nearby', nx/nearby.js) links devices on one Wi-Fi or hotspot straight to each
 // other, with no internet: the host's device is the room, so it works like a private room without a code.
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
@@ -2048,14 +2060,16 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 let sbClient=null;
 const loadSupabase=()=>import(SDK_URL);
 function makeNet(h,kind=NET_KIND){
-  const id=uid();let ch=null,bc=null,nb=null,beat=0,meta=null,others=new Map(),alive=false;
+  const id=uid(),tag=uid();let ch=null,bc=null,nb=null,beat=0,meta=null,others=new Map(),alive=false;
   const post=(ev,p)=>{try{bc&&bc.postMessage({ev,p:{...p,id}})}catch(e){}};
   const self={id,nearby:kind==='nearby',role:null,
     async join(name,m){meta=m;alive=true;
       if(kind==='nearby'){let NB;try{NB=await import('../../nx/nearby.js')}catch(e){return'error'}      // name: 'host' or 'guest'
-        const o={game:'gridlock',title:'GRIDLOCK',name:m.name,meta:m,onRoster:()=>{if(alive&&nb)h.onRoster()},onMsg:(ev,p)=>{if(alive&&nb&&p&&p.id)h.onMsg(ev,p)},onDrop:()=>{if(alive&&nb)h.onDrop()}};
+        const o={game:'gridlock',title:'GRIDLOCK',name:m.name,meta:{...m,tag},onRoster:()=>{if(alive&&nb)h.onRoster()},onMsg:(ev,p)=>{if(alive&&nb&&p&&p.id)h.onMsg(ev,p)},onDrop:()=>{if(alive&&nb)h.onDrop()}};
         let n=null;try{n=name==='host'?await NB.host({...o,max:(MODES[m.mode]||MODES.together).max}):await NB.join(o)}catch(e){return'error'}
-        if(!n)return'cancel';if(!alive){n.leave();return'cancel'}nb=n;self.id=n.id;self.role=n.role;return'ok'}
+        if(!n)return'cancel';if(!alive){n.leave();return'cancel'}nb=n;self.id=n.id;self.role=n.role;
+        // the host names each guest: a guest finds itself in the host's list by its tag (wait a moment for the list)
+        for(let k=0;k<30&&n.role==='guest'&&n.roster().length<2&&alive;k++)await new Promise(r=>setTimeout(r,100));self.roster();return'ok'}
       if(kind==='local'){others=new Map();bc=new BroadcastChannel('gridlock-'+name);
         bc.onmessage=e=>{const {ev,p}=e.data||{};if(!p||p.id===id)return;
           if(ev==='hi'||ev==='beat'){const was=others.get(p.id);others.set(p.id,{...p.meta,id:p.id,seen:Date.now()});if(ev==='hi')post('beat',{meta});
@@ -2071,11 +2085,12 @@ function makeNet(h,kind=NET_KIND){
         c.subscribe(async s=>{if(ch!==c)return end('error');
           if(s==='SUBSCRIBED'&&!done){try{await c.track(meta)}catch(e){return end('error')}setTimeout(()=>{h.onRoster();end('ok')},700)}
           else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){if(!done)end('error');else if(alive)h.onDrop()}})})},
-    track(m){meta=m;if(nb)nb.track(m);else if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
+    track(m){meta=m;if(nb)nb.track({...m,tag});else if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
     send(ev,p){if(nb)nb.send(ev,p);else if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
     addPlayer(){if(nb)nb.addPlayer()},
     roster(){const list=[];
-      if(nb){const L=nb.roster(),solo=nb.role==='guest'&&L.length<2;L.forEach((p,i)=>list.push({...p,at:solo?1:i}))}     // the host is always first (and so leads)
+      if(nb){const L=nb.roster(),solo=nb.role==='guest'&&L.length<2;L.forEach((p,i)=>list.push({...p,at:solo?1:i}));     // the host is always first (and so leads)
+        const mine=nb.role==='guest'&&L.find(p=>p.tag===tag);if(mine)self.id=mine.id}
       else if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
       else if(ch){for(const [k,ms] of Object.entries(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push({...m,id:k})}}
       return list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',look:okLook(p.look),at:+p.at||0,st:['lobby','ready','play'].includes(p.st)?p.st:'lobby',mode:MODES[p.mode]?p.mode:null,lv:Number.isInteger(p.lv)?p.lv:null}))},
@@ -2088,7 +2103,7 @@ function okLook(L){L=L&&typeof L==='object'?L:{};const o={...LOOK0};for(const k 
 // the session: which mode and room, who is here, the match being played
 const mp={mode:'together',net:null,status:'off',room:null,copy:0,me:null,st:'lobby',roster:[],names:new Map(),cols:new Map(),lv:2,
   match:null,peers:new Map(),chat:[],muted:new Set(),lastChat:-1e9,waitEnd:0,waitSent:false,matchOn:false,mapOpen:false,paused:false,lastSend:0,lastAI:0,lastEx:0,sentSeen:null,finAt:0,sealT:0};
-// the nickname is the site's own (NONOTUNE's rooms use the same one)
+// the nickname is the site's own (shared by every Nexellant game)
 let myName=(()=>{try{return cleanName(localStorage.getItem('nexellant-name')||'')}catch(e){return''}})();
 const saveName=n=>{try{localStorage.setItem('nexellant-name',n)}catch(e){}};
 const byJoin=list=>[...list].sort((a,b)=>(a.at-b.at)||(a.id<b.id?-1:a.id>b.id?1:0));
@@ -2168,7 +2183,7 @@ async function connectNearby(host){
   mp.status='online';onRoster();addEvent(host?'Your nearby game is open. Players next to you join with 📶 Join nearby.':'You joined the nearby game. No internet needed.',null);paintLobby()}
 // the host's device left (or this device lost it): the nearby game is over
 function nearbyLost(){const m=mp.match;addEvent('The host left the nearby game.',null);
-  if(m){mp.nbLost=true;if(!m.ended){SFX.warn();endMatch(resultsOf(m));$('mpDoneCoins').textContent=($('mpDoneCoins').textContent+' The host left the nearby game.').trim()}return}
+  if(m){mp.nbLost=true;if(!m.ended){SFX.warn();endMatch(resultsOf(m))}$('mpDoneCoins').textContent=($('mpDoneCoins').textContent+' The host left the nearby game.').trim();return}
   disconnect().then(()=>{mp.status='left';paintLobby()})}
 async function disconnect(){if(mp.room&&!mp.nearby&&window.NX&&NX.room)NX.room.leave();const n=mp.net;mp.net=null;mp.status='off';mp.roster=[];mp.room=null;mp.nearby=false;mp.nbLost=false;mp.match=null;mp.waitEnd=0;mp.waitSent=false;if(n)await n.leave();paintLobby()}
 function onDrop(){if(!mp.net)return;if(mp.net.nearby)return nearbyLost();const room=mp.room;if(mp.match){SFX.warn();showHint('Connection lost. Trying to reconnect…')}addEvent('Connection lost. Trying again…',null);
