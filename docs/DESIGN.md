@@ -13,6 +13,22 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 
 ---
 
+
+## The Vision for Nexellant (owner, December 2026) ✅
+
+Nexellant is not an ordinary mini-game site and must never become a copy of a popular gaming website. The goal is
+a platform that becomes popular in its own right. Every decision is measured against this:
+
+- ✅ **Originality** — our own games, mechanics, characters, art and sound. No recreations of existing games.
+- ✅ **Quality** — finished, polished, tested on computers and phones; nothing half-built ships.
+- ✅ **Creativity** — ideas players haven't seen before, within the owner's approved designs.
+- ✅ **Visual identity** — a recognisable Nexellant look (glossy, bright, dark neon / light terracotta), not a template.
+- ✅ **Replayability** — reasons to come back: endless levels, collections, daily rewards, friends.
+- ✅ **Fairness** — no pay-to-win; purchases and decorations are looks only; computer players are clearly marked.
+- ✅ **Completeness** — every game has How to Play, saving that never resets player data, sound settings and clean UI.
+
+Claude flags anything that does not fit this vision (💡/❓) instead of building it.
+
 ## 1. The website
 
 ### Categories and games ✅
@@ -1798,3 +1814,27 @@ The owner's brief "Nexellant Help Assistant — AI Helper and Implementation Bri
 - ❓ Cost: Opus gives the best answers; `HELP_FAMILY=sonnet` or `haiku` costs less if traffic grows. Owner's choice.
 - ❓ Should the ? button also appear inside games (for example in their pause menus)? Not built: the brief says not to
   interfere with games.
+
+## 15. GRIDLOCK — complete brief (December 2026)
+
+The owner's full GRIDLOCK brief (sections 1–12). Already built and kept: first-person view without your own ball,
+small map plus big map that never shows unexplored parts, glossy faceless balls, patterns/finishes/decorations for
+coins (looks only), computer balls with antennas and no name tags, WASD + arrows, touch buttons (no joystick),
+bridges, tunnels, switches, moving bridges, endless levels, approved octagonal coin (no star, no spin), gems separate
+from coins, dark neon and light terracotta themes, chat, pause and results screens.
+
+- ✅ **Keys and locked gates** (brief: "harder stages may include an exit that requires finding a key"): Hard 2,
+  Hard 5 and every third Endless level. The golden key (gold bow, cyan gem; it sways and bobs, never spins) sits
+  in a far dead end; the gate stays dim and says it is locked until you pick the key up. Shown on the map once seen.
+- ✅ **Custom colours**: any colour with the picker or by typing a hex code (#3af, 33aaff or #33aaff). Free.
+- ✅ **Up to 8 players**: Together and Race up to 8 (Race was 6), Team Challenge stays at 4.
+- ✅ **Separate Music and Sound switches**, on the menu (🎵 🔊) and in the pause menu, saved.
+- 💡 **Music**: original calm, slow chords with a soft pentatonic bell melody; each level picks its own tempo
+  (76–85 bpm) from its id. Stops in the pause menu, the menu and on completion.
+- 💡 **Rolling sound**: a soft rumble that follows your speed (part of sound effects).
+- ✅ **How to Play** overlay from the menu and the pause menu: goal, keyboard, touch, map, keys, bridges, coins,
+  chests, gems, computer balls, multiplayer, sound.
+- Tested in the real game (Playwright, Chromium): movement and turning, walls without getting stuck, map filling and
+  big map, coin spot, chest, gem, computer balls on Level 2, completing a level, wallet and progress kept after reload
+  (other saved data untouched), touch ▲ button on a phone, two players on the local test network (race start, position
+  sync, finish seen by the other), keys (21 checks), sound switches (8 checks), How to Play and hex (11 checks).
