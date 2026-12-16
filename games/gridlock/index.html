@@ -68,11 +68,12 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .overlay.show{display:flex}
 #done{background:linear-gradient(#0000 40%,#0007);align-items:flex-end;padding-bottom:max(5vh,16px)}
+.box.how{max-width:580px;max-height:86vh;overflow:auto;text-align:left}.box.how h4{margin:16px 0 4px}.box.how p,.box.how ul{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}.box.how ul{padding-left:20px}.box.how b{color:var(--ink)}.box.how .row{justify-content:center;margin-top:16px}
 .box{background:var(--panel);border-radius:20px;padding:22px;max-width:400px;width:100%;box-shadow:0 20px 60px #0008;text-align:center}
 .box h3{margin:0 0 6px;font-size:24px}.box .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;text-align:left;font-weight:700}
 .big{font-size:44px;line-height:1}
-.topr{display:flex;gap:8px;align-items:center}
+.topr{display:flex;gap:8px;align-items:center}.sbtn{min-width:40px;padding:6px 10px;font-size:16px;position:relative}.sbtn.off{opacity:.45}.sbtn.off::after{content:'';position:absolute;left:9px;right:9px;top:50%;height:2px;background:currentColor;transform:rotate(-35deg)}
 .wallet{font-weight:800;padding:8px 12px;border-radius:99px;background:#ffffff12;white-space:nowrap}body.light .wallet{background:#0000000a}
 .coins{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 64px);display:flex;align-items:center;pointer-events:none}
 .coins .pill{background:#0009;color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;backdrop-filter:blur(4px)}body.light .coins .pill{background:#fff9;color:#3a2418}
@@ -102,6 +103,8 @@ body.light #stage3d{background:radial-gradient(circle at 50% 38%,#ffffff,#efd9c6
 .sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),inset -3px -5px 8px #0003}
 .any{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;margin-left:4px}
 .any input{width:44px;height:36px;border:0;padding:0;background:none;cursor:pointer}
+.any.hex input{width:92px;height:34px;padding:0 8px;border-radius:10px;border:1px solid #ffffff30;background:#ffffff10;color:inherit;font:700 13px/1 ui-monospace,monospace;cursor:text}
+body.light .any.hex input{border-color:#0000001f;background:#fff}.any.hex input.bad{border-color:#ff5d5d;outline:0}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
 .item,body.light .item{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 10px;border-radius:16px;background:#ffffff0d;color:var(--ink);border:2px solid transparent}
 body.light .item{background:#00000008}
@@ -158,13 +161,14 @@ body.light #mpBar{background:#fff9;color:#3a2418}
   <header class="top">
     <a href="../../index.html">← Nexellant</a>
     <div class="brand">GRIDLOCK</div>
-    <div class="topr"><span class="wallet" title="Your Nexellant coins">🪙 <b id="walletN">0</b></span><button id="themeBtn" aria-label="Switch light and dark"></button></div>
+    <div class="topr"><span class="wallet" title="Your Nexellant coins">🪙 <b id="walletN">0</b></span><button id="musicBtn" class="sbtn" aria-label="Music on or off"></button><button id="sfxBtn" class="sbtn" aria-label="Sound effects on or off"></button><button id="themeBtn" aria-label="Switch light and dark"></button></div>
   </header>
   <section class="screen show" id="levelsScreen">
     <h1>GRID<span>LOCK</span></h1>
     <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
     <button class="mine" id="myBall"><img id="myBallImg" alt="Your ball"><span><b>Your ball</b><small id="myBallInfo">Colour, patterns and decorations</small></span><i>🎨</i></button>
     <button class="mine" id="mpBtn"><span class="mpicon">👥</span><span><b>Multiplayer</b><small>Together · Race · Team Challenge — with friends or anyone online</small></span><i>→</i></button>
+    <button class="mine" id="howBtn"><span class="mpicon">📖</span><span><b>How to play</b><small>Controls, the map, keys, coins and gems</small></span><i>→</i></button>
     <div id="adSlot" style="margin:10px 0 0"></div>
     <h2>Easy</h2>
     <div class="levels" id="easy"></div>
@@ -261,11 +265,28 @@ body.light #mpBar{background:#fff9;color:#3a2418}
 
 <div class="overlay" id="pause"><div class="box">
   <h3>Paused</h3>
-  <label class="toggle">Sound <input type="checkbox" id="setSound"></label>
+  <label class="toggle">Music <input type="checkbox" id="setMusic"></label>
+  <label class="toggle">Sound effects <input type="checkbox" id="setSound"></label>
   <label class="toggle">Touch buttons <input type="checkbox" id="setPad"></label>
   <label class="toggle">Computer balls <input type="checkbox" id="setAI"></label>
   <div class="aikinds small" id="pauseKinds"></div>
-  <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
+  <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="howPause">📖 How to play</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
+</div></div>
+
+<div class="overlay" id="howBox" role="dialog" aria-label="How to play GRIDLOCK"><div class="box how">
+  <h3>How to play GRIDLOCK</h3>
+  <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing exit gate and roll into it. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
+  <h4>⌨️ Keyboard</h4><ul><li><b>W</b> or <b>↑</b> roll forward (hold longer to go faster) · <b>S</b> or <b>↓</b> roll back</li><li><b>A D</b> or <b>← →</b> turn</li>
+    <li><b>Space</b> jump, in levels with blocks · bounce pads launch you over tall blocks</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
+  <h4>📱 Touch</h4><ul><li>The arrow buttons roll and turn; ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
+  <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
+  <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it.</p>
+  <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
+  <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
+  <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. You can turn them off in the pause menu.</p>
+  <h4>👥 Multiplayer</h4><p>Together (up to 8 players), Race (up to 8) or Team Challenge (up to 4). Join whoever is online, or make a private room with a code. Other players are glossy balls without an antenna.</p>
+  <h4>🔊 Sound</h4><p>🎵 turns the music on or off and 🔊 the sound effects, on the menu and in the pause menu. Your choice is saved.</p>
+  <div class="row"><button class="primary" id="howClose">Got it</button></div>
 </div></div>
 
 <div id="chatPanel"><div class="box">
@@ -295,7 +316,7 @@ import * as THREE from './vendor/three.min.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
-let settings=Object.assign({sound:true,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));
+let settings=Object.assign({sound:true,music:true,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
 let LEVELS=[],BASE=15;     // BASE: the hand-made levels in levels.json; the Endless ones come after them
 
 /* ---------- maze sizes (world units) ---------- */
@@ -381,6 +402,36 @@ const SFX={
   locked(){tone(NT.D4,0,.2,.08,{type:'triangle'});hiss(0,.05,.06,{f:700,q:3});tone(NT.A4,.16,.3,.06,{type:'triangle'});bell(NT.A5,.16,.25,.03)},
   warn(){if(!gap('warn',800))return;tone(NT.A4,0,.16,.07,{type:'triangle'});tone(NT.E4,.14,.26,.07,{type:'triangle'})}};
 const thud=v=>SFX.land(v);
+/* ---------- music: GRIDLOCK's own calm theme, made as it plays (never the same twice, never loud) ----------
+   Four soft chords in D (Dmaj9, Bm9, Gmaj9, A6sus) as a slow pad, a round bass, and a glass-bell melody on the
+   D-major pentatonic that wanders a little differently in every level. Its own switch, apart from the sound effects. */
+const MUS={g:null,timer:0,next:0,bar:0,beat:60/80,R:null,on:false};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+const CHORDS=[[50,57,64,66,69,73],[47,54,61,62,66,69],[43,50,57,59,62,66],[45,52,59,62,64,66]],MEL=[74,76,78,81,83,86,88];
+function musOut(){const a=audio();if(!a)return null;if(!MUS.g){MUS.g=a.createGain();MUS.g.gain.value=0;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;MUS.g.connect(lp);lp.connect(bus)}return MUS.g}
+function mNote(f,t,len,vol,type,att){const a=ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setTargetAtTime(0,t+Math.max(att,len-.6),.35);o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+len+1.6)}
+function mBell(f,t,vol){const a=ac,c=a.createOscillator(),m=a.createOscillator(),mg=a.createGain(),g=a.createGain();c.frequency.value=f;m.frequency.value=f*2.0;
+  mg.gain.setValueAtTime(f*.9,t);mg.gain.exponentialRampToValueAtTime(f*.02,t+.8);m.connect(mg);mg.connect(c.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);c.connect(g);g.connect(MUS.g);c.start(t);m.start(t);c.stop(t+1.9);m.stop(t+1.9)}
+function musBar(t){const B=MUS.beat,ch=CHORDS[MUS.bar%4],R=MUS.R;
+  ch.slice(1).forEach((m,i)=>{mNote(mf(m),t+i*.02,B*4+.2,.018,'triangle',.9);mNote(mf(m)*1.004,t,B*4+.2,.008,'sine',1.2)});   // the pad
+  mNote(mf(ch[0]-12),t,B*2,.05,'sine',.08);mNote(mf(ch[0]-12),t+B*2.5,B*1.4,.035,'sine',.08);                         // the bass
+  let last=MEL[Math.floor(R()*MEL.length)];
+  for(let s=0;s<8;s++)if(R()<(s%2?.22:.42)){const step=Math.floor(R()*3)-1,idx=Math.max(0,Math.min(MEL.length-1,MEL.indexOf(last)+step));last=MEL[idx];
+    mBell(mf(last),t+s*B/2+(R()-.5)*.02,.03+R()*.015)}
+  MUS.bar++}
+function musTick(){if(!MUS.on||!ac)return;while(MUS.next<ac.currentTime+1.2){musBar(MUS.next);MUS.next+=MUS.beat*4}}
+function musicStart(seed){if(!settings.music)return;const a=audio();if(!a||!musOut())return;MUS.R=seeded('music:'+seed);MUS.beat=60/(76+Math.floor(MUS.R()*10));
+  if(!MUS.on){MUS.on=true;MUS.bar=0;MUS.next=a.currentTime+.15;clearInterval(MUS.timer);MUS.timer=setInterval(musTick,250);musTick()}
+  MUS.g.gain.cancelScheduledValues(a.currentTime);MUS.g.gain.setTargetAtTime(1,a.currentTime,.8)}
+function musicStop(){if(!MUS.on)return;MUS.on=false;clearInterval(MUS.timer);if(ac&&MUS.g){MUS.g.gain.cancelScheduledValues(ac.currentTime);MUS.g.gain.setTargetAtTime(0,ac.currentTime,.3)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(state==='play')musicStart(levelIdx)});
+// rolling: a soft hum under you that follows your speed (a sound effect, so the Sound switch turns it off)
+const ROLL={src:null,g:null,f:null};
+function rollSound(sp,onGround){const a=ac;if(!a||!bus)return;if(!ROLL.src){ROLL.src=a.createBufferSource();ROLL.src.buffer=noiseBuf;ROLL.src.loop=true;ROLL.f=a.createBiquadFilter();ROLL.f.type='lowpass';ROLL.f.Q.value=.7;
+    ROLL.g=a.createGain();ROLL.g.gain.value=0;ROLL.src.connect(ROLL.f);ROLL.f.connect(ROLL.g);ROLL.g.connect(bus);ROLL.src.start()}
+  const k=settings.sound&&onGround&&state==='play'?Math.min(1,Math.abs(sp)/VMAX):0;ROLL.f.frequency.setTargetAtTime(160+k*420,a.currentTime,.1);ROLL.g.gain.setTargetAtTime(k*k*.05,a.currentTime,.12)}
 const near=(b,fn)=>{if(b===ball)return fn();const k=Math.max(0,1-Math.hypot(b.x-ball.x,b.z-ball.z,b.y-ball.y)/24)*.8;if(k<.05)return;VOLK=k;try{fn()}finally{VOLK=1}};
 const fanfare=()=>SFX.finish();
 // a soft click for menu buttons (not the steering pads, and not where a button has its own sound)
@@ -969,7 +1020,7 @@ function startLevel(i,inMatch){
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
   showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
-  paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
+  musicStart(levelIdx);paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
   $('mpBar').style.display='none';$('chatBtn').style.display='none';$('mpDone').classList.remove('show');$('chatLog').innerHTML='';if(inMatch)setupMatch();
 }
@@ -981,7 +1032,7 @@ const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall
   'hard-5':'Switches in order: each one opens the next way. The exit is somewhere below.'};
 function paintKey(){const k=world&&world.tr&&world.tr.key,p=$('keyPill');p.hidden=!k;if(k)p.textContent=k.got?'🔑 Gate unlocked':'🔒 Find the key'}
 function showHint(t){const h=$('hint');h.textContent=t;h.classList.remove('gone');clearTimeout(showHint.t);showHint.t=setTimeout(()=>h.classList.add('gone'),t.length>40?7000:2500)}
-function toMenu(){if(mp.match){leaveMatch();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
+function toMenu(){musicStop();if(ac&&ROLL.g)ROLL.g.gain.setTargetAtTime(0,ac.currentTime,.05);if(mp.match){leaveMatch();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
   $('menu').style.display='';drawLevels();window.scrollTo(0,0)}
 
 // collision: the ball is a circle; walls are boxes. Pushing out along the nearest point makes it slide along walls.
@@ -1064,7 +1115,7 @@ function step(dt){
   moveBridges(dt);const K=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show')?{}:keys;
   const f=K.fwd||K.KeyW||K.ArrowUp,bk=K.back||K.KeyS||K.ArrowDown,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
-  const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump)thud(bump);
+  const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump)thud(bump);rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
   if(held!==null){ball.lookYaw+=(held-ball.lookYaw)*Math.min(1,dt*10)}
@@ -1548,7 +1599,7 @@ function loop(now){
   render(now);
 }
 function finish(){
-  if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
+  if(state!=='play')return;state='done';ball.speed=0;keys={};musicStop();fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
   ensureLv(levelIdx+1);const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;if(window.NX&&NX.ads)setTimeout(()=>{if(state==='done')NX.ads.between()},1800);   // a Nexellant ad now and then, after a level
@@ -1565,7 +1616,7 @@ $('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startL
 const KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyZ','KeyX','KeyB','Space'];
 window.addEventListener('keydown',e=>{
   const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'){if(e.code==='Escape')closeChat();return}
-  if(e.code==='Escape'){if($('chatPanel').classList.contains('show'))closeChat();else if(state==='map'||mp.mapOpen)closeMap();else if(state==='paused'||mp.paused)resume();else if(state==='play')pause();return}
+  if(e.code==='Escape'){if($('howBox').classList.contains('show'))$('howBox').classList.remove('show');else if($('chatPanel').classList.contains('show'))closeChat();else if(state==='map'||mp.mapOpen)closeMap();else if(state==='paused'||mp.paused)resume();else if(state==='play')pause();return}
   if(mp.match&&state==='play'&&(e.code==='KeyT'||e.code==='Enter')&&!e.repeat&&settings.chat){e.preventDefault();openChat();return}
   if(e.code==='KeyM'&&!e.repeat){if(state==='play'&&!mp.mapOpen)openMap();else if(state==='map'||mp.mapOpen)closeMap();return}
   if(state!=='play'||!KEYS.includes(e.code))return;e.preventDefault();if(e.code==='Space'&&!e.repeat)ball.jumpAt=performance.now();keys[e.code]=true;audio()});
@@ -1592,15 +1643,25 @@ function paintPad(){const on=settings.pad===null?coarse():settings.pad;$('padL')
   $('padJ').classList.toggle('show',on&&!!world&&world.hasJumps)}
 
 /* ---------- pause ---------- */
-function pause(){if(state!=='play'||mp.paused)return;if(mp.match)mp.paused=true;else state='paused';keys={};
+function pause(){if(state!=='play'||mp.paused)return;musicStop();if(mp.match)mp.paused=true;else state='paused';keys={};
   $('restartBtn').style.display=mp.match?'none':'';$('quitBtn').textContent=mp.match?'Leave match':'All levels';$('setAI').parentElement.style.display=mp.match?'none':'';
   $('endBtn').style.display=mp.match&&mp.match.mode==='together'&&isLeader()?'':'none';
   $('pauseKinds').innerHTML=ais.map(a=>{const K=KINDS[a.kind];return `<div class="aik">${aiPic(a.kind,24)}<span><i class="t"><b>${a.name}</b> · <b class="kw" style="--k:${hex6(K.col)}">${K.word.toLowerCase()}</b>, ${K.label.toLowerCase()}</i><small>It ${K.about}.</small></span></div>`}).join('');document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
-  $('setSound').checked=settings.sound;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
-function resume(){$('pause').classList.remove('show');if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
+  $('setSound').checked=settings.sound;$('setMusic').checked=settings.music;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
+function resume(){$('pause').classList.remove('show');musicStart(levelIdx);if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
 $('endBtn').onclick=()=>{const m=mp.match;if(!m||!isLeader())return;const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)};
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>startLevel(levelIdx);$('quitBtn').onclick=toMenu;
-$('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings)};
+$('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings);paintSoundBtns()};
+$('setMusic').onchange=e=>{settings.music=e.target.checked;store.set('gridlock-settings',settings);paintSoundBtns()};   // it starts again when you resume
+// the same two switches on the menu, as small buttons next to the theme
+function paintSoundBtns(){const m=$('musicBtn'),f=$('sfxBtn');m.textContent='🎵';f.textContent=settings.sound?'🔊':'🔇';m.title=settings.music?'Music is on':'Music is off';f.title=settings.sound?'Sound effects are on':'Sound effects are off';
+  m.setAttribute('aria-pressed',settings.music);f.setAttribute('aria-pressed',settings.sound);m.classList.toggle('off',!settings.music);f.classList.toggle('off',!settings.sound)}
+$('musicBtn').onclick=()=>{settings.music=!settings.music;store.set('gridlock-settings',settings);paintSoundBtns();if(!settings.music)musicStop()};
+$('sfxBtn').onclick=()=>{settings.sound=!settings.sound;store.set('gridlock-settings',settings);paintSoundBtns()};
+paintSoundBtns();
+$('howBtn').onclick=()=>$('howBox').classList.add('show');$('howPause').onclick=()=>$('howBox').classList.add('show');
+$('howClose').onclick=()=>$('howBox').classList.remove('show');
+$('howBox').addEventListener('click',e=>{if(e.target.id==='howBox')$('howBox').classList.remove('show')});
 $('setAI').onchange=e=>{settings.ai=e.target.checked;store.set('gridlock-settings',settings);if(world){if(settings.ai){nav=null;spawnAI()}else clearAI()}};
 $('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad()};
 
@@ -1610,6 +1671,7 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
   ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
+  __sound(){return{music:settings.music,sound:settings.sound,playing:MUS.on,bars:MUS.bar}},
   __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
   __teamSwitches(){return world.switches.filter(s=>s.team).map(s=>({x:s.x,z:s.z,on:s.on}))},
   __shade:(c,t)=>shadeApart(c,t),__snap:(sz,sh)=>snap(wearing(),sz,sh),__snapL:(L,sz)=>snap(Object.assign({},look,L),sz),
@@ -1760,7 +1822,8 @@ function thumb(L){const k=lookKey(L);if(!thumbs.has(k)){if(thumbs.size>90)thumbs
 function paintTab(){
   document.querySelectorAll('#ballTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));const W=wearing();
   if(tab==='col'){const sw=k=>`<div class="sw">${SWATCHES.map(([h,n])=>`<button style="background:${h}" data-c="${k}" data-v="${h}" title="${n}" aria-label="${n}"${look[k]===h?' class="on"':''}></button>`).join('')}
-      <label class="any" title="Pick any colour">Any colour <input type="color" data-c="${k}" value="${look[k]}"></label></div>`;
+      <label class="any" title="Pick any colour">Any colour <input type="color" data-c="${k}" value="${look[k]}"></label>
+      <label class="any hex" title="Type a colour code, like #3fa9ff">Hex <input class="hexin" data-hex="${k}" value="${look[k]}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code (hex), like #3fa9ff"></label></div>`;
     $('tabBody').innerHTML=`<h3>Ball colour <small>· free</small></h3>${sw('col')}<h3>Second colour <small>· free · used by patterns and decorations</small></h3>${sw('col2')}`}
   else{$('tabBody').innerHTML=`<div class="items">${SHOP[tab].map(([id,name,price])=>{const on=look[tab]===id&&!trying,tr=trying===id,own=owns(id);
       return `<button class="item${on?' on':''}${tr?' try':''}" data-it="${id}"><img alt="" src="${thumb(Object.assign({},W,{[tab]:id}))||''}"><b>${name}</b>
@@ -1779,7 +1842,11 @@ $('ballTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]'
 $('tabBody').addEventListener('click',e=>{const s=e.target.closest('[data-v]');if(s){look[s.dataset.c]=s.dataset.v;saveLook();paintTab();return}
   const b=e.target.closest('[data-it]');if(b)pick(b.dataset.it)});
 $('tabBody').addEventListener('input',e=>{const t=e.target;if(t.type==='color'&&/^#[0-9a-f]{6}$/i.test(t.value)){look[t.dataset.c]=t.value.toLowerCase();saveLook();if(studio)studioLook(wearing())}});
-$('tabBody').addEventListener('change',e=>{if(e.target.type==='color')paintTab()});
+$('tabBody').addEventListener('change',e=>{if(e.target.type==='color'||e.target.dataset.hex)paintTab()});
+// a colour code typed by hand: #3fa9ff, 3fa9ff or the short #3af
+const parseHex=v=>{let h=String(v).trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(h))h=h.split('').map(c=>c+c).join('');return/^[0-9a-f]{6}$/.test(h)?'#'+h:null};
+$('tabBody').addEventListener('input',e=>{const t=e.target;if(!t.dataset.hex)return;const h=parseHex(t.value);t.classList.toggle('bad',!h&&t.value.length>=4);
+  if(h){look[t.dataset.hex]=h;saveLook();if(studio)studioLook(wearing());const pk=t.closest('.sw').querySelector('input[type=color]');if(pk)pk.value=h}});
 $('tryBar').addEventListener('click',e=>{if(e.target.id==='buyBtn')buy();if(e.target.id==='offBtn'){trying=null;paintTab()}});
 // drag the preview to spin it
 $('stage3d').addEventListener('pointerdown',e=>{if(!studio)return;studio.drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{$('stage3d').setPointerCapture(e.pointerId)}catch(x){}});
@@ -1797,7 +1864,7 @@ const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i
 const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
 const MODES={together:{name:'Together',tag:'Explore together',min:2,max:8,about:'Everyone explores the same maze. No winner and no timer: help each other find the way. It ends when every ball has reached the gate.'},
-  race:{name:'Race',tag:'Reach the exit first',min:2,max:6,about:'The first ball to the gate wins. Everyone else then has 30 seconds to finish for places.'},
+  race:{name:'Race',tag:'Reach the exit first',min:2,max:8,about:'The first ball to the gate wins. Everyone else then has 30 seconds to finish for places.'},
   team:{name:'Team Challenge',tag:'Solve challenges together',min:2,max:4,about:'The gate is sealed by gold gate switches hidden around the maze. Split up, find them all, then everyone has to reach the gate.'}};
 const SEND_MS=150,SILENT_MS=5000,WAIT_S=20,RACE_TAIL=30,CHAT_MAX=140,CHAT_RATE=1500;
 const PHRASES=['Hi!','Follow me','This way!','Found a switch!','Wait for me','Thanks!','Good game!'];
