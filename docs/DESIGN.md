@@ -1920,6 +1920,16 @@ tracks, characters or look.
   UNO logo.
 - **Boat Simulation**: a sailboat on a little sea with the sun, plus "BOAT" with a "SIMULATION" ribbon.
 
+✅ Owner: "They're all alike. Maybe make some has differ font like petalpop … and jambox having the words bent". 💡 Each
+logo now has its own lettering:
+- GRIDLOCK: glowing neon tubes (Audiowide), gently bent.
+- VYRO: a fast racing italic (Racing Sans One), letters tilting and rising up the slope.
+- NONOTUNE: letters built from glossy puzzle squares, NONO in gold over TUNE in pink, each letter at a different
+  height like the notes of a tune.
+- Mind Vault: engraved gold capitals (Cinzel), bent.
+- UNO: thick white sticker letters (Bowlby One), each tilted and bouncing on a curve.
+- Boat Simulation: a handwritten "Boat" (Pacifico) over a curved ribbon that says SIMULATION.
+
 **Where the logos are used**
 - On the website's game cards and game pages (`logo-sm.webp` and `logo.webp`).
 - As the title on each game's start screen.
@@ -1928,6 +1938,7 @@ tracks, characters or look.
 UNO's and Boat Simulation's files are in `games/art/`. Boat Simulation's own folder is not changed, so its game tab
 keeps its current icon.
 
+The logos are drawn by `tools/logos/gen.js` (rendered by `tools/logos/render.js` with free Google Fonts).
 ❓ The owner can send their own pictures for any of these, as they did for JAMBOX and PetalPop, and they will replace
 these.
 ❓ Preview games (not playable yet) keep their emoji cards until they are built.
