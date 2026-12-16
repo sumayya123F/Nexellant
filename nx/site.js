@@ -167,7 +167,9 @@ function drawGame(n) { const g = gameBy(n); if (!g) return go(''); const c = cat
         <button class="btn" data-fav="${esc(g.name)}" aria-pressed="${on}">${HEART}<span data-favtxt>${on ? 'In favorites' : 'Add to favorites'}</span></button></div>
     </div></div>
     ${g.url ? '' : `<div class="card preview"><h3>Being made for Nexellant</h3><p class="muted" style="margin:0">${esc(g.name)} has its place in ${esc(c.name)} and is being designed and built. Add it to your favorites and it'll be one tap away from the top-right the moment it's playable. Until then, here's what else ${esc(c.name)} has${others.some(o => o.url) ? ' to play now' : ''}.</p></div>`}
-    ${others.length ? `<div class="head"><h2>More in ${esc(c.name)}</h2></div><div class="grid">${others.map(card).join('')}</div>` : ''}` }
+    <div id="gameComments" style="margin-top:22px"></div>
+    ${others.length ? `<div class="head"><h2>More in ${esc(c.name)}</h2></div><div class="grid">${others.map(card).join('')}</div>` : ''}`;
+  NX.social().then(() => import(NX.root + 'nx/gamecomments.js')).then(m => { if (route.name === 'game' && route.arg === n) m.render($('gameComments'), g.name) }, () => {}) }
 
 /* ---------- Favorites ---------- */
 function drawFavorites() { const list = favs.map(gameBy).filter(Boolean); $('favGrid').innerHTML = list.map(card).join(''); $('favEmpty').style.display = list.length ? 'none' : '' }
@@ -511,6 +513,11 @@ addEventListener('hashchange', render);
 if (!/^#\//.test(location.hash) && location.hash && !/access_token|type=recovery|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 NX.go = go; NX.site = { coins, paintCoins, games: GAMES, play };
 NX.friendsChanged = n => { $('frDot').textContent = n || ''; $('frDot').classList.toggle('on', n > 0) };
-paintFavs(); render();
+// the small number on Profile: new comments on your profile (no pop-ups)
+NX.profileUnread = n => { $('pfDot').textContent = n > 99 ? '99+' : n || ''; $('pfDot').classList.toggle('on', n > 0); $('pfDot').setAttribute('aria-label', n ? n + ' new comments' : '') };
+let unreadOn = false;
+const watchUnread = () => { if (unreadOn || !NX.hasProfile()) return; unreadOn = true; NX.social().then(() => import(NX.root + 'nx/db.js')).then(m => m.watchUnread(NX.profileUnread), () => { unreadOn = false }) };
+const pc0 = NX.profileChanged; NX.profileChanged = p => { if (pc0) pc0(p); if (p) watchUnread(); else NX.profileUnread(0) };
+paintFavs(); render(); setTimeout(watchUnread, 1500);
 if (NX.ads) NX.ads.banner($('adBanner'));
 })();

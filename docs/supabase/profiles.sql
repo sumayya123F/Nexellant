@@ -204,7 +204,7 @@ begin
   end if;
   if rel = 'me' then
     out := out || jsonb_build_object(
-      'unread', (select count(*) from nx_comments where owner = o.code and at > o.seen_at and coalesce(author, '') <> o.code),
+      'unread', (select count(*) from nx_comments where owner = o.code and at > o.seen_at and not helper and author <> o.code),
       'friends', coalesce((select jsonb_agg(nx_card(f) || jsonb_build_object('muted', f.code = any(o.muted), 'blocked', f.code = any(o.blocked)) order by f.name)
          from nx_profiles f where f.code = any(o.follows) and o.code = any(f.follows)), '[]'),
       'blockedPeople', coalesce((select jsonb_agg(nx_card(b) order by b.name) from nx_profiles b where b.code = any(o.blocked)), '[]'));
@@ -225,7 +225,7 @@ begin update nx_profiles set seen_at = now() where code = v.code; end $$;
 
 create or replace function nx_unread(p_code text, p_key text) returns int language plpgsql security definer set search_path = public as $$
 declare v nx_profiles := nx_me(p_code, p_key);
-begin return (select count(*) from nx_comments where owner = v.code and at > v.seen_at and coalesce(author, '') <> v.code); end $$;
+begin return (select count(*) from nx_comments where owner = v.code and at > v.seen_at and not helper and author <> v.code); end $$;
 
 /* ---------------- comments and reactions on profiles (friends only) ---------------- */
 create or replace function nx_comment(p_code text, p_key text, p_owner text, p_body text, p_reply_to text)

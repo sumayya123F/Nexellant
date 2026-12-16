@@ -58,6 +58,11 @@
     enter(info) { pending.room = info; social().then(m => { if (pending.room === info) m.roomEnter(info) }) },
     leave() { pending.room = null; if (socialP) socialP.then(m => m.roomLeave()) },
     place(slot, mini) { if (pending.room) { pending.room.slot = slot; pending.room.mini = mini } if (socialP) socialP.then(m => m.roomPlace(slot, mini)) } };   // move the bar
+  // the games you've played, for your profile (nx/achieve.js shows them with your achievements)
+  const GM = { gridlock: 'GRIDLOCK', vyro: 'VYRO', nonotune: 'NONOTUNE', 'mind-vault': 'Mind Vault', petalpop: 'PetalPop', jambox: 'JAMBOX', uno: 'UNO' },
+    gm = (location.pathname.match(/\/games\/(?:([a-z-]+)\/|(uno)\.html)/) || []).slice(1).find(Boolean);
+  if (GM[gm]) try { const k = 'nexellant-played', p = JSON.parse(localStorage.getItem(k) || '{}') || {}, g = GM[gm], o = p[g] || {}, now = Date.now();
+    p[g] = { n: (o.n | 0) + 1, first: o.first || now, last: now }; localStorage.setItem(k, JSON.stringify(p)) } catch (_) {}
   // Part 3 — Nexellant's own ads (nx/ads.js, loaded when a page asks for one): only Nexellant's games and features.
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); NX.installEvt = e });   // kept for the "Install" ad
   let adsP = null; const ads = () => adsP || (adsP = import(ROOT + 'nx/ads.js'));

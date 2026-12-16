@@ -55,11 +55,6 @@ export const LIST = [
   ['jb-m5', 'JAMBOX', 'On a Mission', 'Complete 5 JAMBOX missions', f => f.missions >= 5]];
 export const BY_ID = Object.fromEntries(LIST.map(([id, g, t, d]) => [id, { id, g, t, d }]));
 
-// remember that a game was opened (called by nx/nx.js on game pages)
-export function markPlayed(name) { if (!name) return; const p = J('nexellant-played') || {}, now = Date.now();
-  p[name] = { n: ((p[name] && p[name].n) | 0) + 1, last: now, first: (p[name] && p[name].first) || now };
-  try { localStorage.setItem('nexellant-played', JSON.stringify(p)) } catch (_) {} }
-
 // the gaming identity as it's shown and shared: {games:[{g, n, last}], stats:[[label, value, game]], ach:[ids], at}
 export function summary() { const f = facts(), games = new Map();
   for (const [g, v] of Object.entries(f.played)) if (v && typeof v === 'object') games.set(g, { g, n: v.n | 0, last: +v.last || 0 });

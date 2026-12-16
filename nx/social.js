@@ -347,6 +347,6 @@ function recover() { recovering = true; const pn = ov.querySelector('.nx-pn'); p
 
 /* ---------- for the website's own pages (nx/views.js) and My Rooms (nx/rooms.js) ---------- */
 export const api = { get prof() { return prof }, friends, save, store, newCode, cleanName, nameProblem, myPic, normCode, CODE_RE, PICS, esc, note, copy, auth, adopt,
-  readMove, moveData, publicData, allowOf, dbSync, cleanBio, cleanAvatar, ALLOW, invite, invLabel, canInvite, safeUrl, h32, restart, stop, TAB, ROOT, LOCAL, channel, onlineCount,
+  rude, readMove, moveData, publicData, allowOf, dbSync, cleanBio, cleanAvatar, ALLOW, invite, invLabel, canInvite, safeUrl, h32, restart, stop, TAB, ROOT, LOCAL, channel, onlineCount,
   get started() { return started }, myCode: () => prof && prof.code };
 export async function view(el, name, arg) { const m = await import(ROOT + 'nx/views.js'); return m.view(el, name, arg) }

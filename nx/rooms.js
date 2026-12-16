@@ -42,8 +42,8 @@ function clean(r) { if (!r || !/^r[0-9a-z]{10}$/.test(r.id || '') || !CODE6.test
     log: (Array.isArray(r.log) ? r.log : []).slice(-LOGN).map(x => ({ at: +x.at || 0, k: String(x.k || '').slice(0, 8), by: A.cleanName(x.by) || '', x: String(x.x || '').slice(0, 60), ...(A.CODE_RE.test(x.w || '') ? { w: x.w } : {}) })) } }
 export const mine = () => ((me() && me().rooms) || []).map(clean).filter(Boolean);
 export const get = id => mine().find(r => r.id === id);
-function put(r) { const p = me(); if (!p) return; const rs = mine().filter(x => x.id !== r.id); A.save({ ...p, rooms: [...rs, r].sort((a, b) => a.name.localeCompare(b.name)) }); changed() }
-function drop(id) { const p = me(); if (!p) return; A.save({ ...p, rooms: mine().filter(x => x.id !== id) }); const L = live.get(id); if (L) { L.ch.close(); L.jch.close(); live.delete(id) }
+function put(r) { const p = me(); if (!p) return; const rs = mine().filter(x => x.id !== r.id); A.save({ ...p, rooms: [...rs, r].sort((a, b) => a.name.localeCompare(b.name)) }); dbRoom(r.id); changed() }
+function drop(id) { const p = me(); if (!p) return; A.save({ ...p, rooms: mine().filter(x => x.id !== id) }); db().then(D => D.call('nx_room_leave', { p_id: id })).catch(() => {}); const L = live.get(id); if (L) { L.ch.close(); L.jch.close(); live.delete(id) }
   try { localStorage.removeItem(chatKey(id)) } catch (_) {} if (active === id) setActive(''); lobbyTrack(); changed() }
 export const say = (r, k, x, w) => { r.log = [...r.log, { at: Date.now(), k, by: me().name, x: String(x || '').slice(0, 60), ...(w ? { w } : {}) }].slice(-LOGN) };
 // every change: a new version, by me, sent to everyone online in the room
@@ -55,7 +55,18 @@ const chatKey = id => (NX.pkey || 'nexellant-profile') + ':chat:' + id;
 export function chat(id) { try { return JSON.parse(localStorage.getItem(chatKey(id)) || '[]') } catch (_) { return [] } }
 function chatAdd(id, msgs) { const have = chat(id), ids = new Set(have.map(m => m.id)); let n = 0;
   for (const m of msgs) if (!ids.has(m.id)) { have.push(m); ids.add(m.id); n++ }
-  if (n) { have.sort((a, b) => a.at - b.at); try { localStorage.setItem(chatKey(id), JSON.stringify(have.slice(-CHATN))) } catch (_) {} } return n }
+  if (n) { have.sort((a, b) => a.at - b.at); try { localStorage.setItem(chatKey(id), JSON.stringify(have.slice(-CHATN))) } catch (_) {} dbRoom(id) } return n }
+/* ---------- a copy in the profile database: a room shows on its members' profiles, and the people a member invites can
+   read the whole conversation from there (nx/profile.js). Messages already on this device are copied when the room is opened. ---------- */
+const db = () => import(ROOT + 'nx/db.js'), dbq = new Set(), dbSent = new Map(); let dbT = 0, dbP = Promise.resolve();
+function dbRoom(id) { dbq.add(id); clearTimeout(dbT); dbT = setTimeout(() => { dbP = dbP.then(dbFlush) }, 1500) }
+async function dbFlush() { const ids = [...dbq]; dbq.clear(); let D; try { D = await db() } catch (_) { return }
+  for (const id of ids) { const r = get(id); if (!r) continue;
+    try { await D.call('nx_room_put', { p_room: { id: r.id, name: r.name, icon: r.icon, pub: !!r.pub, members: r.members.map(m => m.c), v: r.v } });
+      const after = dbSent.get(id) || 0, msgs = chat(id).filter(m => m.at > after);
+      if (msgs.length) { await D.call('nx_room_msgs', { p_id: id, p_msgs: msgs.slice(-150).map(m => ({ id: m.id, at: m.at, c: m.c, n: m.n, t: m.t })) }); dbSent.set(id, msgs[msgs.length - 1].at) } }
+    catch (e) { if (e.code === 'off' || e.code === 'offline') return } } }
+function dbInvite(id, code) { dbRoom(id); clearTimeout(dbT); dbP = dbP.then(dbFlush).then(() => db()).then(D => D.call('nx_room_invite', { p_id: id, p_to: code })).catch(() => {}) }
 const okMsg = (r, m) => m && /^[0-9a-z]{10}$/.test(m.id || '') && r.members.some(x => x.c === m.c) && typeof m.t === 'string' && cleanText(m.t) && +m.at > 0 && +m.at < Date.now() + 60e3
   ? { id: m.id, at: +m.at, c: m.c, n: memberName(r, m.c), t: cleanText(m.t), ...(typeof m.v === 'string' && /^[A-Za-z0-9]{2,40}$/.test(m.v) ? { v: m.v } : {}) } : null;
 export function post(id, text) { const r = get(id), t = cleanText(text); if (!r || !t || !me()) return false;
@@ -167,6 +178,7 @@ export function view(el, name, arg) { connectAll(); host = { el, name, arg }; op
   if (name === 'meet') lobbyOpen(true);
   if (!el.dataset.rwired) { el.dataset.rwired = '1'; wire(el) }
   if (name === 'room' && arg && arg.startsWith('join/')) return joinFromInvite(el, arg.slice(5));
+  if (name === 'room' && get(arg)) dbRoom(arg);
   draw(true) }
 function draw(first) { const { el, name, arg } = host;
   const keep = {}; el.querySelectorAll('input[id],textarea[id]').forEach(i => keep[i.id] = i.value); const f = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
@@ -292,7 +304,7 @@ function wire(el) {
     if (a === 'sharecode' && r.boss === myCode()) { const text = `Join my room "${r.name}" on Nexellant: open Meeting Rooms and enter the code ${r.code}.`; if (navigator.share) { try { await navigator.share({ title: r.name, text, url: ROOT + '#/meet' }) } catch (_) {} return } return A.copy(text, 'Copied — send it to a friend.') }
     if (a === 'newcode' && r.boss === myCode()) { if (!confirm('Make a new room code? The old one stops working.')) return; const L = live.get(r.id); if (L) { L.ch.close(); L.jch.close(); live.delete(r.id) }
       change(r, x => { x.code = newCode(); say(x, 'code') }); connect(get(r.id)); const L2 = live.get(r.id); if (L2) L2.ch.ready.then(() => L2.ch.send('state', { room: get(r.id) })); return }
-    if (a === 'invite') { const t = rand(12); change(r, x => { x.tk.push({ t, at: Date.now() }) }); return A.invite(b.dataset.c, { game: 'Nexellant', room: '', name: r.name, url: ROOT + '#/room/join/' + r.id + '.' + t }) }
+    if (a === 'invite') { const t = rand(12); change(r, x => { x.tk.push({ t, at: Date.now() }) }); dbInvite(r.id, b.dataset.c); return A.invite(b.dataset.c, { game: 'Nexellant', room: '', name: r.name, url: ROOT + '#/room/join/' + r.id + '.' + t }) }
     if (a === 'leave') { if (!confirm(`Leave ${r.name}?${r.boss === myCode() && r.members.length > 1 ? ' Someone else becomes the Chairman.' : r.members.length === 1 ? ' You\'re the last member, so the room will be deleted.' : ''}`)) return;
       const rest = r.members.filter(m => m.c !== myCode());
       if (rest.length) change(r, x => { x.members = rest; say(x, 'leave'); if (x.boss === myCode()) { x.boss = rest.slice().sort((p, q) => p.j - q.j)[0].c; say(x, 'newboss', memberName(x, x.boss)) } });

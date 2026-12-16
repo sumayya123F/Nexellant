@@ -50,6 +50,6 @@ export function defaultAvatar() { try { const c = JSON.parse(localStorage.getIte
 
 /* ---------- the small number on Profile in the menu: new comments on my profile ---------- */
 let unreadT = 0;
-export function watchUnread(cb) { clearInterval(unreadT); const tick = () => { if (document.hidden || !A.prof || !A.prof.key) return;
+export function watchUnread(cb) { clearInterval(unreadT); const tick = () => { if (document.hidden || !A.prof || !A.prof.key || !A.prof.pid) return;
     call('nx_unread').then(n => cb(+n || 0), () => {}) };
   tick(); unreadT = setInterval(tick, 90e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() }) }

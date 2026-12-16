@@ -1942,3 +1942,70 @@ The logos are drawn by `tools/logos/gen.js` (rendered by `tools/logos/render.js`
 ❓ The owner can send their own pictures for any of these, as they did for JAMBOX and PetalPop, and they will replace
 these.
 ❓ Preview games (not playable yet) keep their emoji cards until they are built.
+
+## 18. Profiles: the profile page, achievements, comments and "sauce?" (December 2026)
+
+✅ Owner brief: one continuous profile page with the avatar, username and bio at the top, then the gaming identity
+(games played, achievements, progress, statistics). Followers see gaming information only, never personal information.
+Friends can comment and react with hearts and emojis; followers can't. "sauce?" gets an answer that names the picture
+and gives its source when it can be verified. No tagging and no unnecessary notifications. Profile stays the last item
+in the ☰ menu. Dark and light themes, phones and computers. Guests are never asked to make a profile.
+
+Decisions from the grilling (✅ owner):
+- **P1** A small Supabase database. The owner pastes `docs/supabase/profiles.sql` into Supabase once.
+- **P2** Friends are people who follow each other. Each friend has a "Can comment on my profile" switch.
+- **P3/P5** The avatar can be one of Nexellant's pictures (the standard figure, the JAMBOX characters, each game's
+  icon), an uploaded picture, or a photo from the camera. Everyone who sees the profile sees it.
+- **S2** Uploaded pictures and photos are checked by the AI first. It refuses unsuitable pictures and pictures that show
+  personal details such as an address or phone number. Photos of people are allowed. Upload and Camera only appear once
+  the check is switched on.
+- **P4** Followers see the avatar, name, bio, games, achievements, statistics, your comments on games and your rooms.
+  Rooms they aren't invited to show a 🔒. Members, and people with an invite from the last 30 minutes, can open the
+  room and read the whole conversation. Never shown to anyone: email, friend code, who you follow or who follows you,
+  online status, coins. Friends also see comments and reactions.
+- **P7** 💡 Claude designed the achievements (20). They're worked out from what the games already save, so the games
+  didn't change:
+  - Nexellant: First Steps (play a game), Explorer (4 games), Globetrotter (7 games).
+  - GRIDLOCK: First Exit, Maze Runner (10 mazes), Labyrinth Master (30), Treasure Hunter (5 chests).
+  - VYRO: Rolling, World Traveller (a level in all three worlds), Long Ride (1,000 m in Endless), Gem Collector (5 gems).
+  - NONOTUNE: First Tune, Melody Maker (10 puzzles).
+  - Mind Vault: Safecracker, Vault Master (all 4 vaults).
+  - PetalPop: First Bloom, Blooming Garden (30 stars).
+  - JAMBOX: First Song, Songwriter (5 songs), On a Mission (5 missions).
+
+  Earned ones come first, then 4 to aim for; "Show all 20" lists the rest.
+- **P8** Rude words are blocked, comments have up to 200 letters, and "@name" tagging is refused. The owner deletes any
+  comment, and writers delete their own. The owner can turn a friend's comments off, or block them (no comments, no
+  reactions). Reactions are ❤️ 😂 😮 👍 🔥 🎉. There are no pop-ups, only a small number on Profile in the menu (new
+  comments; the Helper's answers don't count). It clears when you open your profile.
+- **S1** Help stays under Profile, slightly indented.
+- **S3 "sauce?"** A friend asks in their own words. Nexellant Helper answers under the question, for everyone who
+  sees the comments:
+  - Nexellant pictures are answered from Nexellant's records, with a button to the game.
+  - Camera photos: "A photo [name] took with their camera on Nexellant."
+  - Uploads: the AI looks at the picture and searches the web. It gives a link only when it clearly matches; otherwise
+    "I couldn't confirm where this picture comes from. Added by [name]", plus the uploader's own credit if they gave
+    one.
+
+  Each picture is looked up once (the answer is kept), and the owner can delete the answer.
+- **S4** Every game page has a Comments section. Anyone can read it, people with a profile write. Your game comments
+  also show on your profile.
+- **S5** Meeting Room chats are copied to the database: a member's device copies the messages it has when the room
+  is opened, and new messages after that. Room codes are never shown.
+
+How it works:
+- `nx/profile.js` is the page, `nx/achieve.js` the achievements, `nx/db.js` the database calls, and
+  `nx/gamecomments.js` the game-page comments. `nx/rooms.js` copies rooms, chats and invites to the database.
+- **Security:** the browser can't read or write the database's tables. It can only call the `nx_*` functions, which
+  check who is asking with the profile's secret key and then decide what that person may see. The key is made on the
+  device, and travels with the sign-in code and the email account. Other people only ever see a public profile id,
+  never a friend code. The server functions `api/avatar.js` (the picture check) and `api/sauce.js` (the answers) use
+  the Supabase service key and the Claude key, which are never in the website.
+- Until the database is set up, profiles work as before. The profile page shows the picture, name, bio, games and
+  achievements from the device, and says that comments come on when the database is switched on.
+- ❓ Known limit: a profile is put in the database the first time it is used after this update. Someone who knew a
+  friend's code could, in theory, register that code first. Opening Nexellant once with each existing profile closes
+  this.
+- Tests: `tools/profiles/` has a test server that answers like Supabase from a real local Postgres, with a stand-in
+  for Claude. `db-test.mjs` (64 checks of who may see and do what) and `ui-test.js` (39 checks in a browser as four
+  people, on a computer and a phone) both pass.

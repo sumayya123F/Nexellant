@@ -93,6 +93,24 @@ Playing with friends needs the internet; everything else works offline.
 - Invites ask first: the friend gets **Accept / Decline** and the inviter sees the answer. 👤 → *Who can invite me*
   (anyone with my code, only people I follow, nobody).
 
+## Profile pages, comments and "sauce?" (Supabase database)
+The profile page (`nx/profile.js`) shows your picture, name, bio, games, achievements (`nx/achieve.js`), rooms and
+comments; game pages get Comments (`nx/gamecomments.js`), and Meeting Room chats are copied for invited visitors.
+These need a small database. **Set it up once:**
+1. Supabase → the project → SQL Editor → New query → paste all of `docs/supabase/profiles.sql` → Run. Running it again
+   later is safe.
+2. Vercel → the project → Settings → Environment Variables:
+   - `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API keys → the secret service_role key. It is only
+     used by `api/avatar.js` and `api/sauce.js` and never reaches the browser.
+   - `ANTHROPIC_API_KEY`: the same key as the Help Assistant. It checks uploaded pictures and answers "sauce?".
+   - `SUPABASE_URL` only if the project isn't the one in `games/realtime-config.js`.
+3. Redeploy.
+
+Without step 1, profiles work as before and the page says comments are coming. Without step 2, uploading pictures and
+camera photos stay hidden, and "sauce?" isn't answered. Tables are closed to the browser (row level security, no
+policies): pages only call the `nx_*` functions, which check the profile's secret key and decide what each person
+sees. Tests: `tools/profiles/` (see the top of `server.mjs`).
+
 ## Help Assistant (Claude)
 The Help page and the **?** button at the bottom-right of every website page (never inside games) open the Help
 Assistant. It answers with Claude through the Vercel function `api/help.js`, can read a screenshot the player adds,

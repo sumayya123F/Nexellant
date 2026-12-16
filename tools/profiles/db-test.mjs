@@ -60,14 +60,15 @@ ok((await rpc('nx_view', { ...as(B), p_target: A.pid })).data.comments.length ==
 ok(!(await rpc('nx_comment', { ...as(A), p_owner: A.pid, p_body: 'note to self', p_reply_to: '' })).err, 'the owner can comment on their own profile');
 ok((await rpc('nx_unread', as(A))).data === 0, 'your own comments don\'t count as new');
 
+const G = 'Test ' + Math.random().toString(36).replace(/[^a-z]/g, '').slice(0, 8);
 // game comments: anyone reads, profiles write, shown on the writer's profile to followers
-ok((await rpc('nx_gc_add', { ...as(C), p_game: 'GRIDLOCK', p_body: 'Love the mirrors' })).data.id, 'a profile comments on a game');
-ok((await rpc('nx_gc_add', { ...as(C), p_game: 'GRIDLOCK', p_body: 'ask @Ann' })).err.includes('nx:tag'), 'no tagging on game pages');
-const gl = (await rpc('nx_gc_list', { p_game: 'GRIDLOCK' })).data; ok(gl.length === 1 && gl[0].by.name === 'Cat' && !gl[0].mine && !JSON.stringify(gl).includes(C.code), 'a guest reads game comments without codes');
-ok((await rpc('nx_gc_list', { p_game: 'GRIDLOCK', ...as(C) })).data[0].mine === true, 'the writer sees it as theirs');
+ok((await rpc('nx_gc_add', { ...as(C), p_game: G, p_body: 'Love the mirrors' })).data.id, 'a profile comments on a game');
+ok((await rpc('nx_gc_add', { ...as(C), p_game: G, p_body: 'ask @Ann' })).err.includes('nx:tag'), 'no tagging on game pages');
+const gl = (await rpc('nx_gc_list', { p_game: G })).data; ok(gl.length === 1 && gl[0].by.name === 'Cat' && !gl[0].mine && !JSON.stringify(gl).includes(C.code), 'a guest reads game comments without codes');
+ok((await rpc('nx_gc_list', { p_game: G, ...as(C) })).data[0].mine === true, 'the writer sees it as theirs');
 await sync(A, [B, C]);   // Ann follows Cat back: friends
 ok((await rpc('nx_view', { ...as(A), p_target: C.pid })).data.gameComments[0].body === 'Love the mirrors', 'game comments show on the profile');
-ok(!(await rpc('nx_gc_del', { ...as(C), p_id: gl[0].id })).err && (await rpc('nx_gc_list', { p_game: 'GRIDLOCK' })).data.length === 0, 'the writer deletes a game comment');
+ok(!(await rpc('nx_gc_del', { ...as(C), p_id: gl[0].id })).err && (await rpc('nx_gc_list', { p_game: G })).data.length === 0, 'the writer deletes a game comment');
 
 // rooms: members and people with a waiting invite read the conversation; others see a lock
 const room = { id: 'r' + Math.random().toString(36).slice(2, 12).padEnd(10, '0'), name: 'Ann & Ben', icon: '🎲', pub: false, members: [A.code, B.code], v: Date.now() };
