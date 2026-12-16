@@ -13,6 +13,22 @@ Ideas that came from ChatGPT only count as decided where the owner agreed to the
 
 ---
 
+
+## The Vision for Nexellant (owner, December 2026) ✅
+
+Nexellant is not an ordinary mini-game site and must never become a copy of a popular gaming website. The goal is
+a platform that becomes popular in its own right. Every decision is measured against this:
+
+- ✅ **Originality** — our own games, mechanics, characters, art and sound. No recreations of existing games.
+- ✅ **Quality** — finished, polished, tested on computers and phones; nothing half-built ships.
+- ✅ **Creativity** — ideas players haven't seen before, within the owner's approved designs.
+- ✅ **Visual identity** — a recognisable Nexellant look (glossy, bright, dark neon / light terracotta), not a template.
+- ✅ **Replayability** — reasons to come back: endless levels, collections, daily rewards, friends.
+- ✅ **Fairness** — no pay-to-win; purchases and decorations are looks only; computer players are clearly marked.
+- ✅ **Completeness** — every game has How to Play, saving that never resets player data, sound settings and clean UI.
+
+Claude flags anything that does not fit this vision (💡/❓) instead of building it.
+
 ## 1. The website
 
 ### Categories and games ✅
@@ -929,576 +945,9 @@ The owner said "continue with your own design", so these details are Claude's ch
 
 ---
 
-## 7. NONOTUNE — Music
-
-A nonogram (fill grid cells using the row and column number clues to reveal a hidden picture) where
-**the picture is also a song**.
-
-- ✅ **Name: NONOTUNE** — "nonogram" + "tune": special, and obviously a nonogram. (A search found no game
-  with this exact name; closest: *Nonovi*, *NONOTOWN*.)
-- ✅ **Category: Music** (with JAMBOX and Sonic Quest). Added to the site as Coming Soon (🎼).
-- ✅ It must be **special enough that people say "I've never played something like this before!"**
-- ✅ **The song twist:** every **row is a note**, every **column is a beat**. Filling a cell **plays its
-  note**, a **playhead sweeps across the grid**, and the solved puzzle is both a **picture and a tune**.
-  (No nonogram like this was found — music nonograms elsewhere only have a soundtrack or a music-themed
-  picture.)
-  💡 The clues stay normal numbers, so it can still be played with the sound off — the music is a reward,
-  not a requirement.
-- ✅ **How the music always sounds good:**
-  - **Most puzzles:** every row is a note from the **pentatonic scale** (five notes that can't clash, like
-    playing only the black keys on a piano), so **any picture sounds pleasant** — though it isn't a real song.
-  - **Some special "song puzzles":** the picture and the tune are **designed together**, so solving the grid
-    plays a **real melody**. Rare treats — they take much longer to design.
-  💡 Song puzzles must use only out-of-copyright or original melodies (no copyrighted songs).
-- ✅ **Wrong cells sound normal** — the sound never gives mistakes away; mistakes are found by logic, like a
-  real nonogram. The true tune plays when the grid is complete.
-- ✅ **"Easy ear" setting** (optional, **off by default**): wrong cells play a sour note — for beginners/kids.
-- ✅ **Players have hearts** (lives). **A heart is lost when you tap "▶ Play the tune" and the grid is wrong**
-  (not for each wrong cell — that would give mistakes away). This punishes guessing, not single slips.
-- ✅ **Out of hearts:** choose to **respawn with (expensive) coins** — refill hearts and keep your grid — or
-  **just restart** the puzzle. This applies in races too.
-- ✅ **Coins** are earned by **solving puzzles** (more for harder levels) — **never bought with real money**.
-- ✅ **One shared coin wallet across Nexellant** (GRIDLOCK's coins included).
-- ✅ Races must stay fair: the **respawn price goes up each time** you respawn in the same race, so the
-  richest player can't simply buy the win. (Owner said "yes" to the suggestion; the alternative was one
-  respawn per race — easy to switch.)
-- ✅ **Look: a music box paper roll.** Filled cells look like **punched holes**, a soft light sweeps across
-  as the **playhead**, and on solving the holes **light up in colour to reveal the picture** while the tune
-  plays.
-- ✅ **Puzzle pictures:** the owner will send images; Claude turns them into pixel puzzles.
-  💡 The puzzle itself is filled/empty only; the source image's colours are used for the solved reveal.
-  💡 Each picture is checked for a single solution at its grid size; if a picture is ambiguous, a few
-  cells are adjusted.
-  💡 Use only the owner's own images or ones free to use — no copyrighted characters or logos.
-- ✅ **Puzzles must be complicated and use the whole picture** (owner, pointing to their sister's game
-  *Typer Quest* as inspiration: "instead of just taking part of the image, which makes it very empty").
-  What makes Typer Quest's puzzles rich (from the owner's screenshots): solving is **black/white**, the
-  pictures are **pixel art drawn for the grid** with outlines and light details inside, so the clues break
-  into many small numbers (its 20×20 example has 283 of 400 cells filled); the solved picture is in full
-  colour. Its sizes are 5/10/15/20 — the same as NONOTUNE's, so **the sizes stay as decided**.
-- **Puzzles v2 — 13 pixel-art puzzles redrawn by Claude from the owner's images**
-  (`games/nonotune/puzzles.json`, preview `docs/concepts/nonotune-puzzles.png`, source `tools/nonotune/art.py`
-  → `texture.py` → `abuild.py`). Dark/strong colours are filled, light details (highlights, windows, stripes, snow, paths)
-  are empty — so the solution itself has detail. **Every cell has a colour in the solved picture.**
-  Each puzzle has **exactly one solution** and is **solvable by logic alone**; where a cell had to change
-  for that, only its filled/empty flag changed — the colour picture stays identical.
-  | Difficulty | Puzzles |
-  |---|---|
-  | Easy 5×5 | Gem, Ice Cream |
-  | Medium 10×10 | Ring, Burger, Feather Hat, Bow Hat |
-  | Hard 15×15 | Snow Cabin, Sunset Lake, Beach |
-  | Expert 20×20 | Lighthouse, Mountains, Desert, Birds at Dawn (the meadow) |
-  - ✅ **Texture like Typer Quest's 20×20 pictures** (owner: "complicated like the Northern lights and Poppy
-    meadow"): the Hard and Expert scenes get falling snow, skies that dither from one colour to the next,
-    water ripples, rock and ground speckles and flowers scattered through the grass (`tools/nonotune/
-    texture.py`). Scattered single cells give clues like "1 1 1 1 1 1 1 1", so every cell takes thought.
-  - Not used: the **Nutella jar** (brand name/logo — a plain unbranded jar would be fine).
-- ✅ **Typer Quest extras — all four adopted** (owner: "All"):
-  - ✅ **Cross out tool:** mark a cell you know is empty with an ✕. A crossed cell **plays no note** and
-    counts as empty when the tune is checked, so crossing out never costs a heart by itself.
-    💡 Two tool buttons, **Fill** and **Cross out**, like Typer Quest; on a computer, right-click crosses out.
-  - ✅ **Hints:** a hint reveals one correct cell (filled or crossed).
-    💡 **3 hints per puzzle**, like Typer Quest. A hint on a cell you got wrong fixes it — the only way the game
-    points at a mistake, and you chose to ask for it. Hints never cost hearts.
-    💡 In a race everyone gets the **same number of hints** and can't buy more, so coins can't buy the win
-    (same idea as the rising respawn price).
-    ✅ **Extra hints can be bought with coins outside races** once the 3 are used — **cheap, always cheaper
-    than a respawn**.
-  - ✅ **Easier levels start with some empty cells already crossed out**, like Typer Quest.
-    💡 **Easy** and **Medium** only; **Hard** and **Expert** start blank, so they keep the complexity the
-    owner asked for. Every puzzle is still solvable by logic without the pre-crossed cells — they only speed
-    it up. In a race everyone gets the same pre-crossed cells.
-  - ✅ **Songbook** (NONOTUNE's picture album): every solved puzzle is kept as a page showing its colour
-    picture; tapping it **replays its tune**.
-    💡 Tabs by size (5×5 · 10×10 · 15×15 · 20×20) like Typer Quest's album; unsolved puzzles show as a blank
-    paper roll with "?"; replay with any instrument you've unlocked.
-  - These don't change NONOTUNE's own heart rule: hearts are still lost **only** on a wrong "▶ Play the tune"
-    (Typer Quest's hearts work differently — not copied).
-- ✅ **Ideas to go beyond Typer Quest — all nine adopted** (owner: "All"; ideas by Claude):
-  - **While solving**
-    1. ✅ **Hear the clues:** tap a row's or column's numbers to hear them as a rhythm ("3 1 2" = long, short,
-       medium). It only plays what the numbers already say, so it never gives a mistake away.
-  - **When the picture is revealed**
-    2. ✅ **Every colour is an instrument:** in the reveal each colour plays its own sound (e.g. sky = soft
-       strings, grass = drums, sun = bells), so each solved picture sounds like a small band.
-       💡 It fits the coin instruments like this: **your chosen instrument** plays while you solve and leads
-       in the reveal (the picture's main colour); the other colours get the companion sounds.
-    3. ✅ **Play-along finale:** after solving, the playhead sweeps again and you tap on the beat (like a
-       rhythm game) for **bonus coins**. Optional — never needed to finish.
-       💡 Not in races (the race ends at the first correct "Play the tune").
-    4. ✅ **The picture comes alive with the tune:** birds flap, snow falls, waves move on the beat.
-       Only in the reveal — this is not the rejected flipbook twist (the puzzle is still one picture).
-    5. ✅ **Guess the picture early:** guess what the picture is before finishing; the emptier the grid,
-       the more bonus coins.
-       💡 The title stays hidden until solved. **One guess per puzzle**, picked from **4 choices** — typing
-       would be hard to match ("cabin" vs "house") and slow on phones. A wrong guess just loses the bonus.
-  - **Bigger puzzles**
-    6. ✅ **Giant mural puzzles:** four 20×20 puzzles join into one 40×40 picture and their tunes join
-       into one long song; finishing all four gives a special Songbook page.
-       💡 Each piece is its own puzzle with one solution. The tune plays as **four verses in order**
-       (40 rows of notes at once would span 8 octaves — too wide to sound good).
-  - **Reasons to come back**
-    7. ✅ **Make your own tune:** draw a pixel picture, hear it as a song, and NONOTUNE checks it has
-       **exactly one solution and is solvable by logic** (the checker in `tools/nonotune/solver.py`, ported
-       to the game). Share it with a code so friends can solve it.
-       💡 The puzzle is stored **inside the share link/code itself** (a 20×20 grid is about 70 characters
-       plus colours), so no server or account is needed. Shared only with people you send it to — no public
-       gallery, so nobody sees strangers' drawings.
-    8. ✅ **Daily Tune:** one new puzzle a day, the same for everyone, with a **streak** counter.
-       💡 Chosen from the date, so it works without a server; the streak is saved on the device. Needs a
-       bigger puzzle pool than 13 — more pictures from the owner.
-       ✅ **The size changes through the week**, getting harder towards the weekend.
-       💡 Monday Easy · Tuesday–Wednesday Medium · Thursday–Friday Hard · Saturday–Sunday Expert.
-    9. ✅ **Duet mode (team play):** two players share one grid — one solves the top half (the melody), the
-       other the bottom half (the bass). The song only sounds right when both halves are correct.
-       💡 Both see the whole grid; the **column clues run through both halves**, so partners have to work
-       together. Shared hearts and hints; joined with a room code like the race.
-- ✅ **Instruments** (owner left it to Claude): the free starting sound is a soft **music-box chime** —
-  NONOTUNE's signature voice. Other instruments (e.g. piano, marimba, guitar, synth, steel drum) are
-  **unlocked with coins**, so the same puzzle sounds new and coins have a use in NONOTUNE.
-  💡 In a race each player hears their own instrument.
-  ✅ **The instrument box** (owner — "I like animations"): instruments are kept in a **box**. Tapping it **opens the
-  lid** and the **camera moves closer**, into the box, to a **little world where you choose instruments**.
-  **Going back plays it in reverse** (the camera pulls out and the lid closes).
-  💡 It's a wooden music box on NONOTUNE's home screen that wiggles now and then to invite a tap, and plays a few
-  music-box notes as it opens. Inside is a twilight world with floating islands, one instrument on each: tap one to
-  hear it, then buy it or use it there. Phones set to "reduce motion" get a quick fade instead of the zoom.
-- 💡 **"Play the tune" accepts any grid that matches every clue**, and puzzles are checked to have only
-  one solution — so a correct-by-the-clues grid is never rejected.
-- ✅ **Difficulty buttons before playing:** **Easy 5×5 · Medium 10×10 · Hard 15×15 · Expert 20×20.**
-  A bigger grid also means a **longer tune** (more beats) and **more notes** (more rows), so harder puzzles
-  sound richer. (Pentatonic has 5 notes per octave: Easy = 1 octave … Expert = 4 octaves.)
-  💡 On phones, Expert's 20×20 cells get small — allow zooming in on the grid.
-  💡 In a race, the host picks the difficulty.
-- ✅ **Multiplayer race:** players race to solve a puzzle.
-  💡 Claude: everyone gets the **same puzzle**; the **first correct "Play the tune" wins**.
-  💡 Opponents appear only as **progress bars** (how much of their grid is filled) — never their cells, so
-  nobody can copy.
-  💡 Each player hears only their own grid.
-  💡 Join with a **room code**, like Sunday Driver 2's rooms (4-letter code, 2–8 players, host picks the
-  puzzle).
-- ❌ Flipbook twist (each puzzle a frame of an animation) — not chosen.
-- ✅ **Built in parts** (owner: "start building part 1 and make stages"). Each part is playable on its own:
-  | Part | What it adds | Status |
-  |---|---|---|
-  | **1. Core solo game** | Difficulty buttons → numbered **stages** (one per puzzle, picture name hidden until solved) → the music-box grid: clues, **Fill / Cross out**, drag to fill a line, undo, every row a pentatonic note, **hear the clues**, a 🎧 Listen button (hear your grid so far, no check), **▶ Play the tune** (checks; wrong = −1 ♥), **3 hearts**, **3 hints**, pre-crossed cells on Easy/Medium, **Easy ear** setting, zoom, colour reveal with the tune, solved stages saved | ✅ built |
-  | **2. Coins & rewards** | Shared Nexellant coin wallet, coins per solve, **respawn with coins**, buying hints, **instrument shop**, every colour an instrument, the picture coming alive, play-along finale, guess the picture | ✅ built |
-  | **3. Songbook & Daily Tune** | Songbook album, Daily Tune with streaks and the weekly size rotation, giant murals (needs more pictures from the owner) | ✅ built |
-  | **4. Make your own tune** | Drawing editor, uniqueness/logic checker in the game, share codes | ✅ built |
-  | **5. Multiplayer** | Race and Duet with room codes (Supabase Realtime, like Sunday Driver 2) | ✅ built |
-  💡 In Part 1, running out of hearts offers **Restart** only — the coin respawn arrives with coins in Part 2.
-  💡 Stages are all open (no locking) — a ✓ marks solved ones. Locking could be added if wanted.
-  **Part 2 numbers (💡 Claude's picks — easy to change):**
-  - Wallet: `nexellant-coins` on the device, the same for every Nexellant game; shown as 🪙 in NONOTUNE's header.
-  - **Coins for solving** (first time only, like GRIDLOCK's replays): Easy 10 · Medium 25 · Hard 50 · Expert 100.
-  - **Respawn** (solo): 2× the stage's coins — Easy 20 · Medium 50 · Hard 100 · Expert 200 — refills the hearts,
-    keeps the grid. (The rising price is for races, Part 5.)
-  - **Extra hints:** Easy 3 · Medium 5 · Hard 10 · Expert 15 — always far cheaper than a respawn.
-  - **Instruments:** Music box free · Piano 60 · Marimba 80 · Guitar 100 · Steel drum 120 · Synth 150, each with ▶ Try.
-  - **Colour band:** your instrument plays the picture's main colour; the other colours by family — dark = bass,
-    pale/grey = music box, red = pluck, yellow/orange = bells, green = drums, blue = strings, purple/pink = kalimba.
-  - **Picture comes alive** (during the tune): twinkling gems and flowers, glowing suns and windows, shimmering
-    water, falling snow on the cabin, the lighthouse beam flashing, the birds flapping up and down, small pictures
-    bouncing.
-  - **Guess the picture:** opens once a quarter of the picture's cells are filled (so a blind guess at the start
-    isn't the best move); bonus = the stage's coins × the share of the picture still missing; one guess per stage;
-    paid when the stage is solved.
-  - **Play-along:** 4 count-in beats, then tap (button, tapping the grid, or Space) on every beat that has notes.
-    Score = hits minus half a point per extra tap. Bonus up to half the stage's coins; replays pay only for beating
-    your best, so it can't be farmed.
-  **Part 3 details (💡 Claude's picks — easy to change):**
-  - **Daily Tune** (banner at the top of NONOTUNE's home): Monday Easy · Tue–Wed Medium · Thu–Fri Hard · Sat–Sun Expert.
-    Every picture of that size comes once before any repeats, then their **mirror images** (also checked: one
-    solution, solvable by logic) — so with today's 13 pictures it repeats a picture only every few weeks.
-    **More pictures from the owner = more variety.** Coins as for a stage, once per day; the **streak** grows when
-    you solve on consecutive days, a missed day resets it, your best streak is kept. Uses the device's date.
-  - **Songbook:** tabs 5×5 · 10×10 · 15×15 · 20×20 · Murals. A picture's page fills in once you've solved it
-    anywhere (stage or Daily Tune); tap it to see it in colour and replay its tune, play along, and switch to any
-    instrument you own. Unfound pictures show a blank paper roll "?".
-  - **Murals:** the first is **Island Shore** — the owner's beach image redrawn at 40×40 with texture (gulls, haze,
-    sea ripples, wind ripples in the sand), cut into four 20×20 parts that each have one solution and are solvable
-    by logic (`tools/nonotune/murals.py` → `mbuild.py`, run after `abuild.py`). Each part pays like an Expert
-    stage (🪙100); finishing all four pays **🪙100 more** and adds a **golden Songbook page**. ▶ Play the whole
-    mural plays the four parts as **four verses** with a playhead across the big picture. No guessing on mural
-    parts. More murals need more (wide, detailed) pictures from the owner.
-  **Part 4 details (💡 Claude's picks — easy to change):**
-  - **✏️ Make a tune** (card on NONOTUNE's home): pick 5×5 · 10×10 · 15×15 · 20×20, then draw with ✏️ Paint, 🪣 Fill,
-    ● Holes, 🧽 Erase, ↶ Undo, 🗑 Clear and a 16-colour palette (each colour can be changed with 🎨). A ● marks a
-    **hole** — a cell players fill in; darker colours make holes by default, light ones stay empty, and each colour
-    (or single cell, with ● Holes) can be switched. 🎧 Listen plays the drawing as a tune. Drawings save themselves.
-  - **✓ Check** runs the same row/column logic as the puzzle builder (`lineSolve` in the game — checked against
-    `tools/nonotune/solver.py` on 300 random grids: identical results). If logic gets stuck, those cells are
-    **striped** and **🔧 Fix it for me** moves a few holes (the colours never change) until it works — the same
-    rule used for the owner's puzzles.
-  - **🔗 Share:** the whole puzzle is packed into the link (`…/games/nonotune/#tune=…`, about 150–300 characters),
-    or the code alone can be pasted under "Paste a friend's code". Nothing is uploaded; only people you send it to
-    can play it. Codes are checked strictly when opened (broken or unsolvable codes are refused) and tune names
-    are shown as plain text only.
-  - **Friends' tunes** are kept in a list (picture hidden until solved). **Home-made tunes give no coins** (so
-    nobody can farm coins with easy puzzles), there's no guessing, and they don't go in the Songbook.
-  **Part 5 details (💡 Claude's picks — easy to change):**
-  - **👥 Play with friends** (card on NONOTUNE's home): type your name once (kept on the device as `nexellant-name`, so
-    other Nexellant games can use it later), then **🏁 Make a Race room**, **🎶 Make a Duet room**, or **Join** with a
-    friend's code. **🔗 Copy invite link** gives `…/games/nonotune/#room=CODE` — opening it joins straight away.
-  - **Rooms work like Sunday Driver 2's:** a 4-letter code without I or O; the **host** is whoever has been in the room
-    longest (👑); if the host leaves, the next player takes over and the game carries on. A Race room holds **2–8**,
-    a Duet room **2**; a full room or a code nobody uses gets a clear message. Same names get "#2".
-  - **The host chooses** the difficulty and the puzzle: a numbered stage, or **🎲 Surprise me** — a random picture that
-    is **mirrored half the time**, so a picture you've solved before is new again. A 3-2-1 countdown starts everyone
-    together. Players who join during a game wait for the next one.
-  - **Race:** everyone gets the same puzzle and the same pre-crossed cells. Above the grid, a bar for each player
-    shows **how many clues they've matched** (the dimmed numbers) and their hearts — never their cells, and the bar
-    can't be faked by filling everything. Only that number is sent over the network. The first correct
-    "▶ Play the tune" (as the host hears it) wins **the stage's coins** (Easy 10 … Expert 100); everyone else sees
-    "🏆 Sam wins!" with the order, and can **keep solving for fun** (no coins) or go back to the room for a rematch.
-    **3 hints each, none to buy.** **Respawn doubles each time** in the same race (Easy 20 → 40 → 80); Restart is
-    free but clears your grid. No guessing and no play-along in races. Leaving a race takes two taps.
-  - **Duet:** the host's player starts on the **top half (🎵 melody)**, the other on the **bottom half (🎸 bass)**;
-    the host can **⇄ swap**. Both see the whole grid; the partner's half is shaded with a red line between, and only
-    your own half can be changed (undo too). Every change shows up on the partner's grid at once, with a soft note.
-    **Hearts and hints are shared** (either player's wrong tune costs the team a heart; either can respawn). When the
-    tune is right, **both get the stage's coins**. If your partner leaves, you can play both halves; someone else
-    who joins the room takes the empty half and gets the grid so far.
-  - Race and Duet puzzles aren't saved to stage progress, but a picture you solve goes into your Songbook.
-  - **Strictly additive:** if the server can't be reached, the friends screen says so and solo play is untouched;
-    a dropped connection shows "Reconnecting…" and rejoins the same room by itself. Names are shown as plain text
-    only (max 16 characters), and messages from other players are checked before use.
-  - **Server:** Supabase Realtime (Broadcast + Presence only — no database tables, no accounts, nothing stored).
-    The settings are in one file, `games/realtime-config.js`; it **reuses Sunday Driver 2's Supabase project**
-    (its URL and publishable key are public by design) with channels named `nt-room-CODE`, so they never mix with
-    Sunday Driver's `sd-…` channels.
-    ✅ **Keep sharing Sunday Driver 2's project** (owner). Both games share the free tier's limits — about 200 players
-    connected at once; switching to a separate project later is a two-line change.
-
----
-
-## 8. JAMBOX — Music
-
-A music studio game: **play instruments to make songs and write their lyrics**, alone or as a band with friends.
-
-- ✅ **The game** (owner): "A game where you play instruments to create songs and lyrics. Or multiplayer, you
-  create a band name and create songs and buying more instruments for more people".
-- ✅ **Two ways to play:** **Play** (alone) or **Play with friends**.
-- ✅ **Coins: earn and spend**, in the shared Nexellant wallet (`nexellant-coins`).
-- ✅ **Look:** owner left it to Claude ("Your choice").
-- 💡 **Look: a neon stage at night.** Glowing pads in each instrument's colour light up when played; a "song
-  strip" shows every track as coloured notes with a playhead sweeping across. In the light theme it becomes a
-  warm daytime studio (cream and peach) with the same colours.
-- ✅ Owner: **the JAMBOX logo** (piano, guitar, drums and violin over neon JAMBOX lettering). Used on the home screen, in the studio header,
-  on the site's JAMBOX card, and the ♫ "O" is the tab icon. 💡 Its dark edge was faded smoothly so it sits on any background.
-- ✅ Owner: **the home screen** ("This is how I actually wanted JAMBOX to be"). The title, the piano and guitar, and the drums, violin and flute
-  are the owner's own artwork from the picture (faded at the edges into the background); everything else is live and fits any screen:
-  search top left; coins and a glowing character orb top right; the logo with "Play • Create • Perform"; a big glowing ▶ Play;
-  a grand piano and guitar on a glowing stage on the left, a drum kit, violin and flute on the right; four big tiles (Instruments,
-  Song Workshop, Band Mode, Challenges); three wide buttons (Top Bands, Rewards, Settings). On phones the instruments sit under the logo
-  and the tiles go two by two.
-- 💡 What each button opens (existing parts of JAMBOX, nothing new invented): **Play** → the studio (your current song);
-  **Instruments** → the instrument shop; **Song Workshop** → My songs; **Band Mode** → Play with friends; **Challenges** → the missions
-  (now on their own page); **Rewards** → how coins are earned (finished songs, challenges) and the bonus-coins ad; **Settings** → metronome
-  click, 3D stage, light theme, your character, How it works; **Search** → your songs (title, band, lyrics), instruments and challenges;
-  **orb** → your character.
-- 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
-- ✅ Owner: **the JAMBOX specification** (multi-instrument creation, harmony, AI vocals after harmony, bands of up to 8, no in-game following,
-  How to Play). Checked against the game:
-  - Multiple instruments: 13, each with its own sound and job; **Keys is now called Piano** (one of the instruments, not the only one).
-    The instrument row and the name over the pads show which one you're using.
-  - **Harmony before AI vocals:** a steps bar over the song shows ① Parts → ② Harmony → ③ AI vocals. The AI singer is locked (🔒) until
-    the harmony is complete; tapping it explains what's missing. A message says when the harmony is reached; then the AI singer is offered once.
-  - **Bands: up to 8 players** (was 6). If several people join at the same moment, the latest ones are told the band is full.
-    Each member plays a different instrument, so parts never overlap; everyone's part joins the band's loop.
-  - No following inside JAMBOX (following stays a Nexellant website feature).
-  - **How to play** (Settings → How to play, and the ? in the studio): what JAMBOX is, instruments, making parts, harmony, AI vocals, bands,
-    how members contribute, Top Bands. New players get one short welcome card the first time they open the studio; the steps bar then
-    introduces harmony and AI vocals one at a time.
-- 💡 **What "harmony" means in the game:** at least 3 instrument parts (Vocals not counted), at least 2 of them with notes (not only drums),
-  playing together in at least half of the bars. (Every pad already fits the song's key, so parts never clash.)
-- ✅ Owner: **a band leaderboard** ("Add a band leaderboard") — **Top Bands**:
-  - 💡 Points per band song (each counted once): +50 harmony, +25 AI vocals after the harmony, +100 finished song, +10 for each instrument part on it.
-  - ✅ Owner: "Only public online leaderboards" — the list is public and live: the bands of every player who has JAMBOX open right now,
-    shared through the same Supabase Realtime service as bands (no database). Nothing from other players is kept on the device; offline,
-    Top Bands says it needs the internet. Bands are ranked by points.
-- 💡 The top-right counter shows Nexellant **coins** (drawn as the gold star from the picture), since JAMBOX has no separate stars.
-- ✅ Owner: the star counter stays the coin count (no separate JAMBOX stars).
-- ✅ Owner: Bass and the other extra instruments stay for sale ("other players can buy it"); harmony needs 3 parts, so new players buy one.
-- ✅ Owner: "8 players is most" — Nexellant calls (📞, in bands and every room) now connect up to **8** people (were 6).
-
-### How it plays (💡)
-
-- **The loop.** A song is a loop of **2, 4 or 8 bars** at a chosen **tempo** (70–160 beats a minute) in a
-  chosen **key** (major or minor). Each bar has 16 steps.
-- **It always sounds good.** Note pads play only notes of the key's **pentatonic scale** (as in NONOTUNE), and
-  chord pads play the key's own chords, so anything you play fits.
-- **Instruments.** Each has **8 pads**, played by tapping or with the keys **A S D F G H J K**.
-  - **Note instruments** (Keys, Marimba, Synth, Bells…) — 8 notes going up the scale.
-  - **Chord instruments** (Guitar, Strings) — 6 chords of the key.
-  - **Bass** — low notes of the scale.
-  - **Drum kit** — kick, snare, hi-hat, open hat, clap, two toms and a crash.
-- **Recording.** Press ● Record: one bar of clicks counts you in, then the loop plays and everything you play is
-  written into that instrument's track, lined up to the nearest step. Recording keeps going round, so you can
-  add more each time (overdub). **Undo** takes back the last pass; **Clear** empties the track.
-- **Every instrument is a track.** Alone, you build a song by recording one instrument after another. Each
-  track can be muted or turned down.
-- **Fixing notes.** A step grid for the current track: tap a cell to add or remove a note.
-- **Metronome** on/off. **Space** plays/stops, **R** records.
-
-### Lyrics and songs (💡)
-
-- Every song has a **title** and **lyrics: one line per bar**. During playback the line for the bar being played
-  lights up (karaoke style), with a bouncing dot on the beat.
-- **Rhyme helper:** tap a word to see words that rhyme with it, from a small built-in word list.
-- **Songbook:** songs are saved on the device, with play, rename, copy and delete.
-- **Song codes:** a song can be copied as a short code and pasted on another device (no server needed).
-- Word filter on titles, lyrics and band names (the same rules as GRIDLOCK's chat).
-
-### Coins and shop (💡)
-
-- **Free to start:** **Keys** and **Drum kit**.
-- **Shop** — instruments bought with coins and kept forever:
-
-  | Instrument | Kind | Price |
-  |---|---|---|
-  | Bass | bass | 60 |
-  | Marimba | notes | 80 |
-  | Guitar | chords | 100 |
-  | Kalimba | notes | 100 |
-  | Synth | notes | 120 |
-  | Steel drum | notes | 120 |
-  | Strings | chords | 150 |
-  | Bells | notes | 150 |
-  | Brass | notes | 180 |
-  | Choir ("ooh") | chords | 200 |
-
-- **Earning:**
-  - **Finishing a song** (at least 3 instruments with notes, a title, and lyrics on at least half the bars):
-    **+20**, up to **3 songs a day**.
-  - **Missions**, paid once each (15–40): e.g. "Make a song in a minor key", "Use 5 instruments in one song",
-    "Write lyrics for all 8 bars", "Play in a band with a friend".
-- Everything in the shop costs about 1,260 coins in total.
-
-### Band and multiplayer (💡)
-
-- **Band name:** you choose one (filtered, up to 24 letters); it is shown on your songs. Solo players are a
-  one-person band.
-- **Play with friends:** a **room code** (as in GRIDLOCK and NONOTUNE). Everyone shares **one song**; the
-  player who made the room sets the tempo, key and length.
-- **One instrument per person.** Each member picks an instrument **they own** that **no one else in the room is
-  playing**. Everyone owns the two free ones, so two friends can always play; **buying more instruments makes room
-  for more people** — this is how the owner's "buying more instruments for more people" works. Up to **8 players** (owner's specification).
-- **No lag problems:** what you play is heard by your friends right away (slightly late over the internet) and is
-  written into the shared song lined up to the beat, so from the next time round the loop it is exactly in time
-  for everyone.
-- Everyone can write lyric lines; the band can save the finished song to every member's Songbook.
-- Uses the shared live service (`games/realtime-config.js`), like NONOTUNE and GRIDLOCK.
-
-### Section 1 — Studio (built, 💡 details)
-
-- `games/jambox/index.html`, one file, sounds made with Web Audio (no sound files). Keys and Drum kit play; the
-  other instruments show their price with a 🔒 until the shop (section 3).
-- Top bar: ▶ Play / ■ Stop · ● Rec (4 clicks to count in when stopped) · ↶ Undo · Click (metronome) · tempo −/+ in
-  steps of 5 · key · Major/Minor · 2/4/8 bars · where the loop is ("Bar 2 · 3").
-- **Song strip:** every instrument with notes is a lane with a playhead; tap a lane to switch to it, tap 🔈 to mute it.
-- **Edit notes:** the step grid for the current instrument; tap (or drag with a mouse) to add or remove notes.
-- **✨ Starter beat** (Drum kit only): Rock, Hip-hop, Dance or Reggae drums to start from; press again for the next.
-- Held instruments (Bass, Synth, Strings, Brass, Choir) sound as long as the pad is held, and record that length.
-- Recording takes the sound delay of the device into account, and a note you just played isn't played twice.
-- Songs save by themselves (`jambox-songs`); an empty song isn't kept. Settings: `jambox` (current song and
-  instrument, metronome, instruments owned). **My songs** lists songs with open and delete.
-- JAMBOX is now **Available** on the site.
-
-### Section 2 — Lyrics and songs (built, 💡 details)
-
-- **📝 Lyrics** card under the instruments: one line per bar (up to 60 letters). While the song plays, the line of
-  the bar being played is outlined, and a **karaoke box** above the song strip shows it big with the next line
-  under it and a gold dot hopping on every beat.
-- **Rhyme helper:** under the lines it lists words that rhyme with the **last word of the line above** (so the
-  line you're writing can rhyme with it); tap one to add it. About 50 rhyme families built in; other words are
-  matched by their last three letters.
-- **✨ Idea** puts a ready-made line (18 of them) into the line you're on, or the next empty one.
-- Word filter on titles and lyrics (`****`), the same list as GRIDLOCK's chat.
-- **My songs:** Open · ⧉ Copy · 🔗 Code · 🗑, with the first lyric line shown. **Song codes** start with `JAMBOX-`
-  (the song packed into one line, about 300–1,500 letters); **📋 Add a song from a code** adds it. A song made with
-  instruments you don't own plays fine, but you can only change its tracks once you own them.
-
-### Section 3 — Coins and shop (built, 💡 details)
-
-- **🛒 Instrument shop** (home): every instrument with ▶ Listen (a short tune in the song's key) and its price;
-  ones you can't afford yet say how many more coins you need. Tapping a 🔒 instrument in the studio opens the same
-  choice (Buy · ▶ Listen · Not now). Bought instruments are kept in `jambox`.
-- **Finishing a song:** a "🏁 Finish this song for +20 🪙" bar in the studio ticks off instruments 3/3, a title and
-  lyric lines; paid once per song, up to 3 songs a day (`jambox-day`). Copies of a paid song and songs added from a
-  code don't pay again.
-- **Missions** (home, paid once): record your first notes 15 · buy your first instrument 15 · share a song code 15 ·
-  finish a song in a minor key 20 · finish one at 140 bpm or faster 20 · at 85 bpm or slower 20 · use all 8 drums
-  in one song 25 · use 5 instruments in one song 30 · lyrics on all 8 bars 30 · play in a band with a friend 40
-  (section 4). Together 230 coins.
-- Coin messages pop up at the bottom of the screen.
-
-### Section 4 — Band and friends (built, 💡 details)
-
-- **👥 Play with friends** (home): your name (the site-wide `nexellant-name`), a **band name** (kept in `jambox`
-  and also written on your solo songs), **🎸 Start a band** (makes a 4-letter room code) or **Join a band** with a
-  code. Wrong codes, full bands (8) and no internet each get a clear message.
-- In the studio a **band bar** shows the band name, the room code, everyone with their instrument (⭐ = leader,
-  "(you)", or "listening") and **Leave band**.
-- **Instruments:** you get your usual instrument if it's free, otherwise the first free one you own. If two people
-  pick the same one at once, whoever joined first keeps it. Taken instruments show the player's name on their
-  chip. With none free you **listen** (pads dimmed) until one frees up or you buy one (tapping a 🔒 instrument
-  works mid-band).
-- **What's shared:** each player sends only their own instrument's part (so nobody's edits clash); the leader's
-  tempo, key, major/minor, length and title (these are greyed out for others); lyric lines from anyone. The pads you
-  play are sent at once so friends hear them live. Play/stop, recording, the click and volumes stay on each device.
-- A newcomer gets the whole song from the leader (only the newcomer, so edits in flight aren't undone). If the
-  leader leaves, the next player to have joined leads, with the song intact. A lost connection tries to rejoin.
-- **💾 Save a copy** puts the band's song into your own My songs (with the band name). Finishing a band song pays
-  each member the usual +20 (within the daily 3); the copy doesn't pay again. Recording in a band of 2 or more
-  completes the "Play in a band with a friend" mission.
-- Uses the shared live service (`games/realtime-config.js`, channels `jb-room-CODE`); `?net=local` runs bands
-  between tabs of one browser for testing. Picture: `docs/concepts/jambox-band.png`.
-
-### Vocalist and characters (round 2)
-
-- ✅ **Players can choose characters** (owner: "You could choose your characters too").
-- ✅ **There is a vocalist** (owner: "There should also be a vocalist").
-- ✅ **The vocalist is a robot singer** — no microphone: a synth voice sings the song's lyrics.
-- ✅ **Characters are optional.** A player who hasn't chosen one shows a **human symbol** instead.
-- ✅ **Characters are 3D-shaped.**
-- ✅ **Coins: a free pick, extras cost coins.**
-- ✅ **Characters appear on a stage and in the band list** (owner: "Both").
-- 💡 Kinds: a **mix** of people, animals and robots (the owner didn't pick one; this was the suggested option).
-
-#### Vocals (💡)
-- A new free part, **🎤 Vocals**, played like any instrument (8 pads of the scale), so a band of friends with only
-  the free parts already has a drummer, a keyboard player and a singer.
-- **It sings the lyrics:** the notes in a bar sing that bar's lyric line, one syllable per note in order
-  (more notes than syllables → "la"; no lyrics → "la la"). Change the words and the song sings the new ones.
-- The voice is made with Web Audio (a buzzing tone shaped into vowels — "ah", "ee", "oh", "oo", "eh" — with a short
-  consonant at the start), so it sounds like a friendly robot. **High / Low voice** per song.
-- In the karaoke box the syllable being sung lights up.
-- In a band, whoever plays Vocals is **the vocalist** (one instrument each, as before).
-- Built: 🎤 Vocals is free and third in the list (key 3). Words are split into syllables by their vowels, with
-  rules for long vowels ("time", "shine"), "-y" endings ("sky") and about 40 common words ("the", "you", "your",
-  "heart"…). Played live while stopped, the pads sing the lyric line you're on, syllable by syllable; while playing,
-  the syllable that fits that spot in the bar. Friends in a band hear the same syllables. The sung word lights up
-  green in the karaoke box. New mission: "Record the singer singing your lyrics" (+20), so missions total 250.
-
-#### Characters (💡)
-- **3D toy-like figures** made of rounded shapes, drawn with three.js (the copy GRIDLOCK already has).
-- **Kinds:** Person, Cat and Robot are **free**; Fox 60, Bear 60, Bunny 80, Owl 80, Alien 100, Monster 120.
-- **Free choices:** body/fur colour, shirt colour; for people also skin tone and hair (short, long, curly, bun, none).
-- **Extras bought with coins** (kept forever): hats — cap 20, beanie 30, party hat 30, headphones 40, cowboy hat 50,
-  crown 120; glasses — round 30, sunglasses 40, star glasses 60; outfits — hoodie 40, jacket 60, sparkle suit 120.
-- **No character chosen → a grey human symbol** (a plain figure on stage, 👤 in lists). "No character" can be
-  picked again any time.
-- Saved on the device (`jambox-char`) and sent with your presence in a band so friends see it.
-- Built: **🧑‍🎤 Your character** (home card, the band form and the band bar) opens the maker: a turning 3D preview
-  (drag to turn) and tabs Character · Colours · Hats · Glasses · Outfits. Anything not yet bought can be **tried on**;
-  a bar offers "Buy for N 🪙" or "Take it off", and leaving the maker takes off anything not bought. Free changes
-  are kept straight away. The 3D code is its own file (`games/jambox/chars.js`) and loads only when a character is
-  shown; without WebGL the kind's emoji is shown instead. New mission: "Pick your character" (+10), so missions
-  total 260. Picture of all kinds: `docs/concepts/jambox-characters.png`.
-
-#### Stage (💡)
-- A 3D **stage** above the song strip (can be hidden): spotlights in the instruments' colours, each band member's
-  character standing at their instrument (keyboard, drum kit, guitar, mic stand…), **bouncing on the beat** and
-  playing when their part plays; the vocalist at the mic in front.
-- Playing alone, your character stands at the instrument you're on, and the other instruments with notes stand on
-  stage with no one at them, lighting up when they play.
-- The band list shows each player's character as a small picture (or 👤).
-- **As built (💡):**
-  - The song's title (or the band name in a band) glows as a neon sign on the back wall.
-  - The singer stands in front at a chin-height mic so their face shows. Everyone else stands in a curve behind,
-    with the middle left free when someone is singing, and you in the middle when you're on a back instrument.
-  - In a band, each player has a small name tag over their head ("You" for you).
-  - Instruments with no one at them stand on their own; held ones (guitar, bass, violin, trumpet, kalimba) wait
-    on a little stand.
-  - Everyone bounces on the beat, and a player's arms move when their part plays a note, including notes your
-    bandmates play live.
-  - The camera steps back on wide, short screens so the sign and everyone's feet always fit.
-  - The stage follows the light and dark themes. **✕ Stage** hides it and **🎭 Show the stage** brings it back; the
-    choice is remembered. Without 3D in the browser the stage simply doesn't show.
-
-### Build plan (💡)
-
-  | Section | What | Status |
-  |---|---|---|
-  | **1. Studio** | Instruments, pads, the loop, recording, tracks, step grid, metronome, saving | ✅ built |
-  | **2. Lyrics and songs** | Lyrics per bar, karaoke playback, rhyme helper, Songbook, song codes | ✅ built |
-  | **3. Coins and shop** | Instrument shop, song and mission coins | ✅ built |
-  | **4. Band and friends** | Band name, rooms, one instrument per person, shared song | ✅ built |
-  | **5. Vocals** | The robot singer: a Vocals part that sings the lyrics | ✅ built |
-  | **6. Characters** | 3D character maker, free and bought extras, pictures in the band list | ✅ built |
-  | **7. Stage** | The 3D stage with the band playing | ✅ built |
-
-### Round 3: the AI singer and song videos
-
-**Owner's points ✅** (December 2026):
-- "When the music turned out perfect, there would be a choice if you want a vocalist too or not. The vocalist is ai
-  who sings a song perfect for the music."
-- "Don't make the voice too robot-ish. Make it like an AI singer voice. An option to make the voice female or male."
-- "You can also create videos for the song like mv, stage, and others."
-- The whole site must work offline too (see section 10), so the singer runs on the device: no cloud service.
-
-#### AI singer (💡)
-- When a song's music is done (at least 3 instruments with notes and no singing yet), JAMBOX asks once:
-  **"Your music sounds great! Add an AI singer?"** with **✨ Add a singer** and **No thanks**. The same
-  **✨ AI singer** button is always on the Vocals panel.
-- The AI singer listens to the song first: key, major or minor, tempo, chords per bar and where the drums hit.
-  Then it **writes the lyrics** (a mood from the song: happy, chill, sad, hype, dreamy; or one you pick) with
-  rhymes at line ends, and a **melody** that lands chord notes on the strong beats, steps between them, and
-  repeats a hook. It fills the Vocals part and the lyrics; one undo takes it all back. **🔁 Another one**
-  writes a different take.
-- **Voice:** **Female** or **Male** (replaces High/Low). A softer, more human singer: a breathy voice
-  source, smooth slides between notes, natural vibrato that grows on long notes, tiny pitch wobble, breath
-  noise, soft consonants, and a touch of reverb. It is still a computer voice; it just no longer sounds
-  like a robot.
-- **Voice as built (💡):** a glottal-pulse tone plus breath noise through five sung-vowel formants (soprano tables
-  for ♀ Female, tenor for ♂ Male, an octave lower). Each note scoops up half a semitone, or glides from the note
-  before when they touch; vibrato starts after about a quarter second and grows on long notes; a slow random drift
-  of a few cents; consonants come just before the beat so the vowel lands on it; a small hall reverb. Every vowel is
-  balanced to one loudness at every pitch. Old songs with High/Low voice open as Female/Male.
-- Owner's word "vocalist is ai": on-device song-writing rules, not a cloud AI, so it works offline and costs
-  nothing.
-
-- **AI singer as built (💡):**
-  - The offer opens once per song when it has 3 instruments with notes and no singing, never while you record
-    or type. In a band it is offered only to the Vocals player.
-  - Moods are picked from tempo, major/minor and how busy the drums are: slow minor → Sad, mid minor → Dreamy,
-    fast → Hype, slow major → Chill, otherwise Happy. The dialog shows the guess and lets you pick another mood
-    and the voice.
-  - Lyrics: 5 moods × 4 rhyme families × 4–5 lines (6–9 syllables each). 2 bars = a rhyming couplet; 4 bars =
-    two couplets; 8 bars = two verse couplets then a chorus (hook, line, hook again, last line). The song gets a
-    title from its chorus if it has none. Lines you wrote yourself stay; only the AI's lines are rewritten.
-  - Melody: one note per syllable, so every word is sung. Rhythms are on 8th and 16th notes with a long last
-    note and a breath before the next bar. Notes come from the singer's 8 pads, chosen for: a chord tone from
-    your other instruments on strong beats, small steps, a rise in the middle of a line, home to the key note at
-    the end, and a repeated line sings the same tune. In tests about 5 of every 6 notes landed on the chords.
-  - One ↶ undo takes back the notes, lyrics and title together. ✨ AI singer on the Vocals panel writes another.
-#### Song videos (💡)
-- **🎬 Video** in the studio makes a video of the song, recorded live while the song plays (2 times round
-  the loop, about 10–40 seconds), with the song's sound. Saved as a video file to download (WebM, or MP4
-  where the browser can).
-- Video kinds:
-  - **Stage**: the 3D stage with the band playing, the title on the neon sign, lyrics as subtitles.
-  - **MV**: a music video: your character in changing scenes (city night, beach sunset, space, neon
-    club), the camera moving and cutting on the bar, karaoke lyrics.
-  - **Lyrics**: big words that pop in as they're sung on a colour background that changes with the chords.
-  - **Visualizer**: bars and rings that move with the music in the instruments' colours, with the title.
-- Size: **Wide** (1280×720) or **Phone** (720×1280).
-- **As built (💡):**
-  - **🎬 Video** sits next to 📒 Songs. While it records, the picture shows in the dialog with a progress bar;
-    Cancel (or Esc) stops. When it's done there's a player with **⬇ Download** and **🎬 Make another**.
-  - Every video opens with a title card (title, "by" the band name) and ends with "Made with JAMBOX ·
-    Nexellant". A small JAMBOX mark sits in the corner, and the Stage, MV and Visualizer videos show karaoke
-    subtitles with the sung word in green.
-  - MV scenes change every 2 bars (city at night with lit windows and a moon; beach at sunset with palms and sea;
-    space with stars and a ringed planet; neon club with light beams, a disco ball and a floor that pulses on the
-    beat). The camera cuts every bar: wide, close-up on the singer (or you), low side, a slow orbit, high.
-  - Lyrics video: the background colour follows each bar's chord; each word pops in green as it's sung.
-  - Visualizer: 96 bars in a ring move with the music in the song's instrument colours, and a ring flashes
-    when an instrument plays.
-  - The file is H.264 MP4 where the browser can record it (Chrome, Edge, Safari), otherwise WebM. The metronome
-    click is left out of videos. New mission: **Make a video of a song** (+20 🪙; missions now total 280).
-  - Needs the tab to stay open while it records. Stage and MV need 3D; without it, they're greyed out.
+## 7. NONOTUNE and 8. JAMBOX — moved to Nexellant Music
+These two music games, and every note about them, now live in their own website, **Nexellant Music**
+(repository `sumayya123F/nexellant-music`, its own `docs/DESIGN.md`). See section 21.
 
 ## 9. Other games
 
@@ -1771,4 +1220,323 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
 - ❓ Board transformations (expanding, splitting, rotating or connecting sections) were "can be explored": not built yet. Which one first, if any?
 - ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
 - ✅ Owner pictures received and built: the logo, the main menu and the Blooming Garden level map. (No other pictures needed.)
+
+
+## 14. Help Assistant with Claude (December 2026)
+
+The owner's brief "Nexellant Help Assistant — AI Helper and Implementation Brief".
+
+- ✅ A real AI assistant powered by Claude, for the whole website: navigation, games (rules, controls, mechanics),
+  troubleshooting, settings, guests and profiles, saved progress, friends, Meeting Rooms, invites and calls.
+- ✅ Screenshots: the player adds one (picture button, paste or drop) and asks; Claude reads it and doesn't ask them to
+  describe it. Answers come as short steps, remember the whole conversation, and avoid "I don't know" dead ends.
+- ✅ Accurate: never invents buttons, features, settings or mechanics; says it can't see live account data.
+- ✅ The key stays on the server (`ANTHROPIC_API_KEY` in Vercel, used only by `api/help.js`). Errors are handled
+  gracefully. Minimal, opens and closes easily, desktop and phone, dark and light, and never inside games.
+- 💡 Where it lives: the Help page's assistant now uses Claude, and a round **?** button at the bottom-right of every
+  other website page opens the same conversation in a small panel (✕ or Esc closes it). Hidden on the Help page and
+  inside a room, where the chat box sits at the bottom.
+- 💡 Knowledge that follows the site: `tools/build-help.mjs` opens the real website and every playable game in a
+  browser and writes down what they show (menus, help and how-to-play screens), plus the hand-written
+  `docs/help-guide.md`. `tools/build-sw.py` runs it, so every site update refreshes it.
+- 💡 What Claude is told about the player is only what their own browser reports: the page open, theme, motion,
+  guest or profile, online, installed, device size, favorites and coins counts. Nothing is stored.
+- 💡 Fallback: no key, offline or an error → the previous built-in answers, with one short line saying why.
+- 💡 Model: the newest Claude Opus by default (`HELP_FAMILY` / `HELP_MODEL` change it), with Claude's server-side
+  refusal fallback turned on; 20 questions per person per 5 minutes; screenshots resized to 1568 px JPEG.
+- ❓ Cost: Opus gives the best answers; `HELP_FAMILY=sonnet` or `haiku` costs less if traffic grows. Owner's choice.
+- ❓ Should the ? button also appear inside games (for example in their pause menus)? Not built: the brief says not to
+  interfere with games.
+
+## 15. GRIDLOCK — complete brief (December 2026)
+
+The owner's full GRIDLOCK brief (sections 1–12). Already built and kept: first-person view without your own ball,
+small map plus big map that never shows unexplored parts, glossy faceless balls, patterns/finishes/decorations for
+coins (looks only), computer balls with antennas and no name tags, WASD + arrows, touch buttons (no joystick),
+bridges, tunnels, switches, moving bridges, endless levels, approved octagonal coin (no star, no spin), gems separate
+from coins, dark neon and light terracotta themes, chat, pause and results screens.
+
+- ✅ **Keys and locked gates** (brief: "harder stages may include an exit that requires finding a key"): Hard 2,
+  Hard 5 and every third Endless level. The golden key (gold bow, cyan gem; it sways and bobs, never spins) sits
+  in a far dead end; the gate stays dim and says it is locked until you pick the key up. Shown on the map once seen.
+- ✅ **Custom colours**: any colour with the picker or by typing a hex code (#3af, 33aaff or #33aaff). Free.
+- ✅ **Up to 8 players**: Together and Race up to 8 (Race was 6), Team Challenge stays at 4.
+- ✅ **Separate Music and Sound switches**, on the menu (🎵 🔊) and in the pause menu, saved.
+- 💡 **Music**: original calm, slow chords with a soft pentatonic bell melody; each level picks its own tempo
+  (76–85 bpm) from its id. Stops in the pause menu, the menu and on completion.
+- 💡 **Rolling sound**: a soft rumble that follows your speed (part of sound effects).
+- ✅ **How to Play** overlay from the menu and the pause menu: goal, keyboard, touch, map, keys, bridges, coins,
+  chests, gems, computer balls, multiplayer, sound.
+- Tested in the real game (Playwright, Chromium): movement and turning, walls without getting stuck, map filling and
+  big map, coin spot, chest, gem, computer balls on Level 2, completing a level, wallet and progress kept after reload
+  (other saved data untouched), touch ▲ button on a phone, two players on the local test network (race start, position
+  sync, finish seen by the other), keys (21 checks), sound switches (8 checks), How to Play and hex (11 checks).
+
+---
+
+## 16. VYRO — complete brief (December 2026)
+
+The owner's full VYRO brief (sections 1–11). It is a separate, original ball-slope game: no copy of another game's
+tracks, characters or look.
+
+**✅ Built from the brief**
+- **Controls**: a smooth floating touch joystick (it appears where your thumb lands, steers left/right, up is faster
+  and down is slower, and it recentres when you let go), plus WASD and the arrow keys. The old buttons are still in
+  Settings → Touch controls.
+- **Physics**: momentum on slopes, rolling that matches the speed, soft bumps off rocks, and jumps with a straight run-up.
+- **Three worlds**, chosen on the home screen:
+  - 🏖 **Beach**: rolling waves; a limited surf tool lets you ride them for a short time; slippery water slides; split
+    routes.
+  - 🏔 **Mountain**: avalanches that cover one side of the path. Cracks always appear on that side about 28 m first,
+    and the ice rumbles. Blue snow-glide lanes are faster and slippery, and they leave a groove trail behind the ball.
+  - ☁ **Sky**: tailwinds (gold streaks, pushing you forward) and crosswinds (coral streaks plus a ⚠ CROSSWIND sign,
+    pushing you sideways in gusts). They look different so you can tell them apart.
+- **No Easy/Normal/Hard**: each world's levels get harder bit by bit. After the hand-made levels (8 Beach, 6
+  Mountain, 6 Sky), new levels keep being made from the same rules, so there's always a next level.
+- **Checkpoints you light**: a checkpoint arch lights up when you roll through it (not when you fly over it). A fall
+  takes you back to the last lit checkpoint; with none lit yet, the level restarts.
+- **Modes**: Endless shows your current and best distance for each world. Levels shows which levels you've finished,
+  with a world picker.
+- **Ball Studio**: a glossy ball (no stripes) that reflects the world it's in. Turn it by dragging.
+  - Finishes for coins: Pearl, Gloss, Sea Glass 60, Coral 120, Sunset 200, Mirror 300.
+  - Colours: 8 free, plus Ruby 3, Gold 4, Aurora 5, Opal 6 and Galaxy 8 gems.
+  - Patterns for gems: Ripple 3, Marble 4, Stars 5, Facets 6, Petals 7.
+- **How to Play** button on the home screen: 8 illustrated pages, skippable, and you can open it again any time.
+  **Try it** starts a guided practice run (steer, speed up, slow down, a checkpoint, a rock, a jump, the finish).
+  It also opens by itself the first time.
+- **Saving**: with a Nexellant profile, VYRO progress (levels, distances, ball, gems, tutorial done) is saved on the
+  device. A guest's progress lasts only while the tab is open; the home screen tells guests this. Making a profile
+  later keeps what you did in that tab. Settings (sound, music, volumes, touch, graphics) are always kept.
+- **Look and sound**: bright and glossy, nothing scary. Each world has its own effects (spray, snow, wind streaks).
+  Each world also has its own gentle music. Music and sound have separate switches and volume sliders.
+
+**💡 Claude's choices (change any of them)**
+- **Gems**:
+  - in Endless, one about every 650–900 m;
+  - in Levels, one per level, about halfway or on the risky side of a split, counted only the first time.
+- Endless keeps the earlier ✅ rule: a fall ends the run (no checkpoints in Endless).
+- If an avalanche hits you, it slows you to about half speed and pushes you aside. It doesn't end the run.
+- The tutorial practice always uses the Beach world, then puts you back in your own world.
+
+**❓ Open**
+- The coin wallet is shared by every Nexellant game, and for guests it is still kept on the device. Should guest
+  coins also last only while the tab is open?
+
+**Tests** (Playwright, Chromium, desktop and phone size)
+- An automated driver finished all 20 hand-made levels and 3 generated ones without falling.
+- Endless reached 1,500 m in each world with no errors.
+- 34 feature checks passed. They cover:
+  - How to Play;
+  - checkpoints (lighting, respawn, restarting with none lit, flying over doesn't count);
+  - cracks before the avalanche;
+  - snow-glide speed and both winds;
+  - gems counted once;
+  - Studio purchases and drag;
+  - guest and profile saving;
+  - settings;
+  - the practice run;
+  - the phone joystick.
+
+---
+
+## 17. Logos and icons for every playable game (December 2026)
+
+✅ Owner: "make a logo and an icon for each game like JAMBOX and PetalPop." JAMBOX and PetalPop keep the owner's own logos.
+💡 Claude drew original logos for the other playable games, in the same glossy style: chunky 3D lettering with a coloured glow and a picture of the game above it.
+
+- **GRIDLOCK**: a glossy blue ball in a neon isometric maze with a glowing exit.
+- **VYRO**: a wave, snowy mountains and clouds (the three worlds). The O is the glossy ball, with speed lines.
+- **NONOTUNE**: a picture-puzzle grid whose filled squares make a ♪, with its number clues.
+- **Mind Vault**: a round vault door with a glowing ? dial, number clues and a golden key. In the game, only the
+  lettering is used, under the game's own progress door.
+- **UNO**: a fan of four glossy cards (our own card design) with red, gold and blue letters. It is not the official
+  UNO logo.
+- **Boat Simulation**: a sailboat on a little sea with the sun, plus "BOAT" with a "SIMULATION" ribbon.
+
+✅ Owner: "They're all alike. Maybe make some has differ font like petalpop … and jambox having the words bent". 💡 Each
+logo now has its own lettering:
+- GRIDLOCK: glowing neon tubes (Audiowide), gently bent.
+- VYRO: a fast racing italic (Racing Sans One), letters tilting and rising up the slope.
+- NONOTUNE: letters built from glossy puzzle squares, NONO in gold over TUNE in pink, each letter at a different
+  height like the notes of a tune.
+- Mind Vault: engraved gold capitals (Cinzel), bent.
+- UNO: thick white sticker letters (Bowlby One), each tilted and bouncing on a curve.
+- Boat Simulation: a handwritten "Boat" (Pacifico) over a curved ribbon that says SIMULATION.
+
+**Where the logos are used**
+- On the website's game cards and game pages (`logo-sm.webp` and `logo.webp`).
+- As the title on each game's start screen.
+- `icon.png` (192 px) is each game's browser-tab icon.
+
+UNO's and Boat Simulation's files are in `games/art/`. Boat Simulation's own folder is not changed, so its game tab
+keeps its current icon.
+
+The logos are drawn by `tools/logos/gen.js` (rendered by `tools/logos/render.js` with free Google Fonts).
+❓ The owner can send their own pictures for any of these, as they did for JAMBOX and PetalPop, and they will replace
+these.
+❓ Preview games (not playable yet) keep their emoji cards until they are built.
+
+## 18. Profiles: the profile page, achievements, comments and "sauce?" (December 2026)
+
+✅ Owner brief: one continuous profile page with the avatar, username and bio at the top, then the gaming identity
+(games played, achievements, progress, statistics). Followers see gaming information only, never personal information.
+Friends can comment and react with hearts and emojis; followers can't. "sauce?" gets an answer that names the picture
+and gives its source when it can be verified. No tagging and no unnecessary notifications. Profile stays the last item
+in the ☰ menu. Dark and light themes, phones and computers. Guests are never asked to make a profile.
+
+Decisions from the grilling (✅ owner):
+- **P1** A small Supabase database. The owner pastes `docs/supabase/profiles.sql` into Supabase once.
+- **P2** Friends are people who follow each other. Each friend has a "Can comment on my profile" switch.
+- **P3/P5** The avatar can be one of Nexellant's pictures (the standard figure, the JAMBOX characters, each game's
+  icon), an uploaded picture, or a photo from the camera. Everyone who sees the profile sees it.
+- **S2** Uploaded pictures and photos are checked by the AI first. It refuses unsuitable pictures and pictures that show
+  personal details such as an address or phone number. Photos of people are allowed. Upload and Camera only appear once
+  the check is switched on.
+- **P4** Followers see the avatar, name, bio, games, achievements, statistics, your comments on games and your rooms.
+  Rooms they aren't invited to show a 🔒. Members, and people with an invite from the last 30 minutes, can open the
+  room and read the whole conversation. Never shown to anyone: email, friend code, who you follow or who follows you,
+  online status, coins. Friends also see comments and reactions.
+- **P7** 💡 Claude designed the achievements (20). They're worked out from what the games already save, so the games
+  didn't change:
+  - Nexellant: First Steps (play a game), Explorer (4 games), Globetrotter (7 games).
+  - GRIDLOCK: First Exit, Maze Runner (10 mazes), Labyrinth Master (30), Treasure Hunter (5 chests).
+  - VYRO: Rolling, World Traveller (a level in all three worlds), Long Ride (1,000 m in Endless), Gem Collector (5 gems).
+  - NONOTUNE: First Tune, Melody Maker (10 puzzles).
+  - Mind Vault: Safecracker, Vault Master (all 4 vaults).
+  - PetalPop: First Bloom, Blooming Garden (30 stars).
+  - JAMBOX: First Song, Songwriter (5 songs), On a Mission (5 missions).
+
+  Earned ones come first, then 4 to aim for; "Show all 20" lists the rest.
+- **P8** Rude words are blocked, comments have up to 200 letters, and "@name" tagging is refused. The owner deletes any
+  comment, and writers delete their own. The owner can turn a friend's comments off, or block them (no comments, no
+  reactions). Reactions are ❤️ 😂 😮 👍 🔥 🎉. There are no pop-ups, only a small number on Profile in the menu (new
+  comments; the Helper's answers don't count). It clears when you open your profile.
+- **S1** Help stays under Profile, slightly indented.
+- **S3 "sauce?"** A friend asks in their own words. Nexellant Helper answers under the question, for everyone who
+  sees the comments:
+  - Nexellant pictures are answered from Nexellant's records, with a button to the game.
+  - Camera photos: "A photo [name] took with their camera on Nexellant."
+  - Uploads: the AI looks at the picture and searches the web. It gives a link only when it clearly matches; otherwise
+    "I couldn't confirm where this picture comes from. Added by [name]", plus the uploader's own credit if they gave
+    one.
+
+  Each picture is looked up once (the answer is kept), and the owner can delete the answer.
+- **S4** Every game page has a Comments section. Anyone can read it, people with a profile write. Your game comments
+  also show on your profile.
+- **S5** Meeting Room chats are copied to the database: a member's device copies the messages it has when the room
+  is opened, and new messages after that. Room codes are never shown.
+
+How it works:
+- `nx/profile.js` is the page, `nx/achieve.js` the achievements, `nx/db.js` the database calls, and
+  `nx/gamecomments.js` the game-page comments. `nx/rooms.js` copies rooms, chats and invites to the database.
+- **Security:** the browser can't read or write the database's tables. It can only call the `nx_*` functions, which
+  check who is asking with the profile's secret key and then decide what that person may see. The key is made on the
+  device, and travels with the sign-in code and the email account. Other people only ever see a public profile id,
+  never a friend code. The server functions `api/avatar.js` (the picture check) and `api/sauce.js` (the answers) use
+  the Supabase service key and the Claude key, which are never in the website.
+- Until the database is set up, profiles work as before. The profile page shows the picture, name, bio, games and
+  achievements from the device, and says that comments come on when the database is switched on.
+- ❓ Known limit: a profile is put in the database the first time it is used after this update. Someone who knew a
+  friend's code could, in theory, register that code first. Opening Nexellant once with each existing profile closes
+  this.
+- Tests: `tools/profiles/` has a test server that answers like Supabase from a real local Postgres, with a stand-in
+  for Claude. `db-test.mjs` (64 checks of who may see and do what) and `ui-test.js` (39 checks in a browser as four
+  people, on a computer and a phone) both pass.
+
+## 19. GRIDLOCK: halls of mirrors (December 2026)
+Owner's choices (grilling, December 2026):
+- ✅ **M1 = A, a hall of mirrors.** GRIDLOCK stays a maze game: mirrors and glass make the maze harder to read, not a
+  new kind of game.
+- ✅ **S6 = C, both.** Ordinary levels stay. Mirror levels come more and more often as you go on, and a mirror level
+  mixes ordinary walls, mirror walls and glass walls.
+- ✅ **T1:** a mirror shows the maze behind you, the computer balls, other players and **your own ball**. Your own ball
+  is still never drawn on screen otherwise (the view stays first-person).
+- ✅ **T2:** a few glass walls in each mirror level, more in harder levels. Glass shines faintly and makes a "tink" when
+  you bump it. You can see through glass, but not roll through it.
+
+How it works (`games/gridlock/index.html`):
+- **Which levels:** Easy 1–3 never; Easy 4 ("Mirror Hall") always, to meet it; then each level has a fixed chance that
+  grows with the level number, up to 7 in 10 (the same levels every time). Today that is Easy 4, Easy 5, Medium 4,
+  Hard 3, Hard 4 and most Endless levels. The level list marks them 🪞 Hall of mirrors.
+- **Glass:** 2 in Easy, 3 in Medium, 4 in Hard, up to 6 in Endless. Only thin walls between two open spaces become
+  glass (so there is always something to see behind it), never next to the start or exit, and spread apart. Glass
+  still counts as a wall for rolling and for the computer balls.
+- **Mirrors:** about half of the straight runs of wall faces. The nearest one or two mirrors you are facing show a live
+  reflection (one on phones, to keep them smooth); mirrors further away look like polished silver. A thin light frame
+  and a soft moving sheen tell a mirror from an open corridor.
+- **Map:** mirrors are silver lines, glass is light blue.
+- 💡 The mirror and glass mix is picked automatically for each level; nobody draws it by hand.
+- Tests: 28 checks on a computer and a phone (which levels, badge, hint, glass stops the ball, mirrors reflect, no
+  errors); the earlier key, gameplay and How to Play tests still pass.
+
+## 20. Fully offline: nearby play and same-device play (December 2026)
+Owner: "Make it fully offline even the sign in and multiplayer". Owner's choices:
+- ✅ **Multiplayer with no internet = both ways:**
+  - **Nearby play:** phones and computers on the same Wi-Fi, or on one phone's hotspot (mobile data can be off),
+    connect straight to each other. To join, you scan the host's QR code, then the host scans yours. No server and
+    no internet. (Browsers can't link phones over Bluetooth, and players far apart still need the internet.)
+  - **Same-device play:** when there's only one device, players share it.
+- ✅ **All four multiplayer games:** GRIDLOCK, NONOTUNE, JAMBOX and UNO (UNO gains multiplayer for the first time).
+  NONOTUNE and JAMBOX later moved to Nexellant Music (section 21) and took their offline play with them.
+- ✅ **Sign-in stays as it is:** quick profiles and sign-in codes already work offline; email sign-in needs the
+  internet.
+- ✅ **Save and send later:** comments, reactions, room chat messages and follows written offline are kept on the
+  device, marked "waiting", and sent as soon as the internet is back.
+- 💡 Same-device play in each game:
+  - GRIDLOCK: split screen for 2 (Together or Race), each with their own keys or touch buttons.
+  - UNO: pass and play for 2–4 people (computer players can fill the table); your hand is hidden while the device is
+    passed.
+- 💡 Nearby play needs a camera on both devices to scan the codes. Invites and calls still need the internet.
+- 💡 UNO with friends (on UNO's start screen):
+  - Pass and play: choose **People on this device** (2–4) and how many computer players join. Before each person's
+    turn a **Pass the device** cover hides the cards, and the next person taps to see their hand.
+  - Calling UNO: when someone has one card left there is a short moment to call UNO before anyone can catch them.
+  - Nearby (**📶 Play nearby**): one person taps Host nearby and shows a QR code, everyone else taps Join nearby.
+    Players join only while the table waits in the lobby, not in the middle of a game.
+- 💡 GRIDLOCK with no internet (in Multiplayer):
+  - Nearby: 📶 Host nearby / 📶 Join nearby in all three modes. The host's device is the room; it picks the maze and
+    presses Start, and can add players with ➕ Add players. If the host leaves, the game ends for everyone. Nearby
+    needs a nickname, the same as online.
+  - Split screen for 2 (Together and Race): wide screens split left and right, tall screens top and bottom (phones
+    play best sideways). Player 1 uses W A S D, Space, Z X B and their own saved ball; Player 2 uses the arrow keys and
+    Enter and picks a colour. Each half has its own small map; there is no big map. Treasure and the key are shared.
+    A Race ends the moment the first ball reaches the gate; Together ends when both are there.
+  - Split-screen coins go into this device's wallet: +10 when both make it in Together, +30 for a Race win, counted
+    in the same daily limit as online matches. No level progress is saved from split screen.
+  - When offline, the online buttons stay visible but are switched off, with "📵 Needs the internet — use Nearby or
+    This device instead."
+- ✅ **Phones (owner: "people on touch screens cannot turn left and right"):** a quick tap on ⟲ ⟳ now turns a full
+  corner (a quarter turn); holding turns freely and stops where you let go. 💡 Only on touch: keyboard A/D still turn
+  freely, so people at a computer can nudge their aim.
+- 💡 Save and send later: waiting items show "⏳ Waiting to send" and go out by themselves when the internet is
+  back (and every 2 minutes while online). Pages you visited are kept, so a profile you opened before can be read
+  offline, with a note that it may be out of date.
+
+## 21. Nexellant Music: the music games get their own website (December 2026)
+Owner: "Create a new website that has all the music games including the coming soon and remove the full music
+category in nexellant". Owner's choices:
+- ✅ **Name:** Nexellant Music. ✅ **A new game, BeatFlow**, joins it (shown as coming soon).
+- ✅ **A new repository:** `sumayya123F/nexellant-music`, its own Vercel project and its own address.
+- ✅ **Games there:** JAMBOX and NONOTUNE (playable), Sonic Quest and BeatFlow (coming soon).
+- ✅ **Keep all the shared features** there: profiles, friends, rooms, calls, help assistant, offline play, ads.
+- ✅ **Remove the music category from Nexellant completely:** no Music category, no music game cards, ads,
+  achievements, help answers or links, and no mention of Nexellant Music on Nexellant.
+- 💡 Removed from Nexellant: `games/jambox`, `games/nonotune`, their tests, concept pictures, ads, achievements
+  (First Tune, Melody Maker, First Song, Songwriter, On a Mission), the profile statistics "Tunes solved" and
+  "Songs made", and their entries in Meeting Rooms, search, help and the sitemap. "Globetrotter" now asks for 6
+  different games instead of 7.
+- 💡 The animal and robot profile pictures stay on Nexellant as Nexellant's own pictures (they began as JAMBOX
+  characters).
+- 💡 Coins, saves and achievements from the music games stay in the browser on Nexellant's address; Nexellant Music has
+  its own address, so it starts with its own wallet and saves.
+
+## 22. Music waits until you turn it on (December 2026)
+Owner: "In every game, I enter the game and the music comes immediately. I want to turn it on first, then the music
+will come. Keep the sound effects as is."
+- ✅ Background music starts **off** in GRIDLOCK, VYRO and PetalPop (the games with background music). Sound effects
+  are unchanged: on from the start, with their own switch.
+- 💡 Players who had saved settings from before start with music off once too. The game remembers music as on only
+  after the player turns it on themselves (`musicPick` in each game's saved settings).
+- 💡 In GRIDLOCK, turning music on from the 🎵 button starts it right away during a level.
+- Test: `tools/music/off-test.js` (26 checks).
 

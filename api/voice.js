@@ -1,10 +1,10 @@
 // Nexellant AI voice for game calls: turns a short typed line into speech with ElevenLabs.
 // The ElevenLabs key never reaches the browser: it lives in the Vercel environment variable ELEVENLABS_API_KEY
 // (Vercel → the project → Settings → Environment Variables), and only this function uses it.
-//   GET  /api/voice                      → { ok, voices: [{ id, name }] }   (ok is false until the key is set)
+//   GET  /api/voice                      → { ok, voices: [{ id, name }] }   (ok is false until the key is set; the voices are listed either way)
 //   POST /api/voice  { text, voice }     → audio/mpeg
 //   POST /api/voice  { text, sing: 'female' | 'male' }  → JSON { audio: base64 mp3, a: { c: chars, s: starts, e: ends } }
-//        JAMBOX's real singing voice: one lyric line spoken by a singer voice, with the time of every letter, so the
+//        a singing voice: one lyric line spoken by a singer voice, with the time of every letter, so the
 //        page can tune each syllable to the song's notes. Optional: ELEVENLABS_SING_FEMALE / ELEVENLABS_SING_MALE.
 //   POST /api/voice?sts=<voiceId>  (body: a short recording, audio/*)  → audio/mpeg
 //        Meeting Room walkie-talkie: what a member said, in the AI voice they picked in their profile (speech to speech).
@@ -17,7 +17,7 @@ const DEFAULT_VOICES = [
   { id: 'TxGEqnHWrfWFTfGW9XjX', name: 'Josh (young)' },
 ];
 const MAX_TEXT = 200;            // characters per line
-const PER_MINUTE = 30;           // lines per person per minute (a JAMBOX song asks for one per lyric line)
+const PER_MINUTE = 30;           // lines per person per minute (a song asks for one per lyric line)
 const SING = { female: '21m00Tcm4TlvDq8ikWAM', male: 'TxGEqnHWrfWFTfGW9XjX' };   // Rachel, Josh
 const BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigg', 'fag', 'slut', 'whore', 'bastard', 'asshole', 'cock', 'penis',
   'vagina', 'porn', 'rape', 'nazi', 'hitler', 'retard', 'wank', 'twat', 'boob'];
@@ -71,7 +71,7 @@ async function readBody(req) {
 
 module.exports = async function handler(req, res) {
   const key = process.env.ELEVENLABS_API_KEY;
-  if (req.method === 'GET') return send(res, 200, { ok: !!key, voices: key ? voices() : [] });
+  if (req.method === 'GET') return send(res, 200, { ok: !!key, voices: voices() });   // the list even before the key is set, so players can choose
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Use GET or POST.' }) }
   if (!key) return send(res, 503, { error: 'The AI voice isn’t set up on this website yet.' });
   if (!sameSite(req)) return send(res, 403, { error: 'Only Nexellant pages can use the AI voice.' });

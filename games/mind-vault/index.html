@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MIND VAULT — Nexellant</title>
+<link rel="icon" href="icon.png">
 <meta name="theme-color" content="#070d1f">
 <style>
 :root{--bg:#070d1f;--panel:#101a36;--panel2:#16234a;--ink:#eef4ff;--muted:#9fb0d6;--glow:#3ee6d2;--glow2:#8b7bff;--gold:#ffd66e;--bad:#ff8a8a;--line:#ffffff1c}
@@ -38,6 +39,7 @@ input{font:inherit;font-size:max(16px,1em)}
 .menu{display:grid;gap:10px;margin-top:16px}
 .menu button{min-height:52px;font-size:17px}
 .homeDoor{width:min(56vw,230px);margin:8px auto 0}
+.hero h1.logoH{line-height:0;margin:8px 0 0;background:none;-webkit-text-fill-color:initial}.hero h1.logoH img{width:min(84vw,420px);height:auto}
 /* difficulty + vault list */
 h2.t{margin:18px 0 6px;font-size:26px}
 .diffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
@@ -125,7 +127,7 @@ body.light .codes input{background:#fff}
   <section class="screen show" id="home">
     <div class="hero">
       <div class="homeDoor" id="homeDoor"></div>
-      <h1>MIND VAULT</h1>
+      <h1 class="logoH"><img src="title.webp" alt="MIND VAULT" width="800" height="186"></h1>
       <div class="tag">EVERY MYSTERY HAS A KEY</div>
     </div>
     <div class="card enter">

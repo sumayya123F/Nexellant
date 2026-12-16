@@ -42,7 +42,7 @@ function ring(r, d) { css(); if (ringBox) ringBox.remove(); const bn = R.memberN
     if (b.dataset.acc != null) { R.setActive(r.id); if (inGame) return join(r.id, d.cid);
       sessionStorage.setItem(JOIN, JSON.stringify({ id: r.id, cid: d.cid })); location.href = ROOT + gameUrl(d.g) } } }
 let VO = null;
-const voices = () => VO || (VO = fetch(ROOT + 'api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => j && j.ok ? j.voices : []).catch(() => []));
+const voices = () => VO || (VO = fetch(ROOT + 'api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => j && Array.isArray(j.voices) ? j.voices : []).catch(() => []));
 function saveVoice(id, name) { const p = A.prof; if (!p) return; A.save({ ...p, voice: { id, name: id === 'own' ? 'My own voice' : String(name).slice(0, 20) } }); NX.note(`🗣️ Your call voice: ${id === 'own' ? 'your own voice' : name}.`) }
 
 /* ---------- starting, joining, leaving ---------- */
@@ -97,7 +97,8 @@ async function sendClip(blob, len) { const c = C; if (!c) return; if (len < .4) 
   const v = R.myVoice(); c.busy = true; paint();
   try { let out = blob;
     if (v.id !== 'own') { const r = await fetch(ROOT + 'api/voice?sts=' + encodeURIComponent(v.id), { method: 'POST', headers: { 'Content-Type': blob.type.split(';')[0] || 'audio/webm' }, body: blob });
-      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The AI voice didn\'t answer.'); out = await r.blob() }
+      if (r.status === 503) { if (!sendClip.told) { sendClip.told = 1; NX.note('The AI voices aren\'t switched on yet, so your own voice was sent.') } }   // not set up: your own voice
+      else if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The AI voice didn\'t answer.'); else out = await r.blob() }
     const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(out) });
     if (b64.length > 300000) throw new Error('That was too long to send.');
     if (C !== c) return; c.ch.send('clip', { c: R.myCode(), mime: out.type || 'audio/mpeg', b64, len: Math.round(len) });

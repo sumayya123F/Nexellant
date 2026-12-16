@@ -1,0 +1,9 @@
+{
+  "name": "nexellant",
+  "private": true,
+  "description": "Nexellant's website is static. This file only lists what the serverless functions in api/ need.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  }
+}

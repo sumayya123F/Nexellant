@@ -13,7 +13,6 @@ const CATS = [
   { id: 'fights', name: 'Fights', glyph: '⚔️', c: ['#a34d78', '#3a1631'] },
   { id: 'puzzle', name: 'Puzzle', glyph: '🧩', c: ['#c48a2c', '#4a2a12'] },
   { id: 'arcade', name: 'Arcade', glyph: '🕹️', c: ['#6b54d6', '#231a59'] },
-  { id: 'music', name: 'Music', glyph: '♫', c: ['#d24f78', '#4b1838'] },
   { id: 'strategy', name: 'Strategy', glyph: '♟', c: ['#2f938c', '#0f3740'] },
   { id: 'adventures', name: 'Adventures', glyph: '🗺️', c: ['#3e7fb0', '#122c4a'] },
   { id: 'escape', name: 'Escape Room', glyph: '🗝️', c: ['#a8673f', '#3a1f14'] },
@@ -21,7 +20,7 @@ const CATS = [
 ];
 // url: playable now. Without one, the game is in development and has a preview page instead.
 const GAMES = [
-  { name: 'UNO', cat: 'cards', glyph: '🃏', url: 'games/uno.html', c: ['#ef4444', '#9a3412'], line: 'The classic card game: match colours and numbers, then shout UNO.',
+  { name: 'UNO', cat: 'cards', glyph: '🃏', url: 'games/uno.html', img: { sm: 'games/art/uno/logo-sm.webp', big: 'games/art/uno/logo.webp' }, c: ['#ef4444', '#9a3412'], line: 'The classic card game: match colours and numbers, then shout UNO.',
     about: 'Play against computer opponents (Nova, Pixel, Orbit and Echo) with 2 to 5 players and an optional turn timer. Classic rules.', facts: ['2–5 players', 'Computer opponents', 'Turn timer'] },
   { name: 'Solitaire', cat: 'cards', glyph: '♠', c: ['#2f6d4f', '#0f2a20'], line: 'The patience classic: build the four suits from Ace to King.' },
   { name: 'Spider', cat: 'cards', glyph: '♣', c: ['#33415f', '#0f1529'], line: 'Spider solitaire: build runs from King to Ace in one suit to clear them.' },
@@ -29,25 +28,20 @@ const GAMES = [
   { name: 'The Kingdom of Shadows', cat: 'fights', glyph: '⚔️', c: ['#55327a', '#130a24'], line: 'A fighting game set in a kingdom of shadows.' },
   { name: 'Tic Tac Toe', cat: 'puzzle', glyph: '✕', c: ['#c2557a', '#3d1426'], line: 'Three in a row: the quick classic.' },
   { name: 'Memorix', cat: 'puzzle', glyph: '🧠', c: ['#7b5cd6', '#25174f'], line: 'A memory matching game: one single, complete game.' },
-  { name: 'Mind Vault', cat: 'puzzle', glyph: '🔐', url: 'games/mind-vault/index.html', c: ['#21c7b6', '#3b2f9e'], line: 'Solve riddles, crack codes and open the vaults.',
+  { name: 'Mind Vault', cat: 'puzzle', glyph: '🔐', url: 'games/mind-vault/index.html', img: { sm: 'games/mind-vault/logo-sm.webp', big: 'games/mind-vault/logo.webp' }, c: ['#21c7b6', '#3b2f9e'], line: 'Solve riddles, crack codes and open the vaults.',
     about: 'Enter a series of locked vaults, each holding a mystery: number patterns, logic, riddles and detective puzzles. Hints help when you\'re stuck.', facts: ['Riddles and logic', 'Hints', 'Three difficulties'] },
   { name: 'PetalPop', cat: 'puzzle', glyph: '🌸', url: 'games/petalpop/index.html', img: { sm: 'games/petalpop/logo-sm.webp', big: 'games/petalpop/logo.webp' }, c: ['#ffd1e3', '#c4a8ff'], line: 'Match glossy flowers on boards of five shapes.',
     about: 'An original flower-matching puzzle. Swap neighbouring flowers to make matches on square, hexagon, diamond, circle and cross boards, grow special flowers, collect water and soil, and free spaces from Twistvine across 30 levels.', facts: ['30 levels', 'Five board shapes', 'Special flowers'] },
   { name: 'Ping Pong', cat: 'arcade', glyph: '🏓', c: ['#e0703a', '#4a1d0c'], line: 'Table tennis: quick rallies and fast reflexes.' },
-  { name: 'GRIDLOCK', cat: 'arcade', glyph: '🔵', url: 'games/gridlock/index.html', c: ['#38bdf8', '#3730a3'], line: 'Roll a glossy ball through 3D mazes, or race up to 8 friends.',
+  { name: 'GRIDLOCK', cat: 'arcade', glyph: '🔵', url: 'games/gridlock/index.html', img: { sm: 'games/gridlock/logo-sm.webp', big: 'games/gridlock/logo.webp' }, c: ['#38bdf8', '#3730a3'], line: 'Roll a glossy ball through 3D mazes, or race up to 8 friends.',
     about: 'Find the glowing exit in mazes across 16 worlds, from meadows to a library. Collect coins, open treasure chests, find the hidden gem, and keep going in the endless levels.', facts: ['3D mazes', 'Endless levels', 'Multiplayer'] },
-  { name: 'VYRO', cat: 'arcade', glyph: '🌊', url: 'games/vyro/index.html', c: ['#ff8a5b', '#0e7490'], line: 'Roll down a beach track, dodge the waves, or surf them.',
-    about: 'A ball rolls down a beach track while the waves rise around it. Dodge them, or grab the surf tool and ride them.', facts: ['Endless mode', 'Levels', 'Surf tool'] },
-  { name: 'JAMBOX', cat: 'music', glyph: '🎤', url: 'games/jambox/index.html', img: { sm: 'games/jambox/logo-sm.webp', big: 'games/jambox/logo.webp' }, c: ['#ff5d8f', '#6d28d9'], line: 'Make a song in minutes, add an AI singer, play in a band.',
-    about: 'A music studio: pick instruments, record loops, write lyrics, add a singer and turn your song into a music video. Form a band with friends.', facts: ['Studio', 'AI singer', 'Bands'] },
-  { name: 'Sonic Quest', cat: 'music', glyph: '🎧', c: ['#3fa0d6', '#152e5a'], line: 'A music adventure.' },
-  { name: 'NONOTUNE', cat: 'music', glyph: '🎼', url: 'games/nonotune/index.html', c: ['#f2b544', '#b83b67'], line: 'Picture puzzles that play a tune when you solve them.',
-    about: 'Fill in the grid from the number clues to reveal a picture, and every solved puzzle plays its tune. Race friends in rooms.', facts: ['Picture puzzles', 'Tunes', 'Rooms with friends'] },
+  { name: 'VYRO', cat: 'arcade', glyph: '🌊', url: 'games/vyro/index.html', img: { sm: 'games/vyro/logo-sm.webp', big: 'games/vyro/logo.webp' }, c: ['#ff8a5b', '#0e7490'], line: 'Roll through beach, mountain and sky worlds: surf waves, dodge avalanches, ride the wind.',
+    about: 'Roll a glossy ball through three worlds: surf the waves on the Beach, dodge avalanches in the Mountains and ride the wind in the Sky. Light checkpoints, find gems and style your ball in the Ball Studio.', facts: ['Three worlds', 'Endless mode', 'Levels that keep coming', 'Ball Studio'] },
   { name: 'Chess', cat: 'strategy', glyph: '♟', c: ['#4b5563', '#111827'], line: 'The game of kings.' },
   { name: 'Checkers', cat: 'strategy', glyph: '◉', c: ['#b4342f', '#3b0f0d'], line: 'Jump, crown and clear the board.' },
   { name: 'Battle Tower', cat: 'adventures', glyph: '🛡️', c: ['#4f7fc0', '#16264a'], line: 'A tower defense adventure: hold the tower, wave after wave.' },
   { name: 'The Library', cat: 'escape', glyph: '📚', c: ['#9a6a3d', '#2c1b10'], line: 'An escape room among the shelves.' },
-  { name: 'Boat Simulation', cat: 'simulation', glyph: '⛵', url: 'games/boat-simulation/index.html', c: ['#22c55e', '#0e5c74'], line: 'Take the wheel, sail the open water and explore.',
+  { name: 'Boat Simulation', cat: 'simulation', glyph: '⛵', url: 'games/boat-simulation/index.html', img: { sm: 'games/art/boat-simulation/logo-sm.webp', big: 'games/art/boat-simulation/logo.webp' }, c: ['#22c55e', '#0e5c74'], line: 'Take the wheel, sail the open water and explore.',
     about: 'Sail your own boat across the open water. Steer, set your speed and explore.', facts: ['Open water', 'Free sailing'] },
 ];
 const catOf = g => CATS.find(c => c.id === g.cat);
@@ -83,7 +77,7 @@ paintThemeBtn(); $('themeBtn').onclick = () => setTheme(!isLight());
 const coins = () => Math.max(0, parseInt(store.get('nexellant-coins', '0'), 10) || 0);
 function paintCoins() { $('coinN').textContent = coins().toLocaleString(); if ($('coinPop').classList.contains('open')) drawCoinPop() }
 function drawCoinPop() { $('coinPop').innerHTML = `<h3 style="display:flex;align-items:center;gap:8px"><i class="coinbig" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f6b51e 55%,#c47d06);display:inline-block"></i>${coins().toLocaleString()} coins</h3>
-  <p class="muted" style="margin:6px 0 10px;font-size:14px">One wallet for every Nexellant game. Earn coins in GRIDLOCK, VYRO, NONOTUNE, JAMBOX and Mind Vault, and spend them in their shops.</p>
+  <p class="muted" style="margin:6px 0 10px;font-size:14px">One wallet for every Nexellant game. Earn coins in GRIDLOCK, VYRO and Mind Vault, and spend them in their shops.</p>
   <p class="muted" style="margin:0;font-size:13px">Coins are kept on this device.</p>` }
 $('coinBtn').onclick = e => { e.stopPropagation(); const p = $('coinPop'), on = !p.classList.contains('open'); closeAll(); if (on) { drawCoinPop(); p.classList.add('open'); $('coinBtn').setAttribute('aria-expanded', 'true') } };
 paintCoins(); addEventListener('focus', paintCoins);
@@ -167,7 +161,9 @@ function drawGame(n) { const g = gameBy(n); if (!g) return go(''); const c = cat
         <button class="btn" data-fav="${esc(g.name)}" aria-pressed="${on}">${HEART}<span data-favtxt>${on ? 'In favorites' : 'Add to favorites'}</span></button></div>
     </div></div>
     ${g.url ? '' : `<div class="card preview"><h3>Being made for Nexellant</h3><p class="muted" style="margin:0">${esc(g.name)} has its place in ${esc(c.name)} and is being designed and built. Add it to your favorites and it'll be one tap away from the top-right the moment it's playable. Until then, here's what else ${esc(c.name)} has${others.some(o => o.url) ? ' to play now' : ''}.</p></div>`}
-    ${others.length ? `<div class="head"><h2>More in ${esc(c.name)}</h2></div><div class="grid">${others.map(card).join('')}</div>` : ''}` }
+    <div id="gameComments" style="margin-top:22px"></div>
+    ${others.length ? `<div class="head"><h2>More in ${esc(c.name)}</h2></div><div class="grid">${others.map(card).join('')}</div>` : ''}`;
+  NX.social().then(() => import(NX.root + 'nx/gamecomments.js')).then(m => { if (route.name === 'game' && route.arg === n) m.render($('gameComments'), g.name) }, () => {}) }
 
 /* ---------- Favorites ---------- */
 function drawFavorites() { const list = favs.map(gameBy).filter(Boolean); $('favGrid').innerHTML = list.map(card).join(''); $('favEmpty').style.display = list.length ? 'none' : '' }
@@ -210,7 +206,7 @@ function closeAll(keepFocus) { closeSearch(); $('coinPop').classList.remove('ope
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function doSearch(q) { const n = norm(q).trim(), words = n.split(/\s+/).filter(Boolean), score = hay => { hay = norm(hay); let s = 0; for (const w of words) { if (hay.includes(w)) s += hay.startsWith(w) || hay.includes(' ' + w) ? 3 : 1; else return 0 } return s };
   let out = [];
-  if (!n) { out = [{ k: 'Popular' }, ...['UNO', 'GRIDLOCK', 'JAMBOX', 'NONOTUNE'].map(gameBy).map(g => ({ g })), { k: 'Pages' }, ...PAGES.slice(1, 5).map(p => ({ p }))] }
+  if (!n) { out = [{ k: 'Popular' }, ...['UNO', 'GRIDLOCK', 'VYRO', 'PetalPop'].map(gameBy).map(g => ({ g })), { k: 'Pages' }, ...PAGES.slice(1, 5).map(p => ({ p }))] }
   else {
     const gs = GAMES.map(g => ({ g, s: score(g.name) * 3 + score(`${g.name} ${catOf(g).name} ${g.line}`) })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 6);
     const cs = CATS.map(c => ({ c, s: score(c.name) })).filter(x => x.s);
@@ -276,8 +272,8 @@ NX.installSheet = install;
 
 /* ---------- Update and Check for Updates ---------- */
 const NEWS = [
-  ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault and NONOTUNE instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
-  ['Earlier', ['JAMBOX, NONOTUNE, GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined UNO.', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
+  ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
+  ['Earlier', ['GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined UNO.', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
 let upState = 'idle', upMsg = '';
 async function myVersion() { try { const k = (await caches.keys()).filter(x => x.startsWith('nexellant-')); return k.length ? k[k.length - 1].replace('nexellant-', '') : '' } catch (e) { return '' } }
 async function drawUpdate() { const v = await myVersion();
@@ -320,6 +316,11 @@ const HELP = [
     a: () => `Type <b>Play Check</b> in a room's chat, or tap 🎲 <b>Play Check</b>. Nexellant picks a quick game at random (Rock Paper Scissors, Dice Duel or Quick Tap) and every member who is online plays, even from inside a game. A tie replays the same game between the tied players. The winner becomes the Chairman.`, go: [['Meeting Rooms', 'meet']] },
   { id: 'walkie', t: 'Calls while you play', k: 'walkie talkie voice talk push hold call video screen share microphone mic camera hear voice ai elevenlabs decline accept',
     a: () => `Calls happen while you play. Open a game from your room; the <b>Chairman</b> starts a voice or video call from the room button in the game, and everyone gets Accept or Decline (declining doesn't affect the chat or your game). Talking is <b>push-to-talk</b>: hold the button, speak, let go; one person at a time, and the speaker's avatar glows. You speak in the AI voice you choose in <b>Profile</b>. Video calls show the other players' <b>game screens</b> in small screens at the side, never cameras, while you keep playing your own game.`, go: [['Profile', 'profile'], ['Meeting Rooms', 'meet']] },
+  { id: 'voice', t: 'Choosing your call voice', k: 'voice voices choose choosing pick select change ai elevenlabs robotic robot speak speaking talk talking hear sing singer singing vocals',
+    a: () => (NX.hasProfile() ? `Open <b>Profile</b> and scroll to <b>My call voice</b>. Pick a voice from the list, tap <b>▶ Hear it</b> to try it, then <b>Save</b>.`
+        : `Voices are for calls with friends, so they belong to a profile. You're a guest right now: open <b>Profile</b>, type a name and tap <b>Create my profile</b> (free, a few seconds). <b>My call voice</b> then appears on the same page: pick a voice and tap <b>Save</b>.`)
+      + ' ' + voiceStatus(), go: [['Open Profile', 'profile']],
+    fix: () => `Let's try these, one at a time:<ol>${NX.hasProfile() ? '' : '<li>Make sure you created a profile: the voice list only shows on your Profile page once you have one.</li>'}<li>Reload the page, then open <b>Profile</b> again and wait a moment for <b>Loading the voices…</b> to finish.</li><li>If the list says the voices couldn't load, check that you're online.</li><li>Choose a voice, then tap <b>Save</b> (not only ▶ Hear it). The name of your voice shows in bold above the list.</li><li>If the voice still sounds like a robot or like your own voice, the natural AI voices aren't switched on yet on Nexellant. ${voiceStatus(true)}</li></ol>`, more: ['How do calls work?', 'Make a profile'] },
   { id: 'favorites', t: 'Favorites', k: 'favorite favourites heart save saved like quick access',
     a: () => `Tap the ♡ on any game to save it. Your favorites are always at the top-right of every page (the heart). You have ${favs.length} right now.`, go: [['Favorites', 'favorites']] },
   { id: 'search', t: 'Searching', k: 'search find look for where',
@@ -329,7 +330,7 @@ const HELP = [
   { id: 'motion', t: 'Calmer animations', k: 'animation motion waves moving dizzy reduce calm battery',
     a: () => `In <b>Settings → Appearance</b>, choose <b>Calm</b> under Motion. The waves stop and transitions become instant.`, go: [['Settings', 'settings']] },
   { id: 'coins', t: 'Coins', k: 'coins money wallet earn spend shop buy',
-    a: () => `You have <b>${coins().toLocaleString()}</b> coins. One wallet works in every game: earn them in GRIDLOCK, VYRO, NONOTUNE, JAMBOX and Mind Vault, and spend them in their shops. They're kept on this device.` },
+    a: () => `You have <b>${coins().toLocaleString()}</b> coins. One wallet works in every game: earn them in GRIDLOCK, VYRO and Mind Vault, and spend them in their shops. They're kept on this device.` },
   { id: 'install', t: 'Install and offline', k: 'install app home screen offline internet no wifi download phone add',
     a: () => (NX.installed && NX.installed()) ? `You're already using the installed app, and every game works offline.` : `Nexellant can be installed like an app: in <b>Settings → App and offline</b> tap <b>Install</b>. After your first visit, every game also works with no internet. Playing with friends needs the internet.`, act: [['Install', 'install']] },
   { id: 'update', t: 'Updates', k: 'update version new old check refresh latest',
@@ -337,10 +338,12 @@ const HELP = [
   { id: 'notes', t: 'Notifications', k: 'notifications notes popups messages annoying turn off',
     a: () => `Nexellant only shows a few short notes. You can turn them off in <b>Settings → Notifications</b>. Invites are questions, so they always ask; choose who can invite you in Settings too.`, go: [['Settings', 'settings']] },
   { id: 'ads', t: 'About the ads', k: 'ads ad advert advertisement hint reward skip',
-    a: () => `Nexellant only shows its own short ads, about its own games, never other companies. They're always labelled "Ad · Nexellant", never cover a game you're playing, and close by themselves. In Mind Vault and NONOTUNE you can choose to see one for a free hint, 3 times a day.` },
-  { id: 'start3d', t: 'A game doesn\'t start', k: 'not working broken black screen doesn\'t start load stuck error blank 3d crash freeze',
+    a: () => `Nexellant only shows its own short ads, about its own games, never other companies. They're always labelled "Ad · Nexellant", never cover a game you're playing, and close by themselves. In Mind Vault you can choose to see one for a free hint, 3 times a day.` },
+  { id: 'start3d', t: 'A game doesn\'t start', k: 'black screen start starting load loading stuck error blank 3d crash freeze frozen slow lag',
+    fix: () => `If it still doesn't start:<ol><li>Close the game and open it again from its page.</li><li>Open <b>Update</b> and tap <b>Check for updates</b>, then reload.</li><li>Close other tabs and apps, especially on older phones.</li><li>For GRIDLOCK, VYRO and Boat Simulation, try another browser (Chrome, Edge, Safari or Firefox): they need 3D graphics, which some browsers turn off.</li></ol>`,
     a: () => `${navigator.onLine ? '' : 'You\'re offline right now, which is fine for games you\'ve opened before. '}GRIDLOCK, VYRO and Boat Simulation need 3D graphics: if your browser has it turned off, they show a message on their start screen. Try reloading the page; if it still doesn't start, open <b>Update</b> and check for updates.`, go: [['Update', 'update']] },
-  { id: 'sound', t: 'No sound', k: 'sound audio mute music hear silent volume',
+  { id: 'sound', t: 'No sound', k: 'sound sounds audio mute muted music silent volume quiet loud',
+    fix: () => `Still no sound? Try this:<ol><li>Tap inside the game once (browsers wait for a tap before playing sound).</li><li>Turn your device's volume up and switch off silent mode.</li><li>Open the game's menu or pause menu and check its <b>Music</b> and <b>Sound</b> switches.</li><li>Reload the page.</li></ol>`,
     a: () => `Browsers only allow sound after you tap or press a key, so tap the game once. Check your device's volume, and the game's own sound switch in its menu.` },
   { id: 'progress', t: 'Saved progress', k: 'progress save saved lost levels data delete clear browser reset',
     a: () => `Your games, levels and coins are saved on this device. Clearing your browser's data for this site removes them. Your profile can be moved to another device from <b>Profile</b>.`, go: [['Profile', 'profile']] },
@@ -349,38 +352,140 @@ const HELP = [
 ];
 const GAME_HELP = { 'UNO': 'Match the top card by colour or number, or play a wild. Shout UNO when you have one card left. Choose 2 to 5 players before you start.',
   'GRIDLOCK': 'Hold ▲ (or W) to roll, ⟲ ⟳ (A / D) to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
-  'VYRO': 'Steer left and right down the beach track and time your moves around the waves. Pick up the surf tool to ride them.',
-  'JAMBOX': 'Pick instruments in the studio, record a loop, then add lyrics and a singer. Band lets friends join your song with a code.',
-  'NONOTUNE': 'Fill in squares so each row and column matches its number clues. A solved picture plays its tune. Hints cost a few coins.',
+  'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run.',
+  'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
   'Mind Vault': 'Read each challenge, type your answer and open the lock. Hints help but lower your points.',
   'Boat Simulation': 'Steer with the arrow keys or WASD and explore the water.' };
-function answer(q) { const n = norm(q), words = n.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+const TROUBLE = /\b(still|cant|cannot|can not|doesnt|doesn t|didnt|didn t|wont|isnt|not working|dont work|broken|problem|issue|wrong|fix|nothing|same|again|help)\b/;
+const VAGUE = new Set('game games work works working worked still cant cannot doesnt didnt wont isnt dont broken problem problems issue issues wrong fix nothing same again help happen happens happening try tried trying use using way thing things know'.split(' '));
+function answer(q, last) { const n = norm(q), flat = n.replace(/['’`]/g, ''), words = flat.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !VAGUE.has(w)),
+    trouble = TROUBLE.test(flat.replace(/[^a-z0-9 ]/g, ' '));
+  const scored = HELP.map(h => { const hay = norm(h.t + ' ' + h.k), tt = norm(h.t); let s = 0; for (const w of words) { if (hay.includes(w)) s += tt.includes(w) ? 3 : 2; else if (w.length > 4 && hay.includes(w.slice(0, -1))) s += 1 } return { h, s } }).filter(x => x.s).sort((a, b) => b.s - a.s);
   const game = GAMES.find(g => n.includes(norm(g.name)));
-  if (game) { const g = game, h = GAME_HELP[g.name];
+  const topic = (h, deeper) => ({ topic: h.id + (deeper || trouble && h.fix ? '+' : ''), html: deeper && h.fix ? h.fix() : h.a() + (trouble && h.fix ? `<div class="hfix">${h.fix()}</div>` : ''), go: h.go, act: h.act, sugg: h.more || scored.slice(1, 3).map(x => x.h.t) });
+  // a game's name together with a real problem word (voice, sound, start…) answers the problem
+  const GAME_PROBLEMS = ['voice', 'sound', 'start3d', 'progress', 'coins'];
+  if (game && !(scored.length && scored[0].s >= 2 && GAME_PROBLEMS.includes(scored[0].h.id))) { const g = game, h = GAME_HELP[g.name];
     return { html: g.url ? `<b>${esc(g.name)}</b> is playable now. ${h ? esc(h) : esc(g.line)}` : `<b>${esc(g.name)}</b> (${esc(catOf(g).name)}) is being made. Its page shows a preview, and if you add it to your favorites it's one tap away when it's ready.`,
       go: [[g.url ? 'Play ' + g.name : 'See the preview', 'game/' + encodeURIComponent(g.name)]] } }
-  const scored = HELP.map(h => { const hay = norm(h.t + ' ' + h.k); let s = 0; for (const w of words) { if (hay.includes(w)) s += 2; else if (w.length > 4 && hay.includes(w.slice(0, -1))) s += 1 } return { h, s } }).filter(x => x.s).sort((a, b) => b.s - a.s);
-  if (!scored.length) return { html: `I couldn't match that to a Nexellant feature. Here's what I can help with most often — or try asking with a word like "rooms", "invite", "install" or a game's name.`, sugg: ['How do I invite friends?', 'How do rooms work?', 'Install the app', 'A game doesn\'t start'] };
-  const best = scored[0].h, more = scored.slice(1, 3).filter(x => x.s >= scored[0].s - 1).map(x => x.h.t);
-  return { html: best.a(), go: best.go, act: best.act, sugg: more } }
+  if (scored.length) { const best = scored[0].h; if (last === best.id + '+') return lastResort(best); return topic(best, last === best.id) }
+  // "I still can't", "it doesn't work": carry on with what we were talking about, one step further
+  const prev = last && HELP.find(h => h.id === last.replace(/\+$/, ''));
+  if (prev && (trouble || !words.length)) { if (last.endsWith('+') || !prev.fix) return lastResort(prev); return { ...topic(prev, true), topic: prev.id + '+' } }
+  return { html: trouble ? `Sorry it isn't working. Tell me which game or page you're on and what happens when you try, and I'll walk you through it. These fix most problems:<ol><li>Reload the page.</li><li>Open <b>Update</b> and tap <b>Check for updates</b>.</li><li>Make sure you're online if you're playing with friends.</li></ol>`
+      : `Tell me a little more: which game or page is it about, and what would you like to do? For example "choose my call voice", "invite a friend" or "GRIDLOCK controls".`,
+    go: trouble ? [['Update', 'update']] : null, sugg: ['Choose my call voice', 'A game doesn\'t start', 'How do rooms work?', 'A game has no sound'] } }
+// after the steps: what's left, without repeating them
+function lastResort(h) { return { topic: h.id + '+', html: (h.id === 'voice' ? `<p>${voiceStatus(true)}</p>` : '')
+    + `<p>If it still isn't right, add a screenshot with the picture button next to the question box, or tell me exactly what you see on the screen when you try, and I'll look at it with you.</p>`, go: h.go, sugg: h.more } }
+// is the natural AI voice service switched on? (api/voice says so; asked once)
+let voiceOn = null;
+function voiceStatus(short) { if (voiceOn === null && navigator.onLine) { voiceOn = 'asking'; fetch('api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { voiceOn = !!(j && j.ok) }).catch(() => { voiceOn = false }) }
+  if (voiceOn === true) return short ? 'The AI voices are switched on, so reload the page and try again.' : '';
+  return short ? 'That part is switched on by the Nexellant team, not on your device, so there is nothing more to change on your side: your saved voice starts working as soon as it is on. Until then, calls send your own voice.'
+    : 'Right now the natural AI voices may not be switched on yet. You can still choose and save one: until they are on, the room hears your own voice.' }
 const STOP = new Set('the and for how can what does why where who are you your with this that from have has into about when will there their them then than want need get got its not but was were his her she him our out all any one two some more most just like make made also very much many lot lots please hello thanks thank'.split(' '));
-let chat = [];
+/* ---------- the Help Assistant: Claude answers (api/help.js), with the built-in answers above when it can't ---------- */
+// One conversation, shown on the Help page and in the small panel the ? button opens on every other website page.
+// It is sent to /api/help only when the player asks; nothing is kept after the page closes.
+let chat = [], busy = false, pending = null, aiOK = null;   // pending: a screenshot waiting for the next question
+const chatViews = new Set();
+const ICON_IMG = '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20 16l-4.5-4.5L7 19"/></svg>';
+function checkAI() { if (aiOK !== null || !navigator.onLine) return Promise.resolve(!!aiOK && navigator.onLine);
+  return fetch('api/help', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => (aiOK = !!j.ok)).catch(() => false) }
+function greet() { voiceStatus(); if (!chat.length) chat.push({ bot: true, html: `Hi! I'm Nexellant's Help Assistant. Ask me anything about the website or a game, or add a screenshot and ask what you're looking at.${NX.hasProfile() ? '' : ' You\'re playing as a guest, which is fine for every game.'}`, sugg: ['How do rooms work?', 'How do I play PetalPop?', 'A game has no sound', 'Install the app'] }) }
+// Claude's answer, made safe: escaped first, then **bold**, `code`, lists, and links only to Nexellant's own pages
+function md(t) {   // players should never see markup symbols: anything that isn't bold, a list or a page link becomes plain words
+  const links = [], clean = s => s.replace(/<\/?[a-z][^>]*>/gi, '').replace(/[<>]/g, '').replace(/`+/g, '').replace(/(^|\s)[*_]+(?=\s|$)/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '\u0001$1\u0002').replace(/__(.+?)__/g, '\u0001$1\u0002').replace(/\*([^*]+)\*/g, '$1').replace(/(^|\W)_([^_]+)_(?=\W|$)/g, '$1$2').replace(/[*]/g, '')
+    .replace(/~~(.+?)~~/g, '$1').replace(/\[([^\]]+)\]\((#\/[A-Za-z0-9%._~\/-]*)\)/g, (m, x, h) => '\u0003' + (links.push([x, h]) - 1) + '\u0004')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\(?#\/[A-Za-z0-9%._~\/-]*\)?/g, '').replace(/\[([^\]]+)\]/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  const inl = s => esc(clean(s)).replace(/\u0001(.+?)\u0002/g, '<b>$1</b>').replace(/[\u0001\u0002]/g, '')
+    .replace(/\u0003(\d+)\u0004/g, (m, i) => { const [x, h] = links[+i]; return `<a class="hlink" href="${h}">${esc(x.replace(/[*_`]/g, ''))}</a>` });
+  const out = []; let list = null;
+  for (const raw of String(t).replace(/\r/g, '').split('\n')) { const l = raw.trim().replace(/^>+\s*/, '').replace(/^#+\s*/, ''), o = /^\d+[.)]\s+(.*)/.exec(l), u = /^[-*•+]\s+(.*)/.exec(l);
+    if (/^([-*_=]\s*){3,}$/.test(l) || /^\|.*\|$/.test(l) && /^[|:\-\s]+$/.test(l)) continue;
+    if (o || u) { const k = o ? 'ol' : 'ul'; if (!list || list.k !== k) { if (list) out.push(`<${list.k}>${list.i.join('')}</${list.k}>`); list = { k, i: [] } } list.i.push(`<li>${inl((o || u)[1])}</li>`); continue }
+    if (list) { out.push(`<${list.k}>${list.i.join('')}</${list.k}>`); list = null }
+    const p = inl(l.replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ' · ')); if (p) out.push(`<p>${p}</p>`) }
+  if (list) out.push(`<${list.k}>${list.i.join('')}</${list.k}>`);
+  return out.join('') }
+// what this device can honestly report about itself (Claude can't see accounts, rooms or saved games)
+function helpContext() { const sm = matchMedia('(max-width: 700px)').matches, touch = matchMedia('(pointer: coarse)').matches;
+  return { page: location.hash || '#/', theme: isLight() ? 'light' : 'dark', motion: calm() ? 'calm' : 'full', profile: NX.hasProfile() ? 'has a profile' : 'guest (no profile)',
+    online: navigator.onLine ? 'online' : 'offline', installed: NX.installed && NX.installed() ? 'yes' : 'no', device: `${touch ? 'touch screen' : 'mouse and keyboard'}, ${sm ? 'phone-sized' : 'large'} screen (${innerWidth}×${innerHeight})`,
+    favorites: favs.length, coins: coins(), notes: NOTE_PREF(), lang: navigator.language || '' } }
+// a screenshot, made small enough to send quickly (longest side 1568 px, JPEG)
+function readShot(file) { return new Promise((ok, no) => { if (!file || !/^image\//.test(file.type)) return no(new Error('type'));
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const s = Math.min(1, 1568 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const d = c.toDataURL('image/jpeg', 0.85); ok({ type: 'image/jpeg', data: d.split(',')[1], url: d }) };
+  im.onerror = () => { URL.revokeObjectURL(url); no(new Error('read')) }; im.src = url }) }
+function attach(file) { readShot(file).then(s => { pending = s; paintChat(); chatViews.forEach(v => v.q.focus()) }).catch(() => NX.note('That file isn\'t a picture I can read. Try a PNG or JPEG screenshot.', true)) }
+async function ask(q) { q = String(q || '').trim(); const shot = pending; if ((!q && !shot) || busy) return; pending = null;
+  chat.push({ me: true, text: q, html: (shot ? `<img class="shot" src="${shot.url}" alt="Your screenshot">` : '') + esc(q), image: shot && { type: shot.type, data: shot.data } });
+  busy = true; paintChat();
+  let a = null, why = '';
+  if (await checkAI()) {
+    const msgs = chat.filter(m => !m.typing && (m.me || m.ai)).map(m => m.me ? { role: 'user', text: m.text, image: m.image } : { role: 'assistant', text: m.text });
+    try { const r = await fetch('api/help', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs, context: helpContext() }) }),
+        j = await r.json().catch(() => ({}));
+      if (j.ok && j.text) a = { bot: true, ai: true, text: j.text, html: md(j.text) }; else why = j.error || '' } catch (e) { why = navigator.onLine ? 'The assistant didn\'t answer.' : '' } }
+  else if (!navigator.onLine) why = 'You\'re offline, so here\'s the built-in help.';
+  if (!a) { const lastTopic = (chat.slice(0, -1).reverse().find(m => m.bot && !m.typing && (m.topic || m.ai)) || {}).topic, l = q ? answer(q, lastTopic) : { html: `I can't read screenshots right now. Tell me in a few words what you're trying to do, and I'll show you the way.`, sugg: ['A game doesn\'t start', 'How do rooms work?'] };
+    a = { bot: true, ...l, html: (why ? `<small class="aiwhy">${esc(why)}</small>` : '') + (shot && q ? '<small class="aiwhy">I can\'t read the screenshot right now, so this answer is from your words only.</small>' : '') + l.html } }
+  busy = false; chat.push(a); paintChat() }
+// one chat box: the Help page's (ids chat, askForm, askQ, sugg) or the panel's
+function chatBox(el, page) {
+  el.innerHTML = `<div class="chat"${page ? ' id="chat"' : ''} aria-live="polite"></div><div class="shotbar" hidden></div>
+    <form class="ask"${page ? ' id="askForm"' : ''}><button type="button" class="ic shotbtn" aria-label="Add a screenshot" title="Add a screenshot">${ICON_IMG}</button>
+    <input type="file" accept="image/*" hidden><input class="f" ${page ? 'id="askQ" ' : ''}placeholder="Ask a question…" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button class="btn p">Ask</button></form>
+    <div class="sugg"${page ? ' id="sugg"' : ''}></div>`;
+  const v = { el, page, c: el.querySelector('.chat'), q: el.querySelector('input.f'), bar: el.querySelector('.shotbar'), s: el.querySelector('.sugg') }, file = el.querySelector('input[type=file]');
+  el.querySelector('form').onsubmit = e => { e.preventDefault(); const q = v.q.value; if (!q.trim() && !pending) return; v.q.value = ''; ask(q) };
+  el.querySelector('.shotbtn').onclick = () => file.click(); file.onchange = () => { attach(file.files[0]); file.value = '' };
+  v.q.addEventListener('paste', e => { const f = [...(e.clipboardData || {}).files || []].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); attach(f) } });
+  el.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); el.classList.add('drop') } });
+  el.addEventListener('dragleave', () => el.classList.remove('drop'));
+  el.addEventListener('drop', e => { el.classList.remove('drop'); const f = [...e.dataTransfer.files].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); attach(f) } });
+  el.addEventListener('click', e => { const s = e.target.closest('[data-q]'); if (s) return ask(s.dataset.q); const a = e.target.closest('[data-hact]'); if (a && a.dataset.hact === 'install') return install();
+    if (e.target.closest('[data-unshot]')) { pending = null; paintChat() }
+    if (e.target.closest('.hlink, [data-go]') && !page && matchMedia('(max-width: 700px)').matches) closeHelpPanel() });
+  for (const x of chatViews) if (x.page === page) chatViews.delete(x);
+  chatViews.add(v); greet(); checkAI(); paintChat(); return v }
+function paintChat() { const last = chat[chat.length - 1];
+  const body = chat.map(m => `<div class="msg ${m.me ? 'me' : 'bot'}">${m.html}${m.go ? `<div>${m.go.map(([t, g]) => `<button class="btn s" data-go="${g}">${esc(t)}</button>`).join('')}</div>` : ''}${m.act ? `<div>${m.act.map(([t, a]) => `<button class="btn s p" data-hact="${a}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
+    + (busy ? '<div class="msg bot typing" aria-label="The assistant is writing"><i></i><i></i><i></i></div>' : '');
+  for (const v of chatViews) { if (!v.el.isConnected) { chatViews.delete(v); continue }
+    v.c.innerHTML = body; v.c.scrollTop = v.c.scrollHeight;
+    v.s.innerHTML = busy ? '' : (last && last.sugg || []).map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join('');
+    v.bar.hidden = !pending; v.bar.innerHTML = pending ? `<img src="${pending.url}" alt="Screenshot to send"><span>Screenshot added. Ask about it, or just tap Ask.</span><button type="button" class="ic" data-unshot aria-label="Remove the screenshot">✕</button>` : '';
+    v.el.querySelector('form .btn').disabled = busy } }
 function drawHelp(topic) { const v = $('helpView');
   v.innerHTML = `<h1>Help</h1><p class="lead">How to use Nexellant. Ask the assistant, or open a topic below.</p>
-  <div class="cols"><div class="card"><h3>Help Assistant</h3><p class="note-in" style="margin:0 0 10px">Ask about any part of Nexellant: games, rooms, friends, settings, installing.</p>
-    <div class="chat" id="chat" aria-live="polite"></div>
-    <form class="ask" id="askForm"><input class="f" id="askQ" placeholder="Ask a question…" autocomplete="off" aria-label="Your question"><button class="btn p">Ask</button></form>
-    <div class="sugg" id="sugg"></div></div>
+  <div class="cols"><div class="card"><h3>Help Assistant</h3><p class="note-in" style="margin:0 0 10px">Ask about anything on Nexellant: games and their controls, rooms, friends, settings, problems. Add a screenshot and ask what you're looking at.</p>
+    <div id="helpChat"></div></div>
   <div class="card"><h3>Topics</h3>${HELP.map(h => `<details class="topic" id="h-${h.id}"${topic === h.id ? ' open' : ''}><summary>${esc(h.t)}</summary><div>${h.a()}${h.go ? `<div style="margin-top:8px">${h.go.map(([t, g]) => `<button class="btn s" data-go="${g}">${esc(t)}</button>`).join(' ')}</div>` : ''}${h.act ? h.act.map(([t, a]) => `<button class="btn s" data-hact="${a}">${esc(t)}</button>`).join(' ') : ''}</div></details>`).join('')}</div></div>`;
-  if (!chat.length) chat.push({ bot: true, html: `Hi! I'm Nexellant's Help Assistant. ${NX.hasProfile() ? '' : 'You\'re playing as a guest, which is fine for every game. '}What can I help you with?`, sugg: ['How do rooms work?', 'Follow a friend', 'Install the app', 'Change the theme'] });
-  paintChat();
-  $('askForm').onsubmit = e => { e.preventDefault(); const q = $('askQ').value.trim(); if (!q) return; $('askQ').value = ''; ask(q) };
+  chatBox($('helpChat'), true);
   if (topic) setTimeout(() => { const d = $('h-' + topic); if (d) d.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }) }, 80) }
-function ask(q) { chat.push({ me: true, html: esc(q) }); const a = answer(q); chat.push({ bot: true, ...a }); paintChat() }
-function paintChat() { const c = $('chat'); if (!c) return; const last = chat[chat.length - 1];
-  c.innerHTML = chat.map(m => `<div class="msg ${m.me ? 'me' : 'bot'}">${m.html}${m.go ? `<div>${m.go.map(([t, g]) => `<button class="btn s" data-go="${g}">${esc(t)}</button>`).join('')}</div>` : ''}${m.act ? `<div>${m.act.map(([t, a]) => `<button class="btn s p" data-hact="${a}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('');
-  $('sugg').innerHTML = (last.sugg || []).map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join(''); c.scrollTop = c.scrollHeight }
-$('helpView').addEventListener('click', e => { const s = e.target.closest('[data-q]'); if (s) return ask(s.dataset.q); const a = e.target.closest('[data-hact]'); if (a && a.dataset.hact === 'install') install() });
+$('helpView').addEventListener('click', e => { const a = e.target.closest('details [data-hact]'); if (a && a.dataset.hact === 'install') install() });
+// the ? button and its panel, on every website page except Help itself (games never show it)
+const fab = document.createElement('button'), panel = document.createElement('div');
+fab.id = 'helpFab'; fab.className = 'helpfab'; fab.setAttribute('aria-label', 'Help Assistant'); fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-controls', 'helpPanel'); fab.textContent = '?';
+panel.id = 'helpPanel'; panel.className = 'helppanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Help Assistant');
+panel.innerHTML = `<div class="hph"><b>Help Assistant</b><button class="btn s" data-go="help">All help</button><button class="ic" id="helpX" aria-label="Close the Help Assistant"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="hpb"></div>`;
+document.body.append(fab, panel);
+let panelBox = null;
+function openHelpPanel() { if (!panelBox) panelBox = chatBox(panel.querySelector('.hpb'), false); else paintChat();
+  panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true'); fab.textContent = '✕'; setTimeout(() => panelBox.q.focus(), 60) }
+function closeHelpPanel(back) { if (!panel.classList.contains('open')) return; panel.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); fab.textContent = '?'; if (back) fab.focus() }
+fab.onclick = () => panel.classList.contains('open') ? closeHelpPanel(true) : openHelpPanel();
+$('helpX').onclick = () => closeHelpPanel(true);
+panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeHelpPanel(true) } });
+panel.querySelector('[data-go="help"]').addEventListener('click', () => closeHelpPanel());
+function paintFab(page) { const hide = page === 'help' || page === 'room'; fab.hidden = hide; if (hide) closeHelpPanel() }
 
 /* ---------- the router: #/ home, #/game/UNO, #/settings… (the back button works everywhere) ---------- */
 const route = { name: '' };
@@ -394,12 +499,17 @@ function render() { const raw = decodeURIComponent((location.hash.match(/^#\/(.*
   if (page === 'home') { drawHome(); waves.kick() } else if (page === 'game') drawGame(arg); else if (page === 'favorites') drawFavorites();
   else if (page === 'settings') drawSettings(); else if (page === 'update') drawUpdate(); else if (page === 'help') drawHelp(arg);
   else { const el = $(page + 'View'); el.innerHTML = '<div class="empty">Loading…</div>'; NX.social().then(m => { if (route.name === page) m.view(el, page, arg) }) }
-  if (!(page === 'home' && !raw)) window.scrollTo(0, 0); closeAll() }
+  paintFab(page); if (!(page === 'home' && !raw)) window.scrollTo(0, 0); closeAll() }
 addEventListener('hashchange', render);
 // sign-in links from emails come back with their own #access_token…: leave those to the profile code, show home
 if (!/^#\//.test(location.hash) && location.hash && !/access_token|type=recovery|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 NX.go = go; NX.site = { coins, paintCoins, games: GAMES, play };
 NX.friendsChanged = n => { $('frDot').textContent = n || ''; $('frDot').classList.toggle('on', n > 0) };
-paintFavs(); render();
+// the small number on Profile: new comments on your profile (no pop-ups)
+NX.profileUnread = n => { $('pfDot').textContent = n > 99 ? '99+' : n || ''; $('pfDot').classList.toggle('on', n > 0); $('pfDot').setAttribute('aria-label', n ? n + ' new comments' : '') };
+let unreadOn = false;
+const watchUnread = () => { if (unreadOn || !NX.hasProfile()) return; unreadOn = true; NX.social().then(() => import(NX.root + 'nx/db.js')).then(m => m.watchUnread(NX.profileUnread), () => { unreadOn = false }) };
+const pc0 = NX.profileChanged; NX.profileChanged = p => { if (pc0) pc0(p); if (p) watchUnread(); else NX.profileUnread(0) };
+paintFavs(); render(); setTimeout(watchUnread, 1500);
 if (NX.ads) NX.ads.banner($('adBanner'));
 })();

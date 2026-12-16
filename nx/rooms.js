@@ -14,8 +14,8 @@ const esc = A.esc, NX = window.NX, ROOT = A.ROOT;
 export const ICONS = ['🎮', '🎲', '🃏', '🎵', '🎧', '🏆', '⚽', '🚀', '🌊', '🌙', '⭐', '🔥', '🍕', '🐱', '🦊', '🐼', '🎨', '📚', '🧩', '👾', '🏝️', '🎯', '💎', '🌸'];
 const MAX = 10, MAXROOMS = 4, SIZES = [2, 4, 6, 8, 10], TICKET = 30 * 60e3, LOGN = 80, CHATN = 150;
 const PICS = Object.values(A.PICS), picOk = p => PICS.includes(p) ? p : '👤';
-export const PLAY = [['UNO', 'games/uno.html', '🃏'], ['GRIDLOCK', 'games/gridlock/index.html', '🔵'], ['VYRO', 'games/vyro/index.html', '🌊'], ['JAMBOX', 'games/jambox/index.html', '🎤'],
-  ['NONOTUNE', 'games/nonotune/index.html', '🎼'], ['Mind Vault', 'games/mind-vault/index.html', '🔐'], ['PetalPop', 'games/petalpop/index.html', '🌸'], ['Boat Simulation', 'games/boat-simulation/index.html', '⛵']];
+export const PLAY = [['UNO', 'games/uno.html', '🃏'], ['GRIDLOCK', 'games/gridlock/index.html', '🔵'], ['VYRO', 'games/vyro/index.html', '🌊'],
+  ['Mind Vault', 'games/mind-vault/index.html', '🔐'], ['PetalPop', 'games/petalpop/index.html', '🌸'], ['Boat Simulation', 'games/boat-simulation/index.html', '⛵']];
 export const GAME = (() => { const p = location.pathname; const g = PLAY.find(([, u]) => p.endsWith('/' + u) || (u.endsWith('/index.html') && p.endsWith('/' + u.replace('index.html', '')))); return g ? g[0] : '' })();
 export const rand = (n, set = '0123456789abcdefghijklmnopqrstuvwxyz') => { const r = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const x of r) s += set[x % set.length]; return s };
 const newCode = () => rand(6, '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'), CODE6 = /^[2-9A-HJ-NP-Z]{6}$/;
@@ -42,8 +42,8 @@ function clean(r) { if (!r || !/^r[0-9a-z]{10}$/.test(r.id || '') || !CODE6.test
     log: (Array.isArray(r.log) ? r.log : []).slice(-LOGN).map(x => ({ at: +x.at || 0, k: String(x.k || '').slice(0, 8), by: A.cleanName(x.by) || '', x: String(x.x || '').slice(0, 60), ...(A.CODE_RE.test(x.w || '') ? { w: x.w } : {}) })) } }
 export const mine = () => ((me() && me().rooms) || []).map(clean).filter(Boolean);
 export const get = id => mine().find(r => r.id === id);
-function put(r) { const p = me(); if (!p) return; const rs = mine().filter(x => x.id !== r.id); A.save({ ...p, rooms: [...rs, r].sort((a, b) => a.name.localeCompare(b.name)) }); changed() }
-function drop(id) { const p = me(); if (!p) return; A.save({ ...p, rooms: mine().filter(x => x.id !== id) }); const L = live.get(id); if (L) { L.ch.close(); L.jch.close(); live.delete(id) }
+function put(r) { const p = me(); if (!p) return; const rs = mine().filter(x => x.id !== r.id); A.save({ ...p, rooms: [...rs, r].sort((a, b) => a.name.localeCompare(b.name)) }); dbRoom(r.id); changed() }
+function drop(id) { const p = me(); if (!p) return; A.save({ ...p, rooms: mine().filter(x => x.id !== id) }); db().then(D => D.call('nx_room_leave', { p_id: id })).catch(() => {}); const L = live.get(id); if (L) { L.ch.close(); L.jch.close(); live.delete(id) }
   try { localStorage.removeItem(chatKey(id)) } catch (_) {} if (active === id) setActive(''); lobbyTrack(); changed() }
 export const say = (r, k, x, w) => { r.log = [...r.log, { at: Date.now(), k, by: me().name, x: String(x || '').slice(0, 60), ...(w ? { w } : {}) }].slice(-LOGN) };
 // every change: a new version, by me, sent to everyone online in the room
@@ -55,15 +55,31 @@ const chatKey = id => (NX.pkey || 'nexellant-profile') + ':chat:' + id;
 export function chat(id) { try { return JSON.parse(localStorage.getItem(chatKey(id)) || '[]') } catch (_) { return [] } }
 function chatAdd(id, msgs) { const have = chat(id), ids = new Set(have.map(m => m.id)); let n = 0;
   for (const m of msgs) if (!ids.has(m.id)) { have.push(m); ids.add(m.id); n++ }
-  if (n) { have.sort((a, b) => a.at - b.at); try { localStorage.setItem(chatKey(id), JSON.stringify(have.slice(-CHATN))) } catch (_) {} } return n }
+  if (n) { have.sort((a, b) => a.at - b.at); try { localStorage.setItem(chatKey(id), JSON.stringify(have.slice(-CHATN))) } catch (_) {} dbRoom(id) } return n }
+/* ---------- a copy in the profile database: a room shows on its members' profiles, and the people a member invites can
+   read the whole conversation from there (nx/profile.js). Messages already on this device are copied when the room is opened. ---------- */
+const db = () => import(ROOT + 'nx/db.js'), dbq = new Set(), dbSent = new Map(); let dbT = 0, dbP = Promise.resolve();
+function dbRoom(id) { dbq.add(id); clearTimeout(dbT); dbT = setTimeout(() => { dbP = dbP.then(dbFlush) }, 1500) }
+async function dbFlush() { const ids = [...dbq]; dbq.clear(); let D; try { D = await db() } catch (_) { return }
+  for (const id of ids) { const r = get(id); if (!r) continue;
+    try { await D.call('nx_room_put', { p_room: { id: r.id, name: r.name, icon: r.icon, pub: !!r.pub, members: r.members.map(m => m.c), v: r.v } });
+      const after = dbSent.get(id) || 0, msgs = chat(id).filter(m => m.at > after);
+      if (msgs.length) { await D.call('nx_room_msgs', { p_id: id, p_msgs: msgs.slice(-150).map(m => ({ id: m.id, at: m.at, c: m.c, n: m.n, t: m.t })) }); dbSent.set(id, msgs[msgs.length - 1].at) } }
+    catch (e) { if (e.code === 'off' || e.code === 'offline') return } } }
+function dbInvite(id, code) { dbRoom(id); clearTimeout(dbT); dbP = dbP.then(dbFlush).then(() => db()).then(D => D.call('nx_room_invite', { p_id: id, p_to: code })).catch(() => {}) }
 const okMsg = (r, m) => m && /^[0-9a-z]{10}$/.test(m.id || '') && r.members.some(x => x.c === m.c) && typeof m.t === 'string' && cleanText(m.t) && +m.at > 0 && +m.at < Date.now() + 60e3
   ? { id: m.id, at: +m.at, c: m.c, n: memberName(r, m.c), t: cleanText(m.t), ...(typeof m.v === 'string' && /^[A-Za-z0-9]{2,40}$/.test(m.v) ? { v: m.v } : {}) } : null;
 export function post(id, text) { const r = get(id), t = cleanText(text); if (!r || !t || !me()) return false;
   const m = { id: rand(10), at: Date.now(), c: myCode(), n: me().name, t, ...(myVoice() ? { v: myVoice().id } : {}) };
-  chatAdd(id, [m]); const L = live.get(id); if (L) L.ch.send('chat', { m });
-  if (isPlayCheck(t)) startPlayCheck(id);
+  const L = live.get(id); if (!L || !L.ready) m.w = 1;   // no connection: it waits on this device (⏳) and goes out when the room connects
+  chatAdd(id, [m]); if (L && L.ready) L.ch.send('chat', { m });
+  if (isPlayCheck(t) && L && L.ready) startPlayCheck(id);
   changed(); return true }
 
+// messages written while offline: send them now, a little apart (members' devices ignore more than 6 in 5 seconds)
+function sendWaiting(id) { const w = chat(id).filter(m => m.w && m.c === myCode()); if (!w.length) return;
+  w.slice(-20).forEach((m, i) => setTimeout(() => { const L = live.get(id); if (!L || !L.ready) return; const { w: _, ...out } = m; L.ch.send('chat', { m: out });
+    const all = chat(id); for (const x of all) if (x.id === m.id) delete x.w; try { localStorage.setItem(chatKey(id), JSON.stringify(all)) } catch (_) {} changed() }, 300 + i * 950)) }
 /* ---------- live: the room's channels while Nexellant is open ---------- */
 export const live = new Map();   // id → {ch, jch, online: [{c,n,p,g,call}], unread, code, sentV}
 let active = sessionStorage.getItem('nx-room') || '', open = '';   // active: the room you're playing with; open: the room page on screen
@@ -75,7 +91,7 @@ const myPresence = () => ({ c: myCode(), n: me().name, p: A.myPic(), g: meta.g, 
 function connect(r) { if (live.has(r.id) || !navigator.onLine) return; const L = { online: [], unread: 0, code: r.code, sentV: 0 };
   L.ch = A.channel('nx-room-' + r.id, { key: A.TAB, onPresence: l => { L.online = l.filter(x => A.CODE_RE.test(x.c || '')); changed(); if (pcMod) pcMod.presence(r.id) }, onMsg: (ev, d) => roomMsg(r.id, ev, d) });
   L.ch.track(myPresence());
-  L.ch.ready.then(ok => { if (ok === 'ok') { const x = get(r.id), last = chat(r.id).slice(-1)[0]; if (x) L.ch.send('hi', { v: x.v, c: myCode(), last: last ? last.at : 0 }) } });
+  L.ch.ready.then(ok => { if (ok === 'ok') { L.ready = true; const x = get(r.id), last = chat(r.id).slice(-1)[0]; if (x) L.ch.send('hi', { v: x.v, c: myCode(), last: last ? last.at : 0 }); sendWaiting(r.id) } });
   L.jch = A.channel('nx-rjoin-' + r.code, { key: 'm-' + A.TAB, onMsg: (ev, d) => joinMsg(r.id, ev, d) });
   live.set(r.id, L) }
 function connectAll() { if (!me()) return; for (const r of mine()) { const L = live.get(r.id); if (L && L.code !== r.code) { L.ch.close(); L.jch.close(); live.delete(r.id) } connect(r) }
@@ -167,6 +183,7 @@ export function view(el, name, arg) { connectAll(); host = { el, name, arg }; op
   if (name === 'meet') lobbyOpen(true);
   if (!el.dataset.rwired) { el.dataset.rwired = '1'; wire(el) }
   if (name === 'room' && arg && arg.startsWith('join/')) return joinFromInvite(el, arg.slice(5));
+  if (name === 'room' && get(arg)) dbRoom(arg);
   draw(true) }
 function draw(first) { const { el, name, arg } = host;
   const keep = {}; el.querySelectorAll('input[id],textarea[id]').forEach(i => keep[i.id] = i.value); const f = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
@@ -220,7 +237,7 @@ function chatHtml(r) { const lines = [...chat(r.id).map(m => ({ ...m, kind: 'm' 
   let day = ''; return lines.map(x => { const d = new Date(x.at).toLocaleDateString([], { month: 'short', day: 'numeric' }), sep = d !== day ? (day = d, `<div class="rm sys">${d}</div>`) : '';
     const time = new Date(x.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     if (x.kind === 's') return sep + `<div class="rm sys${x.k === 'pc' ? ' pc' : ''}">${esc(logLine(x))} · ${time}</div>`;
-    const mineMsg = x.c === myCode(); return sep + `<div class="rm${mineMsg ? ' me' : ''}">${mineMsg ? '' : `<small>${esc(memberName(r, x.c))}</small>`}${esc(x.t)}<small style="text-align:right;margin-top:2px">${time}</small></div>` }).join('') }
+    const mineMsg = x.c === myCode(); return sep + `<div class="rm${mineMsg ? ' me' : ''}">${mineMsg ? '' : `<small>${esc(memberName(r, x.c))}</small>`}${esc(x.t)}<small style="text-align:right;margin-top:2px">${x.w && mineMsg ? '⏳ waiting to send' : time}</small></div>` }).join('') }
 function room(r) { if (!me()) return guest('Meeting Room', 'Rooms are for people with a profile.'); if (!r) return `<button class="btn s g back" data-go="rooms">← My Rooms</button><div class="empty">This room isn't in your rooms any more.</div>`;
   const L = live.get(r.id), on = onlineCodes(r.id), boss = r.boss === myCode(), bossM = r.members.find(m => m.c === r.boss) || {}, st = settings(), call = callActive(r.id), v = myVoice();
   const people = r.members.slice().sort((a, b) => (on.includes(b.c) - on.includes(a.c)) || a.j - b.j).map(m => { const o = on.includes(m.c), pr = presenceOf(r.id, m.c);
@@ -239,7 +256,7 @@ function room(r) { if (!me()) return guest('Meeting Room', 'Rooms are for people
         ${boss ? '<button class="btn s" data-r="copycode">Copy</button><button class="btn s" data-r="sharecode">Share</button><button class="btn s g" data-r="newcode">New code</button>' : '<span class="muted" style="font-size:12px">The Chairman shares it</span>'}
         <span class="muted" style="margin-left:auto;font-size:13px">${on.length} online</span></div>
       <div id="rChat" aria-live="polite">${chatHtml(r)}</div>
-      <form class="rSend" data-r="sendform"><input class="f" id="rSay" maxlength="300" placeholder="${L ? 'Message the room' : 'You\'re offline — messages need the internet'}" autocomplete="off" ${L ? '' : 'disabled'}><button class="btn p" data-r="send" ${L ? '' : 'disabled'}>Send</button>
+      <form class="rSend" data-r="sendform"><input class="f" id="rSay" maxlength="300" placeholder="${L ? 'Message the room' : 'You\'re offline — write anyway, it\'s sent when you\'re back'}" autocomplete="off"><button class="btn p" data-r="send">Send</button>
         <button class="btn" type="button" data-r="pc" ${L ? '' : 'disabled'} title="A quick random game: the winner becomes the Chairman">🎲 Play Check</button></form></div>
     <div style="display:grid;gap:18px">
       <div class="card"><h3>Members</h3><div class="list">${people}</div></div>
@@ -292,7 +309,7 @@ function wire(el) {
     if (a === 'sharecode' && r.boss === myCode()) { const text = `Join my room "${r.name}" on Nexellant: open Meeting Rooms and enter the code ${r.code}.`; if (navigator.share) { try { await navigator.share({ title: r.name, text, url: ROOT + '#/meet' }) } catch (_) {} return } return A.copy(text, 'Copied — send it to a friend.') }
     if (a === 'newcode' && r.boss === myCode()) { if (!confirm('Make a new room code? The old one stops working.')) return; const L = live.get(r.id); if (L) { L.ch.close(); L.jch.close(); live.delete(r.id) }
       change(r, x => { x.code = newCode(); say(x, 'code') }); connect(get(r.id)); const L2 = live.get(r.id); if (L2) L2.ch.ready.then(() => L2.ch.send('state', { room: get(r.id) })); return }
-    if (a === 'invite') { const t = rand(12); change(r, x => { x.tk.push({ t, at: Date.now() }) }); return A.invite(b.dataset.c, { game: 'Nexellant', room: '', name: r.name, url: ROOT + '#/room/join/' + r.id + '.' + t }) }
+    if (a === 'invite') { const t = rand(12); change(r, x => { x.tk.push({ t, at: Date.now() }) }); dbInvite(r.id, b.dataset.c); return A.invite(b.dataset.c, { game: 'Nexellant', room: '', name: r.name, url: ROOT + '#/room/join/' + r.id + '.' + t }) }
     if (a === 'leave') { if (!confirm(`Leave ${r.name}?${r.boss === myCode() && r.members.length > 1 ? ' Someone else becomes the Chairman.' : r.members.length === 1 ? ' You\'re the last member, so the room will be deleted.' : ''}`)) return;
       const rest = r.members.filter(m => m.c !== myCode());
       if (rest.length) change(r, x => { x.members = rest; say(x, 'leave'); if (x.boss === myCode()) { x.boss = rest.slice().sort((p, q) => p.j - q.j)[0].c; say(x, 'newboss', memberName(x, x.boss)) } });

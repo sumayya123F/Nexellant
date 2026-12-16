@@ -1,19 +1,21 @@
 // The website's own pages for the social features: Profile, Friends, Invite Friends and the privacy rows in Settings.
 // They use the same profile and friends as every game (nx/social.js); My Rooms lives in nx/rooms.js.
 import { api as A } from './social.js';
+import * as PF from './profile.js';
 const esc = A.esc, NX = window.NX, ROOT = A.ROOT;
 let cur = null, tab = 'quick', msg = '', msgOk = false;
 
 export async function view(el, name, arg) {
+  if (name === 'room' && arg && arg.startsWith('view/')) return PF.roomView(el, arg.slice(5));
   if (name === 'rooms' || name === 'room' || name === 'meet') { const m = await import(ROOT + 'nx/rooms.js'); return m.view(el, name, arg) }
-  cur = { el, name, arg }; if (name !== 'settings') msg = ''; draw() }
+  cur = { el, name, arg }; if (name !== 'settings') msg = ''; if (name === 'profile') PF.enter(arg || ''); draw() }
 // a friend came online, someone followed you…: draw again, keeping what's being typed
 NX.socialChanged = () => { if (cur && document.body.contains(cur.el)) draw(true); if (window.NX_roomsChanged) window.NX_roomsChanged() };
 function draw(keepInputs) { const { el, name } = cur, keep = {}, f = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
-  if (keepInputs) el.querySelectorAll('input[id]').forEach(i => { if (!i.readOnly) keep[i.id] = i.value });
+  if (keepInputs) el.querySelectorAll('input[id],textarea[id]').forEach(i => { if (!i.readOnly) keep[i.id] = i.value });
   el.innerHTML = name === 'settings' ? settings() : name === 'profile' ? profile() : name === 'friends' ? friends() : name === 'invite' ? invite() : '';
   for (const id in keep) { const i = el.querySelector('#' + id); if (i && keep[id]) i.value = keep[id] } if (f) { const i = el.querySelector('#' + f); if (i) i.focus() }
-  if (!el.dataset.wired) { el.dataset.wired = '1'; el.addEventListener('click', click); el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.enter) { e.preventDefault(); act(e.target.dataset.enter) } }) } }
+  if (!el.dataset.wired) { el.dataset.wired = '1'; el.addEventListener('click', click); el.addEventListener('input', e => { if (cur.name === 'profile') PF.input(e) }); el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.enter) { e.preventDefault(); act(e.target.dataset.enter) } }) } }
 const say = (t, ok) => { msg = t; msgOk = !!ok; const m = cur && cur.el.querySelector('[data-msg]'); if (m) { m.textContent = t; m.style.color = ok ? 'var(--good)' : 'var(--danger)' } };
 const msgBox = () => `<p data-msg role="status" style="min-height:20px;margin:10px 0 0;font-size:14px;color:${msgOk ? 'var(--good)' : 'var(--danger)'}">${esc(msg)}</p>`;
 const P = () => A.prof;
@@ -34,6 +36,7 @@ function settings() { const p = P();
 
 /* ---------- Profile ---------- */
 function profile() { const p = P();
+  if (!p && cur.arg) return `<h1>Profile</h1>${guestCard('Seeing other players\' profiles needs a profile of your own.')}`;
   if (!p) { const off = !navigator.onLine;
     return `<h1>Profile</h1><p class="lead">You're playing as a guest: every game works, and nobody can find you by name. A profile gives you a friend code so you can follow friends, join rooms and receive invites.</p>
     <div class="cols"><div class="card"><div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${avatar(true)}<div><h2>Guest</h2><small class="muted">Your games, coins and favorites are kept on this device.</small></div></div>
@@ -45,40 +48,44 @@ function profile() { const p = P();
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" data-act="signin" ${off ? 'disabled' : ''}>Sign in</button><button class="btn" data-act="signup" ${off ? 'disabled' : ''}>Create account</button><button class="btn g s" data-act="forgot" ${off ? 'disabled' : ''}>Forgot password?</button></div>`
       : `<p class="muted" style="margin:0 0 10px">Paste the sign-in code from your other device (Profile → Move to another device).</p><textarea class="f" id="vPaste" rows="3" placeholder="NXP-…" style="font-family:ui-monospace,monospace;font-size:12px"></textarea>
         <div style="margin-top:12px"><button class="btn p" data-act="paste">Sign in</button></div>`}${msgBox()}</div></div>
+      <div class="card" id="voiceCard"><h3>My call voice</h3><p class="muted" style="margin:0 0 12px;font-size:14px">In calls with friends you talk with push-to-talk, in a voice you choose. Calls need a profile, so the voice list appears here as soon as you create one: type a name above and tap <b>Create my profile</b>.</p>
+        <button class="btn s" data-act="voiceprof">Create a profile to choose a voice</button></div>
       ${helpCard()}</div>` }
-  const rooms = (p.rooms || []).length;
-  return `<h1>Profile</h1><p class="lead">Your name, friend code and account.</p>
-  <div class="cols"><div class="card"><div style="display:flex;gap:14px;align-items:center">${avatar(true)}<div style="min-width:0"><h2 style="overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</h2><small class="muted">${p.acct ? 'Signed in as ' + esc(p.acct.email) : 'Quick profile on this device'}</small></div></div>
-    ${stats([[p.follows.length, 'Following', 'friends'], [(p.followers || []).length, 'Followers', 'friends'], [rooms, rooms === 1 ? 'Room' : 'Rooms', 'rooms']])}
-    <div class="row" style="margin-top:14px;border-top:1px solid var(--line)"><div class="t"><b>Your friend code</b><small>Give it to friends so they can follow you.</small></div><span style="font:800 17px ui-monospace,monospace;letter-spacing:.05em;color:var(--accent)">${esc(p.code)}</span><button class="btn s" data-act="copycode">Copy</button></div>
-    <div class="row"><div class="t" style="display:flex;gap:8px;align-items:center"><input class="f" id="vName" maxlength="20" value="${esc(p.name)}" aria-label="Your name" data-enter="rename"></div><button class="btn s" data-act="rename">Save name</button></div>
-    <div class="row"><div class="t"><b>${p.acct ? 'Your account' : 'Move to another device'}</b><small>${p.acct ? 'Your profile follows you to every device you sign in on.' : 'Get a sign-in code to paste on your other device.'}</small></div>${p.acct ? '' : '<button class="btn s" data-act="move">Get the code</button>'}</div>
+  return PF.html(cur.el, () => draw(true), cur.arg || '', `<div class="card"><h3>Friend code and account</h3>
+    <div class="row" style="border-top:0"><div class="t"><b>Your friend code</b><small>Give it to friends so they can follow you. It isn't shown on your profile.</small></div><span style="font:800 17px ui-monospace,monospace;letter-spacing:.05em;color:var(--accent)">${esc(p.code)}</span><button class="btn s" data-act="copycode">Copy</button></div>
+    <div class="row"><div class="t"><b>${p.acct ? 'Your account' : 'Move to another device'}</b><small>${p.acct ? 'Signed in as ' + esc(p.acct.email) + '. Your profile follows you to every device you sign in on.' : 'Get a sign-in code to paste on your other device.'}</small></div>${p.acct ? '' : '<button class="btn s" data-act="move">Get the code</button>'}</div>
     <div id="vMove"></div>
     <div class="row"><div class="t"><b>Sign out</b><small>${p.acct ? 'Your profile stays on your account.' : 'Your quick profile is removed from this device. Copy its sign-in code first to keep it.'}</small></div><button class="btn s" data-act="signout">Sign out</button></div>
     ${msgBox()}</div>
   ${voiceCard(p)}
-  ${helpCard()}</div>` }
+  ${helpCard()}`) }
 // the AI voice you speak with in Meeting Room calls (ElevenLabs, through the site's /api/voice); nothing is chosen for you
 let VO = null;   // null: not asked yet; [] : none available; [{id,name}]
+let VOK = false;
 function voiceCard(p) { if (VO === null) { VO = 'loading'; fetch(ROOT + 'api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(j => { VO = j && j.ok && Array.isArray(j.voices) ? j.voices : []; if (cur && cur.name === 'profile') draw(true) }) }
+    .then(j => { VO = j && Array.isArray(j.voices) ? j.voices : []; VOK = !!(j && j.ok); if (cur && cur.name === 'profile') draw(true) }) }
   const v = p.voice, list = Array.isArray(VO) ? VO : [];
   return `<div class="card" id="voiceCard"><h3>My call voice</h3><p class="muted" style="margin:0 0 12px;font-size:14px">In Meeting Room calls you talk with push-to-talk, and the room hears you in this voice.</p>
     <p style="margin:0 0 10px"><b>${v ? (v.id === 'own' ? 'Your own voice' : esc(v.name)) : 'Not chosen yet'}</b></p>
     ${VO === 'loading' ? '<p class="muted">Loading the voices…</p>' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="f" id="vVoice" style="flex:1;min-width:180px"><option value="">Choose a voice…</option>${list.map(x => `<option value="${esc(x.id)}" ${v && v.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="own" ${v && v.id === 'own' ? 'selected' : ''}>My own voice (no AI)</option></select>
       <button class="btn s" data-act="hearvoice">▶ Hear it</button><button class="btn s p" data-act="savevoice">Save</button></div>
-      ${list.length ? '' : '<p class="muted" style="font-size:13px;margin:8px 0 0">The AI voices aren\'t available right now (offline, or not set up on this website yet). You can still choose your own voice.</p>'}`}</div>` }
+      ${!list.length ? '<p class="muted" style="font-size:13px;margin:8px 0 0">The AI voices couldn\'t load (you may be offline). You can still choose your own voice.</p>' : VOK ? '' : '<p class="muted" style="font-size:13px;margin:8px 0 0">You can choose and save a voice now. It starts speaking in calls as soon as Nexellant\'s AI voice service is switched on; until then the room hears your own voice.</p>'}`}</div>` }
 const helpCard = () => `<div class="card"><h3>Help</h3><p class="muted" style="margin:0 0 12px">How to use Nexellant, and an assistant that answers your questions about it.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="help">Open Help</button><button class="btn g" data-go="settings">Settings</button></div></div>`;
 
 /* ---------- Friends ---------- */
-function friends() { const p = P(), want = cur.arg && cur.arg.startsWith('follow/') ? A.normCode(cur.arg.slice(7)) : '';
+// the public ids of the people you follow, to open their profiles (from the profile database)
+let pids = null, pidsAt = 0, pidsT = 0;
+function loadPids() { const p = P(), all = pids && p.follows.every(f => pids[f.code]); const wait = (all ? 60e3 : 4e3) - (Date.now() - pidsAt);
+  if (wait > 0) { if (!all) { clearTimeout(pidsT); pidsT = setTimeout(() => { if (cur && cur.name === 'friends') draw(true) }, wait + 50) } return } pidsAt = Date.now();
+  import(ROOT + 'nx/db.js').then(m => m.call('nx_follows')).then(list => { pids = {}; for (const x of list || []) pids[x.code] = x.pid; if (cur && cur.name === 'friends') draw(true) }, () => {}) }
+function friends() { if (P()) loadPids(); const p = P(), want = cur.arg && cur.arg.startsWith('follow/') ? A.normCode(cur.arg.slice(7)) : '';
   if (!p) return `<h1>Friends</h1><p class="lead">Follow friends to see when they're online and what they're playing, and join their rooms.</p>
     ${want ? `<div class="card" style="margin-bottom:18px"><b>A friend shared their code with you: <span style="color:var(--accent);font-family:ui-monospace,monospace">${esc(want)}</span></b><p class="muted" style="margin:6px 0 0">Create a profile, then come back here to follow them.</p></div>` : ''}${guestCard('Friends need a profile.')}`;
   const already = want && p.follows.some(f => f.code === want);
   const list = p.follows.map(f => { const s = A.friends.get(f.code) || {}, on = !!s.online, room = s.r && s.u;
     return `<div class="row">${pic(s.p)}<div class="t"><b>${esc(s.n || f.name)}</b><small><span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${on ? 'var(--good)' : 'var(--muted)'};opacity:${on ? 1 : .5}"></span>${!navigator.onLine ? 'Offline here' : on ? (s.g ? `Playing ${esc(s.g)}` : 'Online') : 'Offline'} · Following ${on ? s.fl : f.fl || 0} · Followers ${on ? s.fr : f.fr || 0}</small></div>
-      ${on && room ? `<button class="btn s p" data-join="${esc(f.code)}">Join</button>` : ''}<button class="btn s g" data-unf="${esc(f.code)}" aria-label="Unfollow ${esc(f.name)}">Unfollow</button></div>` }).join('');
+      ${on && room ? `<button class="btn s p" data-join="${esc(f.code)}">Join</button>` : ''}${pids && pids[f.code] ? `<button class="btn s" data-go="profile/${esc(pids[f.code])}">Profile</button>` : ''}<button class="btn s g" data-unf="${esc(f.code)}" aria-label="Unfollow ${esc(f.name)}">Unfollow</button></div>` }).join('');
   const fol = (p.followers || []).map(f => `<div class="row">${pic('👤')}<div class="t"><b>${esc(f.name)}</b><small>Follows you${f.at ? ' · since ' + new Date(f.at).toLocaleDateString() : ''}</small></div></div>`).join('');
   return `<h1>Friends</h1><p class="lead">See who's online and what they're playing. To invite friends, open <b>Invite Friends</b> or one of your rooms.</p>
   ${stats([[p.follows.length, 'Following'], [(p.followers || []).length, 'Followers'], [A.onlineCount(), 'Online now']])}
@@ -104,6 +111,7 @@ function invite() { const p = P();
 
 /* ---------- what the buttons do ---------- */
 function click(e) { const b = e.target.closest('button'); if (!b) return;
+  if (cur.name === 'profile' && b.closest('[data-pf],[data-pfav],[data-pfdel],[data-pfrx],[data-pfmod],[data-pfroom],[data-pflock]')) return PF.click(e);
   if (b.dataset.tab) { tab = b.dataset.tab; msg = ''; return draw() }
   if (b.dataset.act) return act(b.dataset.act);
   if (b.dataset.allow) { A.save({ ...P(), allow: b.dataset.allow }); NX.note(b.dataset.allow === 'none' ? 'Invites are off.' : 'Saved.'); return draw() }
@@ -115,6 +123,7 @@ function follow(raw) { const p = P(), c = A.normCode(raw); if (!c) return say('A
   A.save({ ...p, follows: [...p.follows, { code: c, name: c, fl: 0, fr: 0 }] }); msg = 'Following! You\'ll see them here when they\'re online.'; msgOk = true;
   if (cur.arg) { history.replaceState(null, '', '#/friends'); cur.arg = '' } draw(); const i = cur.el.querySelector('#vFollow'); if (i) i.value = '' }
 async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).value || '', p = P();
+  if (a === 'pfsave') { const b = cur.el.querySelector('[data-pf="save"]'); if (b) b.click(); return }
   if (a === 'quick') { const n = A.cleanName(v('vName')), pr = A.nameProblem(n); if (pr) return say(pr);
     A.store({ code: A.newCode(), name: n, follows: [], followers: [], rooms: [], acct: null }); A.restart(); msg = ''; draw(); return NX.note(`👋 Hi ${n}! Your friend code is ${P().code}.`) }
   if (a === 'signin' || a === 'signup') { const email = v('vEmail').trim(), pw = v('vPw');
@@ -136,6 +145,7 @@ async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).v
   if (a === 'copylink') return A.copy(ROOT + '#/friends/follow/' + p.code, 'Link copied — send it to a friend.');
   if (a === 'share') { const url = ROOT + '#/friends/follow/' + p.code; if (navigator.share) { try { await navigator.share({ title: 'Follow me on Nexellant', text: `Follow me on Nexellant: my friend code is ${p.code}.`, url }) } catch (_) {} return } return A.copy(url, 'Link copied — send it to a friend.') }
   if (a === 'follow') return follow(v('vFollow'));
+  if (a === 'voiceprof') { tab = 'quick'; draw(true); setTimeout(() => { const n = cur.el.querySelector('#vName'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus() } }, 30); return }
   if (a === 'savevoice' || a === 'hearvoice') { const sel = cur.el.querySelector('#vVoice'), id = sel && sel.value; if (!id) return NX.note('Choose a voice first.', true);
     const name = id === 'own' ? 'My own voice' : (Array.isArray(VO) && (VO.find(x => x.id === id) || {}).name) || 'Voice';
     if (a === 'savevoice') { A.save({ ...P(), voice: { id, name } }); draw(true); return NX.note(`🗣️ Your call voice: ${id === 'own' ? 'your own voice' : name}.`) }
@@ -143,9 +153,9 @@ async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).v
     try { const r = await fetch(ROOT + 'api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: `Hi, it's ${P().name}. This is my Nexellant voice.`, voice: id }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The voice didn\'t answer.'); new Audio(URL.createObjectURL(await r.blob())).play() } catch (e) { NX.note(e.message || 'The voice didn\'t answer.', true) } return }
   if (a === 'rename') { const n = A.cleanName(v('vName')), pr = A.nameProblem(n); if (pr) return say(pr); A.save({ ...p, name: n }); msg = 'Name saved.'; msgOk = true; return draw() }
-  if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify({ c: p.code, n: p.name, f: p.follows.map(f => [f.code, f.name]) })))).replace(/=+$/, '');
+  if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify(A.moveData(p))))).replace(/=+$/, '');
     cur.el.querySelector('#vMove').innerHTML = `<p class="muted" style="font-size:14px">On your other device, open Nexellant → Profile → Sign-in code, and paste this. Keep it private: it is your profile.</p><textarea class="f" readonly rows="3" style="font-family:ui-monospace,monospace;font-size:12px">${code}</textarea><div style="margin-top:8px"><button class="btn s" data-act="copymove">Copy</button></div>`;
     cur.el.querySelector('#vMove').dataset.code = code; return }
   if (a === 'copymove') return A.copy(cur.el.querySelector('#vMove').dataset.code, 'Sign-in code copied.');
   if (a === 'signout') { if (!confirm(p.acct ? 'Sign out? Your profile stays on your account.' : 'Sign out? Your quick profile will be removed from this device — copy its sign-in code first if you want it back.')) return;
-    if (p.acct) { const Au = await A.auth(); if (Au) await Au.signOut() } A.store(null); A.stop(); tab = 'quick'; msg = ''; draw(); return NX.note('Signed out.') } }
+    if (p.acct) { const Au = await A.auth(); if (Au) await Au.signOut() } A.store(null); A.stop(); PF.reset(); tab = 'quick'; msg = ''; draw(); return NX.note('Signed out.') } }

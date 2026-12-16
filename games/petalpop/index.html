@@ -225,7 +225,7 @@ body.calm .logo img,body.calm .node.cur .halo{animation:none}
 
 <div class="veil" id="setCard" role="dialog" aria-modal="true" aria-labelledby="setH"><div class="card">
   <h2 id="setH">Settings</h2>
-  <div class="switch"><span>Music<small>Soft background music</small></span><button class="tog" id="tMusic" aria-pressed="true">On</button></div>
+  <div class="switch"><span>Music<small>Soft background music</small></span><button class="tog" id="tMusic" aria-pressed="false">Off</button></div>
   <div class="switch"><span>Sound effects<small>Pops, chimes and splashes</small></span><button class="tog" id="tSfx" aria-pressed="true">On</button></div>
   <div class="switch"><span>Reduced Animations<small>Less movement and shorter effects. The game plays the same.</small></span><button class="tog" id="tReduced" aria-pressed="false">Off</button></div>
   <div class="btns"><button id="setHelp">How to play</button><button class="primary" data-close>Done</button></div>
@@ -301,7 +301,8 @@ const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k));
 // ---------- settings, progress and coins (saved) ----------
 const SKEY = 'petalpop-settings', PKEY = 'petalpop-progress', COIN_KEY = 'nexellant-coins';
 const reducedDefault = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const set = { music: true, sfx: true, reduced: reducedDefault, ...store.get(SKEY, {}) };
+const set = { music: false, sfx: true, reduced: reducedDefault, ...store.get(SKEY, {}) };
+if (!set.musicPick) set.music = false;   // music waits until the player turns it on (musicPick: they chose it themselves)
 const prog = { stars: {}, best: {}, seen: {}, stats: {}, ...store.get(PKEY, {}) };
 const saveSet = () => store.set(SKEY, set), saveProg = () => store.set(PKEY, prog);
 const coins = () => +(localStorage.getItem(COIN_KEY) || 0);
@@ -967,7 +968,7 @@ function paintSet() {
   document.body.classList.toggle('calm', !!set.reduced);
   [['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced']].forEach(([id, k]) => { $(id).setAttribute('aria-pressed', String(!!set[k])); $(id).textContent = set[k] ? 'On' : 'Off' });
 }
-[['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced']].forEach(([id, k]) => $(id).onclick = () => { set[k] = !set[k]; saveSet(); paintSet(); if (k === 'music') syncMusic(); if (k === 'sfx' && set.sfx) sfx('tap') });
+[['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced']].forEach(([id, k]) => $(id).onclick = () => { set[k] = !set[k]; if (k === 'music') set.musicPick = 1; saveSet(); paintSet(); if (k === 'music') syncMusic(); if (k === 'sfx' && set.sfx) sfx('tap') });
 paintSet();
 
 // ---------- playing a level ----------

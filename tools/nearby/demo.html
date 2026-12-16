@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nearby play test page</title>
+<body style="background:#0b1020;color:#fff;font:16px system-ui;padding:16px">
+<script src="../../vendor/qrcode.js"></script><script src="../../vendor/jsqr.js"></script>
+<p>Nearby play test page (used by tools/nearby/test.js).</p>
+<button id="h">Host nearby</button> <button id="j">Join nearby</button><pre id="log"></pre>
+<script type="module">
+import * as NB from '../../nx/nearby.js';
+const log = t => document.getElementById('log').textContent += t + '\n';
+window.NB = NB; window.got = [];
+const h = { game: 'demo', title: 'Demo', name: new URLSearchParams(location.search).get('name') || 'P',
+  onRoster: () => log('roster ' + window.net.roster().map(p => p.name).join(',')), onMsg: (ev, p) => { window.got.push([ev, p]); log('msg ' + ev + ' ' + JSON.stringify(p)) }, onDrop: () => { window.dropped = true; log('dropped') } };
+document.getElementById('h').onclick = async () => { window.net = await NB.host({ ...h, max: 4 }) };
+document.getElementById('j').onclick = async () => { window.net = await NB.join(h); log(window.net ? 'joined' : 'cancelled') };
+</script>

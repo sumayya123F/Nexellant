@@ -15,14 +15,22 @@ const normCode = s => { const t = String(s || '').toUpperCase().replace(/[^0-9A-
 function newCode() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = crypto.getRandomValues(new Uint8Array(6)); let s = ''; for (const x of r) s += A[x % A.length]; return `NX-${s.slice(0, 4)}-${s.slice(4)}` }
 function cleanName(n) { n = String(n || '').replace(/\s+/g, ' ').replace(/[^\p{L}\p{N} _'.-]/gu, '').trim().slice(0, 20); return n }
 function nameProblem(n) { if (!n) return 'Pick a name first.'; if (n.length < 2) return 'Your name needs at least 2 letters.'; if (rude(n)) return 'Please pick a friendlier name.'; return '' }
-function myPic() { try { const c = JSON.parse(localStorage.getItem('jambox-char') || 'null'); return (c && PICS[c.kind]) || '👤' } catch (_) { return '👤' } }
-const GAME = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'JAMBOX' : /nonotune/i.test(p) ? 'NONOTUNE' : /gridlock/i.test(p) ? 'GRIDLOCK' : /uno/i.test(p) ? 'UNO' : '' })();
+function myPic() { return '👤' }
+const GAME = (() => { const p = location.pathname; return /gridlock/i.test(p) ? 'GRIDLOCK' : /uno/i.test(p) ? 'UNO' : '' })();
 
 /* ---------- the profile ---------- */
 function load() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!p || !CODE_RE.test(p.code)) return null;
   p.name = cleanName(p.name) || 'Player'; p.follows = (Array.isArray(p.follows) ? p.follows : []).filter(f => f && CODE_RE.test(f.code) && f.code !== p.code).slice(0, 50)
     .map(f => ({ code: f.code, name: cleanName(f.name) || f.code, fl: +f.fl || 0, fr: +f.fr || 0 })); p.acct = p.acct && p.acct.email ? { email: String(p.acct.email) } : null; p.allow = ['all', 'follows', 'none'].includes(p.allow) ? p.allow : 'all';
-    p.followers = cleanFollowers(p.followers); p.rooms = Array.isArray(p.rooms) ? p.rooms.slice(0, 4) : []; p.voice = cleanVoice(p.voice); return p } catch (_) { return null } }
+    p.followers = cleanFollowers(p.followers); p.rooms = Array.isArray(p.rooms) ? p.rooms.slice(0, 4) : []; p.voice = cleanVoice(p.voice); return withKey(cleanMore(p)) } catch (_) { return null } }
+// the profile page: bio, avatar ({k:'nx', id} a Nexellant picture, or {k:'img', cam} an uploaded or camera picture kept online),
+// the public id used in profile links, and the secret key that proves to the profile database that this is your profile
+const KEY_RE = /^[A-Za-z0-9]{24,48}$/;
+function newKey() { const A = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(32)); let s = ''; for (const x of r) s += A[x % A.length]; return s }
+const cleanBio = b => String(b || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
+const cleanAvatar = a => a && a.k === 'nx' && /^[a-z]+:[A-Za-z0-9_ .-]{1,40}$/.test(a.id || '') ? { k: 'nx', id: a.id } : a && a.k === 'img' ? { k: 'img', cam: !!a.cam } : null;
+function cleanMore(p) { p.bio = cleanBio(p.bio); p.avatar = cleanAvatar(p.avatar); p.pid = /^[0-9a-z]{12}$/.test(p.pid || '') ? p.pid : ''; p.key = KEY_RE.test(p.key || '') ? p.key : ''; return p }
+function withKey(p) { if (p && !p.key) { p.key = newKey(); try { localStorage.setItem(PKEY, JSON.stringify(p)) } catch (_) {} } return p }
 // followers: you only learn a follower's name and a number that's different for every pair of people (never their code),
 // so the people who follow you can't find each other's codes
 // the AI voice chosen for Meeting Room calls: {id, name}; 'own' is your own voice, by choice
@@ -31,10 +39,14 @@ function cleanFollowers(a) { return (Array.isArray(a) ? a : []).filter(f => f &&
 // a short hash: pairs of codes (follower ids, and who-may-invite-me checks) without giving the codes away
 export function h32(s) { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0).toString(36) }
 let prof = load();
-function store(p) { prof = p; if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); NX.profileChanged && NX.profileChanged(p) }
-const publicData = p => ({ code: p.code, name: p.name, follows: p.follows, allow: p.allow || 'all', followers: p.followers || [], rooms: p.rooms || [], voice: p.voice || null });
+function store(p) { if (p) { cleanMore(p); if (!p.key) p.key = newKey() } prof = p; if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); NX.profileChanged && NX.profileChanged(p) }
+const publicData = p => ({ code: p.code, name: p.name, follows: p.follows, allow: p.allow || 'all', followers: p.followers || [], rooms: p.rooms || [], voice: p.voice || null,
+  key: p.key || '', bio: p.bio || '', avatar: p.avatar || null, pid: p.pid || '' });
 let pushT = 0;
 function save(p) { store(p); if (p && p.acct) { clearTimeout(pushT); pushT = setTimeout(pushAccount, 700) } restart() }
+// copy the profile to the profile database (nx/db.js), a moment after it changes
+let dbT = 0;
+export function dbSync(now) { clearTimeout(dbT); if (!prof) return; dbT = setTimeout(() => import(ROOT + 'nx/db.js').then(m => m.sync()).catch(() => {}), now ? 0 : 1500) }
 export function profile() { return prof }
 
 /* ---------- email accounts (Supabase Auth; a stand-in on this device with ?net=local, for tests) ---------- */
@@ -61,8 +73,9 @@ function adopt(user) { const md = (user.user_metadata || {}).nx, local = prof;
     const same = local && local.code === md.code;
     store({ code: md.code, name: cleanName(md.name) || 'Player', follows: follows.slice(0, 50), acct: { email: user.email }, allow: ['all', 'follows', 'none'].includes(md.allow) ? md.allow : 'all',
       followers: cleanFollowers([...(md.followers || []), ...(same ? local.followers || [] : [])].filter((f, i, a) => a.findIndex(x => x && f && x.id === f.id) === i)),
-      rooms: Array.isArray(md.rooms) && md.rooms.length ? md.rooms.slice(0, 4) : same ? local.rooms || [] : [], voice: cleanVoice(md.voice) || (same ? local.voice || null : null) });
-    if (follows.length !== (md.follows || []).length) pushAccount();
+      rooms: Array.isArray(md.rooms) && md.rooms.length ? md.rooms.slice(0, 4) : same ? local.rooms || [] : [], voice: cleanVoice(md.voice) || (same ? local.voice || null : null),
+      key: KEY_RE.test(md.key || '') ? md.key : same ? local.key : '', bio: md.bio != null ? md.bio : same ? local.bio : '', avatar: cleanAvatar(md.avatar) || (same ? local.avatar : null), pid: md.pid || (same ? local.pid : '') });
+    if (follows.length !== (md.follows || []).length || !KEY_RE.test(md.key || '') || (prof.pid && md.pid !== prof.pid)) pushAccount();
   } else { const p = local ? { ...local } : { code: newCode(), name: cleanName((user.email || '').split('@')[0]) || 'Player', follows: [], followers: [], rooms: [] };
     p.acct = { email: user.email }; store(p); pushAccount() }
   restart() }
@@ -167,15 +180,18 @@ async function act(a, t) { const v = id => (ov.querySelector('#' + id) || {}).va
     if (prof.follows.some(f => f.code === c)) return say('You already follow them.'); if (prof.follows.length >= 50) return say('You can follow up to 50 friends.');
     save({ ...prof, follows: [...prof.follows, { code: c, name: c }] }); msg = ''; ov.querySelector('#nxFollow').value = ''; paint(); return say('Following! You’ll see them here when they’re online.', true) }
   if (a === 'rename') { const n = cleanName(v('nxName')), p = nameProblem(n); if (p) return say(p); save({ ...prof, name: n }); msg = ''; paint(); return say('Name saved.', true) }
-  if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify({ c: prof.code, n: prof.name, f: prof.follows.map(f => [f.code, f.name]) })))).replace(/=+$/, '');
+  if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify(moveData(prof))))).replace(/=+$/, '');
     ov.querySelector('#nxMove').innerHTML = `<p class="nx-mut">On your other device, open Nexellant → 👤 → Sign-in code, and paste this. Keep it private: it is your profile.</p><textarea readonly>${code}</textarea><div class="nx-row"><button class="nx-b s" data-a="copymove">Copy</button></div>`;
     ov.querySelector('#nxMove').dataset.code = code; return }
   if (a === 'copymove') return copy(ov.querySelector('#nxMove').dataset.code, 'Sign-in code copied.');
   if (a === 'signout') { if (!confirm(prof.acct ? 'Sign out? Your profile stays on your account.' : 'Sign out? Your quick profile will be removed from this device — copy its sign-in code first (Move to another device) if you want it back.')) return;
     if (prof.acct) { const A = await auth(); if (A) await A.signOut() } store(null); stop(); tab = 'quick'; msg = ''; paint(); return note('Signed out.') } }
+// what a sign-in code carries: code, name, follows, and the profile's key, bio and Nexellant picture
+function moveData(p) { return { c: p.code, n: p.name, f: p.follows.map(f => [f.code, f.name]), k: p.key, b: p.bio || '', a: p.avatar && p.avatar.k === 'nx' ? p.avatar.id : p.avatar ? 'img' : '', i: p.pid || '' } }
 function readMove(s) { try { const t = String(s).trim().replace(/^NXP-/, ''), o = JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
     if (!CODE_RE.test(o.c)) return null; const n = cleanName(o.n); if (nameProblem(n)) return null;
-    return { code: o.c, name: n, follows: (o.f || []).filter(x => Array.isArray(x) && CODE_RE.test(x[0])).slice(0, 50).map(x => ({ code: x[0], name: cleanName(x[1]) || x[0] })), acct: null } } catch (_) { return null } }
+    return { code: o.c, name: n, follows: (o.f || []).filter(x => Array.isArray(x) && CODE_RE.test(x[0])).slice(0, 50).map(x => ({ code: x[0], name: cleanName(x[1]) || x[0] })), acct: null,
+      key: KEY_RE.test(o.k || '') ? o.k : '', bio: cleanBio(o.b), avatar: o.a === 'img' ? { k: 'img' } : o.a ? cleanAvatar({ k: 'nx', id: o.a }) : null, pid: o.i || '' } } catch (_) { return null } }
 document.addEventListener('click', e => { if (!ov || !ov.contains(e.target)) return; const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tab) { tab = b.dataset.tab; msg = ''; return paint() } if (b.dataset.a) return act(b.dataset.a);
   if (b.dataset.unf) { save({ ...prof, follows: prof.follows.filter(f => f.code !== b.dataset.unf) }); return paint() }
@@ -217,7 +233,7 @@ export function canInvite(code) { const s = friends.get(code) || {}; if (!prof) 
   return [true, ''] }
 const PICS_OK = p => Object.values(PICS).includes(p) ? p : '👤';
 function stop() { started = false; if (mine) mine.close(); mine = null; for (const c of watch.values()) c.close(); watch.clear(); friends.clear() }
-function restart() { if (!prof) return stop(); if (!started) return start(); mine.track(myMeta());
+function restart() { if (!prof) return stop(); dbSync(); if (!started) return start(); mine.track(myMeta());
   for (const [code, c] of watch) if (!prof.follows.some(f => f.code === code)) { c.send('unfollow', { id: h32(code + '>' + prof.code) }); setTimeout(() => c.close(), 400); watch.delete(code); friends.delete(code) }
   for (const f of prof.follows) watchFriend(f.code) }
 export function onlineCount() { let n = 0; for (const s of friends.values()) if (s.online) n++; return n }
@@ -313,7 +329,7 @@ async function joinCall(video) { if (!cur || !callCh) return; if (!callMod) call
   callMod.join(callCh, { me: TAB, name: (prof && prof.name) || cur.name || 'Player', pic: myPic(), video, root: ROOT, onChange: paintDock });
   callMod.presence(inCall) }
 
-export function boot() { if (prof) start(); const hash0 = location.hash;
+export function boot() { if (prof) { start(); dbSync() } const hash0 = location.hash;
   // coming back from an email link: finish signing in, or choose a new password
   if (/access_token=|type=recovery|error_description=/.test(location.hash)) (async () => { const A = await auth(); if (!A) return;
     let done = false;   // the library may report the link's session as SIGNED_IN / PASSWORD_RECOVERY, or as INITIAL_SESSION if it read it first
@@ -331,6 +347,6 @@ function recover() { recovering = true; const pn = ov.querySelector('.nx-pn'); p
 
 /* ---------- for the website's own pages (nx/views.js) and My Rooms (nx/rooms.js) ---------- */
 export const api = { get prof() { return prof }, friends, save, store, newCode, cleanName, nameProblem, myPic, normCode, CODE_RE, PICS, esc, note, copy, auth, adopt,
-  readMove, publicData, allowOf, ALLOW, invite, invLabel, canInvite, safeUrl, h32, restart, stop, TAB, ROOT, LOCAL, channel, onlineCount,
+  rude, readMove, moveData, publicData, allowOf, dbSync, cleanBio, cleanAvatar, ALLOW, invite, invLabel, canInvite, safeUrl, h32, restart, stop, TAB, ROOT, LOCAL, channel, onlineCount,
   get started() { return started }, myCode: () => prof && prof.code };
 export async function view(el, name, arg) { const m = await import(ROOT + 'nx/views.js'); return m.view(el, name, arg) }

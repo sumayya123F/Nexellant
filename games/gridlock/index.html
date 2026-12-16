@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>GRIDLOCK — Nexellant</title>
+<link rel="icon" href="icon.png">
 <style>
 :root{--bg:#070b1d;--panel:#111a38;--ink:#eef3ff;--muted:#9fb0d8;--accent:#49b6ff;--gold:#ffd66e;--green:#5fd39a}
 body.light{--bg:#f4e9df;--panel:#fffaf5;--ink:#3a2418;--muted:#8a6a58;--accent:#c8673f}
@@ -22,6 +23,7 @@ body.light button.primary{background:linear-gradient(135deg,#d9774a,#b9512e)}
 .brand{font-weight:900;letter-spacing:.2em;font-size:14px;color:var(--accent)}
 h1{font-size:clamp(38px,8vw,64px);letter-spacing:.06em;margin:24px 0 4px;font-weight:900}
 h1 span{color:var(--accent)}
+h1.logoH{margin:10px 0 0;line-height:0}h1.logoH img{width:min(86vw,400px);height:auto}
 .muted{color:var(--muted)}
 .screen{display:none}.screen.show{display:block}
 h2{margin:22px 0 8px}
@@ -55,7 +57,7 @@ body.light .hint{background:#fffc;color:#3a2418}
 @media (max-width:360px){.pad.j{left:16px;bottom:calc(env(safe-area-inset-bottom) + 96px)}#chatLog{bottom:calc(env(safe-area-inset-bottom) + 180px)!important}}
 html{touch-action:manipulation}#stage,#stage *{touch-action:none}
 input,select,textarea{font-size:max(16px,1em)}
-.pad button{width:70px;height:70px;border-radius:20px;font-size:28px;padding:0;background:#ffffff26;color:#fff;border:2px solid #ffffff40;backdrop-filter:blur(4px);touch-action:none}
+.pad button{width:70px;height:70px;border-radius:20px;font-size:28px;padding:0;background:#ffffff26;color:#fff;border:2px solid #ffffff40;backdrop-filter:blur(4px);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66}
 .pad button.on{background:#49b6ff88}body.light .pad button.on{background:#d9774a99;color:#fff}
 .mini{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 64px);width:140px;height:140px;border-radius:50%;padding:0;min-height:0;
@@ -68,11 +70,12 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .overlay.show{display:flex}
 #done{background:linear-gradient(#0000 40%,#0007);align-items:flex-end;padding-bottom:max(5vh,16px)}
+.box.how{max-width:580px;max-height:86vh;overflow:auto;text-align:left}.box.how h4{margin:16px 0 4px}.box.how p,.box.how ul{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}.box.how ul{padding-left:20px}.box.how b{color:var(--ink)}.box.how p+p{margin-top:6px}.box.how .row{justify-content:center;margin-top:16px}
 .box{background:var(--panel);border-radius:20px;padding:22px;max-width:400px;width:100%;box-shadow:0 20px 60px #0008;text-align:center}
 .box h3{margin:0 0 6px;font-size:24px}.box .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;text-align:left;font-weight:700}
 .big{font-size:44px;line-height:1}
-.topr{display:flex;gap:8px;align-items:center}
+.topr{display:flex;gap:8px;align-items:center}.sbtn{min-width:40px;padding:6px 10px;font-size:16px;position:relative}.sbtn.off{opacity:.45}.sbtn.off::after{content:'';position:absolute;left:9px;right:9px;top:50%;height:2px;background:currentColor;transform:rotate(-35deg)}
 .wallet{font-weight:800;padding:8px 12px;border-radius:99px;background:#ffffff12;white-space:nowrap}body.light .wallet{background:#0000000a}
 .coins{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 64px);display:flex;align-items:center;pointer-events:none}
 .coins .pill{background:#0009;color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;backdrop-filter:blur(4px)}body.light .coins .pill{background:#fff9;color:#3a2418}
@@ -102,6 +105,8 @@ body.light #stage3d{background:radial-gradient(circle at 50% 38%,#ffffff,#efd9c6
 .sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),inset -3px -5px 8px #0003}
 .any{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;margin-left:4px}
 .any input{width:44px;height:36px;border:0;padding:0;background:none;cursor:pointer}
+.any.hex input{width:92px;height:34px;padding:0 8px;border-radius:10px;border:1px solid #ffffff30;background:#ffffff10;color:inherit;font:700 13px/1 ui-monospace,monospace;cursor:text}
+body.light .any.hex input{border-color:#0000001f;background:#fff}.any.hex input.bad{border-color:#ff5d5d;outline:0}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
 .item,body.light .item{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 10px;border-radius:16px;background:#ffffff0d;color:var(--ink);border:2px solid transparent}
 body.light .item{background:#00000008}
@@ -150,6 +155,37 @@ body.light #mpBar{background:#fff9;color:#3a2418}
 #mpDoneList{list-style:none;padding:0;margin:10px 0 0;text-align:left;display:grid;gap:6px}
 #mpDoneList li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#ffffff0d}body.light #mpDoneList li{background:#0000000a}#mpDoneList li.me{outline:2px solid var(--accent)}
 #mpDoneList span{width:38px;font-weight:900}#mpDoneList b{flex:1}#mpDoneList em{font-style:normal;color:var(--muted);font-weight:700}
+/* no internet: nearby play and split screen */
+.offnote{margin:12px 0 0;font-weight:700;color:var(--gold)}body.light .offnote{color:#b9512e}
+.card2 p.muted{font-size:13px;margin:4px 0 0}
+.p2row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;font-weight:700;font-size:14px}
+.p2cols{display:flex;gap:6px;flex-wrap:wrap}
+.p2cols button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:inset -3px -5px 8px #0003,0 1px 3px #0005}
+.p2cols button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),inset -3px -5px 8px #0003}
+#splitLine{position:absolute;display:none;background:#04060f;pointer-events:none;box-shadow:0 0 0 1px #ffffff30}body.light #splitLine{background:#3a2418}
+#stage.split.lr #splitLine{display:block;left:calc(50% - 2px);top:0;bottom:0;width:4px}
+#stage.split.tb #splitLine{display:block;top:calc(50% - 2px);left:0;right:0;height:4px}
+.stag{position:absolute;display:none;align-items:center;gap:6px;background:#0009;color:#fff;border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px;
+  white-space:nowrap;pointer-events:none;backdrop-filter:blur(4px);transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px)}
+body.light .stag{background:#fff9;color:#3a2418}
+.stag i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px #fff8}
+#stage.split .stag{display:flex}
+#stage.split.lr #stag1{left:25%}#stage.split.lr #stag2{left:75%}
+#stage.split.tb #stag1{left:50%}#stage.split.tb #stag2{left:50%;top:calc(50% + 12px)}
+#miniMap2{display:none}
+#stage.split .mini{width:110px;height:110px;pointer-events:none}
+#stage.split #miniMap2{display:block}
+#stage.split.lr #miniMap{right:calc(50% + 12px)}
+#stage.split.tb #miniMap2{top:calc(50% + 12px)}
+@media (max-width:900px),(max-height:520px){#stage.split .mini{width:84px;height:84px}}
+#stage.split .hint{top:calc(env(safe-area-inset-top) + 112px);width:min(92vw,460px);font-size:14px}
+#stage.split .pad button{width:60px;height:60px;font-size:24px;border-radius:16px;border-color:var(--pc,#ffffff40)}
+#stage.split .pad.j{left:152px}
+#stage.split.lr #padR{right:calc(50% + 12px)}
+#stage.split.tb #padL,#stage.split.tb #padJ,#stage.split.tb #padR{bottom:calc(50% + 12px)}
+#stage.split.lr #padL2{left:calc(50% + 12px)}#stage.split.lr #padJ2{left:calc(50% + 148px)}
+#stage.split.tb #padL2{left:16px}#stage.split.tb #padJ2{left:152px}
+#padR2{right:16px}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -158,13 +194,14 @@ body.light #mpBar{background:#fff9;color:#3a2418}
   <header class="top">
     <a href="../../index.html">← Nexellant</a>
     <div class="brand">GRIDLOCK</div>
-    <div class="topr"><span class="wallet" title="Your Nexellant coins">🪙 <b id="walletN">0</b></span><button id="themeBtn" aria-label="Switch light and dark"></button></div>
+    <div class="topr"><span class="wallet" title="Your Nexellant coins">🪙 <b id="walletN">0</b></span><button id="musicBtn" class="sbtn" aria-label="Music on or off"></button><button id="sfxBtn" class="sbtn" aria-label="Sound effects on or off"></button><button id="themeBtn" aria-label="Switch light and dark"></button></div>
   </header>
   <section class="screen show" id="levelsScreen">
-    <h1>GRID<span>LOCK</span></h1>
+    <h1 class="logoH"><img src="logo-sm.webp" alt="GRIDLOCK" width="480" height="329"></h1>
     <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
     <button class="mine" id="myBall"><img id="myBallImg" alt="Your ball"><span><b>Your ball</b><small id="myBallInfo">Colour, patterns and decorations</small></span><i>🎨</i></button>
-    <button class="mine" id="mpBtn"><span class="mpicon">👥</span><span><b>Multiplayer</b><small>Together · Race · Team Challenge — with friends or anyone online</small></span><i>→</i></button>
+    <button class="mine" id="mpBtn"><span class="mpicon">👥</span><span><b>Multiplayer</b><small>Together · Race · Team Challenge — online, nearby or two on this device</small></span><i>→</i></button>
+    <button class="mine" id="howBtn"><span class="mpicon">📖</span><span><b>How to play</b><small>Controls, the map, keys, coins and gems</small></span><i>→</i></button>
     <div id="adSlot" style="margin:10px 0 0"></div>
     <h2>Easy</h2>
     <div class="levels" id="easy"></div>
@@ -183,12 +220,12 @@ body.light #mpBar{background:#fff9;color:#3a2418}
     <div class="aikinds" id="aiKinds"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
-      On a phone, use the arrow buttons (⤒ jump is on the left, next to turning), swipe to look, and tap the map to open it.</p>
+      On a phone, hold ▲ ▼ to roll; tap ⟲ ⟳ to turn a corner, hold to turn freely (⤒ jump is on the left, next to turning); swipe to look, and tap the map to open it.</p>
   </section>
   <section class="screen" id="modesScreen">
     <button id="modesBack" style="margin-top:14px">← All levels</button>
     <h2>Multiplayer</h2>
-    <p class="muted">Choose a mode. Then press <b>Play</b> to join whoever is online, or <b>Play with Friends</b> for a private room with a code.</p>
+    <p class="muted">Choose a mode. Then play online with anyone or with friends, <b>📶 Nearby</b> with phones and computers right next to you (no internet needed), or two of you on this device with <b>🎮 Split screen</b>.</p>
     <div class="levels" id="modeCards"></div>
   </section>
   <section class="screen" id="lobbyScreen">
@@ -199,9 +236,18 @@ body.light #mpBar{background:#fff9;color:#3a2418}
       <label for="nameIn">Your nickname</label>
       <input type="text" id="nameIn" maxlength="16" placeholder="e.g. RollingStar" autocomplete="off">
       <p class="muted" style="font-size:13px;margin:6px 0 0">🛡️ Use a nickname, never your real name. Don't share where you live, your school or other personal details in chat.</p>
+      <p class="offnote" id="offNote" hidden>📵 Needs the internet — use Nearby or This device instead.</p>
       <div class="joinrow"><button class="primary" id="playBtn">▶ Play</button><span class="muted">join a public lobby, no code</span></div>
       <div class="card2"><b>👥 Play with Friends</b>
         <div class="joinrow"><button id="createBtn">Create a room</button><span class="muted">or join one:</span><input type="text" id="codeIn" maxlength="4" placeholder="CODE" aria-label="Room code"><button id="joinBtn">Join</button></div></div>
+      <div class="card2" id="nbCard"><b>📶 Nearby — no internet needed</b>
+        <p class="muted">For phones and computers right next to each other, on the same Wi-Fi or one phone’s hotspot. One player hosts; the others join by scanning a code with the camera.</p>
+        <div class="joinrow"><button id="nbHostBtn">📶 Host nearby</button><button id="nbJoinBtn">📶 Join nearby</button></div></div>
+      <div class="card2" id="splitCard"><b>🎮 This device — split screen for 2</b>
+        <p class="muted">Two players, one screen, each with their own half. Player 1: <b>W A S D</b> and <b>Space</b> to jump. Player 2: the <b>arrow keys</b> and <b>Enter</b> to jump. On a touch screen each player gets their own buttons; turn a phone sideways.</p>
+        <div class="p2row">Player 2’s ball <div class="p2cols" id="p2Cols"></div></div>
+        <div class="p2row"><label for="splitLv">Maze</label><select id="splitLv"></select></div>
+        <div class="joinrow"><button class="primary" id="splitBtn">🎮 Play on this device</button></div></div>
       <p id="lobbyMsg" style="font-weight:700"></p>
     </div>
     <div id="lobbyRoom" style="display:none">
@@ -211,7 +257,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
         <div id="roster"></div>
         <div id="lvRow" style="margin-top:12px"><label class="muted" for="lvPick" style="font-weight:700;font-size:13px">Maze (the host chooses)</label><br><select id="lvPick"></select></div>
         <p id="lobbyStatus" style="font-weight:700;margin:12px 0 0"></p>
-        <div class="row"><button class="primary" id="readyBtn">Ready</button><button class="primary" id="startBtn">Start</button><button id="leaveBtn">Leave</button></div>
+        <div class="row"><button class="primary" id="readyBtn">Ready</button><button class="primary" id="startBtn">Start</button><button id="nbAddBtn" style="display:none">➕ Add players</button><button id="leaveBtn">Leave</button></div>
       </div>
       <h3 style="margin:18px 0 8px">Chat <label class="muted" style="font-size:13px;font-weight:600;margin-left:8px"><input type="checkbox" id="chatToggle"> on</label></h3>
       <div class="chatlog" id="lobbyChat"></div>
@@ -234,12 +280,16 @@ body.light #mpBar{background:#fff9;color:#3a2418}
 </div>
 
 <div id="stage">
+  <div id="splitLine"></div>
   <div class="hud">
     <button id="pauseBtn" aria-label="Pause"><span class="bars"></span></button>
     <span class="pill" id="lvName"></span>
     <span class="pill" id="clock">0:00</span>
+    <span class="pill" id="keyPill" hidden></span>
   </div>
   <button class="mini" id="miniMap" aria-label="Open the map (M)"><canvas id="miniCv" width="280" height="280"></canvas></button>
+  <div class="mini" id="miniMap2" aria-hidden="true"><canvas id="miniCv2" width="220" height="220"></canvas></div>
+  <div class="stag" id="stag1"></div><div class="stag" id="stag2"></div>
   <div class="coins"><span class="pill">🪙 <b id="coinN">0</b></span><span id="coinPop"></span></div>
   <div class="hint" id="hint"></div>
   <button id="chatBtn" style="display:none" aria-label="Chat (T)">💬</button>
@@ -249,6 +299,9 @@ body.light #mpBar{background:#fff9;color:#3a2418}
   <div class="pad l" id="padL"><button data-k="left" aria-label="Turn left">⟲</button><button data-k="right" aria-label="Turn right">⟳</button></div>
   <div class="pad j" id="padJ"><button data-k="jump" aria-label="Jump">⤒</button></div>
   <div class="pad r" id="padR"><button data-k="fwd" aria-label="Roll forward">▲</button><button data-k="back" aria-label="Roll back">▼</button></div>
+  <div class="pad l" id="padL2"><button data-k="left2" aria-label="Player 2: turn left">⟲</button><button data-k="right2" aria-label="Player 2: turn right">⟳</button></div>
+  <div class="pad j" id="padJ2"><button data-k="jump2" aria-label="Player 2: jump">⤒</button></div>
+  <div class="pad r" id="padR2"><button data-k="fwd2" aria-label="Player 2: roll forward">▲</button><button data-k="back2" aria-label="Player 2: roll back">▼</button></div>
 </div>
 
 <div class="overlay" id="bigMap"><div class="box">
@@ -260,11 +313,31 @@ body.light #mpBar{background:#fff9;color:#3a2418}
 
 <div class="overlay" id="pause"><div class="box">
   <h3>Paused</h3>
-  <label class="toggle">Sound <input type="checkbox" id="setSound"></label>
+  <label class="toggle">Music <input type="checkbox" id="setMusic"></label>
+  <label class="toggle">Sound effects <input type="checkbox" id="setSound"></label>
   <label class="toggle">Touch buttons <input type="checkbox" id="setPad"></label>
   <label class="toggle">Computer balls <input type="checkbox" id="setAI"></label>
   <div class="aikinds small" id="pauseKinds"></div>
-  <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
+  <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="howPause">📖 How to play</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
+</div></div>
+
+<div class="overlay" id="howBox" role="dialog" aria-label="How to play GRIDLOCK"><div class="box how">
+  <h3>How to play GRIDLOCK</h3>
+  <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing exit gate and roll into it. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
+  <h4>⌨️ Keyboard</h4><ul><li><b>W</b> or <b>↑</b> roll forward (hold longer to go faster) · <b>S</b> or <b>↓</b> roll back</li><li><b>A D</b> or <b>← →</b> turn</li>
+    <li><b>Space</b> jump, in levels with blocks · bounce pads launch you over tall blocks</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
+  <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Tap ⟲ ⟳ to turn a corner, hold to turn freely. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
+  <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
+  <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it.</p>
+  <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. Mirror walls show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
+  <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
+  <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
+  <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. You can turn them off in the pause menu.</p>
+  <h4>👥 Multiplayer</h4><p>Together (up to 8 players), Race (up to 8) or Team Challenge (up to 4). Join whoever is online, or make a private room with a code. Other players are glossy balls without an antenna.</p>
+  <p><b>📶 Nearby, no internet:</b> phones and computers on the same Wi-Fi, or on one phone’s hotspot, can play together. One player taps <b>Host nearby</b>; each friend taps <b>Join nearby</b> and scans the host’s code with the camera, then the host scans theirs.</p>
+  <p><b>🎮 Split screen, one device:</b> two players share the screen in Together or Race, each with their own half. Player 1 uses <b>W A S D</b> and <b>Space</b> to jump; Player 2 uses the <b>arrow keys</b> and <b>Enter</b>. On a touch screen each player gets their own buttons on their half: turn a phone sideways so each of you has a side.</p>
+  <h4>🔊 Sound</h4><p>🎵 turns the music on or off and 🔊 the sound effects, on the menu and in the pause menu. Your choice is saved.</p>
+  <div class="row"><button class="primary" id="howClose">Got it</button></div>
 </div></div>
 
 <div id="chatPanel"><div class="box">
@@ -294,7 +367,9 @@ import * as THREE from './vendor/three.min.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
-let settings=Object.assign({sound:true,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));
+let settings=Object.assign({sound:true,music:false,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
+// music waits until the player turns it on (musicPick: they chose it themselves; saved settings from before start with it off)
+if(!settings.musicPick)settings.music=false;
 let LEVELS=[],BASE=15;     // BASE: the hand-made levels in levels.json; the Endless ones come after them
 
 /* ---------- maze sizes (world units) ---------- */
@@ -318,13 +393,13 @@ function drawLevels(){
   ensureLv(BASE+endlessNext()-1);
   for(const diff of ['Easy','Medium','Hard','Endless'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l,i])=>l.difficulty===diff&&(diff!=='Endless'||i>=LEVELS.length-6)).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
-      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}</button>`}).join('');
+      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}${mirrorOf(l)?'<i class="tr">🪞 Hall of mirrors</i>':''}</button>`}).join('');
   const n=LEVELS.slice(0,BASE).filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${BASE}`;
   $('gems').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>{const [name,col,kind]=gemOf(i),got=!!lvT(l.id).g,hex='#'+col.toString(16).padStart(6,'0');
     return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(name):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
   paintWallet();paintKinds();
 }
-const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}</i>`};
+const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}${L.key?' · 🔑 locked gate':''}</i>`};
 ['easy','medium','hard','endless'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
 
 /* ---------- sound: GRIDLOCK's own sound — glassy bells tuned to D major, soft wood and air, one gentle room ---------- */
@@ -371,13 +446,46 @@ const SFX={
   land(v){if(!gap('land',90))return;tone(95+v*5,0,.18,Math.min(.24,.06+v*.03),{to:48});hiss(0,.07,Math.min(.06,.01+v*.008),{type:'lowpass',f:600})},
   bump(k){if(!gap('bump',110))return;tone(196,0,.1,k,{type:'triangle',to:140});hiss(0,.04,k*.6,{f:900,q:1.5})},
   boing(){if(!gap('boing',120))return;tone(196,0,.32,.12,{to:620,slide:.18});tone(294,.03,.26,.05,{type:'triangle',to:880,slide:.16})},
+  tink(){if(!gap('tink',160))return;bell(2637,0,.6,.07);bell(3951,.012,.4,.035);tone(5274,0,.08,.02);hiss(0,.03,.02,{type:'highpass',f:7000,q:.7})},   // a bump into glass
   rumble(){if(!gap('rumble',1500))return;hiss(0,1,.06,{type:'lowpass',f:220,to:140});tone(55,0,1,.05,{attack:.15})},
   count(go){if(go){bell(NT.D6,0,.6,.12);tone(NT.D5,0,.5,.06,{type:'triangle'})}else bell(NT.D5,0,.3,.14)},
   ui(){if(!gap('ui',50))return;hiss(0,.022,.09,{f:2600,q:3});tone(NT.E6,0,.05,.06)},
   wear(){tone(NT.B5,0,.08,.06,{type:'triangle'});tone(NT.E6,.05,.12,.05,{type:'triangle'})},
   buy(){SFX.coin();[NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,.12+i*.08,.5,.08))},
+  key(){[NT.A5,NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,i*.07,.7,.08));hiss(.05,.5,.035,{f:3000,to:9000,q:.7});tone(NT.D5,.28,.8,.05,{type:'triangle',attack:.05})},
+  locked(){tone(NT.D4,0,.2,.08,{type:'triangle'});hiss(0,.05,.06,{f:700,q:3});tone(NT.A4,.16,.3,.06,{type:'triangle'});bell(NT.A5,.16,.25,.03)},
   warn(){if(!gap('warn',800))return;tone(NT.A4,0,.16,.07,{type:'triangle'});tone(NT.E4,.14,.26,.07,{type:'triangle'})}};
 const thud=v=>SFX.land(v);
+/* ---------- music: GRIDLOCK's own calm theme, made as it plays (never the same twice, never loud) ----------
+   Four soft chords in D (Dmaj9, Bm9, Gmaj9, A6sus) as a slow pad, a round bass, and a glass-bell melody on the
+   D-major pentatonic that wanders a little differently in every level. Its own switch, apart from the sound effects. */
+const MUS={g:null,timer:0,next:0,bar:0,beat:60/80,R:null,on:false};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+const CHORDS=[[50,57,64,66,69,73],[47,54,61,62,66,69],[43,50,57,59,62,66],[45,52,59,62,64,66]],MEL=[74,76,78,81,83,86,88];
+function musOut(){const a=audio();if(!a)return null;if(!MUS.g){MUS.g=a.createGain();MUS.g.gain.value=0;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;MUS.g.connect(lp);lp.connect(bus)}return MUS.g}
+function mNote(f,t,len,vol,type,att){const a=ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setTargetAtTime(0,t+Math.max(att,len-.6),.35);o.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+len+1.6)}
+function mBell(f,t,vol){const a=ac,c=a.createOscillator(),m=a.createOscillator(),mg=a.createGain(),g=a.createGain();c.frequency.value=f;m.frequency.value=f*2.0;
+  mg.gain.setValueAtTime(f*.9,t);mg.gain.exponentialRampToValueAtTime(f*.02,t+.8);m.connect(mg);mg.connect(c.frequency);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);c.connect(g);g.connect(MUS.g);c.start(t);m.start(t);c.stop(t+1.9);m.stop(t+1.9)}
+function musBar(t){const B=MUS.beat,ch=CHORDS[MUS.bar%4],R=MUS.R;
+  ch.slice(1).forEach((m,i)=>{mNote(mf(m),t+i*.02,B*4+.2,.018,'triangle',.9);mNote(mf(m)*1.004,t,B*4+.2,.008,'sine',1.2)});   // the pad
+  mNote(mf(ch[0]-12),t,B*2,.05,'sine',.08);mNote(mf(ch[0]-12),t+B*2.5,B*1.4,.035,'sine',.08);                         // the bass
+  let last=MEL[Math.floor(R()*MEL.length)];
+  for(let s=0;s<8;s++)if(R()<(s%2?.22:.42)){const step=Math.floor(R()*3)-1,idx=Math.max(0,Math.min(MEL.length-1,MEL.indexOf(last)+step));last=MEL[idx];
+    mBell(mf(last),t+s*B/2+(R()-.5)*.02,.03+R()*.015)}
+  MUS.bar++}
+function musTick(){if(!MUS.on||!ac)return;while(MUS.next<ac.currentTime+1.2){musBar(MUS.next);MUS.next+=MUS.beat*4}}
+function musicStart(seed){if(!settings.music)return;const a=audio();if(!a||!musOut())return;MUS.R=seeded('music:'+seed);MUS.beat=60/(76+Math.floor(MUS.R()*10));
+  if(!MUS.on){MUS.on=true;MUS.bar=0;MUS.next=a.currentTime+.15;clearInterval(MUS.timer);MUS.timer=setInterval(musTick,250);musTick()}
+  MUS.g.gain.cancelScheduledValues(a.currentTime);MUS.g.gain.setTargetAtTime(1,a.currentTime,.8)}
+function musicStop(){if(!MUS.on)return;MUS.on=false;clearInterval(MUS.timer);if(ac&&MUS.g){MUS.g.gain.cancelScheduledValues(ac.currentTime);MUS.g.gain.setTargetAtTime(0,ac.currentTime,.3)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(state==='play')musicStart(levelIdx)});
+// rolling: a soft hum under you that follows your speed (a sound effect, so the Sound switch turns it off)
+const ROLL={src:null,g:null,f:null};
+function rollSound(sp,onGround){const a=ac;if(!a||!bus)return;if(!ROLL.src){ROLL.src=a.createBufferSource();ROLL.src.buffer=noiseBuf;ROLL.src.loop=true;ROLL.f=a.createBiquadFilter();ROLL.f.type='lowpass';ROLL.f.Q.value=.7;
+    ROLL.g=a.createGain();ROLL.g.gain.value=0;ROLL.src.connect(ROLL.f);ROLL.f.connect(ROLL.g);ROLL.g.connect(bus);ROLL.src.start()}
+  const k=settings.sound&&onGround&&state==='play'?Math.min(1,Math.abs(sp)/VMAX):0;ROLL.f.frequency.setTargetAtTime(160+k*420,a.currentTime,.1);ROLL.g.gain.setTargetAtTime(k*k*.05,a.currentTime,.12)}
 const near=(b,fn)=>{if(b===ball)return fn();const k=Math.max(0,1-Math.hypot(b.x-ball.x,b.z-ball.z,b.y-ball.y)/24)*.8;if(k<.05)return;VOLK=k;try{fn()}finally{VOLK=1}};
 const fanfare=()=>SFX.finish();
 // a soft click for menu buttons (not the steering pads, and not where a button has its own sound)
@@ -421,7 +529,8 @@ function initGL(){
   scene.add(lights.hemi,lights.sun,lights.sun.target,lights.gate,lights.lamp);
   window.addEventListener('resize',resize);resize();
 }
-function resize(){if(!renderer)return;const w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){if(!renderer)return;const w=window.innerWidth,h=window.innerHeight,dpr=window.devicePixelRatio||1;
+  renderer.setPixelRatio(SP.on?Math.min(1.5,dpr):Math.min(2,dpr));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 function applyTheme(){
   const L=isLight(),x=mats.floorTile.getContext('2d');
   x.fillStyle=L?'#efe1d2':'#0a1430';x.fillRect(0,0,64,64);x.strokeStyle=L?'#e2cdb9':'#15306a';x.lineWidth=2;x.strokeRect(1,1,62,62);
@@ -695,6 +804,60 @@ function axisPos(n,first){const p=[],w=[];let a=first;for(let i=0;i<n;i++){const
 function panel(ax_,ay,az_,bx,by,bz,h){const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute([ax_,ay,az_,bx,by,bz,bx,by+h,bz,ax_,ay+h,az_],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));
   g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();return g}
+/* ---------- the hall of mirrors ---------- */
+// Which levels: none of the first two, Easy 4 always (to meet it), then more and more often as you go on (up to 7 in 10).
+const MIRROR_CACHE={};
+const lvIndex=lv=>{const m=/^(easy|medium|hard|endless)-(\d+)$/.exec(lv.id||'');if(!m)return 0;const n=+m[2];return m[1]==='easy'?n-1:m[1]==='medium'?4+n:m[1]==='hard'?9+n:14+n};
+function mirrorOf(lv){if(lv.id in MIRROR_CACHE)return MIRROR_CACHE[lv.id];const i=lvIndex(lv),R=seeded(lv.id+':mirror');
+  const on=lv.id==='easy-4'||(i>=2&&R()<Math.min(.7,.12+.045*i));
+  return MIRROR_CACHE[lv.id]=on?{glass:{Easy:2,Medium:3,Hard:4}[lv.difficulty]||Math.min(6,3+Math.floor((i-14)/6))}:null}
+// a mirror shows a picture of the scene seen from behind it (rendered each frame for the nearest mirrors you face);
+// further away it's polished silver. A thin frame and a soft sheen tell a mirror from an open way.
+const BLANK=new THREE.DataTexture(new Uint8Array([128,140,160,255]),1,1);BLANK.needsUpdate=true;
+function mirrorMaterial(len,h){return new THREE.ShaderMaterial({uniforms:{tex:{value:BLANK},tm:{value:new THREE.Matrix4()},on:{value:0},sz:{value:new THREE.Vector2(len,h)},
+    tint:{value:new THREE.Color(0xdde8f5)},silver:{value:new THREE.Color(0x8d9db8)},frame:{value:new THREE.Color(0xe8f2ff)}},
+  vertexShader:'uniform mat4 tm;varying vec4 vP;varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vP=tm*vec4(position,1.0);vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform sampler2D tex;uniform float on;uniform vec2 sz;uniform vec3 tint,silver,frame;varying vec4 vP;varying vec2 vUv;varying vec3 vW;'+
+    'void main(){vec3 col=mix(silver*.45,silver,vUv.y);if(on>.5)col=texture2DProj(tex,vP).rgb*tint;'+
+    'float sheen=pow(max(0.,sin((vW.x+vW.z)*.7+vW.y*1.3)),30.)*.07;col+=vec3(sheen);'+
+    'vec2 d=min(vUv,1.-vUv)*sz;float f=1.-smoothstep(.03,.08,min(d.x,d.y));col=mix(col,frame,f*.7);'+
+    'gl_FragColor=vec4(col,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'})}
+const MIR={rts:[],cam:new THREE.PerspectiveCamera(),fr:new THREE.Frustum(),m4:new THREE.Matrix4(),rot:new THREE.Matrix4(),v:new THREE.Vector3(),cp:new THREE.Vector3(),
+  look:new THREE.Vector3(),tgt:new THREE.Vector3(),plane:new THREE.Plane(),clip:new THREE.Vector4(),q:new THREE.Vector4(),lastRoll:0};
+function mirrorPass(){const ms=world.mirrors;if(!ms||!ms.length)return;
+  const coarse=matchMedia('(pointer:coarse)').matches,K=coarse||SP.on?1:2,scale=coarse?.5:.75,size=renderer.getDrawingBufferSize(new THREE.Vector2());
+  if(SP.on){if(SP.lr)size.x/=2;else size.y/=2}       // split screen: one live mirror for each half, at the half's size
+  const w=Math.max(64,Math.round(size.x*scale)),h=Math.max(64,Math.round(size.y*scale));
+  while(MIR.rts.length<K)MIR.rts.push(new THREE.WebGLRenderTarget(w,h,{samples:coarse?0:4}));
+  for(const rt of MIR.rts)if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
+  camera.updateMatrixWorld();MIR.fr.setFromProjectionMatrix(MIR.m4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const cp=MIR.cp.setFromMatrixPosition(camera.matrixWorld),pick=[];
+  for(const m of ms){m.u.on.value=0;m.u.tex.value=BLANK;
+    const side=m.n.x*(cp.x-m.c.x)+m.n.z*(cp.z-m.c.z);if(side<=.05||!MIR.fr.intersectsSphere(m.sphere))continue;
+    // the nearest point of the mirror, and how squarely you face it: mirrors you look straight at come first
+    const ax=m.n.x?0:1,az=m.n.z?0:1,px=m.c.x+ax*Math.max(-m.len/2,Math.min(m.len/2,cp.x-m.c.x)),pz=m.c.z+az*Math.max(-m.len/2,Math.min(m.len/2,cp.z-m.c.z));
+    const dist=Math.hypot(cp.x-px,cp.z-pz);if(dist>20)continue;pick.push([dist/(.25+side/Math.max(.01,Math.hypot(cp.x-m.c.x,cp.z-m.c.z))),m])}
+  pick.sort((a,b)=>a[0]-b[0]);const chosen=pick.slice(0,K).map(p=>p[1]);if(!chosen.length)return;
+  // your own ball appears in the reflections only
+  const me=world.me;if(me){const fx=ball.x-(MIR.px??ball.x),fz=ball.z-(MIR.pz??ball.z),dr=Math.hypot(fx,fz);MIR.px=ball.x;MIR.pz=ball.z;
+    me.position.set(ball.x,ball.y+BR,ball.z);if(dr>1e-4&&dr<2)me.rotateOnWorldAxis(MIR.v.set(-fz,0,fx).normalize(),-dr/BR);me.visible=true}
+  const shadow=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
+  chosen.forEach((m,i)=>{const rt=MIR.rts[i];renderMirror(m,rt);m.u.tex.value=rt.texture;m.u.on.value=1});
+  renderer.shadowMap.autoUpdate=shadow;renderer.setRenderTarget(null);if(me)me.visible=false}
+function renderMirror(m,rt){const mesh=m.mesh,vc=MIR.cam,n=m.n,P=m.c,cp=MIR.cp;
+  // the camera seen in the mirror: reflected through the mirror's plane
+  MIR.v.subVectors(P,cp);MIR.v.reflect(n).negate().add(P);
+  MIR.rot.extractRotation(camera.matrixWorld);MIR.look.set(0,0,-1).applyMatrix4(MIR.rot).add(cp);
+  MIR.tgt.subVectors(P,MIR.look).reflect(n).negate().add(P);
+  vc.position.copy(MIR.v);vc.up.set(0,1,0).applyMatrix4(MIR.rot).reflect(n);vc.lookAt(MIR.tgt);
+  vc.far=camera.far;vc.near=camera.near;vc.updateMatrixWorld();vc.projectionMatrix.copy(camera.projectionMatrix);
+  m.u.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse).multiply(mesh.matrixWorld);
+  // nothing behind the mirror's plane is drawn (an oblique near plane)
+  MIR.plane.setFromNormalAndCoplanarPoint(n,P).applyMatrix4(vc.matrixWorldInverse);
+  const c=MIR.clip.set(MIR.plane.normal.x,MIR.plane.normal.y,MIR.plane.normal.z,MIR.plane.constant),e=vc.projectionMatrix.elements,q=MIR.q;
+  q.set((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14]);c.multiplyScalar(2/c.dot(q));
+  e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w;vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert();
+  mesh.visible=false;renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,vc);mesh.visible=true}
 function buildWorld(lv){
   if(world){scene.remove(world.group);world.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own){const m=o.material;['map','emissiveMap'].forEach(k=>m[k]&&!m[k].userData.shared&&m[k].dispose());m.dispose()}})}
   const map=lv.map,R=map.length,C=map[0].length,under=lv.under||null;
@@ -723,6 +886,21 @@ function buildWorld(lv){
     if(under[r][c]==='E'){exit=cellCenter(r,c,-UD);exitMap=under}
     if(under[r][c]!=='#')continue;let near=false;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(!uwall(r+dr,c+dc))near=true;
     if(near)urects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c,bot:-UD,top:0})}
+  // the hall of mirrors (some levels): a few walls are glass, and whole runs of wall faces are mirrors
+  const MI=mirrorOf(lv),glass=[],mirrorRuns=[];
+  if(MI){const rnd=seeded(lv.id+':mirror-walls'),open=(r,c)=>r>=0&&c>=0&&r<R&&c<C&&map[r][c]!=='#';
+    const busy=new Set((lv.bridges||[]).map(j=>'c'+j.c)),nearSE=(r,c)=>{for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const ch=(map[r+dr]||'')[c+dc];if(ch==='S'||ch==='E')return true}return false};
+    // glass: a thin piece of wall between two open cells (so you can see the way you can't take), spread apart
+    const cand=rects.filter(b=>b.r%2!==b.c%2&&b.r>0&&b.c>0&&b.r<R-1&&b.c<C-1&&!busy.has('c'+b.c)&&!nearSE(b.r,b.c)&&((open(b.r-1,b.c)&&open(b.r+1,b.c))||(open(b.r,b.c-1)&&open(b.r,b.c+1))));
+    for(let i=cand.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+    for(const b of cand){if(glass.length>=MI.glass)break;if(glass.every(o=>Math.abs(o.r-b.r)+Math.abs(o.c-b.c)>5)){b.glass=true;glass.push(b)}}
+    // mirrors: the wall faces that look onto open floor, joined into runs along the same line; about half the runs are mirrors
+    const face=new Map();for(const b of rects)if(!b.glass)for(const [d,dr,dc] of [['n',-1,0],['s',1,0],['w',0,-1],['e',0,1]])if(open(b.r+dr,b.c+dc))face.set(d+b.r+','+b.c,b);
+    const used=new Set();
+    for(const [k,b] of face){if(used.has(k))continue;const d=k[0],along=d==='n'||d==='s'?[0,1]:[1,0];
+      let r=b.r,c=b.c;while(face.has(d+(r-along[0])+','+(c-along[1])))r-=along[0],c-=along[1];       // the start of the run
+      const run=[];while(face.has(d+r+','+c)){used.add(d+r+','+c);run.push(face.get(d+r+','+c));r+=along[0];c+=along[1]}
+      if(rnd()<.5&&mirrorRuns.length<40)mirrorRuns.push({d,cells:run})}}
   const solids=rects.concat(urects,blocks.map(b=>Object.assign(b,{bot:0,block:true}))),decks=[],doors=[],bridges=[],movers=[],holes=[],ramps=[];
   // ramps: up onto a bridge, or down into the tunnels
   const hOf=f=>f===1?BH:f===-1?-UD:0;
@@ -760,12 +938,26 @@ function buildWorld(lv){
   // walls: one instanced box per wall cell, with a glowing cap on top
   const box=new THREE.BoxGeometry(1,1,1),shade=[],pos=box.attributes.position;   // walls are darker at the foot and lighter at the top
   for(let i=0;i<pos.count;i++){const v=pos.getY(i)<0?.62:1.08;shade.push(v,v,v)}box.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
-  const walls=new THREE.InstancedMesh(box,mats.wall,rects.length),caps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mats.cap,rects.length);
+  const solidW=rects.filter(b=>!b.glass),walls=new THREE.InstancedMesh(box,mats.wall,solidW.length),caps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mats.cap,solidW.length);
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new THREE.Vector3();
-  rects.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;
+  solidW.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;
     m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));walls.setMatrixAt(i,m);
     m.compose(new THREE.Vector3(b.x0+w/2,WH+.03,b.z0+d/2),q,one.set(w,.06,d));caps.setMatrixAt(i,m)});
   g.add(walls,caps);
+  // glass walls: see-through, with a faint shine
+  let glassMat=null;
+  if(glass.length){glassMat=new THREE.MeshStandardMaterial({color:0xcff4ff,emissive:0x8fe6ff,emissiveIntensity:.25,roughness:.05,metalness:.2,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
+    const gm=own(new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),glassMat,glass.length));
+    glass.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));gm.setMatrixAt(i,m)});gm.renderOrder=2;g.add(gm)}
+  // mirrors: a flat plane just in front of each run of wall faces (they show the world as it is, you included)
+  const mirrors=mirrorRuns.map(run=>{const a=run.cells[0],z=run.cells[run.cells.length-1],d=run.d,E=.012;
+    const x0=Math.min(a.x0,z.x0),x1=Math.max(a.x1,z.x1),z0=Math.min(a.z0,z.z0),z1=Math.max(a.z1,z.z1);
+    const len=d==='n'||d==='s'?x1-x0:z1-z0,h=WH-.04,mesh=own(new THREE.Mesh(new THREE.PlaneGeometry(len,h),mirrorMaterial(len,h)));
+    const n=new THREE.Vector3(d==='e'?1:d==='w'?-1:0,0,d==='s'?1:d==='n'?-1:0);
+    mesh.position.set(d==='w'?x0-E:d==='e'?x1+E:(x0+x1)/2,h/2+.02,d==='n'?z0-E:d==='s'?z1+E:(z0+z1)/2);mesh.rotation.y={s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2}[d];
+    g.add(mesh);mesh.updateMatrixWorld();return{mesh,n,c:mesh.position.clone(),len,u:mesh.material.uniforms,sphere:new THREE.Sphere(mesh.position.clone(),Math.hypot(len,h)/2)}});
+  // your own ball, only ever seen in a mirror
+  const me=mirrors.length?makeBallMesh(look):null;if(me){me.visible=false;me.userData.own=true;me.castShadow=false;g.add(me)}
   const lampAt=[];
   if(under){
     const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(holes,.05),{depth:SLAB-.02,bevelEnabled:false}),mats.slab);slab.rotation.x=-Math.PI/2;slab.position.y=-SLAB;
@@ -856,7 +1048,7 @@ function buildWorld(lv){
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
   world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,under,X,Z,ax,az,ox,oz,
-    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,t:0};
+    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,locked:!!tr.key,t:0,glass,glassMat,mirrors,me,mirror:!!MI};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
@@ -884,6 +1076,9 @@ function drawMap(cv,radius){
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(sn[r*C+c]&&map[r][c]!=='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.02,b-.02,w+.04,h+.04)}
   x.fillStyle=U?(L?'#e0a070':'#b98cff'):(L?'#c8673f':'#46b4ff');
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(sn[r*C+c]&&map[r][c]==='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.05,b-.05,w+.1,h+.1)}
+  if(!U&&world.glass&&world.glass.length){x.fillStyle=L?'#9fd8ef':'#bff3ff';for(const b of world.glass)if(sn[b.r*C+b.c])x.fillRect(b.x0+.15,b.z0+.15,b.x1-b.x0-.3,b.z1-b.z0-.3)}
+  if(!U&&world.mirrors)for(const m of world.mirrors){const [r,c]=cellOf(m.c.x-m.n.x*.5,m.c.z-m.n.z*.5);if(!sn[r*C+c]&&!seenAt(m.c.x+m.n.x,m.c.z+m.n.z))continue;
+    x.strokeStyle=L?'#7a8aa8':'#e8f2ff';x.lineWidth=.35;x.beginPath();const hx=m.n.x?0:m.len/2,hz=m.n.z?0:m.len/2;x.moveTo(m.c.x-hx,m.c.z-hz);x.lineTo(m.c.x+hx,m.c.z+hz);x.stroke()}
   // ramps: chevrons pointing the way up
   for(const d of world.ramps){if(U&&d.lo>=0)continue;if(!seenAt((d.x0+d.x1)/2,(d.z0+d.z1)/2)&&!seenAt(d.x0+.5,d.z0+.5)&&!seenAt(d.x1-.5,d.z1-.5))continue;
     x.fillStyle=d.lo<0?(L?'#5aa878':'#2f8f6a'):(L?'#c9b8a4':'#5a6f99');x.fillRect(d.x0,d.z0,d.x1-d.x0,d.z1-d.z0);
@@ -908,6 +1103,7 @@ function drawMap(cv,radius){
     for(const sp of tr.spots)if(sp.mesh.visible&&!sp.got&&here(sp.f)&&!(sp.deck&&U)&&seenAt(sp.x,sp.z)){x.fillStyle=L?'#d99a1e':'#ffd24a';x.beginPath();x.arc(sp.x,sp.z,.6,0,Math.PI*2);x.fill()}
     const gm=tr.gem;if(!gm.found&&here(gm.f)&&seenAt(gm.x,gm.z)){x.fillStyle='#'+gm.col.toString(16).padStart(6,'0');x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=.25;
       x.beginPath();x.moveTo(gm.x,gm.z-1.3);x.lineTo(gm.x+.9,gm.z);x.lineTo(gm.x,gm.z+1.3);x.lineTo(gm.x-.9,gm.z);x.closePath();x.fill();x.stroke()}}
+  const ky=tr&&tr.key;if(ky&&!ky.got&&here(ky.f)&&seenAt(ky.x,ky.z)){x.strokeStyle=L?'#b8761a':'#ffd24a';x.lineWidth=.45;x.beginPath();x.arc(ky.x-.55,ky.z,.45,0,Math.PI*2);x.moveTo(ky.x-.1,ky.z);x.lineTo(ky.x+.9,ky.z);x.moveTo(ky.x+.6,ky.z);x.lineTo(ky.x+.6,ky.z+.45);x.stroke()}
   // computer balls: a dot in their colour with a little antenna (faint when they're on the other floor)
   for(const a of ais){if(!a.grp.visible)continue;const af=floorOf(a),[r,c]=cellOf(a.x,a.z);if(!(af?seen.U:seen.G)[r*C+c])continue;
     const v=Math.min(2.4,S/140)/k;x.save();x.globalAlpha=(af===(U?1:0)?1:.35)*a.scale;x.translate(a.x,a.z);x.rotate(-ball.yaw);
@@ -915,19 +1111,21 @@ function drawMap(cv,radius){
     x.fillStyle='#'+new THREE.Color(a.col).getHexString();x.beginPath();x.arc(.4*v,-9.2*v,1.4*v,0,Math.PI*2);x.fill();
     x.beginPath();x.arc(0,0,4.2*v,0,Math.PI*2);x.fill();x.lineWidth=1.2*v;x.stroke();x.restore()}
   // other players: always shown, in their ball's colour (at the edge of the small map when they're further away)
-  if(mp.match){const big=cv.id==='bigMapCv',v=Math.min(2.4,S/140)/k;for(const pr of mp.peers.values()){if(!pr.mesh.visible)continue;
+  const others=SP.on?[{...pl(1-SP.act),col:SP.cols[1-SP.act],name:SP.names[1-SP.act],fin:SP.fin[1-SP.act]!=null}]
+    :mp.match?[...mp.peers.values()].filter(pr=>pr.mesh.visible).map(pr=>({x:pr.x,y:pr.y,z:pr.z,col:colOf(pr.id),name:pr.name,fin:pr.fin})):[];
+  if(others.length){const big=cv.id==='bigMapCv',v=Math.min(2.4,S/140)/k;for(const pr of others){
     let px=pr.x,pz=pr.z;const dx=px-ball.x,dz=pz-ball.z,d=Math.hypot(dx,dz),lim=radius-7*v,out=d>lim;if(out){px=ball.x+dx/d*lim;pz=ball.z+dz/d*lim}
-    x.save();x.globalAlpha=(pr.y<-1?1:0)===(U?1:0)?1:.45;x.translate(px,pz);x.rotate(-ball.yaw);x.fillStyle=colOf(pr.id);x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=1.3*v;
+    x.save();x.globalAlpha=(pr.y<-1?1:0)===(U?1:0)?1:.45;x.translate(px,pz);x.rotate(-ball.yaw);x.fillStyle=pr.col;x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=1.3*v;
     x.beginPath();x.arc(0,0,(out?3.4:4.6)*v,0,Math.PI*2);x.fill();x.stroke();
-    if(pr.fin){x.fillStyle=lum(colOf(pr.id))>.55?'#1b1b1f':'#ffffff';x.font=`900 ${Math.round(6*v*10)/10}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('✓',0,.3*v)}
+    if(pr.fin){x.fillStyle=lum(pr.col)>.55?'#1b1b1f':'#ffffff';x.font=`900 ${Math.round(6*v*10)/10}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('✓',0,.3*v)}
     if(big){x.font=`800 ${7*v}px system-ui,sans-serif`;x.textAlign='left';x.textBaseline='middle';x.lineWidth=3*v;x.strokeStyle=L?'#fffaf4':'#040817';x.strokeText(pr.name,6.5*v,0);x.fillStyle=L?'#3a2418':'#ffffff';x.fillText(pr.name,6.5*v,0)}
     x.restore()}}
   x.restore();
   // your ball, always in the middle, pointing up
   x.save();x.translate(S/2,S/2);const u=Math.min(2.4,S/140);
   x.fillStyle=L?'#3a2418':'#ffffff';x.beginPath();x.moveTo(0,-14*u);x.lineTo(5.5*u,-5*u);x.lineTo(-5.5*u,-5*u);x.closePath();x.fill();
-  x.beginPath();x.arc(0,0,6.6*u,0,Math.PI*2);x.fill();x.save();x.beginPath();x.arc(0,0,5.6*u,0,Math.PI*2);x.clip();x.fillStyle=look.col;x.fill();
-  if(meImg.complete&&meImg.naturalWidth){const w=meImg.naturalWidth,c=w*.2;x.drawImage(meImg,c,c*.93,w-2*c,w-2*c,-5.9*u,-5.9*u,11.8*u,11.8*u)}x.restore();
+  x.beginPath();x.arc(0,0,6.6*u,0,Math.PI*2);x.fill();x.save();x.beginPath();x.arc(0,0,5.6*u,0,Math.PI*2);x.clip();x.fillStyle=SP.on?SP.cols[SP.act]:look.col;x.fill();
+  if((!SP.on||!SP.act)&&meImg.complete&&meImg.naturalWidth){const w=meImg.naturalWidth,c=w*.2;x.drawImage(meImg,c,c*.93,w-2*c,w-2*c,-5.9*u,-5.9*u,11.8*u,11.8*u)}x.restore();
   x.restore();
   // north marker on the rim, and which floor this is
   const na=-Math.PI/2+ball.yaw,nr=S/2-9*u-2;x.font=`800 ${Math.round(11*u)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';
@@ -945,6 +1143,14 @@ $('bigMap').addEventListener('click',e=>{if(e.target.id==='bigMap')closeMap()});
 /* ---------- the ball ---------- */
 const ball={x:0,z:0,y:0,vy:0,air:false,jumpAt:0,yaw:0,speed:0,turnV:0,kx:0,kz:0,lookYaw:0,lookPitch:0,dragging:false,lastDrag:0};
 let keys={},state='menu',levelIdx=0,clock=0,moved=false,raf=0,last=0;
+// split screen: two players on one device. The game keeps one ball "in play" (the ball object); in split screen each
+// player's ball is swapped into it in turn (to move, to look around, to draw that player's half), then Player 1 is put back.
+const SP={on:false,view:false,mode:'together',lv:0,act:0,st:[null,null],mesh:[null,null],seen:[null,null],fin:[null,null],first:-1,dk:[0,0],lastRoll:[0,0],lr:true,
+  names:['Player 1','Player 2'],cols:['#3a86ff','#e63946'],startAt:0};
+function usePlayer(i){if(!SP.on||i===SP.act)return;const a=SP.act;SP.st[a]=Object.assign(SP.st[a]||{},ball);
+  for(const k of new Set([...Object.keys(ball),...Object.keys(SP.st[i])]))ball[k]=SP.st[i][k];
+  SP.seen[a]=seen;seen=SP.seen[i];SP.act=i}
+const pl=i=>SP.on&&i!==SP.act?SP.st[i]:ball;      // a player's ball, wherever it is right now
 // Phones: a double tap could zoom the page in, and inside a level every touch is taken by the game, so
 // the player couldn't pinch back out. Block page zoom while playing and snap back to 1x if it happens.
 function unzoom(){const m=document.querySelector('meta[name=viewport]');if(!m)return;const c='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover';
@@ -957,14 +1163,16 @@ function unzoom(){const m=document.querySelector('meta[name=viewport]');if(!m)re
   if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(st()&&visualViewport.scale>1.01)unzoom()});
 })();
 function startLevel(i,inMatch){
+  endSplit();
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
-  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
+  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,snapTo:null,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Tap ⟲ ⟳ to turn a corner, hold to turn freely (A / D on a keyboard). Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Some walls are mirrors: that ball in them is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
+  musicStart(levelIdx);paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
   $('mpBar').style.display='none';$('chatBtn').style.display='none';$('mpDone').classList.remove('show');$('chatLog').innerHTML='';if(inMatch)setupMatch();
 }
@@ -974,8 +1182,9 @@ const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall
   'hard-3':'A bridge you need isn\'t there yet. Find a glowing switch and roll over it.',
   'hard-4':'Moving bridges slide out of line and back. Wait until the way lines up, then roll across.',
   'hard-5':'Switches in order: each one opens the next way. The exit is somewhere below.'};
+function paintKey(){const k=world&&world.tr&&world.tr.key,p=$('keyPill');p.hidden=!k;if(k)p.textContent=k.got?'🔑 Gate unlocked':'🔒 Find the key'}
 function showHint(t){const h=$('hint');h.textContent=t;h.classList.remove('gone');clearTimeout(showHint.t);showHint.t=setTimeout(()=>h.classList.add('gone'),t.length>40?7000:2500)}
-function toMenu(){if(mp.match){leaveMatch();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
+function toMenu(){musicStop();if(ac&&ROLL.g)ROLL.g.gain.setTargetAtTime(0,ac.currentTime,.05);if(mp.match){leaveMatch();return}if(SP.on){splitQuit();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
   $('menu').style.display='';drawLevels();window.scrollTo(0,0)}
 
 // collision: the ball is a circle; walls are boxes. Pushing out along the nearest point makes it slide along walls.
@@ -985,6 +1194,7 @@ function collide(B,px,pz){
   let x=px,z=pz;const y=B.y,head=y+2*BR,tol=B.air?CLIP:.06;
   for(let it=0;it<3;it++){let hit=false;
     for(const b of world.solids){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1||head<=b.bot||(b.on&&!b.on()))continue;
+      if(b.glass&&Math.hypot(x-Math.max(b.x0,Math.min(x,b.x1)),z-Math.max(b.z0,Math.min(z,b.z1)))<BR+.02)B.onGlass=true;
       const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1));
       if(y>=(b.ramp?b.ramp.at(cx,cz)-.45:b.top-(b.block?tol:.06)))continue;     // above it (or rolling up the ramp)
       let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
@@ -1056,22 +1266,33 @@ function simulate(B,inp,dt){
   return bump}
 function step(dt){
   moveBridges(dt);const K=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show')?{}:keys;
+  if(SP.on){splitStep(dt,K);return}
+  rollMe(dt,K);
+  if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();
+  atExit(mp.match?mpFinish:finish)}
+function rollMe(dt,K){         // your ball, from the keys or buttons held
   const f=K.fwd||K.KeyW||K.ArrowUp,bk=K.back||K.KeyS||K.ArrowDown,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
-  const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump)thud(bump);
+  // a tap on ⟲ ⟳ finishes as a smooth quarter turn (see snapTurn); holding a turn key or button always turns freely
+  let turn=lt&&!rt?1:rt&&!lt?-1:0;const snap=!lt&&!rt&&ball.snapTo!=null;
+  if(snap){const r=ball.snapTo-ball.yaw;turn=Math.sign(r)*Math.max(.3,Math.min(1,Math.abs(r)*2.5))}
+  ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn},dt);if(bump&&!ball.onGlass)thud(bump);
+  if(snap&&(ball.snapTo-ball.yaw)*ball.snapDir<=.01){ball.yaw=ball.snapTo;ball.turnV=0;ball.snapTo=null}
+  if(ball.onGlass&&!ball.wasGlass&&Math.abs(ball.speed)+(bump||0)>.6)SFX.tink();ball.wasGlass=ball.onGlass;rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
   if(held!==null){ball.lookYaw+=(held-ball.lookYaw)*Math.min(1,dt*10)}
   else if(!ball.dragging&&(Math.abs(ball.speed)>.4||ball.keyLook)&&performance.now()-ball.lastDrag>(ball.keyLook?0:1000)){
     const k=Math.min(1,dt*3.2);ball.lookYaw+=(0-ball.lookYaw)*k;ball.lookPitch+=(0-ball.lookPitch)*k;
     if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
-  if(held!==null)ball.keyLook=true;
-  if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();
-  // the exit (on the floor it's on)
-  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5)(mp.match?mpFinish:finish)();        // the ring stays in view as you roll up to it
+  if(held!==null)ball.keyLook=true}
+function atExit(fin){      // the exit (on the floor it's on)
+  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5){
+    if(!world.locked)fin();
+    else if(gap('locked',5000)){SFX.locked();showHint('The gate is locked 🔒 Find the golden key 🔑 somewhere in this maze. Once you\'ve seen it, it\'s on your map.')}}        // the ring stays in view as you roll up to it
 }
 /* ---------- coins and treasures ---------- */
-// the shared Nexellant wallet (the same one NONOTUNE uses)
+// the shared Nexellant wallet (one for every Nexellant game)
 const COIN_KEY='nexellant-coins';
 const wallet=()=>{try{const v=Math.floor(+localStorage.getItem(COIN_KEY));return v>0?v:0}catch(e){return 0}};
 let treasure=store.get('gridlock-treasure',{}),spotsAt=store.get('gridlock-spots',{}),run={coins:0,parts:{}};
@@ -1131,9 +1352,21 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   for(const k of rest)if(spots.length<nS&&!spots.includes(k)&&far(k,[...spots,...taken],1))spots.push(k);
   const tk=cells.filter(k=>k<N&&!taken.includes(k)&&!spots.includes(k)&&ds[k]>=3),team=[];
   while(team.length<4){let best=null,bs=-1;for(const k of tk){if(team.includes(k))continue;const m=Math.min(...[...team,s,e].map(q=>dist(q,k)))+hash(k)*.01;if(m>bs){bs=m;best=k}}if(best==null)break;team.push(best)}
-  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc)};
+  // the key (levels with a locked gate): the deepest dead end nobody else uses, on the ground floor when the gate is underground
+  let key=null;if(keyLevel(lv)){const used=new Set([...taken,...spots,...team]);
+    key=[...dead,...quiet].find(k=>!used.has(k)&&(!U||k<N)&&ds[k]>=4&&far(k,[...taken,...spots],2))??cells.filter(k=>!used.has(k)&&ds[k]>=3).sort((a,b)=>deep(b)-deep(a))[0]??null}
+  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc),key:key==null?null:rc(key)};
   for(const j of lv.bridges||[]){const r=j.span?j.r0+2:Math.round((j.r0+j.r1)/2);out.spots.push([0,r,j.c,1])}     // over a bridge (not on a moving part)
   return LAYOUT[lv.id]=out}
+// a locked gate: Hard levels whose exit is underground, and every third Endless level. The key is somewhere in the maze.
+const keyLevel=lv=>!!(lv.under&&lv.under.some(r=>r.includes('E')))||/^endless-\d+$/.test(lv.id)&&+lv.id.slice(8)%3===0;
+// the key: a small glossy gold key that floats and sways gently (it never spins)
+function keyMesh(){const own_=o=>{o.userData.own=true;return o},grp=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xffcf4a,metalness:.9,roughness:.18,emissive:0xffa21a,emissiveIntensity:.55});
+  const bow=own_(new THREE.Mesh(new THREE.TorusGeometry(.26,.075,14,32),m));bow.position.x=-.42;
+  const shaft=own_(new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.78,14),m));shaft.rotation.z=Math.PI/2;shaft.position.x=.08;
+  const t1=own_(new THREE.Mesh(new THREE.BoxGeometry(.09,.22,.09),m));t1.position.set(.36,-.13,0);const t2=t1.clone();t2.position.x=.2;t2.scale.y=.7;t2.position.y=-.1;
+  const gemM=own_(new THREE.Mesh(new THREE.OctahedronGeometry(.09,0),new THREE.MeshStandardMaterial({color:0x7ff0ff,emissive:0x3fd8ff,emissiveIntensity:1,flatShading:true})));gemM.position.x=-.42;
+  grp.add(bow,shaft,t1,t2,gemM);grp.userData.mat=m;return grp}
 // the 3D things: a chest that opens, a floating gem, faceted gold coins
 // the coin and the gems are the approved pictures themselves (img/), shown as flat cut-outs that always face you
 const texCache={};
@@ -1188,7 +1421,9 @@ function buildTreasure(lv,g,cellCenter,solids,open){
   const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh(li+i);m.position.set(p.x,p.y+.95,p.z);
     const cg=glowDisc(COIN_IMG[(li+i)%COIN_IMG.length][2],1.8,.55);cg.position.y=-.93;m.add(cg);
     const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,ready,got:0}});
-  return{chests,gem,spots}}
+  let key=null;if(L.key){const [kf,kr,kc]=L.key,kp=cellCenter(kr,kc,y0(kf)),km=keyMesh();km.position.set(kp.x,kp.y+1.05,kp.z);g.add(km);
+    const kg=glowDisc(0xffc94a,2.6,.7);kg.position.set(kp.x,kp.y+.02,kp.z);g.add(kg);key={f:kf,x:kp.x,z:kp.z,y:kp.y,mesh:km,glow:kg,got:0}}
+  return{chests,gem,spots,key}}
 function checkTreasure(){
   const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
   for(const ch of tr.chests)if(!ch.open&&(ch.f?1:0)===fl&&Math.abs(ball.y-ch.y)<1.2&&Math.hypot(ball.x-ch.x,ball.z-ch.z)<1.95){
@@ -1199,6 +1434,8 @@ function checkTreasure(){
     gm.found=true;gm.got=now;T.g=1;store.set('gridlock-treasure',treasure);earn(HIDDEN_COINS,'hidden');
     SFX.gem();
     showHint(`You found the level's hidden corner, and the ${gm.name}! +${HIDDEN_COINS} coins.${LEVELS.indexOf(lv)<BASE?" It's in your gem collection now.":''}`)}
+  const ky=tr.key;if(ky&&!ky.got&&ky.f===fl&&Math.abs(ball.y-ky.y)<1.5&&Math.hypot(ball.x-ky.x,ball.z-ky.z)<1.5){
+    ky.got=now;world.locked=false;SFX.key();paintKey();showHint('You found the key! 🔑 The exit gate is unlocked. Now find your way to it.')}
   for(const sp of tr.spots)if(sp.ready&&!sp.got&&Math.abs(ball.y-sp.y)<1.4&&Math.hypot(ball.x-sp.x,ball.z-sp.z)<1.3){
     sp.got=now;(spotsAt[lv.id]=spotsAt[lv.id]||{})[sp.i]=Date.now();store.set('gridlock-spots',spotsAt);earn(SPOT_COINS,'spots');SFX.coin()}}
 function drawTreasure(t){const tr=world.tr;if(!tr)return;
@@ -1209,6 +1446,8 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
   const gm=tr.gem;
   if(gm.got){const k=Math.min(1,(t-gm.got)/900);gm.mesh.position.y=gm.y+1+k*1.6;gm.mesh.scale.setScalar(1-k*.9);gm.glow.material.opacity=.6*(1-k);if(k>=1)gm.mesh.visible=false}
   else gm.mesh.position.y=gm.y+1+Math.sin(t*.002)*.12;
+  const ky=tr.key;if(ky&&ky.mesh.visible){if(ky.got){const k=Math.min(1,(t-ky.got)/700);ky.mesh.position.y=ky.y+1.05+k*1.4;ky.mesh.scale.setScalar(1-k*.9);ky.glow.material.opacity=.7*(1-k);if(k>=1)ky.mesh.visible=false}
+    else{ky.mesh.position.y=ky.y+1.05+Math.sin(t*.0022)*.12;ky.mesh.rotation.y=Math.sin(t*.0009)*.5;ky.mesh.userData.mat.emissiveIntensity=.45+.25*Math.sin(t*.004)}}
   for(const sp of tr.spots){if(!sp.mesh.visible)continue;
     if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}}}
 
@@ -1301,7 +1540,7 @@ const AI_LEVELS={'easy-2':['Echo'],'easy-3':['Orbit'],'easy-4':['Luma'],'easy-5'
   'medium-1':['Nova','Echo'],'medium-2':['Orbit','Pixel'],'medium-3':['Luma','Nova'],'medium-4':['Pixel','Echo'],'medium-5':['Orbit','Nova'],
   'hard-1':['Pixel','Orbit'],'hard-2':['Echo','Luma'],'hard-3':['Pixel','Nova'],'hard-4':['Orbit','Luma','Nova'],'hard-5':['Pixel','Echo','Nova']};
 let ais=[],nav=null;
-const balls=()=>ais.length?[ball,...ais.filter(a=>a.live)]:[ball];
+const balls=()=>{const L=[ball];if(SP.on)L.push(SP.st[1-SP.act]);for(const a of ais)if(a.live)L.push(a);return L};
 const floorOf=B=>world.under&&B.y<-1.5?1:0;
 // the maze as a graph: every open cell on each floor, plus bridges (over the walls) and ways down (between the floors)
 function buildNav(lv){
@@ -1484,6 +1723,10 @@ function drawAI(t){
     const wob=sq>0?Math.sin(t*.04)*.25*sq:0;a.ant.rotation.set(a.sway[0]*Math.cos(a.yaw)+wob,0,-a.sway[0]*Math.sin(a.yaw)+wob*.6);
     const p=.5+.5*Math.sin(t*.003+a.name.length);a.tipMat.emissiveIntensity=1.1+.9*p;a.halo.material.opacity=.1+.14*p}}
 function render(t){
+  if(SP.on&&SP.view){renderSplit(t);return}
+  placeCam(t);animWorld(t);mirrorPass();renderer.render(scene,camera)}
+// the camera at your ball (or flying up over the maze when the level is done), and what follows the camera
+function placeCam(t){
   if(state==='done'&&world.doneAt){
     // level complete: the camera rises above the maze and slowly circles it, so the whole world shows
     const k=Math.min(1,(t-world.doneAt)/2600),e=k*k*(3-2*k),a=Math.atan2(ball.x,ball.z)+(t-world.doneAt)*.00006;
@@ -1497,8 +1740,13 @@ function render(t){
   const sp=Math.abs(ball.speed)/VMAX;camera.fov=72+sp*6;camera.updateProjectionMatrix();
   const S=world.scenery;S.sky.position.copy(camera.position);
   // underground: the daylight fades and a lantern lights the way
-  const deep=world.under?Math.min(1,Math.max(0,-(camera.position.y-BR)/2.2)):0;world.dark=(world.dark||0)+(deep-(world.dark||0))*.08;
+  const deep=world.under?Math.min(1,Math.max(0,-(camera.position.y-BR)/2.2)):0,d0=(SP.on?SP.dk[SP.act]:world.dark)||0;world.dark=d0+(deep-d0)*.08;if(SP.on)SP.dk[SP.act]=world.dark;
   lights.hemi.intensity=world.W.hemi[2]*(1-.55*world.dark);lights.lamp.intensity=10*world.dark;lights.lamp.position.set(camera.position.x,camera.position.y+.6,camera.position.z);
+  if(S.snow){S.snow.pts.visible=deep<.5;const a=S.snow.pts.geometry.attributes.position,b=S.snow.base,cx=camera.position.x,cz=camera.position.z,m=(v,n)=>((v%n)+n)%n;
+    for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*S.snow.fall,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
+    a.needsUpdate=true}}
+// the moving parts of the world: once a frame, whoever is looking
+function animWorld(t){const S=world.scenery;
   if(S.aurora)S.aurora.uniforms.t.value=t*.001;
   for(const mv of world.movers)mv.grp.position.x=mv.off;
   for(const door of world.doors)if(door.open&&door.mesh.visible){const f=Math.min(1,(t-door.openAt)/900);
@@ -1506,23 +1754,20 @@ function render(t){
     if(door.bridge){door.bridge.fade=f;door.bridge.paint();if(door.bridge.ghost)door.bridge.ghost.visible=f<1}}
   for(const sw of world.switches){const p=.5+.5*Math.sin(t*.005+sw.i*1.7);sw.mat.emissiveIntensity=sw.on?.7:.6+.8*p;
     sw.beam.material.opacity=sw.on?Math.max(0,.22*(1-(t-sw.at)/2500)):.1+.14*p;sw.beam.visible=sw.beam.material.opacity>.005}
-  if(S.snow)S.snow.pts.visible=deep<.5;
-  if(S.snow){const a=S.snow.pts.geometry.attributes.position,b=S.snow.base,cx=camera.position.x,cz=camera.position.z,m=(v,n)=>((v%n)+n)%n;
-    for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*S.snow.fall,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
-    a.needsUpdate=true}if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
+  if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
   drawAI(t);drawTreasure(t);
-  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const sl=world.sealed?.15:1;mats.gate.color.set(world.sealed?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
-  renderer.render(scene,camera);
-}
+  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const shut=world.sealed||world.locked,sl=shut?.15:1;mats.gate.color.set(shut?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
+  if(world.glassMat)world.glassMat.emissiveIntensity=.22+.12*Math.sin(t*.0021)}
 function loop(now){
   raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
   if(state==='done'&&ais.length&&(!mp.match||isLeader())){stepAI(dt);bumpBalls()}
   if(mp.match){mpFrame(dt,now);if(state==='count')drawMap($('miniCv'),15);if(mp.mapOpen&&now-(mp.mapT||0)>250){mp.mapT=now;drawMap($('bigMapCv'),mapRadius())}}
-  if(state==='play'){step(dt);if(moved||mp.match)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;lookAround();introduceAI()}drawMap($('miniCv'),15)}
+  if(SP.on)splitFrame(now);
+  if(state==='play'){step(dt);if(moved||mp.match||SP.on)clock+=dt;$('clock').textContent=fmt(clock);if(now-seenT>100){seenT=now;if(SP.on)splitLook();else lookAround();introduceAI()}if(SP.on)splitMaps();else drawMap($('miniCv'),15)}
   render(now);
 }
 function finish(){
-  if(state!=='play')return;state='done';ball.speed=0;keys={};fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
+  if(state!=='play')return;state='done';ball.speed=0;keys={};musicStop();fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
   ensureLv(levelIdx+1);const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;if(window.NX&&NX.ads)setTimeout(()=>{if(state==='done')NX.ads.between()},1800);   // a Nexellant ad now and then, after a level
@@ -1536,45 +1781,67 @@ function finish(){
 $('nextBtn').onclick=()=>startLevel(levelIdx+1);$('againBtn').onclick=()=>startLevel(levelIdx);$('levelsBtn').onclick=toMenu;
 
 /* ---------- input ---------- */
-const KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyZ','KeyX','KeyB','Space'];
+const KEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyZ','KeyX','KeyB','Space'],J2=['Enter','NumpadEnter','ShiftRight','Numpad0'];
 window.addEventListener('keydown',e=>{
   const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'){if(e.code==='Escape')closeChat();return}
-  if(e.code==='Escape'){if($('chatPanel').classList.contains('show'))closeChat();else if(state==='map'||mp.mapOpen)closeMap();else if(state==='paused'||mp.paused)resume();else if(state==='play')pause();return}
+  if(e.code==='Escape'){if($('howBox').classList.contains('show'))$('howBox').classList.remove('show');else if($('chatPanel').classList.contains('show'))closeChat();else if(state==='map'||mp.mapOpen)closeMap();else if(state==='paused'||mp.paused)resume();else if(state==='play')pause();return}
   if(mp.match&&state==='play'&&(e.code==='KeyT'||e.code==='Enter')&&!e.repeat&&settings.chat){e.preventDefault();openChat();return}
-  if(e.code==='KeyM'&&!e.repeat){if(state==='play'&&!mp.mapOpen)openMap();else if(state==='map'||mp.mapOpen)closeMap();return}
-  if(state!=='play'||!KEYS.includes(e.code))return;e.preventDefault();if(e.code==='Space'&&!e.repeat)ball.jumpAt=performance.now();keys[e.code]=true;audio()});
+  if(e.code==='KeyM'&&!e.repeat){if(SP.on)return;if(state==='play'&&!mp.mapOpen)openMap();else if(state==='map'||mp.mapOpen)closeMap();return}
+  if(SP.on&&state==='play'&&J2.includes(e.code)){e.preventDefault();if(!e.repeat)pl(1).jumpAt=performance.now();audio();return}     // Player 2 jumps
+  if(state!=='play'||!KEYS.includes(e.code))return;e.preventDefault();if(e.code==='Space'&&!e.repeat)pl(0).jumpAt=performance.now();keys[e.code]=true;audio()});
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 window.addEventListener('blur',()=>{keys={};if(state==='play')pause()});  // the map already pauses
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
 // look around: drag on the view (drags that start on a button never turn the camera)
 let lookDrag=null;
-$('stage').addEventListener('pointerdown',e=>{if(state!=='play'||e.target!==renderer.domElement||lookDrag)return;lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY};ball.dragging=true;audio();
+$('stage').addEventListener('pointerdown',e=>{if(state!=='play'||e.target!==renderer.domElement||lookDrag)return;
+  const p=SP.on&&SP.view&&(SP.lr?e.clientX>innerWidth/2:e.clientY>innerHeight/2)?1:0;     // split screen: the half you drag on
+  lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,p};pl(p).dragging=true;audio();
   if(e.pointerType==='touch'&&settings.pad===null){settings.pad=true;paintPad()}});
-window.addEventListener('pointermove',e=>{if(!lookDrag||e.pointerId!==lookDrag.id)return;const dx=e.clientX-lookDrag.x,dy=e.clientY-lookDrag.y;lookDrag.x=e.clientX;lookDrag.y=e.clientY;
-  ball.lookYaw+=dx*.006;ball.lookYaw=((ball.lookYaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
-  ball.lookPitch=Math.max(-.6,Math.min(.6,ball.lookPitch+dy*.004))});
-const endLook=e=>{if(lookDrag&&e.pointerId===lookDrag.id){lookDrag=null;ball.dragging=false;ball.lastDrag=performance.now()}};
+window.addEventListener('pointermove',e=>{if(!lookDrag||e.pointerId!==lookDrag.id)return;const dx=e.clientX-lookDrag.x,dy=e.clientY-lookDrag.y,B=pl(lookDrag.p);lookDrag.x=e.clientX;lookDrag.y=e.clientY;
+  B.lookYaw+=dx*.006;B.lookYaw=((B.lookYaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  B.lookPitch=Math.max(-.6,Math.min(.6,B.lookPitch+dy*.004))});
+const endLook=e=>{if(lookDrag&&e.pointerId===lookDrag.id){const B=pl(lookDrag.p);lookDrag=null;B.dragging=false;B.lastDrag=performance.now()}};
 window.addEventListener('pointerup',endLook);window.addEventListener('pointercancel',endLook);
 // on-screen buttons: hold to roll / turn; several fingers at once
-document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
-  const on=e=>{e.preventDefault();if(state!=='play')return;keys[k]=true;if(k==='jump')ball.jumpAt=performance.now();b.classList.add('on');audio();try{b.setPointerCapture(e.pointerId)}catch(x){}};
-  const off=()=>{keys[k]=false;b.classList.remove('on')};
+// A quick tap on ⟲ or ⟳ turns only a few degrees while held, so when it's let go (or the phone cancels the touch) the turn
+// carries on to the next right angle: you face the next corridor. Held for longer, it turns freely and stops where you let go.
+const TURNB={left:[0,1],right:[0,-1],left2:[1,1],right2:[1,-1]};     // button: [player, direction]
+function snapTurn(B,y0,d){const q=Math.PI/2;if(Math.abs(B.yaw-y0)>=1.4)return;
+  const n=Math.round(y0/q);let tg=Math.abs(y0-n*q)<.15?(n+d)*q:(d>0?Math.ceil(y0/q):Math.floor(y0/q))*q;
+  while((tg-B.yaw)*d<.05)tg+=d*q;B.snapTo=tg;B.snapDir=d}
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,T=TURNB[k];let held=null;
+  const on=e=>{e.preventDefault();if(state!=='play')return;keys[k]=true;if(k==='jump'||k==='jump2')pl(k==='jump'?0:1).jumpAt=performance.now();
+    if(T){const B=pl(T[0]);B.snapTo=null;held=B.yaw}     // a new turn replaces one still finishing
+    b.classList.add('on');audio();try{b.setPointerCapture(e.pointerId)}catch(x){}};
+  const off=()=>{keys[k]=false;b.classList.remove('on');if(T&&held!=null){const y0=held;held=null;if(state==='play'||state==='paused')snapTurn(pl(T[0]),y0,T[1])}};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 const coarse=()=>window.matchMedia&&matchMedia('(pointer: coarse)').matches;
 function paintPad(){const on=settings.pad===null?coarse():settings.pad;$('padL').classList.toggle('show',on);$('padR').classList.toggle('show',on);
-  $('padJ').classList.toggle('show',on&&!!world&&world.hasJumps)}
+  $('padJ').classList.toggle('show',on&&!!world&&world.hasJumps);
+  $('padL2').classList.toggle('show',on&&SP.on);$('padR2').classList.toggle('show',on&&SP.on);$('padJ2').classList.toggle('show',on&&SP.on&&!!world&&world.hasJumps)}
 
 /* ---------- pause ---------- */
-function pause(){if(state!=='play'||mp.paused)return;if(mp.match)mp.paused=true;else state='paused';keys={};
-  $('restartBtn').style.display=mp.match?'none':'';$('quitBtn').textContent=mp.match?'Leave match':'All levels';$('setAI').parentElement.style.display=mp.match?'none':'';
+function pause(){if(state!=='play'||mp.paused)return;musicStop();if(mp.match)mp.paused=true;else state='paused';keys={};
+  $('restartBtn').style.display=mp.match?'none':'';$('quitBtn').textContent=mp.match?'Leave match':SP.on?'Leave':'All levels';$('setAI').parentElement.style.display=mp.match||SP.on&&SP.mode==='race'?'none':'';
   $('endBtn').style.display=mp.match&&mp.match.mode==='together'&&isLeader()?'':'none';
   $('pauseKinds').innerHTML=ais.map(a=>{const K=KINDS[a.kind];return `<div class="aik">${aiPic(a.kind,24)}<span><i class="t"><b>${a.name}</b> · <b class="kw" style="--k:${hex6(K.col)}">${K.word.toLowerCase()}</b>, ${K.label.toLowerCase()}</i><small>It ${K.about}.</small></span></div>`}).join('');document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
-  $('setSound').checked=settings.sound;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
-function resume(){$('pause').classList.remove('show');if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
+  $('setSound').checked=settings.sound;$('setMusic').checked=settings.music;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
+function resume(){$('pause').classList.remove('show');musicStart(levelIdx);if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
 $('endBtn').onclick=()=>{const m=mp.match;if(!m||!isLeader())return;const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)};
-$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>startLevel(levelIdx);$('quitBtn').onclick=toMenu;
-$('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings)};
+$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>SP.on?startSplit(SP.mode,SP.lv):startLevel(levelIdx);$('quitBtn').onclick=toMenu;
+$('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings);paintSoundBtns()};
+$('setMusic').onchange=e=>{settings.music=e.target.checked;settings.musicPick=1;store.set('gridlock-settings',settings);paintSoundBtns()};   // it starts again when you resume
+// the same two switches on the menu, as small buttons next to the theme
+function paintSoundBtns(){const m=$('musicBtn'),f=$('sfxBtn');m.textContent='🎵';f.textContent=settings.sound?'🔊':'🔇';m.title=settings.music?'Music is on':'Music is off';f.title=settings.sound?'Sound effects are on':'Sound effects are off';
+  m.setAttribute('aria-pressed',settings.music);f.setAttribute('aria-pressed',settings.sound);m.classList.toggle('off',!settings.music);f.classList.toggle('off',!settings.sound)}
+$('musicBtn').onclick=()=>{settings.music=!settings.music;settings.musicPick=1;store.set('gridlock-settings',settings);paintSoundBtns();if(!settings.music)musicStop();else if(state==='play')musicStart(levelIdx)};
+$('sfxBtn').onclick=()=>{settings.sound=!settings.sound;store.set('gridlock-settings',settings);paintSoundBtns()};
+paintSoundBtns();
+$('howBtn').onclick=()=>$('howBox').classList.add('show');$('howPause').onclick=()=>$('howBox').classList.add('show');
+$('howClose').onclick=()=>$('howBox').classList.remove('show');
+$('howBox').addEventListener('click',e=>{if(e.target.id==='howBox')$('howBox').classList.remove('show')});
 $('setAI').onchange=e=>{settings.ai=e.target.checked;store.set('gridlock-settings',settings);if(world){if(settings.ai){nav=null;spawnAI()}else clearAI()}};
 $('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad()};
 
@@ -1584,6 +1851,9 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
   ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
+  __sound(){return{music:settings.music,sound:settings.sound,playing:MUS.on,bars:MUS.bar}},
+  __mirror(){return world?{on:!!world.mirror,glass:world.glass.map(b=>{const M=world.map,cx=c=>world.X(c)+world.ax.w[c]/2,cz=r=>world.Z(r)+world.az.w[r]/2,v=M[b.r-1][b.c]!=='#'&&M[b.r+1][b.c]!=='#';return{r:b.r,c:b.c,x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,from:v?{x:cx(b.c),z:cz(b.r+1)}:{x:cx(b.c+1),z:cz(b.r)}}}),mirrors:world.mirrors.map(m=>({x:m.c.x,z:m.c.z,nx:m.n.x,nz:m.n.z,len:m.len,on:m.u.on.value})),levels:LEVELS.map(l=>mirrorOf(l)?l.id:'').filter(Boolean)}:null},
+  __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
   __teamSwitches(){return world.switches.filter(s=>s.team).map(s=>({x:s.x,z:s.z,on:s.on}))},
   __shade:(c,t)=>shadeApart(c,t),__snap:(sz,sh)=>snap(wearing(),sz,sh),__snapL:(L,sz)=>snap(Object.assign({},look,L),sz),
   __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}},
@@ -1733,7 +2003,8 @@ function thumb(L){const k=lookKey(L);if(!thumbs.has(k)){if(thumbs.size>90)thumbs
 function paintTab(){
   document.querySelectorAll('#ballTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));const W=wearing();
   if(tab==='col'){const sw=k=>`<div class="sw">${SWATCHES.map(([h,n])=>`<button style="background:${h}" data-c="${k}" data-v="${h}" title="${n}" aria-label="${n}"${look[k]===h?' class="on"':''}></button>`).join('')}
-      <label class="any" title="Pick any colour">Any colour <input type="color" data-c="${k}" value="${look[k]}"></label></div>`;
+      <label class="any" title="Pick any colour">Any colour <input type="color" data-c="${k}" value="${look[k]}"></label>
+      <label class="any hex" title="Type a colour code, like #3fa9ff">Hex <input class="hexin" data-hex="${k}" value="${look[k]}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code (hex), like #3fa9ff"></label></div>`;
     $('tabBody').innerHTML=`<h3>Ball colour <small>· free</small></h3>${sw('col')}<h3>Second colour <small>· free · used by patterns and decorations</small></h3>${sw('col2')}`}
   else{$('tabBody').innerHTML=`<div class="items">${SHOP[tab].map(([id,name,price])=>{const on=look[tab]===id&&!trying,tr=trying===id,own=owns(id);
       return `<button class="item${on?' on':''}${tr?' try':''}" data-it="${id}"><img alt="" src="${thumb(Object.assign({},W,{[tab]:id}))||''}"><b>${name}</b>
@@ -1752,7 +2023,11 @@ $('ballTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]'
 $('tabBody').addEventListener('click',e=>{const s=e.target.closest('[data-v]');if(s){look[s.dataset.c]=s.dataset.v;saveLook();paintTab();return}
   const b=e.target.closest('[data-it]');if(b)pick(b.dataset.it)});
 $('tabBody').addEventListener('input',e=>{const t=e.target;if(t.type==='color'&&/^#[0-9a-f]{6}$/i.test(t.value)){look[t.dataset.c]=t.value.toLowerCase();saveLook();if(studio)studioLook(wearing())}});
-$('tabBody').addEventListener('change',e=>{if(e.target.type==='color')paintTab()});
+$('tabBody').addEventListener('change',e=>{if(e.target.type==='color'||e.target.dataset.hex)paintTab()});
+// a colour code typed by hand: #3fa9ff, 3fa9ff or the short #3af
+const parseHex=v=>{let h=String(v).trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(h))h=h.split('').map(c=>c+c).join('');return/^[0-9a-f]{6}$/.test(h)?'#'+h:null};
+$('tabBody').addEventListener('input',e=>{const t=e.target;if(!t.dataset.hex)return;const h=parseHex(t.value);t.classList.toggle('bad',!h&&t.value.length>=4);
+  if(h){look[t.dataset.hex]=h;saveLook();if(studio)studioLook(wearing());const pk=t.closest('.sw').querySelector('input[type=color]');if(pk)pk.value=h}});
 $('tryBar').addEventListener('click',e=>{if(e.target.id==='buyBtn')buy();if(e.target.id==='offBtn'){trying=null;paintTab()}});
 // drag the preview to spin it
 $('stage3d').addEventListener('pointerdown',e=>{if(!studio)return;studio.drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{$('stage3d').setPointerCapture(e.pointerId)}catch(x){}});
@@ -1764,13 +2039,14 @@ window.addEventListener('storage',e=>{if(e.key===COIN_KEY){paintWallet();if(ball
 
 /* ---------- multiplayer: Together, Race and Team Challenge ---------- */
 // Supabase Realtime (Broadcast + Presence only, no tables), the site's live-rooms service from games/realtime-config.js,
-// as NONOTUNE's rooms use: no server of our own. ?net=local swaps it for BroadcastChannel between tabs of one browser
-// (for testing on one computer).
+// as the other Nexellant rooms use: no server of our own. ?net=local swaps it for BroadcastChannel between tabs of one browser
+// (for testing on one computer). Nearby play ('nearby', nx/nearby.js) links devices on one Wi-Fi or hotspot straight to each
+// other, with no internet: the host's device is the room, so it works like a private room without a code.
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
 const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
 const MODES={together:{name:'Together',tag:'Explore together',min:2,max:8,about:'Everyone explores the same maze. No winner and no timer: help each other find the way. It ends when every ball has reached the gate.'},
-  race:{name:'Race',tag:'Reach the exit first',min:2,max:6,about:'The first ball to the gate wins. Everyone else then has 30 seconds to finish for places.'},
+  race:{name:'Race',tag:'Reach the exit first',min:2,max:8,about:'The first ball to the gate wins. Everyone else then has 30 seconds to finish for places.'},
   team:{name:'Team Challenge',tag:'Solve challenges together',min:2,max:4,about:'The gate is sealed by gold gate switches hidden around the maze. Split up, find them all, then everyone has to reach the gate.'}};
 const SEND_MS=150,SILENT_MS=5000,WAIT_S=20,RACE_TAIL=30,CHAT_MAX=140,CHAT_RATE=1500;
 const PHRASES=['Hi!','Follow me','This way!','Found a switch!','Wait for me','Thanks!','Good game!'];
@@ -1785,12 +2061,18 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 // the connection: join one channel, see who is there (presence), send and receive messages
 let sbClient=null;
 const loadSupabase=()=>import(SDK_URL);
-function makeNet(h){
-  const id=uid();let ch=null,bc=null,beat=0,meta=null,others=new Map(),alive=false;
+function makeNet(h,kind=NET_KIND){
+  const id=uid(),tag=uid();let ch=null,bc=null,nb=null,beat=0,meta=null,others=new Map(),alive=false;
   const post=(ev,p)=>{try{bc&&bc.postMessage({ev,p:{...p,id}})}catch(e){}};
-  return{id,
+  const self={id,nearby:kind==='nearby',role:null,
     async join(name,m){meta=m;alive=true;
-      if(NET_KIND==='local'){others=new Map();bc=new BroadcastChannel('gridlock-'+name);
+      if(kind==='nearby'){let NB;try{NB=await import('../../nx/nearby.js')}catch(e){return'error'}      // name: 'host' or 'guest'
+        const o={game:'gridlock',title:'GRIDLOCK',name:m.name,meta:{...m,tag},onRoster:()=>{if(alive&&nb)h.onRoster()},onMsg:(ev,p)=>{if(alive&&nb&&p&&p.id)h.onMsg(ev,p)},onDrop:()=>{if(alive&&nb)h.onDrop()}};
+        let n=null;try{n=name==='host'?await NB.host({...o,max:(MODES[m.mode]||MODES.together).max}):await NB.join(o)}catch(e){return'error'}
+        if(!n)return'cancel';if(!alive){n.leave();return'cancel'}nb=n;self.id=n.id;self.role=n.role;
+        // the host names each guest: a guest finds itself in the host's list by its tag (wait a moment for the list)
+        for(let k=0;k<30&&n.role==='guest'&&n.roster().length<2&&alive;k++)await new Promise(r=>setTimeout(r,100));self.roster();return'ok'}
+      if(kind==='local'){others=new Map();bc=new BroadcastChannel('gridlock-'+name);
         bc.onmessage=e=>{const {ev,p}=e.data||{};if(!p||p.id===id)return;
           if(ev==='hi'||ev==='beat'){const was=others.get(p.id);others.set(p.id,{...p.meta,id:p.id,seen:Date.now()});if(ev==='hi')post('beat',{meta});
             if(!was||JSON.stringify(was.st+was.lv+was.mode+was.name+JSON.stringify(was.look))!==JSON.stringify(p.meta.st+p.meta.lv+p.meta.mode+p.meta.name+JSON.stringify(p.meta.look)))h.onRoster()}
@@ -1805,12 +2087,17 @@ function makeNet(h){
         c.subscribe(async s=>{if(ch!==c)return end('error');
           if(s==='SUBSCRIBED'&&!done){try{await c.track(meta)}catch(e){return end('error')}setTimeout(()=>{h.onRoster();end('ok')},700)}
           else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){if(!done)end('error');else if(alive)h.onDrop()}})})},
-    track(m){meta=m;if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
-    send(ev,p){if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
-    roster(){const list=[];if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
+    track(m){meta=m;if(nb)nb.track({...m,tag});else if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
+    send(ev,p){if(nb)nb.send(ev,p);else if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
+    addPlayer(){if(nb)nb.addPlayer()},
+    roster(){const list=[];
+      if(nb){const L=nb.roster(),solo=nb.role==='guest'&&L.length<2;L.forEach((p,i)=>list.push({...p,at:solo?1:i}));     // the host is always first (and so leads)
+        const mine=nb.role==='guest'&&L.find(p=>p.tag===tag);if(mine)self.id=mine.id}
+      else if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
       else if(ch){for(const [k,ms] of Object.entries(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push({...m,id:k})}}
       return list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',look:okLook(p.look),at:+p.at||0,st:['lobby','ready','play'].includes(p.st)?p.st:'lobby',mode:MODES[p.mode]?p.mode:null,lv:Number.isInteger(p.lv)?p.lv:null}))},
-    async leave(){alive=false;clearInterval(beat);if(bc){post('bye',{});bc.close();bc=null}if(ch){const c=ch;ch=null;try{await sbClient.removeChannel(c)}catch(e){}}}}}
+    async leave(){alive=false;clearInterval(beat);if(nb){const n=nb;nb=null;try{await n.leave()}catch(e){}}if(bc){post('bye',{});bc.close();bc=null}if(ch){const c=ch;ch=null;try{await sbClient.removeChannel(c)}catch(e){}}}};
+  return self}
 const cleanName=s=>cleanText(s).slice(0,16);
 function okLook(L){L=L&&typeof L==='object'?L:{};const o={...LOOK0};for(const k of ['col','col2'])if(/^#[0-9a-f]{6}$/i.test(L[k]))o[k]=L[k];
   for(const k of ['pat','deco','fin'])if(ITEMS[L[k]]&&ITEMS[L[k]].kind===k)o[k]=L[k];delete o.owned;return o}
@@ -1818,7 +2105,7 @@ function okLook(L){L=L&&typeof L==='object'?L:{};const o={...LOOK0};for(const k 
 // the session: which mode and room, who is here, the match being played
 const mp={mode:'together',net:null,status:'off',room:null,copy:0,me:null,st:'lobby',roster:[],names:new Map(),cols:new Map(),lv:2,
   match:null,peers:new Map(),chat:[],muted:new Set(),lastChat:-1e9,waitEnd:0,waitSent:false,matchOn:false,mapOpen:false,paused:false,lastSend:0,lastAI:0,lastEx:0,sentSeen:null,finAt:0,sealT:0};
-// the nickname is the site's own (NONOTUNE's rooms use the same one)
+// the nickname is the site's own (shared by every Nexellant game)
 let myName=(()=>{try{return cleanName(localStorage.getItem('nexellant-name')||'')}catch(e){return''}})();
 const saveName=n=>{try{localStorage.setItem('nexellant-name',n)}catch(e){}};
 const byJoin=list=>[...list].sort((a,b)=>(a.at-b.at)||(a.id<b.id?-1:a.id>b.id?1:0));
@@ -1871,9 +2158,12 @@ function paintChat(){
   const P=$('chatPanelLog');if(P){P.innerHTML=chatHTML(mp.chat.slice(-20));P.scrollTop=P.scrollHeight}}
 
 // joining: Play (a public lobby, with more copies when one is full or playing) or a room code
+const OFF_MSG='Needs the internet — use Nearby or This device instead.';
+const noNet=()=>NET_KIND==='supabase'&&navigator.onLine===false;      // online rooms need the internet (the test network doesn't)
 async function connect(room,create){
   if(!myName){$('lobbyMsg').textContent='Pick a nickname first.';$('nameIn').focus();return}
-  await disconnect();mp.status='connecting';mp.room=room;mp.me=Date.now();mp.st='lobby';mp.chat=[];mp.waitEnd=0;paintLobby();
+  if(noNet()){await disconnect();$('lobbyMsg').textContent=OFF_MSG;return}
+  await disconnect();mp.status='connecting';mp.room=room;mp.nearby=false;mp.me=Date.now();mp.st='lobby';mp.chat=[];mp.waitEnd=0;paintLobby();
   const net=makeNet({onRoster,onMsg,onDrop}),cap=()=>MODES[mp.mode].max;mp.net=net;
   for(let n=1;n<=(room?1:20);n++){const r=await net.join(room?`gl-room-${room}`:`gl-${mp.mode}-${n}`,myMeta());if(mp.net!==net)return;
     if(r!=='ok'){mp.status='error';await net.leave();mp.net=null;paintLobby();return}
@@ -1886,8 +2176,19 @@ async function connect(room,create){
   if(mp.status==='connecting')mp.status='online';else if(mp.status==='empty')mp.status='online';
   onRoster();addEvent(room?`You're in room ${room}.`:`You're in the ${MODES[mp.mode].name} lobby.`,null);paintLobby();
   if(room&&window.NX&&NX.room)NX.room.enter({room,url:NX.roomUrl('room='+room),name:myName,dock:'br'})}   // private rooms only: 📨 Invite · 📞 Call
-async function disconnect(){if(mp.room&&window.NX&&NX.room)NX.room.leave();const n=mp.net;mp.net=null;mp.status='off';mp.roster=[];mp.room=null;mp.match=null;mp.waitEnd=0;mp.waitSent=false;if(n)await n.leave();paintLobby()}
-function onDrop(){if(!mp.net)return;const room=mp.room;if(mp.match){SFX.warn();showHint('Connection lost. Trying to reconnect…')}addEvent('Connection lost. Trying again…',null);
+// nearby: host a game on this device (players join by scanning its code) or join the host next to you
+async function connectNearby(host){
+  await disconnect();mp.status='connecting';mp.room='nearby';mp.nearby=true;mp.copy=0;mp.me=Date.now();mp.st='lobby';mp.chat=[];mp.waitEnd=0;paintLobby();
+  const net=makeNet({onRoster,onMsg,onDrop},'nearby');mp.net=net;
+  const r=await net.join(host?'host':'guest',myMeta());if(mp.net!==net)return;
+  if(r!=='ok'){mp.net=null;mp.room=null;mp.nearby=false;mp.status=r==='cancel'?'off':'nberror';await net.leave();paintLobby();return}
+  mp.status='online';onRoster();addEvent(host?'Your nearby game is open. Players next to you join with 📶 Join nearby.':'You joined the nearby game. No internet needed.',null);paintLobby()}
+// the host's device left (or this device lost it): the nearby game is over
+function nearbyLost(){const m=mp.match;addEvent('The host left the nearby game.',null);
+  if(m){mp.nbLost=true;if(!m.ended){SFX.warn();endMatch(resultsOf(m))}$('mpDoneCoins').textContent=($('mpDoneCoins').textContent+' The host left the nearby game.').trim();return}
+  disconnect().then(()=>{mp.status='left';paintLobby()})}
+async function disconnect(){if(mp.room&&!mp.nearby&&window.NX&&NX.room)NX.room.leave();const n=mp.net;mp.net=null;mp.status='off';mp.roster=[];mp.room=null;mp.nearby=false;mp.nbLost=false;mp.match=null;mp.waitEnd=0;mp.waitSent=false;if(n)await n.leave();paintLobby()}
+function onDrop(){if(!mp.net)return;if(mp.net.nearby)return nearbyLost();const room=mp.room;if(mp.match){SFX.warn();showHint('Connection lost. Trying to reconnect…')}addEvent('Connection lost. Trying again…',null);
   setTimeout(()=>{if(mp.net&&mp.status==='online'&&!mp.match)connect(room,false)},4000)}
 window.addEventListener('pagehide',()=>{if(mp.net)mp.net.leave()});
 
@@ -1984,10 +2285,11 @@ function endMatch(res){const m=mp.match;if(!m||m.ended)return;m.ended=true;m.res
   $('mpDoneTitle').textContent=m.mode==='race'?(win?(win.id===mp.net.id?'You win the race!':`${win.name} wins!`):'Race over'):m.mode==='team'?'Team Challenge complete!':res.every(r=>r.time!=null)?'Everyone made it!':'Match over';
   $('mpDoneList').innerHTML=res.map((r,i)=>`<li${r.id===mp.net.id?' class="me"':''}><span>${m.mode==='race'&&r.time!=null?place(i+1):r.time!=null?'✓':'–'}</span>${dot(r.id)}<b>${esc(r.name)}</b><em>${r.time!=null?fmt(r.time):m.mode==='race'?'did not finish':'not there yet'}</em></li>`).join('');
   $('mpDoneCoins').textContent=coins?`🪙 +${coins} (${why})`:fin?(D.n>=MP_DAILY?'🪙 No more match coins today — come back tomorrow.':''):'';
-  $('mpDone').classList.add('show');setSt('lobby')}
+  $('mpAgain').textContent='Back to the lobby';$('mpLeave').textContent='Leave';$('mpDone').classList.add('show');setSt('lobby')}
 function leaveMatch(){mp.match=null;mp.peers.clear();state='menu';cancelAnimationFrame(raf);
   for(const id of ['stage','pause','done','mpDone','bigMap'])$(id).classList.remove('show');$('count').classList.remove('show');closeChat();$('mpBar').style.display='none';$('chatBtn').style.display='none';
-  $('menu').style.display='';if(mp.st==='play')setSt('lobby');showScreen('lobbyScreen');paintLobby()}
+  $('menu').style.display='';if(mp.st==='play')setSt('lobby');showScreen('lobbyScreen');paintLobby();
+  if(mp.nbLost)disconnect().then(()=>{mp.status='left';paintLobby()})}
 
 // gentle pushes between people; landing on someone bounces you (no coins for that)
 function bumpPeers(){if(!mp.match)return;const now=performance.now();
@@ -2013,9 +2315,14 @@ function paintLobby(){
   if(!$('lobbyScreen'))return;const M=MODES[mp.mode],on=!!mp.net&&mp.status==='online';
   $('lobbyTitle').textContent=M.name;$('lobbyTag').textContent=M.about;
   $('lobbyJoin').style.display=on?'none':'';$('lobbyRoom').style.display=on?'':'none';
-  const msg={off:'',connecting:'Connecting…',error:'Can\'t reach the multiplayer service right now. Check your connection, then try again.',full:'That room is full.'}[mp.status]||'';
-  if(!on){$('lobbyMsg').textContent=msg;$('playBtn').disabled=$('createBtn').disabled=$('joinBtn').disabled=mp.status==='connecting';return}
-  $('roomName').textContent=mp.room?`Room ${mp.room}`:`Public lobby${mp.copy>1?' '+mp.copy:''}`;$('roomHint').textContent=mp.room?'Friends join with this code, from any mode.':'Anyone who presses Play joins here.';
+  const msg={off:'',connecting:'Connecting…',error:noNet()?OFF_MSG:'Can\'t reach the multiplayer service right now. Check your connection, then try again.',full:'That room is full.',
+    nberror:'Nearby play couldn\'t start. Please try again.',left:'The host left the nearby game.'}[mp.status]||'';
+  if(!on){$('lobbyMsg').textContent=msg;const off=noNet(),busy=mp.status==='connecting';$('offNote').hidden=!off;
+    $('playBtn').disabled=$('createBtn').disabled=$('joinBtn').disabled=$('codeIn').disabled=off||busy;$('nbHostBtn').disabled=$('nbJoinBtn').disabled=busy;paintSplitCard();return}
+  $('roomName').textContent=mp.nearby?'📶 Nearby game':mp.room?`Room ${mp.room}`:`Public lobby${mp.copy>1?' '+mp.copy:''}`;
+  $('roomHint').textContent=mp.nearby?(mp.net.role==='host'?'Your device is the room, no internet needed. Friends next to you tap 📶 Join nearby; press ➕ Add players to scan their codes.':'You\'re linked to the host\'s device, no internet needed.')
+    :mp.room?'Friends join with this code, from any mode.':'Anyone who presses Play joins here.';
+  $('nbAddBtn').style.display=mp.nearby&&mp.net.role==='host'?'':'none';$('nbAddBtn').disabled=mp.roster.length>=M.max||mp.matchOn;
   $('roomCount').textContent=`${mp.roster.length}/${M.max} players`;const lid=leaderId();
   $('roster').innerHTML=byJoin(mp.roster).map(p=>{const me=p.id===mp.net.id,L=Object.assign({},p.look,{col:colOf(p.id)});
     return `<div class="pl${me?' me':''}"><img alt="" src="${thumbOf(L)}"><b>${esc(nameOf(p.id))}${me?' (you)':''}${p.id===lid&&mp.room?' · host':''}</b>
@@ -2061,18 +2368,108 @@ for(const f of document.querySelectorAll('.chatform')){f.querySelector('.phr').i
   f.addEventListener('submit',e=>{e.preventDefault();chatForm(f)});
   f.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){const r=sendChat({q:+b.dataset.q});const n=f.querySelector('.note');if(n)n.textContent=r==='cooldown'?'Wait a moment before sending again.':''}})}
 $('chatBtn').onclick=e=>{e.stopPropagation();$('chatPanel').classList.contains('show')?closeChat():openChat()};$('chatClose').onclick=closeChat;
-$('mpAgain').onclick=leaveMatch;$('mpLeave').onclick=async()=>{leaveMatch();await disconnect();showScreen('modesScreen')};
+$('mpAgain').onclick=()=>SP.on?startSplit(SP.mode,SP.lv):leaveMatch();$('mpLeave').onclick=async()=>{if(SP.on)return splitQuit();leaveMatch();await disconnect();showScreen('modesScreen')};
+$('nbHostBtn').onclick=()=>{if(takeName())connectNearby(true)};$('nbJoinBtn').onclick=()=>{if(takeName())connectNearby(false)};
+$('nbAddBtn').onclick=()=>{if(mp.net&&mp.net.nearby)mp.net.addPlayer()};
+for(const ev of ['online','offline'])window.addEventListener(ev,paintLobby);
 setInterval(()=>{if(mp.match&&state!=='menu')paintChat()},1000);
 function roomHash(){const m=/[#&]room=([A-Za-z]{4})\b/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);  // an invite link
   const c=m[1].toUpperCase();if(mp.room===c&&mp.net)return;if(mp.match)leaveMatch();openLobby(mp.mode||'together');$('codeIn').value=c;
   if(myName)connect(c,false);else $('lobbyMsg').textContent=`Pick a nickname, then tap Join to enter room ${c}.`}
 window.addEventListener('hashchange',roomHash);
+/* ---------- split screen: two players on one device (Together or Race) ---------- */
+// Player 1 keeps their own ball; Player 2 picks a colour. Each half of the screen is one player's view, with its own map.
+const P2COLS=['#e63946','#ff9f1c','#ffd23f','#2ec27e','#4cc9f0','#8b5cf6','#ff6fb5','#f8f8f8'];
+let p2col=(()=>{const c=store.get('gridlock-p2',{}).col;return /^#[0-9a-f]{6}$/i.test(c||'')?c:null})();
+const p2Default=()=>P2COLS.find(c=>Math.hypot(...rgbOf(c).map((v,i)=>v-rgbOf(look.col)[i]))>.4)||P2COLS[0];
+function paintSplitCard(){const card=$('splitCard');if(!card)return;card.style.display=mp.mode==='team'?'none':'';    // Team Challenge needs a device each
+  const c=p2col||p2Default();$('p2Cols').innerHTML=P2COLS.map(h=>{const n=(SWATCHES.find(w=>w[0]===h)||[h,'Colour'])[1];return `<button type="button" data-p2="${h}" aria-label="${n}" title="${n}" style="background:${h}"${h===c?' class="on"':''}></button>`}).join('');
+  if(LEVELS.length&&!$('splitLv').options.length)$('splitLv').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>`<option value="${i}"${i===mp.lv?' selected':''}>${l.difficulty} ${num(i)} · ${l.name}</option>`).join('');
+  $('splitBtn').textContent=`🎮 Play ${MODES[mp.mode].name} on this device`}
+$('p2Cols').addEventListener('click',e=>{const b=e.target.closest('[data-p2]');if(!b)return;p2col=b.dataset.p2;store.set('gridlock-p2',{col:p2col});paintSplitCard()});
+$('splitLv').onchange=e=>{mp.lv=+e.target.value};
+$('splitBtn').onclick=()=>{if(mp.mode==='team')return;startSplit(mp.mode,+$('splitLv').value||0)};
+function startSplit(mode,lv){
+  if(!LEVELS[lv]||lv>=BASE)lv=0;SP.mode=mode==='race'?'race':'together';SP.lv=lv;
+  const f=document.activeElement;if(f&&f.blur)f.blur();      // so Enter (Player 2's jump) never presses a button
+  startLevel(lv,false);if(!renderer||state!=='play')return;
+  const race=SP.mode==='race';Object.assign(SP,{on:true,view:true,act:0,fin:[null,null],first:-1,dk:[0,0],lastRoll:[0,0]});
+  if(race)clearAI();
+  // the two balls start side by side in the start cell, facing the same way
+  const rx=Math.cos(world.startYaw),rz=-Math.sin(world.startYaw),put=(B,a)=>{B.x=world.start.x;B.z=world.start.z;for(let i=0;i<4;i++){const [x,z]=collide(B,world.start.x+rx*a,world.start.z+rz*a);B.x=x;B.z=z}};
+  SP.st=[{},Object.assign({},ball)];put(SP.st[1],1.2);put(ball,-1.2);
+  SP.seen=[seen,race?{G:new Uint8Array(seen.G.length),U:seen.U?new Uint8Array(seen.U.length):null}:seen];     // Race: each finds their own way
+  // colours: Player 2's choice, never too close to Player 1's ball
+  SP.cols=[look.col,shadeApart(p2col||p2Default(),[look.col])];
+  const looks=[wearing(),Object.assign({},LOOK0,{col:SP.cols[1]})];
+  SP.mesh=looks.map(L=>{const m=makeBallMesh(L);m.userData.own=true;m.visible=false;world.group.add(m);return m});
+  splitLook();
+  ['padL','padJ','padR'].forEach(id=>$(id).style.setProperty('--pc',SP.cols[0]));['padL2','padJ2','padR2'].forEach(id=>$(id).style.setProperty('--pc',SP.cols[1]));
+  state='count';SP.startAt=performance.now()+3000;SP.lastCount=null;$('count').classList.add('show');
+  $('stage').classList.add('split');layoutSplit();resize();paintPad();paintSplitTags();
+  $('lvName').textContent=`${MODES[SP.mode].name} · ${LEVELS[lv].name}`;
+  const turn=coarse()&&innerHeight>innerWidth?' Tip: turn the phone sideways, so each of you has a side.':'';
+  showHint((race?'Race! The first ball to the glowing gate wins.':'Explore together! You both need to reach the glowing gate.')+turn)}
+function layoutSplit(){const lr=innerWidth>=innerHeight;if(lr===SP.lr&&$('stage').classList.contains(lr?'lr':'tb'))return;SP.lr=lr;
+  $('stage').classList.toggle('lr',lr);$('stage').classList.toggle('tb',!lr)}
+function endSplit(){if(!SP.on)return;usePlayer(0);SP.on=false;SP.view=false;for(const m of SP.mesh)if(m)m.visible=false;
+  $('stage').classList.remove('split','lr','tb');$('count').classList.remove('show');$('mpDone').classList.remove('show');
+  $('mpAgain').textContent='Back to the lobby';$('mpLeave').textContent='Leave';if(renderer){renderer.setScissorTest(false);resize()}paintPad()}
+function splitQuit(){endSplit();state='menu';cancelAnimationFrame(raf);for(const id of ['stage','pause','done','mpDone','bigMap'])$(id).classList.remove('show');
+  $('menu').style.display='';showScreen('lobbyScreen');paintLobby()}
+function paintSplitTags(){for(const i of [0,1]){const t=`<i style="background:${SP.cols[i]}"></i>${SP.names[i]}${SP.fin[i]!=null?' ✓':''}`;if($('stag'+(i+1)).innerHTML!==t)$('stag'+(i+1)).innerHTML=t}}
+// every frame: the countdown
+function splitFrame(now){
+  if(state==='count'){const s=Math.ceil((SP.startAt-now)/1000);$('count').textContent=s>0?s:'Go!';
+    if(now>=SP.startAt){state='play';clock=0;world.t=0;last=now;SFX.count(true);setTimeout(()=>$('count').classList.remove('show'),600)}
+    else if(s!==SP.lastCount){SP.lastCount=s;SFX.count(false)}
+    splitMaps()}}
+// both players move: Player 1 with W A S D (or their buttons), Player 2 with the arrow keys (or theirs)
+function splitStep(dt,K){
+  for(const i of [0,1]){usePlayer(i);
+    rollMe(dt,i?{fwd:K.fwd2||K.ArrowUp,back:K.back2||K.ArrowDown,left:K.left2||K.ArrowLeft,right:K.right2||K.ArrowRight}
+      :{fwd:K.fwd||K.KeyW,back:K.back||K.KeyS,left:K.left||K.KeyA,right:K.right||K.KeyD,KeyZ:K.KeyZ,KeyX:K.KeyX,KeyB:K.KeyB});
+    checkTreasure();atExit(()=>splitFin(i))}
+  usePlayer(0);const a=pl(0),b=pl(1),fast=Math.abs(a.speed)>=Math.abs(b.speed)?a:b;rollSound(fast.speed,!fast.air);
+  stepAI(dt);bumpBalls()}
+function splitLook(){for(const i of [0,1]){usePlayer(i);lookAround()}usePlayer(0)}
+function splitMaps(){for(const i of [0,1]){usePlayer(i);drawMap($(i?'miniCv2':'miniCv'),15)}usePlayer(0)}
+function splitFin(i){if(SP.fin[i]!=null||state!=='play')return;SP.fin[i]=Math.round(clock*10)/10;fanfare();paintSplitTags();
+  if(SP.mode==='race'){SP.first=i;splitEnd();return}
+  if(SP.fin[1-i]!=null)splitEnd();else showHint(`${SP.names[i]} reached the gate! ✓ Now ${SP.names[1-i]}: roll to the glowing gate.`)}
+function splitEnd(){
+  usePlayer(0);state='done';world.doneAt=performance.now();keys={};SP.view=false;splitLook();resize();
+  for(const i of [0,1]){const B=pl(i),m=SP.mesh[i];m.position.set(B.x,B.y+BR,B.z);m.visible=true}
+  $('stage').classList.remove('split');document.querySelectorAll('.pad').forEach(p=>p.classList.remove('show'));$('miniMap').style.display='none';
+  // coins for this device's wallet, like an online match (they count towards the same few a day)
+  const race=SP.mode==='race',day=new Date().toDateString(),D=store.get('gridlock-mp',{});if(D.d!==day){D.d=day;D.n=0}
+  let coins=0;if(D.n<MP_DAILY){coins=race?MP_COINS.race[0]:MP_COINS.together;D.n++;store.set('gridlock-mp',D);earn(coins,'match')}
+  const order=race?[SP.first,1-SP.first]:[0,1].sort((a,b)=>SP.fin[a]-SP.fin[b]);
+  $('mpDoneTitle').textContent=race?`${SP.names[SP.first]} wins the race!`:'You both made it!';
+  $('mpDoneList').innerHTML=order.map((i,k)=>`<li><span>${race?(SP.fin[i]!=null?place(k+1):'–'):'✓'}</span><i class="dot" style="background:${SP.cols[i]}"></i><b>${SP.names[i]}</b><em>${SP.fin[i]!=null?fmt(SP.fin[i]):'did not finish'}</em></li>`).join('');
+  $('mpDoneCoins').textContent=coins?`🪙 +${coins} (${race?'race won':'reached the gate together'})`:'🪙 No more match coins today — come back tomorrow.';
+  $('mpAgain').textContent='↻ Play again';$('mpLeave').textContent='Back';$('mpDone').classList.add('show')}
+// drawing: each player's half shows their own view; the other player is a glossy ball in it
+function renderSplit(t){
+  layoutSplit();animWorld(t);
+  for(const i of [0,1]){const B=pl(i),m=SP.mesh[i];m.position.set(B.x,B.y+BR,B.z);const dr=(B.roll||0)-SP.lastRoll[i];SP.lastRoll[i]=B.roll||0;
+    if(dr&&Math.abs(dr)<3)m.rotateOnWorldAxis(new THREE.Vector3(Math.cos(B.yaw),0,-Math.sin(B.yaw)),-dr/BR)}
+  const W=innerWidth,H=innerHeight,lr=SP.lr,me=world.me,shadow=renderer.shadowMap.autoUpdate;renderer.setScissorTest(true);
+  for(const i of [0,1]){usePlayer(i);
+    const v=lr?[i*W/2,0,W/2,H]:[0,i?0:H/2,W,H/2];renderer.setViewport(...v);renderer.setScissor(...v);camera.aspect=v[2]/v[3];
+    SP.mesh[i].visible=false;SP.mesh[1-i].visible=true;placeCam(t);
+    world.me=me?SP.mesh[i]:null;MIR.px=ball.x;MIR.pz=ball.z;mirrorPass();     // in a mirror you see yourself
+    renderer.render(scene,camera);renderer.shadowMap.autoUpdate=false}       // the shadows are drawn once a frame
+  world.me=me;renderer.shadowMap.autoUpdate=shadow;renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);usePlayer(0)}
 /* ---------- start ---------- */
 paintTheme();paintMine();roomHash();
 if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),n=>{try{localStorage.setItem(COIN_KEY,String(wallet()+n))}catch(e){}paintWallet(n)})}   // Nexellant's own ads only
 fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d.levels;BASE=LEVELS.length;drawLevels()})
   .catch(()=>{$('easy').innerHTML='<p class="muted">Could not load the levels. Please reload the page.</p>'});
 window.gridlock.__endless=endlessLevel;     // for automated checks
+window.gridlock.__split=()=>({on:SP.on,view:SP.view,mode:SP.mode,lr:SP.lr,fin:[...SP.fin],first:SP.first,cols:[...SP.cols],act:SP.act,
+  p:[0,1].map(i=>{const B=pl(i);return{x:B.x,z:B.z,y:B.y,yaw:B.yaw,speed:B.speed,lookYaw:B.lookYaw}}),meshes:SP.mesh.map(m=>!!m&&m.visible)});
+window.gridlock.__setP=(i,o)=>{Object.assign(pl(i),o)};
 </script>
 </body>
 </html>
