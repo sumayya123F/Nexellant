@@ -238,6 +238,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
     <button id="pauseBtn" aria-label="Pause"><span class="bars"></span></button>
     <span class="pill" id="lvName"></span>
     <span class="pill" id="clock">0:00</span>
+    <span class="pill" id="keyPill" hidden></span>
   </div>
   <button class="mini" id="miniMap" aria-label="Open the map (M)"><canvas id="miniCv" width="280" height="280"></canvas></button>
   <div class="coins"><span class="pill">🪙 <b id="coinN">0</b></span><span id="coinPop"></span></div>
@@ -324,7 +325,7 @@ function drawLevels(){
     return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(name):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
   paintWallet();paintKinds();
 }
-const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}</i>`};
+const treasureLine=l=>{const L=layout(l),T=lvT(l.id);return `<i class="tr">🧰 ${T.c.length}/${L.chests.length} · 💎 ${T.g?'found':'?'}${L.key?' · 🔑 locked gate':''}</i>`};
 ['easy','medium','hard','endless'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b&&!b.disabled)startLevel(+b.dataset.lv)}));
 
 /* ---------- sound: GRIDLOCK's own sound — glassy bells tuned to D major, soft wood and air, one gentle room ---------- */
@@ -376,6 +377,8 @@ const SFX={
   ui(){if(!gap('ui',50))return;hiss(0,.022,.09,{f:2600,q:3});tone(NT.E6,0,.05,.06)},
   wear(){tone(NT.B5,0,.08,.06,{type:'triangle'});tone(NT.E6,.05,.12,.05,{type:'triangle'})},
   buy(){SFX.coin();[NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,.12+i*.08,.5,.08))},
+  key(){[NT.A5,NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,i*.07,.7,.08));hiss(.05,.5,.035,{f:3000,to:9000,q:.7});tone(NT.D5,.28,.8,.05,{type:'triangle',attack:.05})},
+  locked(){tone(NT.D4,0,.2,.08,{type:'triangle'});hiss(0,.05,.06,{f:700,q:3});tone(NT.A4,.16,.3,.06,{type:'triangle'});bell(NT.A5,.16,.25,.03)},
   warn(){if(!gap('warn',800))return;tone(NT.A4,0,.16,.07,{type:'triangle'});tone(NT.E4,.14,.26,.07,{type:'triangle'})}};
 const thud=v=>SFX.land(v);
 const near=(b,fn)=>{if(b===ball)return fn();const k=Math.max(0,1-Math.hypot(b.x-ball.x,b.z-ball.z,b.y-ball.y)/24)*.8;if(k<.05)return;VOLK=k;try{fn()}finally{VOLK=1}};
@@ -856,7 +859,7 @@ function buildWorld(lv){
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
   world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,under,X,Z,ax,az,ox,oz,
-    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,t:0};
+    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,locked:!!tr.key,t:0};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
@@ -908,6 +911,7 @@ function drawMap(cv,radius){
     for(const sp of tr.spots)if(sp.mesh.visible&&!sp.got&&here(sp.f)&&!(sp.deck&&U)&&seenAt(sp.x,sp.z)){x.fillStyle=L?'#d99a1e':'#ffd24a';x.beginPath();x.arc(sp.x,sp.z,.6,0,Math.PI*2);x.fill()}
     const gm=tr.gem;if(!gm.found&&here(gm.f)&&seenAt(gm.x,gm.z)){x.fillStyle='#'+gm.col.toString(16).padStart(6,'0');x.strokeStyle=L?'#3a2418':'#ffffff';x.lineWidth=.25;
       x.beginPath();x.moveTo(gm.x,gm.z-1.3);x.lineTo(gm.x+.9,gm.z);x.lineTo(gm.x,gm.z+1.3);x.lineTo(gm.x-.9,gm.z);x.closePath();x.fill();x.stroke()}}
+  const ky=tr&&tr.key;if(ky&&!ky.got&&here(ky.f)&&seenAt(ky.x,ky.z)){x.strokeStyle=L?'#b8761a':'#ffd24a';x.lineWidth=.45;x.beginPath();x.arc(ky.x-.55,ky.z,.45,0,Math.PI*2);x.moveTo(ky.x-.1,ky.z);x.lineTo(ky.x+.9,ky.z);x.moveTo(ky.x+.6,ky.z);x.lineTo(ky.x+.6,ky.z+.45);x.stroke()}
   // computer balls: a dot in their colour with a little antenna (faint when they're on the other floor)
   for(const a of ais){if(!a.grp.visible)continue;const af=floorOf(a),[r,c]=cellOf(a.x,a.z);if(!(af?seen.U:seen.G)[r*C+c])continue;
     const v=Math.min(2.4,S/140)/k;x.save();x.globalAlpha=(af===(U?1:0)?1:.35)*a.scale;x.translate(a.x,a.z);x.rotate(-ball.yaw);
@@ -965,6 +969,7 @@ function startLevel(i,inMatch){
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
   showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
+  paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
   $('mpBar').style.display='none';$('chatBtn').style.display='none';$('mpDone').classList.remove('show');$('chatLog').innerHTML='';if(inMatch)setupMatch();
 }
@@ -974,6 +979,7 @@ const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall
   'hard-3':'A bridge you need isn\'t there yet. Find a glowing switch and roll over it.',
   'hard-4':'Moving bridges slide out of line and back. Wait until the way lines up, then roll across.',
   'hard-5':'Switches in order: each one opens the next way. The exit is somewhere below.'};
+function paintKey(){const k=world&&world.tr&&world.tr.key,p=$('keyPill');p.hidden=!k;if(k)p.textContent=k.got?'🔑 Gate unlocked':'🔒 Find the key'}
 function showHint(t){const h=$('hint');h.textContent=t;h.classList.remove('gone');clearTimeout(showHint.t);showHint.t=setTimeout(()=>h.classList.add('gone'),t.length>40?7000:2500)}
 function toMenu(){if(mp.match){leaveMatch();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
   $('menu').style.display='';drawLevels();window.scrollTo(0,0)}
@@ -1068,7 +1074,9 @@ function step(dt){
   if(held!==null)ball.keyLook=true;
   if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();
   // the exit (on the floor it's on)
-  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5)(mp.match?mpFinish:finish)();        // the ring stays in view as you roll up to it
+  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5){
+    if(!world.locked)(mp.match?mpFinish:finish)();
+    else if(gap('locked',5000)){SFX.locked();showHint('The gate is locked 🔒 Find the golden key 🔑 somewhere in this maze. Once you\'ve seen it, it\'s on your map.')}}        // the ring stays in view as you roll up to it
 }
 /* ---------- coins and treasures ---------- */
 // the shared Nexellant wallet (the same one NONOTUNE uses)
@@ -1131,9 +1139,21 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   for(const k of rest)if(spots.length<nS&&!spots.includes(k)&&far(k,[...spots,...taken],1))spots.push(k);
   const tk=cells.filter(k=>k<N&&!taken.includes(k)&&!spots.includes(k)&&ds[k]>=3),team=[];
   while(team.length<4){let best=null,bs=-1;for(const k of tk){if(team.includes(k))continue;const m=Math.min(...[...team,s,e].map(q=>dist(q,k)))+hash(k)*.01;if(m>bs){bs=m;best=k}}if(best==null)break;team.push(best)}
-  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc)};
+  // the key (levels with a locked gate): the deepest dead end nobody else uses, on the ground floor when the gate is underground
+  let key=null;if(keyLevel(lv)){const used=new Set([...taken,...spots,...team]);
+    key=[...dead,...quiet].find(k=>!used.has(k)&&(!U||k<N)&&ds[k]>=4&&far(k,[...taken,...spots],2))??cells.filter(k=>!used.has(k)&&ds[k]>=3).sort((a,b)=>deep(b)-deep(a))[0]??null}
+  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc),key:key==null?null:rc(key)};
   for(const j of lv.bridges||[]){const r=j.span?j.r0+2:Math.round((j.r0+j.r1)/2);out.spots.push([0,r,j.c,1])}     // over a bridge (not on a moving part)
   return LAYOUT[lv.id]=out}
+// a locked gate: Hard levels whose exit is underground, and every third Endless level. The key is somewhere in the maze.
+const keyLevel=lv=>!!(lv.under&&lv.under.some(r=>r.includes('E')))||/^endless-\d+$/.test(lv.id)&&+lv.id.slice(8)%3===0;
+// the key: a small glossy gold key that floats and sways gently (it never spins)
+function keyMesh(){const own_=o=>{o.userData.own=true;return o},grp=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xffcf4a,metalness:.9,roughness:.18,emissive:0xffa21a,emissiveIntensity:.55});
+  const bow=own_(new THREE.Mesh(new THREE.TorusGeometry(.26,.075,14,32),m));bow.position.x=-.42;
+  const shaft=own_(new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.78,14),m));shaft.rotation.z=Math.PI/2;shaft.position.x=.08;
+  const t1=own_(new THREE.Mesh(new THREE.BoxGeometry(.09,.22,.09),m));t1.position.set(.36,-.13,0);const t2=t1.clone();t2.position.x=.2;t2.scale.y=.7;t2.position.y=-.1;
+  const gemM=own_(new THREE.Mesh(new THREE.OctahedronGeometry(.09,0),new THREE.MeshStandardMaterial({color:0x7ff0ff,emissive:0x3fd8ff,emissiveIntensity:1,flatShading:true})));gemM.position.x=-.42;
+  grp.add(bow,shaft,t1,t2,gemM);grp.userData.mat=m;return grp}
 // the 3D things: a chest that opens, a floating gem, faceted gold coins
 // the coin and the gems are the approved pictures themselves (img/), shown as flat cut-outs that always face you
 const texCache={};
@@ -1188,7 +1208,9 @@ function buildTreasure(lv,g,cellCenter,solids,open){
   const lvs=spotsAt[lv.id]||{},spots=L.spots.map(([f,r,c,deck],i)=>{const p=cellCenter(r,c,deck?BH:y0(f)),m=coinMesh(li+i);m.position.set(p.x,p.y+.95,p.z);
     const cg=glowDisc(COIN_IMG[(li+i)%COIN_IMG.length][2],1.8,.55);cg.position.y=-.93;m.add(cg);
     const ready=!(lvs[i]&&now-lvs[i]<SPOT_REFILL);m.visible=ready;g.add(m);return{i,f,x:p.x,z:p.z,y:p.y,deck:!!deck,mesh:m,ready,got:0}});
-  return{chests,gem,spots}}
+  let key=null;if(L.key){const [kf,kr,kc]=L.key,kp=cellCenter(kr,kc,y0(kf)),km=keyMesh();km.position.set(kp.x,kp.y+1.05,kp.z);g.add(km);
+    const kg=glowDisc(0xffc94a,2.6,.7);kg.position.set(kp.x,kp.y+.02,kp.z);g.add(kg);key={f:kf,x:kp.x,z:kp.z,y:kp.y,mesh:km,glow:kg,got:0}}
+  return{chests,gem,spots,key}}
 function checkTreasure(){
   const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
   for(const ch of tr.chests)if(!ch.open&&(ch.f?1:0)===fl&&Math.abs(ball.y-ch.y)<1.2&&Math.hypot(ball.x-ch.x,ball.z-ch.z)<1.95){
@@ -1199,6 +1221,8 @@ function checkTreasure(){
     gm.found=true;gm.got=now;T.g=1;store.set('gridlock-treasure',treasure);earn(HIDDEN_COINS,'hidden');
     SFX.gem();
     showHint(`You found the level's hidden corner, and the ${gm.name}! +${HIDDEN_COINS} coins.${LEVELS.indexOf(lv)<BASE?" It's in your gem collection now.":''}`)}
+  const ky=tr.key;if(ky&&!ky.got&&ky.f===fl&&Math.abs(ball.y-ky.y)<1.5&&Math.hypot(ball.x-ky.x,ball.z-ky.z)<1.5){
+    ky.got=now;world.locked=false;SFX.key();paintKey();showHint('You found the key! 🔑 The exit gate is unlocked. Now find your way to it.')}
   for(const sp of tr.spots)if(sp.ready&&!sp.got&&Math.abs(ball.y-sp.y)<1.4&&Math.hypot(ball.x-sp.x,ball.z-sp.z)<1.3){
     sp.got=now;(spotsAt[lv.id]=spotsAt[lv.id]||{})[sp.i]=Date.now();store.set('gridlock-spots',spotsAt);earn(SPOT_COINS,'spots');SFX.coin()}}
 function drawTreasure(t){const tr=world.tr;if(!tr)return;
@@ -1209,6 +1233,8 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
   const gm=tr.gem;
   if(gm.got){const k=Math.min(1,(t-gm.got)/900);gm.mesh.position.y=gm.y+1+k*1.6;gm.mesh.scale.setScalar(1-k*.9);gm.glow.material.opacity=.6*(1-k);if(k>=1)gm.mesh.visible=false}
   else gm.mesh.position.y=gm.y+1+Math.sin(t*.002)*.12;
+  const ky=tr.key;if(ky&&ky.mesh.visible){if(ky.got){const k=Math.min(1,(t-ky.got)/700);ky.mesh.position.y=ky.y+1.05+k*1.4;ky.mesh.scale.setScalar(1-k*.9);ky.glow.material.opacity=.7*(1-k);if(k>=1)ky.mesh.visible=false}
+    else{ky.mesh.position.y=ky.y+1.05+Math.sin(t*.0022)*.12;ky.mesh.rotation.y=Math.sin(t*.0009)*.5;ky.mesh.userData.mat.emissiveIntensity=.45+.25*Math.sin(t*.004)}}
   for(const sp of tr.spots){if(!sp.mesh.visible)continue;
     if(sp.got){const k=Math.min(1,(t-sp.got)/400);sp.mesh.position.y=sp.y+.95+k*1.2;sp.mesh.scale.setScalar(1-k);if(k>=1)sp.mesh.visible=false}}}
 
@@ -1511,7 +1537,7 @@ function render(t){
     for(let i=0;i<b.length;i+=3){a.array[i]=cx-30+m(b[i]-cx+30+Math.sin(t*.0004+i)*.6,60);a.array[i+1]=m(b[i+1]-t*S.snow.fall,24)-1;a.array[i+2]=cz-30+m(b[i+2]-cz+30,60)}
     a.needsUpdate=true}if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
   drawAI(t);drawTreasure(t);
-  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const sl=world.sealed?.15:1;mats.gate.color.set(world.sealed?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
+  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const shut=world.sealed||world.locked,sl=shut?.15:1;mats.gate.color.set(shut?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
   renderer.render(scene,camera);
 }
 function loop(now){
@@ -1584,6 +1610,7 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
   ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
+  __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
   __teamSwitches(){return world.switches.filter(s=>s.team).map(s=>({x:s.x,z:s.z,on:s.on}))},
   __shade:(c,t)=>shadeApart(c,t),__snap:(sz,sh)=>snap(wearing(),sz,sh),__snapL:(L,sz)=>snap(Object.assign({},look,L),sz),
   __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}},
