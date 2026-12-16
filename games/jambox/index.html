@@ -1602,9 +1602,10 @@ function makeNet(h,kind){
           onRoster:()=>{if(alive)h.onRoster()},onMsg:(ev,p)=>{if(alive&&p&&EVENTS.includes(ev))h.onMsg(ev,p)},onDrop:()=>{if(alive)h.onDrop()}};
         o.meta=meta={...m,k:key};
         try{nb=name==='host'?await NB.host(o):await NB.join(o)}catch(e){nb=null;return'error'}
-        if(!nb)return'cancel';window.__dbg=nb;net.role=nb.role;net.id=nb.id;if(nb.role==='host')return'ok';
+        if(!nb)return'cancel';net.role=nb.role;net.id=nb.id;if(nb.role==='host')return'ok';
         // a guest is known to everyone by the id the host gave it: find it in the host's list (by our own key)
-        const t0=Date.now();let me=null;while(alive&&!(me=nb.roster().find(p=>p.k===key&&p.id!==nb.id))&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,100));
+        // (our details are sent again now and then: the very first message can arrive before the host is listening)
+        const t0=Date.now();let me=null,n=0;while(alive&&!(me=nb.roster().find(p=>p.k===key&&p.id!==nb.id))&&Date.now()-t0<8000){if(n++%5===0)nb.track(meta);await new Promise(r=>setTimeout(r,100))}
         if(!me)return'error';net.id=me.id;return'ok'}
       if(KIND==='local'){others=new Map();bc=new BroadcastChannel('jambox-'+name);
         bc.onmessage=e=>{const{ev,p}=e.data||{};if(!p||p.id===id)return;

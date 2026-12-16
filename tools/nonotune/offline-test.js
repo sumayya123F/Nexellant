@@ -79,7 +79,7 @@ const PHONE = { width: 390, height: 844 };
   await H.click('#roRoom'); await H.waitForSelector('#lobby.show');
   t(/Ben won the last race/.test(await H.textContent('#lobbyHost')), 'back in the room for a rematch');
   // a guest leaves, then the host leaves: the other guest is told plainly
-  await G2.click('#lobbyLeave'); await sleep(1500);
+  await G2.click('#roRoom'); await G2.waitForSelector('#lobby.show'); await G2.click('#lobbyLeave'); await sleep(1500);
   t((await H.$$eval('#lobbyPlayers .pl b', e => e.length)) === 2, 'a guest who leaves drops off the host\'s list');
   await H.click('#lobbyLeave');
   await G1.waitForSelector('#mpScreen.show', { timeout: 10000 });
