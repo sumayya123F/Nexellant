@@ -92,8 +92,8 @@ add('Help page topics (#/help)', await page.evaluate(() => { const c = [...docum
 
 /* ---------- the games ---------- */
 const GAMES = [
-  ['UNO', 'games/uno.html'], ['GRIDLOCK', 'games/gridlock/index.html'], ['VYRO', 'games/vyro/index.html'], ['JAMBOX', 'games/jambox/index.html'],
-  ['NONOTUNE', 'games/nonotune/index.html'], ['Mind Vault', 'games/mind-vault/index.html'], ['PetalPop', 'games/petalpop/index.html'], ['Boat Simulation', 'games/boat-simulation/index.html'],
+  ['UNO', 'games/uno.html'], ['GRIDLOCK', 'games/gridlock/index.html'], ['VYRO', 'games/vyro/index.html'],
+  ['Mind Vault', 'games/mind-vault/index.html'], ['PetalPop', 'games/petalpop/index.html'], ['Boat Simulation', 'games/boat-simulation/index.html'],
 ];
 for (const n of site.playable) if (!GAMES.some(g => g[0] === n)) console.warn('A playable game the builder doesn\'t open yet (add it to GAMES):', n);
 const PREP = {   // screens that are only drawn when opened

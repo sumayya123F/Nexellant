@@ -21,7 +21,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // some progress on Ann's device, so her profile has games and achievements
   const ann = await person('Ann');
-  await ann.page.evaluate(() => { localStorage.setItem('gridlock-progress', JSON.stringify({ done: ['a', 'b', 'c'], best: {} })); localStorage.setItem('nexellant-played', JSON.stringify({ GRIDLOCK: { n: 4, last: Date.now() }, VYRO: { n: 1, last: Date.now() - 1e5 } })); localStorage.setItem('jambox-songs', JSON.stringify([{ id: 1 }])) });
+  await ann.page.evaluate(() => { localStorage.setItem('gridlock-progress', JSON.stringify({ done: ['a', 'b', 'c'], best: {} })); localStorage.setItem('nexellant-played', JSON.stringify({ GRIDLOCK: { n: 4, last: Date.now() }, VYRO: { n: 1, last: Date.now() - 1e5 } })); localStorage.setItem('petalpop-progress', JSON.stringify({ stars: { 1: 3 } })) });
   await ann.page.reload(); await ann.page.waitForSelector('.pf-hero h1');
   const ben = await person('Ben'), cat = await person('Cat'), dan = await person('Dan');
   ok(await ann.page.textContent('.pf-hero h1') === 'Ann', 'Ann sees her name at the top');

@@ -127,25 +127,6 @@ function wScript(d, o) {
   s += letters(L, o, `fill="${vgrad(d, o, [[0, '#fff', .7], [.4, '#fff', .1], [.48, '#fff', 0]])}"`);
   return s;
 }
-// pixel letters made of glossy puzzle squares (NONOTUNE)
-const PIX = { N: ['#...#', '##..#', '#.#.#', '#.#.#', '#..##', '#...#', '#...#'], O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'], U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'], E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'] };
-function wPixel(d, o) {
-  const { text, x, y, cell, gap } = o, pitch = cell + gap, n = text.length, W = n * 6 * pitch - pitch;
-  let s = '', x0 = x - W / 2;
-  const cols = o.colors;
-  [...text].forEach((ch, i) => {
-    const g = PIX[ch], lx = x0 + i * 6 * pitch, ly = y + (o.dy ? o.dy(i) : 0), c = cols[i];
-    const on = lin(d, [[0, c[0]], [1, c[1]]], 0, 0, .3, 1);
-    g.forEach((row, r) => [...row].forEach((v, k) => {
-      const cx = lx + k * pitch, cy = ly + r * pitch;
-      if (v === '#') s += `<rect x="${cx - 4}" y="${cy - 4}" width="${cell + 8}" height="${cell + 11}" rx="${cell * .32}" fill="${o.outline}"/><rect x="${cx}" y="${cy + 3}" width="${cell}" height="${cell}" rx="${cell * .25}" fill="${c[2]}"/><rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="${cell * .25}" fill="${on}"/><rect x="${cx + cell * .14}" y="${cy + cell * .1}" width="${cell * .72}" height="${cell * .32}" rx="${cell * .16}" fill="#fff" opacity=".55"/>`;
-
-    }));
-  });
-  return s;
-}
-
 function ball(defs, cx, cy, r, c1, c2, c3, opts = {}) {
   let s = '';
   if (!opts.noShadow) s += `<ellipse cx="${cx + r * .1}" cy="${cy + r * 1.02}" rx="${r * .9}" ry="${r * .2}" fill="#000" opacity=".3" filter="${blur(defs, r * .08)}"/>`;
@@ -251,38 +232,6 @@ function vyro() {
     let inner = `<clipPath id="vc"><rect x="4" y="2" width="184" height="184" rx="42"/></clipPath><g clip-path="url(#vc)">${cloud(30, 46, .6)}${peaks(d, 110, 120, .55)}${curl(d, 52, 186, .9)}</g>`;
     inner += ball(d, 112, 112, 44, '#e0fbff', '#38bdf8', '#0e5566');
     out.icon = svg('vyro-icon', S, S, d, badge(d, S, '#ffc8a8', '#0e7490', inner)); }
-  return out;
-}
-
-/* ================= NONOTUNE: a picture-grid that becomes a music note ================= */
-const NOTE = ['...##..', '...#.#.', '...#..#', '...#...', '.###...', '####...', '.##....'].map(r => r.replace(/\./g, '0').replace(/#/g, '1'));
-function noteGrid(d, x, y, cell, gap, opts = {}) {
-  let s = '';
-  const rows = NOTE.length, cols = NOTE[0].length;
-  const w = cols * cell + (cols - 1) * gap, h = rows * cell + (rows - 1) * gap;
-  if (!opts.plain) s += `<rect x="${x - 18}" y="${y - 18}" width="${w + 36}" height="${h + 36}" rx="26" fill="#2a1240" opacity=".9"/><rect x="${x - 18}" y="${y - 18}" width="${w + 36}" height="${h + 36}" rx="26" fill="none" stroke="#ffd36b" stroke-opacity=".7" stroke-width="4"/>`;
-  const on = lin(d, [[0, '#ffe08a'], [1, '#e2477d']], 0, 0, .3, 1), off = '#ffffff1f';
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const cx = x + c * (cell + gap), cy = y + r * (cell + gap), f = NOTE[r][c] === '1';
-    s += `<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" rx="${cell * .22}" fill="${f ? on : off}"/>`;
-    if (f) s += `<rect x="${cx + cell * .12}" y="${cy + cell * .1}" width="${cell * .76}" height="${cell * .34}" rx="${cell * .16}" fill="#fff" opacity=".45"/>`;
-  }
-  return { s, w, h };
-}
-function nonotune() {
-  const out = {};
-  { const d = []; const W = 1000, H = 600;
-    let body = `<ellipse cx="500" cy="300" rx="440" ry="230" fill="#f2b544" opacity=".3" filter="${blur(d, 60)}"/>`;
-    const n8 = (x, y, k, c, rot) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><path d="M0 0 v-60 l34 -10 v52" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-10" cy="2" rx="15" ry="11" fill="${c}" transform="rotate(-20 -10 2)"/><ellipse cx="24" cy="-8" rx="15" ry="11" fill="${c}" transform="rotate(-20 24 -8)"/></g>`;
-    body += n8(110, 150, 1.1, '#ffd36b', -12) + n8(905, 130, .95, '#ff7eb0', 14) + n8(915, 470, .75, '#fff', 8) + n8(90, 480, .7, '#ffb6d0', -6);
-    const gold = ['#ffe58a', '#f2b544', '#b9731b'], pink = ['#ffb3cf', '#e2477d', '#9b1f52'];
-    body += wPixel(d, { text: 'NONO', x: 500, y: 50, cell: 25, gap: 3, outline: '#3a0e2e', dy: i => [0, -14, 8, -6][i], colors: [gold, gold, gold, gold] });
-    body += wPixel(d, { text: 'TUNE', x: 500, y: 318, cell: 25, gap: 3, outline: '#3a0e2e', dy: i => [-6, 10, -12, 4][i], colors: [pink, pink, pink, pink] });
-    body += star(70, 300, 16, '#ffe08a') + star(930, 300, 14, '#ffd1e3') + star(500, 285, 10, '#fff', .8);
-    out.logo = svg('nonotune-logo', W, H, d, body); }
-  { const d = []; const S = 192;
-    const g = noteGrid(d, 28, 26, 16, 4, { plain: true });
-    out.icon = svg('nonotune-icon', S, S, d, badge(d, S, '#f2b544', '#b83b67', `<rect x="17" y="15" width="158" height="158" rx="28" fill="#2a1240" opacity=".8"/>` + g.s)); }
   return out;
 }
 
@@ -407,4 +356,4 @@ function boatsim() {
   return out;
 }
 
-window.build = () => window.LOGOS = { gridlock: gridlock(), vyro: vyro(), nonotune: nonotune(), mindvault: mindvault(), uno: uno(), boat: boatsim() };
+window.build = () => window.LOGOS = { gridlock: gridlock(), vyro: vyro(), mindvault: mindvault(), uno: uno(), boat: boatsim() };

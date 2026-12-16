@@ -2,8 +2,8 @@
 
 ## Run locally
 Serve the folder with any static web server (for example `python3 -m http.server`) and open `index.html`.
-NONOTUNE and GRIDLOCK load their puzzles and mazes with `fetch` (and GRIDLOCK uses a JavaScript module), so opening
-the file straight from disk (`file://`) won't load them.
+GRIDLOCK loads its mazes with `fetch` (and GRIDLOCK uses a JavaScript module), so opening
+the file straight from disk (`file://`) won't load it.
 The Nexellant logo intro appears first, followed by the Home Screen.
 
 ## Deploy with Vercel
@@ -15,20 +15,6 @@ The Nexellant logo intro appears first, followed by the Home Screen.
 - **VYRO** (`games/vyro/`) — a fast rolling-ball game in Beach World, with 8 Levels (checkpoints, finish arch, stars, and forks into a fast-risky or safe-slow route) and an Endless mode: steer and set your speed on a sand track over the sea, dodge waves that push you, jump gaps from ramps, keep your grip on slippery water slides (where your own waves spread out), and grab the surf board to ride the sea for 10 seconds. 4 glossy ball finishes bought with coins. Uses GRIDLOCK's copy of three.js.
 - **Mind Vault** (`games/mind-vault/`) — a riddle game: open four vaults, each with 4 riddles (logic, What Am I?, patterns, codes, detective logic) and a final mystery built from their answers. Easy / Medium / Hard, hints that cost points, personal bests, and a vault door that lights up and opens.
 - **PetalPop** (`games/petalpop/`) — an original flower-matching puzzle: tap a flower, tap a neighbour to swap. 30 levels on square, hexagon, diamond, circle and cross boards; special flowers (Breeze Bloom, Petal Burst, Sun Blossom, Pink Lotus, Water Lily), water drops, soil and Twistvine; stars, Nexellant coins, demos of each mechanic, separate music and sound switches, Reduced Animations. Rules are tested with `node tools/petalpop-test.mjs`.
-- **JAMBOX** (`games/jambox/`) — a music studio: play instruments on 8 pads (keys or touch) — including a
-  singer (🎤 Vocals) that sings your lyrics — record them one by one
-  into a 2/4/8-bar loop, fix notes on a step grid, and save songs. All 7 sections are built: the studio; lyrics with
-  karaoke, rhymes and song codes; the instrument shop, song coins and missions; **bands with friends** (a room
-  code, one instrument each, one shared song); an AI singer (female or male) that writes lyrics and a
-  melody to fit your music and sings them; an optional 3D character maker; a 3D stage where everyone's character plays
-  their instrument on the beat; and song videos (Stage, MV, Lyrics, Visualizer) to download (`games/jambox/chars.js`, using GRIDLOCK's copy of
-  three.js) (see `docs/DESIGN.md`).
-- **NONOTUNE** (`games/nonotune/`) — a music nonogram: every row is a note, every column a beat. Includes:
-  - 13 stages over four difficulties, hearts, hints, Cross out, zoom and the colour reveal with its tune;
-  - coins (one wallet shared by every Nexellant game), instruments in the instrument box, play-along, guess the picture;
-  - Daily Tune with streaks, a 40×40 giant mural, and the Songbook;
-  - Make your own tune: a drawing editor that checks the puzzle and shares it as a link;
-  - **Play with friends:** Race (2–8 players) and Duet (2 players) rooms with 4-letter room codes.
 - **GRIDLOCK** (`games/gridlock/`) — a 3D maze seen through your glossy ball's eyes (all 8 sections are built):
   - hold to roll faster, A/D or ←/→ to turn, drag or Z/X/B to look around; walls stop you gently or let you slide;
   - a small map that turns with you and an expanded map (M or tap) showing only what you've seen;
@@ -73,10 +59,10 @@ version; visitors' browsers then download the new version in the background and 
 allowance.
 
 ## Play with friends (online rooms)
-NONOTUNE's rooms, GRIDLOCK's multiplayer and JAMBOX's bands use **Supabase Realtime** (Broadcast + Presence only: no database tables, no accounts, nothing stored).
+GRIDLOCK's multiplayer uses **Supabase Realtime** (Broadcast + Presence only: no database tables, no accounts, nothing stored).
 The project URL and publishable key are in `games/realtime-config.js`; both are public by design. To use another
 Supabase project, change those two lines. Without a working config or connection, the game stays single-player.
-Playing with friends needs the internet; everything else works offline.
+Online play needs the internet. Without it, UNO and GRIDLOCK can still be played with friends nearby (same Wi-Fi or hotspot, paired with a QR code, `nx/nearby.js`) or on one device.
 
 ## Profiles, friends, calls and AI voice
 - **👤** in the site header: a **quick profile** (name + friend code like `NX-7Q4K-M2`, kept on the device; *Move to
@@ -84,7 +70,7 @@ Playing with friends needs the internet; everything else works offline.
   user data, so it follows you to every device). Follow friends by code, see who is online and in which game, join
   their room, and invite them to yours. Code: `nx/social.js` (loaded only when needed by `nx/nx.js`) and
   `nx/bus.js` (Realtime channels).
-- In a game room with a code (JAMBOX band, NONOTUNE room, GRIDLOCK private room) a **📨 Invite · 📞 Call** bar
+- In a game room with a code (a GRIDLOCK private room) a **📨 Invite · 📞 Call** bar
   appears. Calls are voice or video, up to 8 people, browser to browser (`nx/call.js`, WebRTC with Google's public
   STUN servers; there is no TURN server, so some school or work networks can't connect).
 - **🗣️ AI voice** in calls: type a line and an ElevenLabs voice says it to everyone in the call, through the Vercel
@@ -131,7 +117,7 @@ round, 3 minutes apart) and a 🎁 *Bonus +10 🪙* for a 5-second Nexellant ad 
 the `ADS` list at the top of `nx/ads.js`.
 
 **Setup for the owner:**
-1. **AI voice (calls and JAMBOX's real singing voice):** in Vercel → the project → Settings → Environment Variables, add `ELEVENLABS_API_KEY` with your
+1. **AI voice (calls):** in Vercel → the project → Settings → Environment Variables, add `ELEVENLABS_API_KEY` with your
    ElevenLabs API key (Production), then redeploy. Optional: `ELEVENLABS_VOICES` = `voiceId:Name,voiceId:Name` to
    offer other voices (default: Rachel, Domi, Adam, Josh). Each line costs ElevenLabs characters (up to 200 per line,
    12 lines a minute per person).
@@ -145,11 +131,11 @@ the `ADS` list at the top of `nx/ads.js`.
 
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
-`nexellant-favorites`, NONOTUNE's own `nonotune-*` keys, and GRIDLOCK's
-`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, and JAMBOX's `jambox-songs`, `jambox`, `jambox-day` and `jambox-char`, VYRO's `vyro`, Mind Vault's `mindvault-progress`, `mindvault-run`, `mindvault-diff` and `mindvault-settings`, the profile in `nexellant-profile`, the ad bonus count in `nexellant-adbonus` and an ad seen/tapped tally in `nexellant-ads` (an email account's sign-in is kept by Supabase under `nexellant-auth`). Only the profile (name, friend code, who you follow) is kept on an email account; coins, progress and songs stay on the device.
+`nexellant-favorites`, GRIDLOCK's
+`gridlock-progress`, `gridlock-settings`, `gridlock-treasure`, `gridlock-spots`, `gridlock-ball`, `gridlock-mp` and `gridlock-met`, VYRO's `vyro`, Mind Vault's `mindvault-progress`, `mindvault-run`, `mindvault-diff` and `mindvault-settings`, the profile in `nexellant-profile`, the ad bonus count in `nexellant-adbonus` and an ad seen/tapped tally in `nexellant-ads` (an email account's sign-in is kept by Supabase under `nexellant-auth`). Only the profile (name, friend code, who you follow) is kept on an email account; coins and progress stay on the device.
 
 ## Honest limitations
-- UNO has no online play yet. NONOTUNE's rooms, GRIDLOCK's multiplayer, JAMBOX's bands and Boat Simulation's multiplayer are the online features.
+- UNO has no online play yet (it has pass-and-play and nearby play). GRIDLOCK's multiplayer and Boat Simulation's multiplayer are the online features.
 - Accounts, friends, invites, calls and the AI voice were tested between browser tabs and separate browsers with a stand-in for Supabase and a mocked ElevenLabs; not yet against the live Supabase project or real ElevenLabs, and calls not yet across real networks.
 - Meeting Rooms: public and private rooms with a Chairman, chat, Play Check, and in-game push-to-talk calls with shared game screens (`nx/rooms.js`, `nx/playcheck.js`, `nx/meetcall.js`).
 - GRIDLOCK needs WebGL. Its multiplayer was tested between browser tabs (`?net=local`), not yet against the live service.

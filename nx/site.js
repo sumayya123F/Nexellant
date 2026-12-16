@@ -13,7 +13,6 @@ const CATS = [
   { id: 'fights', name: 'Fights', glyph: '⚔️', c: ['#a34d78', '#3a1631'] },
   { id: 'puzzle', name: 'Puzzle', glyph: '🧩', c: ['#c48a2c', '#4a2a12'] },
   { id: 'arcade', name: 'Arcade', glyph: '🕹️', c: ['#6b54d6', '#231a59'] },
-  { id: 'music', name: 'Music', glyph: '♫', c: ['#d24f78', '#4b1838'] },
   { id: 'strategy', name: 'Strategy', glyph: '♟', c: ['#2f938c', '#0f3740'] },
   { id: 'adventures', name: 'Adventures', glyph: '🗺️', c: ['#3e7fb0', '#122c4a'] },
   { id: 'escape', name: 'Escape Room', glyph: '🗝️', c: ['#a8673f', '#3a1f14'] },
@@ -38,11 +37,6 @@ const GAMES = [
     about: 'Find the glowing exit in mazes across 16 worlds, from meadows to a library. Collect coins, open treasure chests, find the hidden gem, and keep going in the endless levels.', facts: ['3D mazes', 'Endless levels', 'Multiplayer'] },
   { name: 'VYRO', cat: 'arcade', glyph: '🌊', url: 'games/vyro/index.html', img: { sm: 'games/vyro/logo-sm.webp', big: 'games/vyro/logo.webp' }, c: ['#ff8a5b', '#0e7490'], line: 'Roll through beach, mountain and sky worlds: surf waves, dodge avalanches, ride the wind.',
     about: 'Roll a glossy ball through three worlds: surf the waves on the Beach, dodge avalanches in the Mountains and ride the wind in the Sky. Light checkpoints, find gems and style your ball in the Ball Studio.', facts: ['Three worlds', 'Endless mode', 'Levels that keep coming', 'Ball Studio'] },
-  { name: 'JAMBOX', cat: 'music', glyph: '🎤', url: 'games/jambox/index.html', img: { sm: 'games/jambox/logo-sm.webp', big: 'games/jambox/logo.webp' }, c: ['#ff5d8f', '#6d28d9'], line: 'Make a song in minutes, add an AI singer, play in a band.',
-    about: 'A music studio: pick instruments, record loops, write lyrics, add a singer and turn your song into a music video. Form a band with friends.', facts: ['Studio', 'AI singer', 'Bands'] },
-  { name: 'Sonic Quest', cat: 'music', glyph: '🎧', c: ['#3fa0d6', '#152e5a'], line: 'A music adventure.' },
-  { name: 'NONOTUNE', cat: 'music', glyph: '🎼', url: 'games/nonotune/index.html', img: { sm: 'games/nonotune/logo-sm.webp', big: 'games/nonotune/logo.webp' }, c: ['#f2b544', '#b83b67'], line: 'Picture puzzles that play a tune when you solve them.',
-    about: 'Fill in the grid from the number clues to reveal a picture, and every solved puzzle plays its tune. Race friends in rooms.', facts: ['Picture puzzles', 'Tunes', 'Rooms with friends'] },
   { name: 'Chess', cat: 'strategy', glyph: '♟', c: ['#4b5563', '#111827'], line: 'The game of kings.' },
   { name: 'Checkers', cat: 'strategy', glyph: '◉', c: ['#b4342f', '#3b0f0d'], line: 'Jump, crown and clear the board.' },
   { name: 'Battle Tower', cat: 'adventures', glyph: '🛡️', c: ['#4f7fc0', '#16264a'], line: 'A tower defense adventure: hold the tower, wave after wave.' },
@@ -83,7 +77,7 @@ paintThemeBtn(); $('themeBtn').onclick = () => setTheme(!isLight());
 const coins = () => Math.max(0, parseInt(store.get('nexellant-coins', '0'), 10) || 0);
 function paintCoins() { $('coinN').textContent = coins().toLocaleString(); if ($('coinPop').classList.contains('open')) drawCoinPop() }
 function drawCoinPop() { $('coinPop').innerHTML = `<h3 style="display:flex;align-items:center;gap:8px"><i class="coinbig" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#f6b51e 55%,#c47d06);display:inline-block"></i>${coins().toLocaleString()} coins</h3>
-  <p class="muted" style="margin:6px 0 10px;font-size:14px">One wallet for every Nexellant game. Earn coins in GRIDLOCK, VYRO, NONOTUNE, JAMBOX and Mind Vault, and spend them in their shops.</p>
+  <p class="muted" style="margin:6px 0 10px;font-size:14px">One wallet for every Nexellant game. Earn coins in GRIDLOCK, VYRO and Mind Vault, and spend them in their shops.</p>
   <p class="muted" style="margin:0;font-size:13px">Coins are kept on this device.</p>` }
 $('coinBtn').onclick = e => { e.stopPropagation(); const p = $('coinPop'), on = !p.classList.contains('open'); closeAll(); if (on) { drawCoinPop(); p.classList.add('open'); $('coinBtn').setAttribute('aria-expanded', 'true') } };
 paintCoins(); addEventListener('focus', paintCoins);
@@ -212,7 +206,7 @@ function closeAll(keepFocus) { closeSearch(); $('coinPop').classList.remove('ope
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function doSearch(q) { const n = norm(q).trim(), words = n.split(/\s+/).filter(Boolean), score = hay => { hay = norm(hay); let s = 0; for (const w of words) { if (hay.includes(w)) s += hay.startsWith(w) || hay.includes(' ' + w) ? 3 : 1; else return 0 } return s };
   let out = [];
-  if (!n) { out = [{ k: 'Popular' }, ...['UNO', 'GRIDLOCK', 'JAMBOX', 'NONOTUNE'].map(gameBy).map(g => ({ g })), { k: 'Pages' }, ...PAGES.slice(1, 5).map(p => ({ p }))] }
+  if (!n) { out = [{ k: 'Popular' }, ...['UNO', 'GRIDLOCK', 'VYRO', 'PetalPop'].map(gameBy).map(g => ({ g })), { k: 'Pages' }, ...PAGES.slice(1, 5).map(p => ({ p }))] }
   else {
     const gs = GAMES.map(g => ({ g, s: score(g.name) * 3 + score(`${g.name} ${catOf(g).name} ${g.line}`) })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 6);
     const cs = CATS.map(c => ({ c, s: score(c.name) })).filter(x => x.s);
@@ -278,8 +272,8 @@ NX.installSheet = install;
 
 /* ---------- Update and Check for Updates ---------- */
 const NEWS = [
-  ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault and NONOTUNE instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
-  ['Earlier', ['JAMBOX, NONOTUNE, GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined UNO.', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
+  ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
+  ['Earlier', ['GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined UNO.', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
 let upState = 'idle', upMsg = '';
 async function myVersion() { try { const k = (await caches.keys()).filter(x => x.startsWith('nexellant-')); return k.length ? k[k.length - 1].replace('nexellant-', '') : '' } catch (e) { return '' } }
 async function drawUpdate() { const v = await myVersion();
@@ -336,7 +330,7 @@ const HELP = [
   { id: 'motion', t: 'Calmer animations', k: 'animation motion waves moving dizzy reduce calm battery',
     a: () => `In <b>Settings → Appearance</b>, choose <b>Calm</b> under Motion. The waves stop and transitions become instant.`, go: [['Settings', 'settings']] },
   { id: 'coins', t: 'Coins', k: 'coins money wallet earn spend shop buy',
-    a: () => `You have <b>${coins().toLocaleString()}</b> coins. One wallet works in every game: earn them in GRIDLOCK, VYRO, NONOTUNE, JAMBOX and Mind Vault, and spend them in their shops. They're kept on this device.` },
+    a: () => `You have <b>${coins().toLocaleString()}</b> coins. One wallet works in every game: earn them in GRIDLOCK, VYRO and Mind Vault, and spend them in their shops. They're kept on this device.` },
   { id: 'install', t: 'Install and offline', k: 'install app home screen offline internet no wifi download phone add',
     a: () => (NX.installed && NX.installed()) ? `You're already using the installed app, and every game works offline.` : `Nexellant can be installed like an app: in <b>Settings → App and offline</b> tap <b>Install</b>. After your first visit, every game also works with no internet. Playing with friends needs the internet.`, act: [['Install', 'install']] },
   { id: 'update', t: 'Updates', k: 'update version new old check refresh latest',
@@ -344,7 +338,7 @@ const HELP = [
   { id: 'notes', t: 'Notifications', k: 'notifications notes popups messages annoying turn off',
     a: () => `Nexellant only shows a few short notes. You can turn them off in <b>Settings → Notifications</b>. Invites are questions, so they always ask; choose who can invite you in Settings too.`, go: [['Settings', 'settings']] },
   { id: 'ads', t: 'About the ads', k: 'ads ad advert advertisement hint reward skip',
-    a: () => `Nexellant only shows its own short ads, about its own games, never other companies. They're always labelled "Ad · Nexellant", never cover a game you're playing, and close by themselves. In Mind Vault and NONOTUNE you can choose to see one for a free hint, 3 times a day.` },
+    a: () => `Nexellant only shows its own short ads, about its own games, never other companies. They're always labelled "Ad · Nexellant", never cover a game you're playing, and close by themselves. In Mind Vault you can choose to see one for a free hint, 3 times a day.` },
   { id: 'start3d', t: 'A game doesn\'t start', k: 'black screen start starting load loading stuck error blank 3d crash freeze frozen slow lag',
     fix: () => `If it still doesn't start:<ol><li>Close the game and open it again from its page.</li><li>Open <b>Update</b> and tap <b>Check for updates</b>, then reload.</li><li>Close other tabs and apps, especially on older phones.</li><li>For GRIDLOCK, VYRO and Boat Simulation, try another browser (Chrome, Edge, Safari or Firefox): they need 3D graphics, which some browsers turn off.</li></ol>`,
     a: () => `${navigator.onLine ? '' : 'You\'re offline right now, which is fine for games you\'ve opened before. '}GRIDLOCK, VYRO and Boat Simulation need 3D graphics: if your browser has it turned off, they show a message on their start screen. Try reloading the page; if it still doesn't start, open <b>Update</b> and check for updates.`, go: [['Update', 'update']] },
@@ -359,9 +353,7 @@ const HELP = [
 const GAME_HELP = { 'UNO': 'Match the top card by colour or number, or play a wild. Shout UNO when you have one card left. Choose 2 to 5 players before you start.',
   'GRIDLOCK': 'Hold ▲ (or W) to roll, ⟲ ⟳ (A / D) to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
   'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run.',
-  'JAMBOX': 'Make a song with several instruments: record a part on each, and once three or more parts play together in harmony, the AI singer unlocks for lyrics and vocals. Band Mode lets up to 8 players make one song with a code.',
   'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
-  'NONOTUNE': 'Fill in squares so each row and column matches its number clues. A solved picture plays its tune. Hints cost a few coins.',
   'Mind Vault': 'Read each challenge, type your answer and open the lock. Hints help but lower your points.',
   'Boat Simulation': 'Steer with the arrow keys or WASD and explore the water.' };
 const TROUBLE = /\b(still|cant|cannot|can not|doesnt|doesn t|didnt|didn t|wont|isnt|not working|dont work|broken|problem|issue|wrong|fix|nothing|same|again|help)\b/;
@@ -390,8 +382,8 @@ function lastResort(h) { return { topic: h.id + '+', html: (h.id === 'voice' ? `
 let voiceOn = null;
 function voiceStatus(short) { if (voiceOn === null && navigator.onLine) { voiceOn = 'asking'; fetch('api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { voiceOn = !!(j && j.ok) }).catch(() => { voiceOn = false }) }
   if (voiceOn === true) return short ? 'The AI voices are switched on, so reload the page and try again.' : '';
-  return short ? 'That part is switched on by the Nexellant team, not on your device, so there is nothing more to change on your side: your saved voice starts working as soon as it is on. Until then, calls send your own voice and JAMBOX sings with its built-in voice.'
-    : 'Right now the natural AI voices may not be switched on yet. You can still choose and save one: until they are on, the room hears your own voice and JAMBOX sings with its built-in voice.' }
+  return short ? 'That part is switched on by the Nexellant team, not on your device, so there is nothing more to change on your side: your saved voice starts working as soon as it is on. Until then, calls send your own voice.'
+    : 'Right now the natural AI voices may not be switched on yet. You can still choose and save one: until they are on, the room hears your own voice.' }
 const STOP = new Set('the and for how can what does why where who are you your with this that from have has into about when will there their them then than want need get got its not but was were his her she him our out all any one two some more most just like make made also very much many lot lots please hello thanks thank'.split(' '));
 /* ---------- the Help Assistant: Claude answers (api/help.js), with the built-in answers above when it can't ---------- */
 // One conversation, shown on the Help page and in the small panel the ? button opens on every other website page.

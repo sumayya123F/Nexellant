@@ -45,8 +45,8 @@ export function sync() { if (syncP) { syncAgain = true; return syncP }
     const now = A.prof; if (r && r.pid && now && now.code === p.code && now.pid !== r.pid) A.store({ ...now, pid: r.pid });
     return r })().catch(e => { if (e.code === 'auth') A.note && A.note('⚠️ ' + WHY.auth); return null }).finally(() => { syncP = null; if (syncAgain) { syncAgain = false; sync() } });
   return syncP }
-// the picture you have before choosing one: your JAMBOX character, if you made one
-export function defaultAvatar() { try { const c = JSON.parse(localStorage.getItem('jambox-char') || 'null'); if (c && A.PICS[c.kind]) return 'pic:' + c.kind } catch (_) {} return 'icon:person' }
+// the picture you have before choosing one
+export function defaultAvatar() { return 'icon:person' }
 
 /* ---------- the small number on Profile in the menu: new comments on my profile ---------- */
 let unreadT = 0;

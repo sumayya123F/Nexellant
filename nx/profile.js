@@ -143,13 +143,13 @@ function picker(p) { const cur = p.avatar && p.avatar.k === 'nx' ? p.avatar.id :
       <input class="f" id="pfSrc" maxlength="120" placeholder="Where's the picture from? (optional, e.g. the artist)"><input type="file" id="pfFile" accept="image/*" hidden>
       <div><button class="btn s" data-pf="upload">📁 Upload a picture</button><button class="btn s" data-pf="camera">📷 Take a photo</button></div>`
       : '<p class="muted" style="margin:0;font-size:14px">Uploading pictures and taking photos come on as soon as Nexellant\'s picture check is switched on. Choose one of Nexellant\'s pictures for now.</p>'}</div>` }
-const label = id => { const [k, v] = id.split(':'); return k === 'pic' ? `The ${v} (JAMBOX)` : k === 'game' ? `${v} icon` : 'Standard picture' };
+const label = id => { const [k, v] = id.split(':'); return k === 'pic' ? `The ${v}` : k === 'game' ? `${v} icon` : 'Standard picture' };
 
 function gamesCard(g, own) {
   const games = g.games.map(x => `<span class="pf-game">${GAMES[x.g] ? `<img src="${ROOT + GAMES[x.g].icon}" alt="">` : '🎮'}<span>${esc(x.g)}${x.n > 1 ? ` <small>· played ${x.n} times</small>` : ''}</span></span>`).join('');
   return `<div class="card"><h3>Games</h3>${games ? `<div class="pf-games">${games}</div>` : `<p class="muted" style="margin:0">${own ? 'Play a game and it appears here.' : 'No games yet.'}</p>`}
     ${g.stats.length ? `<div class="pf-stats">${g.stats.map(s => `<div><b>${esc(s[1])}</b><small>${esc(s[0])}</small></div>`).join('')}</div>` : ''}</div>` }
-const ACH_ICON = { Nexellant: '⭐', GRIDLOCK: '🌀', VYRO: '🌊', NONOTUNE: '🎼', 'Mind Vault': '🔐', PetalPop: '🌸', JAMBOX: '🎤' };
+const ACH_ICON = { Nexellant: '⭐', GRIDLOCK: '🌀', VYRO: '🌊', 'Mind Vault': '🔐', PetalPop: '🌸' };
 function achCard(g) { const got = new Set(g.ach);
   // the earned ones first, then a few to aim for; all of them with "Show all"
   const todo = LIST.filter(a => !got.has(a[0])), list = [...LIST.filter(a => got.has(a[0])), ...(allAch ? todo : todo.slice(0, 4))];

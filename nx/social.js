@@ -15,8 +15,8 @@ const normCode = s => { const t = String(s || '').toUpperCase().replace(/[^0-9A-
 function newCode() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = crypto.getRandomValues(new Uint8Array(6)); let s = ''; for (const x of r) s += A[x % A.length]; return `NX-${s.slice(0, 4)}-${s.slice(4)}` }
 function cleanName(n) { n = String(n || '').replace(/\s+/g, ' ').replace(/[^\p{L}\p{N} _'.-]/gu, '').trim().slice(0, 20); return n }
 function nameProblem(n) { if (!n) return 'Pick a name first.'; if (n.length < 2) return 'Your name needs at least 2 letters.'; if (rude(n)) return 'Please pick a friendlier name.'; return '' }
-function myPic() { try { const c = JSON.parse(localStorage.getItem('jambox-char') || 'null'); return (c && PICS[c.kind]) || '👤' } catch (_) { return '👤' } }
-const GAME = (() => { const p = location.pathname; return /jambox/i.test(p) ? 'JAMBOX' : /nonotune/i.test(p) ? 'NONOTUNE' : /gridlock/i.test(p) ? 'GRIDLOCK' : /uno/i.test(p) ? 'UNO' : '' })();
+function myPic() { return '👤' }
+const GAME = (() => { const p = location.pathname; return /gridlock/i.test(p) ? 'GRIDLOCK' : /uno/i.test(p) ? 'UNO' : '' })();
 
 /* ---------- the profile ---------- */
 function load() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!p || !CODE_RE.test(p.code)) return null;

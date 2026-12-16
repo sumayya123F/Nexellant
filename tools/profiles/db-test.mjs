@@ -110,7 +110,7 @@ await setAi({ asks: false }); s = await ask(B, A, 'nice score today!'); ok(s.r.a
 s = await ask(B, A, 'gg'); ok(s.r.answered === false, 'short chat isn\'t even sent to the AI');
 await setAi({ asks: true });
 s = await ask(A, C, 'sauce?'); cm = (await rpc('nx_view', { ...as(A), p_target: C.pid })).data.comments; rep = cm.find(x => x.replyTo === s.c.id);
-ok(rep && /cat character from JAMBOX/.test(rep.body) && /\[Open JAMBOX\]\(#\/game\/JAMBOX\)/.test(rep.body), 'a Nexellant picture is answered from the records');
+ok(rep && /the cat picture, one of Nexellant's own pictures/.test(rep.body), 'a Nexellant picture is answered from the records');
 ok((await post('sauce', { code: A.code, key: A.key, id: s.c.id })).answered === false, 'each question is answered once');
 await sql(`update nx_profiles set avatar = '{"k":"img","cam":true}', avatar_img = '${PNG}' where code = '${C.code}'`);
 s = await ask(A, C, 'who took that photo?'); cm = (await rpc('nx_view', { ...as(A), p_target: C.pid })).data.comments; rep = cm.find(x => x.replyTo === s.c.id);

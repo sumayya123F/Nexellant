@@ -14,8 +14,8 @@ const esc = A.esc, NX = window.NX, ROOT = A.ROOT;
 export const ICONS = ['🎮', '🎲', '🃏', '🎵', '🎧', '🏆', '⚽', '🚀', '🌊', '🌙', '⭐', '🔥', '🍕', '🐱', '🦊', '🐼', '🎨', '📚', '🧩', '👾', '🏝️', '🎯', '💎', '🌸'];
 const MAX = 10, MAXROOMS = 4, SIZES = [2, 4, 6, 8, 10], TICKET = 30 * 60e3, LOGN = 80, CHATN = 150;
 const PICS = Object.values(A.PICS), picOk = p => PICS.includes(p) ? p : '👤';
-export const PLAY = [['UNO', 'games/uno.html', '🃏'], ['GRIDLOCK', 'games/gridlock/index.html', '🔵'], ['VYRO', 'games/vyro/index.html', '🌊'], ['JAMBOX', 'games/jambox/index.html', '🎤'],
-  ['NONOTUNE', 'games/nonotune/index.html', '🎼'], ['Mind Vault', 'games/mind-vault/index.html', '🔐'], ['PetalPop', 'games/petalpop/index.html', '🌸'], ['Boat Simulation', 'games/boat-simulation/index.html', '⛵']];
+export const PLAY = [['UNO', 'games/uno.html', '🃏'], ['GRIDLOCK', 'games/gridlock/index.html', '🔵'], ['VYRO', 'games/vyro/index.html', '🌊'],
+  ['Mind Vault', 'games/mind-vault/index.html', '🔐'], ['PetalPop', 'games/petalpop/index.html', '🌸'], ['Boat Simulation', 'games/boat-simulation/index.html', '⛵']];
 export const GAME = (() => { const p = location.pathname; const g = PLAY.find(([, u]) => p.endsWith('/' + u) || (u.endsWith('/index.html') && p.endsWith('/' + u.replace('index.html', '')))); return g ? g[0] : '' })();
 export const rand = (n, set = '0123456789abcdefghijklmnopqrstuvwxyz') => { const r = crypto.getRandomValues(new Uint8Array(n)); let s = ''; for (const x of r) s += set[x % set.length]; return s };
 const newCode = () => rand(6, '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'), CODE6 = /^[2-9A-HJ-NP-Z]{6}$/;
