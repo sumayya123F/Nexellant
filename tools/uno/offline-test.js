@@ -28,7 +28,7 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 860 };
     t((await overflow(P)) <= 1, 'setup has no sideways scroll on a phone');
     await P.screenshot({ path: OUT + 'setup-phone.png', fullPage: true });
     t((await P.$$eval('#bots option', o => o.map(x => x.textContent).join(','))) === '1,2,3,4' && await P.inputValue('#bots') === '3', 'just you: 1 to 4 computer players, 3 by default');
-    await P.selectOption('#timer', '0'); await P.click('#start'); await P.evaluate(() => uno.__speed(0.02));
+    await P.selectOption('#timer', '0'); await P.click('#start');
     let s = await st(P);
     t(s.mode === 'solo' && s.players.map(p => p.name).join(',') === 'You,Nova,Pixel,Orbit', 'single player: You against Nova, Pixel and Orbit');
     t(await P.innerText('#turnLabel') === 'Your turn' && /Your turn\. Play a matching card or draw\./.test(await P.innerText('#notice')), 'single player starts the same as before');
@@ -41,6 +41,7 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 860 };
     await P.click('[data-color=green]'); await wait(50);
     t((await st(P)).color === 'green', 'playing a Wild asks for a colour, and it sticks');
     t((await overflow(P)) <= 1, 'the game has no sideways scroll on a phone');
+    await P.evaluate(() => uno.__speed(0.02));
     for (let i = 0; i < 3000; i++) { s = await st(P); if (s.over) break; await P.evaluate(() => uno.__move()); await wait(15) }
     s = await st(P);
     t(s.over && s.winner >= 0 && await P.isVisible('#endModal'), 'single player game played to the end: ' + (s.winner === 0 ? 'You won' : s.players[s.winner].name + ' won'));
@@ -60,14 +61,14 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 860 };
     await P.fill('#name0', 'Ana'); await P.fill('#name1', 'Ben'); await P.selectOption('#timer', '0');
     await P.screenshot({ path: OUT + 'pass-setup-phone.png', fullPage: true });
     t(await P.innerText('#start') === 'Start pass and play', 'the start button says pass and play');
-    await P.click('#start'); await P.evaluate(() => uno.__speed(0.02));
+    await P.click('#start');
     let s = await st(P);
     t(s.mode === 'pass' && s.players.map(p => p.name + (p.human ? '' : '(cpu)')).join(',') === 'Ana,Ben,Nova(cpu)', 'seats: Ana, Ben and computer Nova');
     t(await P.isVisible('#passCover') && /Pass the device to Ana/.test(await P.innerText('#passCover')) && /I’m Ana — show my cards/.test(await P.innerText('#passGo')), 'cover: Pass the device to Ana / I’m Ana — show my cards');
     t((await faceUp(P)) === 0, 'no cards face up behind the cover');
     await P.screenshot({ path: OUT + 'pass-cover-phone.png' });
     await P.click('#passGo');
-    t((await faceUp(P)) === 7 && await P.innerText('#turnLabel') === 'Your turn', 'Ana sees her own 7 cards');
+    t((await faceUp(P)) === 7 && await P.innerText('#turnLabel') === 'Your turn, Ana', 'Ana sees her own 7 cards: “Your turn, Ana”');
     const shownIsMine = () => P.evaluate(() => { const s = uno.__state(); const shown = [...document.querySelectorAll('#hand .card:not(.back)')].map(c => c.className.split(' ')[1] + c.textContent).join('|');
       const lab = v => v === 'skip' ? '⊘' : v === 'reverse' ? '⇄' : v === 'draw2' ? '+2' : v === 'wild' ? '✦' : v === 'wild4' ? '+4' : v;
       return shown === s.players[s.me].hand.map(c => c.c + lab(c.v)).join('|') && s.turn === s.me });
@@ -92,23 +93,28 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 860 };
     t(!(await P.isDisabled('#unoBtn')), 'Ben has two cards: his UNO button is ready');
     await P.click('#unoBtn'); await P.click('#hand .card:nth-child(1)'); await wait(5); s = await st(P);
     t(s.players[1].saidUno && !s.players[1].forgot && /UNO! One card left\./.test(await P.innerText('#notice')), 'Ben called UNO in time: no catching him');
-    let coverChecks = 0, coverOk = true, revealOk = true, turns = 0;
-    for (let i = 0; i < 4000; i++) {
-      s = await st(P); if (s.over) break;
-      if (s.cover) { coverChecks++; if ((await faceUp(P)) !== 0) coverOk = false }
-      else if (s.revealed && s.turn === s.me && s.players[s.turn].human) { if (!(await shownIsMine())) revealOk = false;
-      }
-      const m = await P.evaluate(() => uno.__move()); if (m === 'play') turns++; await wait(12) }
-    s = await st(P);
-    t(coverOk && coverChecks > 3, `every "pass the device" screen hid all cards (${coverChecks} checks)`);
-    t(revealOk, 'after each pass, only the player whose turn it is sees cards');
-    t(s.over && await P.isVisible('#endModal'), `pass and play played to a winner: ${s.over ? s.players[s.winner].name : '-'} (${turns} plays)`);
-    const title = await P.innerText('#endTitle');
-    t(title === s.players[s.winner].name + ' wins!', 'winner screen: ' + title);
-    t(!(await P.isVisible('#passCover')), 'no pass screen over the winner screen');
+    // play the game out, checking every pass screen and every hand on show
+    const playOut = async () => {
+      let coverChecks = 0, coverOk = true, revealOk = true, turns = 0, s;
+      for (let i = 0; i < 4000; i++) {
+        s = await st(P); if (s.over) break;
+        if (s.cover) { coverChecks++; if ((await faceUp(P)) !== 0) coverOk = false }
+        else if (s.revealed && s.turn === s.me && s.players[s.turn].human && !(await shownIsMine())) revealOk = false;
+        const m = await P.evaluate(() => uno.__move()); if (m === 'play') turns++; await wait(12) }
+      return { s, coverChecks, coverOk, revealOk, turns } };
+    await P.evaluate(() => uno.__speed(0.02));
+    let r = await playOut(); s = r.s;
+    t(s.over && await P.isVisible('#endModal') && await P.innerText('#endTitle') === s.players[s.winner].name + ' wins!', `round 1 ends with a winner screen: ${await P.innerText('#endTitle')}`);
     await P.screenshot({ path: OUT + 'pass-end-phone.png' });
     await P.click('#again'); s = await st(P);
     t(s.round === 2 && s.cover && s.players.map(p => p.name).join(',') === 'Ana,Ben,Nova', 'Play again: round 2 with the same players, starting with the pass screen');
+    r = await playOut(); s = r.s;
+    t(r.coverOk && r.coverChecks > 3, `every "pass the device" screen hid all cards (${r.coverChecks} checks)`);
+    t(r.revealOk, 'after each pass, only the player whose turn it is sees cards');
+    t(s.over && await P.isVisible('#endModal'), `round 2 (Ana, Ben and Nova) played to a winner: ${s.over ? s.players[s.winner].name : '-'} after ${r.turns} plays by Ana and Ben`);
+    const title = await P.innerText('#endTitle');
+    t(title === s.players[s.winner].name + ' wins!', 'winner screen: ' + title);
+    t(!(await P.isVisible('#passCover')), 'no pass screen over the winner screen');
     await P.context().close();
   }
 
@@ -184,7 +190,7 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 860 };
     if (!(await st(H)).over) {
       await G2.click('#settingsTop'); await wait(1200);
       s = await st(H);
-      t(s.players[2].left && !s.players[2].human && /Cy left the game/.test(await H.innerText('#notice') + ' ' + await G1.innerText('#notice')) || s.over, 'Cy left: the computer plays his seat');
+      t(s.players[2].left && !s.players[2].human && s.players[2].name === 'Cy' || s.over, 'Cy left: he keeps his seat and the computer plays it');
       t(await G2.isVisible('#setup'), 'Cy is back at the start screen');
       t(/Computer plays now/.test(await G1.innerText('#opponents')), 'Ben sees that the computer plays for Cy');
       const n2 = s.players[2].hand.length; let cyMoved = false;

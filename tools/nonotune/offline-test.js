@@ -53,7 +53,7 @@ const PHONE = { width: 390, height: 844 };
   await H.click('.nb-done'); await sleep(800);
   for (const G of [G1, G2]) await G.waitForSelector('#lobby.show', { timeout: 8000 });
   const lobbyH = (await H.textContent('#lobbyPlayers')).replace(/\s+/g, ' ');
-  t(/Ana.*Ben.*Cy/.test(lobbyH), 'host lobby lists Ana, Ben, Cy: ' + lobbyH);
+  t(/Ana.*Ben.*Cy/.test(lobbyH), 'host lobby lists Ana, Ben, Cy: ' + lobbyH + (await H.evaluate(() => JSON.stringify(MP.nb.roster()))) + (await G1.evaluate(() => JSON.stringify([MP.status, !!MP.nb, $('nbMsg').textContent]))));
   t(/Waiting for Ana to start/.test(await G1.textContent('#lobbyHost')), 'guests wait for the host to start');
   t(await H.evaluate(() => isHost() && !!document.querySelector('#mpStart')) && !(await G1.$('#mpStart')), 'only the host can start');
   t((await H.textContent('#roomInvite')) === '➕ Add a player' && await G1.evaluate(() => $('roomInvite').style.display === 'none'), 'host can add more players; no room code to type');

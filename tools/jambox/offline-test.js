@@ -54,7 +54,7 @@ const errs = [];
     await form(G, name, ''); await G.click('#nbJoin'); await G.waitForSelector('.nb-scanbox'); await scan(G, offer);
     await G.waitForFunction(() => import('/nx/nearby.js').then(NB => !!NB.__test.code()), null, { timeout: 15000 });
     await scan(H, await nb(G, 'code'));
-    await G.waitForSelector('#bandBar.show', { timeout: 20000 });
+    await G.waitForSelector('#bandBar.show', { timeout: 20000 }).catch(async e => { console.log('guest says:', await G.textContent('#bandMsg'), await G.evaluate(() => window.__dbg ? JSON.stringify(window.__dbg.roster()) : '-')); throw e });
     await H.waitForFunction(c => import('/nx/nearby.js').then(NB => NB.__test.code() && NB.__test.code() !== c), offer, { timeout: 15000 }).catch(() => {}) }
   const G1 = await dev('ben');
   await joinNearby(G1, 'Ben');

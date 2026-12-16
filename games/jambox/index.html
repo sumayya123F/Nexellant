@@ -1592,7 +1592,7 @@ let sbClient=null;
 const offlineNow=()=>!navigator.onLine&&NET_KIND!=='local';
 const OFFLINE_SAY='Needs the internet — use Nearby or This device instead.';
 function makeNet(h,kind){
-  const id=uid(),KIND=kind||NET_KIND;let ch=null,bc=null,nb=null,beat=0,meta=null,others=new Map(),alive=false;
+  const id=uid(),key=uid(),KIND=kind||NET_KIND;let ch=null,bc=null,nb=null,beat=0,meta=null,others=new Map(),alive=false;
   const post=(ev,p)=>{try{bc&&bc.postMessage({ev,p:{...p,id}})}catch(e){}};
   const norm=list=>list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',at:+p.at||0,inst:INST[p.inst]?p.inst:null,band:maskWords(cleanText(p.band).slice(0,24)),ch:okChar(p.ch)}));
   const net={id,nearby:KIND==='nearby',role:null,
@@ -1600,8 +1600,12 @@ function makeNet(h,kind){
       if(KIND==='nearby'){let NB;try{NB=await import('../../nx/nearby.js')}catch(e){return'error'}
         const o={game:'jambox',title:(m.band?m.band+' — ':'')+'JAMBOX band',max:BAND_MAX,name:m.name,meta:m,
           onRoster:()=>{if(alive)h.onRoster()},onMsg:(ev,p)=>{if(alive&&p&&EVENTS.includes(ev))h.onMsg(ev,p)},onDrop:()=>{if(alive)h.onDrop()}};
+        o.meta=meta={...m,k:key};
         try{nb=name==='host'?await NB.host(o):await NB.join(o)}catch(e){nb=null;return'error'}
-        if(!nb)return'cancel';net.id=nb.id;net.role=nb.role;return'ok'}
+        if(!nb)return'cancel';window.__dbg=nb;net.role=nb.role;net.id=nb.id;if(nb.role==='host')return'ok';
+        // a guest is known to everyone by the id the host gave it: find it in the host's list (by our own key)
+        const t0=Date.now();let me=null;while(alive&&!(me=nb.roster().find(p=>p.k===key&&p.id!==nb.id))&&Date.now()-t0<8000)await new Promise(r=>setTimeout(r,100));
+        if(!me)return'error';net.id=me.id;return'ok'}
       if(KIND==='local'){others=new Map();bc=new BroadcastChannel('jambox-'+name);
         bc.onmessage=e=>{const{ev,p}=e.data||{};if(!p||p.id===id)return;
           if(ev==='hi'||ev==='beat'){const was=others.get(p.id);others.set(p.id,{...p.meta,id:p.id,seen:Date.now()});if(ev==='hi')post('beat',{meta});
@@ -1618,7 +1622,7 @@ function makeNet(h,kind){
         c.subscribe(async st=>{if(ch!==c)return end('error');
           if(st==='SUBSCRIBED'&&!done){try{await c.track(meta)}catch(e){return end('error')}setTimeout(()=>{h.onRoster();end('ok')},700)}
           else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){if(!done)end('error');else if(alive)h.onDrop()}})})},
-    track(m){meta=m;if(nb)nb.track(m);else if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
+    track(m){meta=m;if(nb)nb.track({...m,k:key});else if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
     send(ev,p){if(nb)nb.send(ev,p);else if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
     raw(){const list=[];if(nb)return nb.roster();if(bc){list.push(meta);for(const v of others.values())list.push(v)}else if(ch){for(const ms of Object.values(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push(m)}}return list},
     // nearby: the host's list is in joining order (host first) on every device, so that order is the band's order
@@ -1651,8 +1655,6 @@ async function joinBand(room,create,kind){const near=kind==='nearby';band.name=s
   const r=await net.join(near?(create?'host':'guest'):'jb-room-'+room,myMeta());for(const k of BAND_BTNS)$(k).disabled=false;paintOnline();
   if(r==='cancel'){await net.leave();return bandSay('')}
   if(r!=='ok'){await net.leave();return bandSay(near?'Nearby play couldn’t start on this device. Try again.':'Can’t reach the band service right now — check your internet and try again.','bad')}
-  if(near&&!create){bandSay('Joining the band…');const t0=Date.now();                       // the host's list of players comes right after connecting
-    while(net.roster().length<2&&Date.now()-t0<5000)await new Promise(r=>setTimeout(r,100));bandSay('')}
   const L=byJoin(net.roster()),rank=L.findIndex(p=>p.id===net.id);
   if(!near&&!create&&L.length<2){await net.leave();return bandSay(`No band is playing in room ${room} — check the code.`,'bad')}
   if(rank>=BAND_MAX){await net.leave();return bandSay(`That band is full (${BAND_MAX} players).`,'bad')}
