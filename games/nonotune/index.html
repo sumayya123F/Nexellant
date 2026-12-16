@@ -347,7 +347,7 @@ body.light .locname input{background:#fff;border-color:#0002}
     <h2>👥 Play with friends</h2>
     <p class="muted">Race your friends to the same picture, or solve one together as a Duet — online, with devices next to you, or on this one.</p>
     <label class="field">Your name<input id="mpName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Player"></label>
-    <div class="mpsec">
+    <div class="mpsec" id="mpOnline">
       <h3>🌐 Online rooms</h3>
       <p class="muted" id="mpOnlineNote">Friends anywhere join with a 4-letter room code.</p>
       <div class="diffs">
@@ -359,7 +359,7 @@ body.light .locname input{background:#fff;border-color:#0002}
         <button id="mpJoin" class="primary">Join</button></div>
       <p class="msg" id="mpMsg"></p>
     </div>
-    <div class="mpsec">
+    <div class="mpsec" id="mpNearby">
       <h3>📶 Nearby — no internet needed</h3>
       <p class="muted">For phones and computers on the same Wi-Fi, or on one phone's hotspot. You join by scanning each other's QR codes.</p>
       <div class="diffs">
@@ -375,7 +375,7 @@ body.light .locname input{background:#fff;border-color:#0002}
         <button class="diff" id="locBtn"><big>📱 This device</big><span>2–4 players share this screen</span><small>Race in turns, or solve a Duet in turns</small></button>
       </div>
     </div>
-    <details class="howto">
+    <details class="howto" id="mpHowto">
       <summary>How playing together works</summary>
       <ul>
         <li><b>🌐 Online rooms</b> need the internet. Make a room and send friends its 4-letter code or invite link.</li>
@@ -1459,7 +1459,7 @@ const cleanName=t=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f-\u009f\u20
 function getName(){try{return localStorage.getItem('nexellant-name')||''}catch(e){return ''}}
 const myName=()=>cleanName(getName());
 const myId=(window.crypto&&crypto.randomUUID&&crypto.randomUUID())||Date.now().toString(36)+Math.random().toString(36).slice(2);
-const MP={kind:'rt',nb:null,code:null,ch:null,status:'off',token:0,joinedAt:0,creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,
+const MP={kind:'rt',nb:null,nbMeta:null,nbTrack:0,code:null,ch:null,status:'off',token:0,joinedAt:0,creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,
   checked:false,alone:0,wait:0,retry:0,lastLobby:0,round:0,progs:{},over:false,paid:false,respawns:0,dSent:null,armed:0,progT:0,progLast:'',progSent:0,cd:0};
 let rtClient=null,rtLoad=null;
 function getClient(){
@@ -1738,7 +1738,7 @@ function mpLeaveGame(force){
 function mpQuit(){mpLeaveGame(true)}
 function mpReset(){
   if(window.NX&&NX.room)NX.room.leave();MP.token++;clearTimeout(MP.retry);clearTimeout(MP.progT);cancelCount();dropChannel();
-  Object.assign(MP,{kind:'rt',nb:null,code:null,status:'off',creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,checked:false,alone:0,wait:0,round:0,progs:{},over:false,dSent:null});
+  Object.assign(MP,{kind:'rt',nb:null,nbMeta:null,code:null,status:'off',creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,checked:false,alone:0,wait:0,round:0,progs:{},over:false,dSent:null});
 }
 function mpFail(msg){mpReset();drawMp(msg)}
 function mpEnter(code,creating){
@@ -1750,6 +1750,8 @@ function mpEnter(code,creating){
 setInterval(()=>{
   if(!MP.code||MP.status!=='online')return;
   if(isHost()&&MP.G&&Date.now()-MP.lastLobby>2000)sendLobby();             // the room's state, again and again, for anyone who missed it
+  if(MP.kind==='nearby'&&MP.nb&&MP.nb.role==='guest'&&MP.nbMeta&&Date.now()-MP.nbTrack>900){   // nearby: make sure the host got my name and id
+    let r=[];try{r=MP.nb.roster()}catch(e){}if(!(r.length>1&&r.some(p=>p&&p.uid===myId))){MP.nbTrack=Date.now();try{MP.nb.track(MP.nbMeta)}catch(e){}}}
   if(!MP.creating&&!MP.heard&&MP.kind!=='nearby'){MP.alone=MP.roster.length<=1?MP.alone+.5:0;MP.wait+=.5;
     if(MP.alone>=3)return mpFail(`No room with code ${MP.code} — check the letters with your friend.`);
     if(MP.wait>=12)return mpFail(`Room ${MP.code} didn't answer — try again.`)}
@@ -1767,6 +1769,7 @@ function paintOnline(){                                    // online rooms stay 
   $('mpOnlineNote').textContent=!RT_OK?"Online rooms aren't switched on for this copy of Nexellant yet — Nearby and This device still work."
     :off?'No internet right now. '+OFFLINE_LINE:'Friends anywhere join with a 4-letter room code.';
   $('mpOnlineNote').className=!RT_OK||off?'msg bad':'muted';$('mpOnlineNote').style.textAlign='left';
+  const sec=$('mpOnline'),before=!RT_OK||off?$('mpHowto'):$('mpNearby');if(sec.nextElementSibling!==before)sec.parentNode.insertBefore(sec,before);   // without the internet, Nearby and This device come first
 }
 function drawMp(msg){
   show('mpScreen');$('mpName').value=getName();paintOnline();
@@ -1798,7 +1801,8 @@ function paintLobby(force){
   const key=JSON.stringify([!!host,L,ids,MP.status,MP.code]);if(key===lobbyKey&&!force)return;lobbyKey=key;
   const near=MP.kind==='nearby';
   $('roomLbl').textContent=near?'Nearby game · no internet needed':'Room code';
-  $('roomCode').textContent=near?'📶 '+(nameOf(hid)||''):MP.code||'';$('roomCode').style.letterSpacing=near?'0':'';$('roomCode').style.fontSize=near?'28px':'';
+  const rc=$('roomCode');rc.textContent=near?`📶 ${nameOf(hid)}'s game`:MP.code||'';
+  rc.style.letterSpacing=near?'normal':'';rc.style.textTransform=near?'none':'';rc.style.fontSize=near?'26px':'';
   $('roomInvite').textContent=near?'➕ Add a player':'🔗 Copy invite link';$('roomInvite').style.display=near&&!isHost()?'none':'';
   $('lobbyMode').textContent=mode==='duet'?'🎶 Duet room':'🏁 Race room';
   $('lobbyRule').textContent=mode==='duet'
@@ -1862,7 +1866,7 @@ async function nbStart(mode){                              // mode 'race' or 'du
   const net=await NB.join(o);
   if(token!==MP.token){if(net)net.leave();return}
   if(!net){mpReset();drawMp();return}                       // cancelled
-  MP.nb=net;onConnected();if(!MP.heard)setNbMsg('Connected! Waiting for the host…','good');
+  MP.nb=net;MP.nbMeta=o.meta;MP.nbTrack=Date.now()-400;onConnected();if(!MP.heard)setNbMsg('Connected! Waiting for the host…','good');
 }
 function nbEnded(){                                        // a guest lost the host: the host left, or the connection dropped
   const playing=P&&P.mp&&$('game').classList.contains('show');

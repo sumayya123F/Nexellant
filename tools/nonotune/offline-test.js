@@ -50,10 +50,11 @@ const PHONE = { width: 390, height: 844 };
   await H.waitForSelector('.nb-ov'); await H.waitForSelector('#lobby.show');
   await H.screenshot({ path: shot('host-qr') });
   await pair(H, G1); await pair(H, G2);
-  await H.click('.nb-done'); await sleep(800);
+  await H.click('.nb-done');
+  await until(H, () => document.querySelectorAll('#lobbyPlayers .pl b').length === 3, null, 6000).catch(() => {});   // each guest's name reaches the host
   for (const G of [G1, G2]) await G.waitForSelector('#lobby.show', { timeout: 8000 });
   const lobbyH = (await H.textContent('#lobbyPlayers')).replace(/\s+/g, ' ');
-  t(/Ana.*Ben.*Cy/.test(lobbyH), 'host lobby lists Ana, Ben, Cy: ' + lobbyH + (await H.evaluate(() => JSON.stringify(MP.nb.roster()))) + (await G1.evaluate(() => JSON.stringify([MP.status, !!MP.nb, $('nbMsg').textContent]))));
+  t(/Ana.*Ben.*Cy/.test(lobbyH), 'host lobby lists Ana, Ben, Cy: ' + lobbyH);
   t(/Waiting for Ana to start/.test(await G1.textContent('#lobbyHost')), 'guests wait for the host to start');
   t(await H.evaluate(() => isHost() && !!document.querySelector('#mpStart')) && !(await G1.$('#mpStart')), 'only the host can start');
   t((await H.textContent('#roomInvite')) === '➕ Add a player' && await G1.evaluate(() => $('roomInvite').style.display === 'none'), 'host can add more players; no room code to type');
@@ -81,6 +82,7 @@ const PHONE = { width: 390, height: 844 };
   // a guest leaves, then the host leaves: the other guest is told plainly
   await G2.click('#roRoom'); await G2.waitForSelector('#lobby.show'); await G2.click('#lobbyLeave'); await sleep(1500);
   t((await H.$$eval('#lobbyPlayers .pl b', e => e.length)) === 2, 'a guest who leaves drops off the host\'s list');
+  await G1.click('#toStagesBtn'); await G1.waitForSelector('#lobby.show');
   await H.click('#lobbyLeave');
   await G1.waitForSelector('#mpScreen.show', { timeout: 10000 });
   t(/host left/.test(await G1.textContent('#nbMsg')), 'when the host leaves, guests see: ' + await G1.textContent('#nbMsg'));
@@ -143,7 +145,7 @@ const PHONE = { width: 390, height: 844 };
   await turn();
   for (let k = 0; k < 3; k++) await L.click('#hintBtn');
   t(await L.evaluate(() => $('hintBtn').disabled && /No hints left/.test($('hintBtn').textContent)), 'Cy used 3 hints — no buying more');
-  await sleep(300); await solveMine(L); await L.click('#playBtn');
+  await sleep(2600); await solveMine(L); await L.click('#playBtn');   // Cy is slower than Ana
   await L.waitForSelector('#passBox.show');
   const res = (await L.textContent('#passBox')).replace(/\s+/g, ' ');
   t(/Ana wins!/.test(res) && /1\. Ana/.test(res) && /3\. Ben.*gave up/.test(res), 'results: ' + res);

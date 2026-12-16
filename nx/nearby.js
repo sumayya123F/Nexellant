@@ -41,9 +41,12 @@ const RTC_CFG = { iceServers: [] };   // nothing outside: only the devices on th
 function gathered(pc, ms = 3000) { return new Promise(res => {
   if (pc.iceGatheringState === 'complete') return res();
   const t = setTimeout(res, ms); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res() } }) }) }
+// messages that arrive before the game is listening are kept and handed over once it is
+function early(dc) { dc._early = []; dc.onmessage = e => dc._early.push(e); return dc }
 function wire(dc, onData, onClose) {
-  dc.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch (_) { return } onData(m) };
-  dc.onclose = () => onClose() }
+  const take = e => { let m; try { m = JSON.parse(e.data) } catch (_) { return } onData(m) };
+  dc.onmessage = take; dc.onclose = () => onClose();
+  const q = dc._early || []; dc._early = null; q.forEach(take) }
 const sendTo = (dc, m) => { try { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(m)) } catch (_) {} };
 
 /* ---------- the overlay: QR code, camera scanner, players ---------- */
@@ -144,7 +147,7 @@ export async function host(o) {
       if (full) return;
       const box = pn.querySelector('.nb-add');
       await warmCamera();
-      const pc = new RTCPeerConnection(RTC_CFG), dc = pc.createDataChannel('nx', { ordered: true }), p = { id: uid(), pc, dc, meta: null };
+      const pc = new RTCPeerConnection(RTC_CFG), dc = early(pc.createDataChannel('nx', { ordered: true })), p = { id: uid(), pc, dc, meta: null };
       await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
       if (!ui) { pc.close(); return }
       const code = await pack({ k: 'o', g: o.game, h: meta.name || 'Host', s: trimSdp(pc.localDescription.sdp) });
@@ -200,7 +203,7 @@ export function join(o) {
       pn.querySelector('.nb-scanbox').innerHTML = '<p class="nb-mut">Getting your code ready…</p>';
       await warmCamera();
       pc = new RTCPeerConnection(RTC_CFG);
-      pc.ondatachannel = e => { dc = e.channel;
+      pc.ondatachannel = e => { dc = early(e.channel);
         wire(dc, m => { if (m.t === 'r') { list = m.list || []; h.onRoster && h.onRoster() } else if (m.t === 'm') h.onMsg && h.onMsg(m.ev, m.p || {})
           else if (m.t === 'bye') { if (alive) { alive = false; h.onDrop && h.onDrop() } } },
           () => { if (alive) { alive = false; h.onDrop && h.onDrop() } });

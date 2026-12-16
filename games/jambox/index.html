@@ -304,11 +304,12 @@ html.calm .bigplay{animation:none}
 .devm input,.devm select{min-height:44px;min-width:0;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px;font:600 16px system-ui,sans-serif}
 .devm button{min-height:44px;width:44px;padding:0}
 .devm.solo{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}
-@media(max-width:430px){.devm{grid-template-columns:28px minmax(0,1fr) auto}.devm select{grid-column:2/-1}.devm.solo{grid-template-columns:28px minmax(0,1fr)}.devm.solo select{grid-column:2}}
+@media(max-width:430px){.devm{grid-template-columns:28px minmax(0,1fr) auto}.devm .dn{grid-row:1/3}.devm input{grid-column:2;grid-row:1}.devm button{grid-column:3;grid-row:1}
+  .devm select{grid-column:2/-1;grid-row:2}.devm.solo{grid-template-columns:28px minmax(0,1fr)}}
 .turnbox{text-align:center;max-width:420px}.turnbox .tbig{font-size:64px;line-height:1.1}.turnbox h3{font-size:26px}
 .turnbox .tinst{font-size:19px;font-weight:800;margin:4px 0 8px}.turnbox .tinst b{color:var(--c,var(--gold))}
 .turnbox .members{justify-content:center;margin:10px 0 0}.turnbox .row{justify-content:center}.turnbox .row button{flex:1}
-.mem.turn{outline:2px solid var(--gold)}
+.mem.turn{outline:2px solid var(--gold)}body.light .turnbox .tinst b{color:color-mix(in srgb,var(--c) 55%,#000)}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -1603,9 +1604,10 @@ function makeNet(h,kind){
         o.meta=meta={...m,k:key};
         try{nb=name==='host'?await NB.host(o):await NB.join(o)}catch(e){nb=null;return'error'}
         if(!nb)return'cancel';net.role=nb.role;net.id=nb.id;if(nb.role==='host')return'ok';
-        // a guest is known to everyone by the id the host gave it: find it in the host's list (by our own key)
+        // a guest waits for the host's list of players and finds itself in it (by its own key), so it uses the id everyone knows it by
         // (our details are sent again now and then: the very first message can arrive before the host is listening)
-        const t0=Date.now();let me=null,n=0;while(alive&&!(me=nb.roster().find(p=>p.k===key&&p.id!==nb.id))&&Date.now()-t0<8000){if(n++%5===0)nb.track(meta);await new Promise(r=>setTimeout(r,100))}
+        const mine=()=>{const L=nb.roster();return L.length>1?L.find(p=>p.k===key):null};
+        const t0=Date.now();let me=null,n=0;while(alive&&!(me=mine())&&Date.now()-t0<8000){if(n++%5===0)nb.track(meta);await new Promise(r=>setTimeout(r,100))}
         if(!me)return'error';net.id=me.id;return'ok'}
       if(KIND==='local'){others=new Map();bc=new BroadcastChannel('jambox-'+name);
         bc.onmessage=e=>{const{ev,p}=e.data||{};if(!p||p.id===id)return;
@@ -1637,7 +1639,7 @@ const band={name:'',net:null,room:null,me:0,roster:[],inst:null,song:null,solo:n
 const byJoin=L=>[...L].sort((a,b)=>(a.at-b.at)||(a.id<b.id?-1:a.id>b.id?1:0));
 const leaderId=()=>{const L=byJoin(band.roster);return L.length?L[0].id:null};
 const isLeader=()=>!!band.net&&leaderId()===band.net.id;
-const takenBy=id=>band.net?band.roster.find(p=>p.inst===id&&p.id!==band.net.id)||null:null;
+const takenBy=id=>inDev()?dev.members.find((m,i)=>m.inst===id&&i!==dev.turn)||null:band.net?band.roster.find(p=>p.inst===id&&p.id!==band.net.id)||null:null;
 const myName=()=>{try{return cleanName(localStorage.getItem('nexellant-name')||'')}catch(e){return''}};
 const myMeta=()=>({name:band.name||myName(),at:band.me,inst:band.inst,band:prefs.band,ch:charPublic()});
 const roomCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let r='';for(let i=0;i<4;i++)r+=A[Math.floor(Math.random()*A.length)];return r};
@@ -1715,7 +1717,10 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
     while(S.lyrics.length&&!S.lyrics[S.lyrics.length-1])S.lyrics.pop();band.sent.ly=S.lyrics.slice();
     const el=document.querySelector(`[data-l="${i}"]`);if(el&&document.activeElement!==el)el.value=v;paintKaraoke(-1);paintRhymes();save()}}
 function refreshBandSong(){if(song!==band.song)return;if($('title')!==document.activeElement)$('title').value=song.title;
-  paintTransport();paintPads();paintLines();drawAll();paintBand()}
+  paintTransport();paintPads();
+  const ae=document.activeElement,typing=!!ae&&$('lines').contains(ae)&&$('lines').children.length===song.bars;   // someone typing a lyric line keeps it
+  if(typing)document.querySelectorAll('#lines [data-l]').forEach(el=>{if(el!==ae)el.value=song.lyrics[+el.dataset.l]||''});else paintLines();
+  drawAll();paintBand()}
 function paintBand(){refreshStage();const on=!!band.net&&song===band.song,d=inDev();$('bandBar').classList.toggle('show',on||d);$('keepBtn').style.display=on?'':'none';
   $('songsBtn').style.display=on||d?'none':'';$('bbNext').hidden=!d;$('bbAdd').hidden=!(on&&band.net.nearby&&band.net.role==='host');
   $('bbLeave').textContent=d?'🏁 End band':'Leave band';

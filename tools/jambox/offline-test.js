@@ -24,6 +24,8 @@ const errs = [];
     p.on('pageerror', e => errs.push(name + ': ' + e.message));
     await p.goto(U + query); await p.waitForFunction(() => typeof band === 'object'); return p }
   const nb = (p, f) => p.evaluate(f => import('/nx/nearby.js').then(NB => NB.__test[f]()), f);
+  // wait until the page shows a pairing code (different from `old`), and return it
+  async function code(p, old) { for (let i = 0; i < 150; i++) { const c = await nb(p, 'code'); if (c && c !== old) return c; await p.waitForTimeout(100) } return null }
   const scan = (p, code) => p.evaluate(c => import('/nx/nearby.js').then(NB => NB.__test.scan(c)), code);
   const form = async (p, name, bandName) => { await p.click('#friendsBtn'); await p.fill('#nameIn', name); if (bandName != null) await p.fill('#bandIn', bandName) };
   // tap cells in the note grid (scrolling it so the cell shows): steps s on pad row (0 = top)
@@ -45,17 +47,16 @@ const errs = [];
 
   /* ---------- 2. nearby: a host and two guests, no internet ---------- */
   await H.click('#nbHost');
-  await H.waitForFunction(() => import('/nx/nearby.js').then(NB => !!NB.__test.code()), null, { timeout: 15000 });
+  await code(H);
   t(await H.isVisible('.nb-ov') && await H.isVisible('#bandBar.show'), 'Host nearby: the pairing card opens over the band studio');
   t((await H.textContent('.nb-pn h2')).includes('The Owls'), 'the pairing card names the band');
   await H.screenshot({ path: SHOT('nearby-host-phone') });
   async function joinNearby(G, name) {
-    const offer = await nb(H, 'code');
+    const offer = await code(H);
     await form(G, name, ''); await G.click('#nbJoin'); await G.waitForSelector('.nb-scanbox'); await scan(G, offer);
-    await G.waitForFunction(() => import('/nx/nearby.js').then(NB => !!NB.__test.code()), null, { timeout: 15000 });
-    await scan(H, await nb(G, 'code'));
-    await G.waitForSelector('#bandBar.show', { timeout: 20000 }).catch(async e => { console.log('guest says:', await G.textContent('#bandMsg'), await G.evaluate(() => window.__dbg ? JSON.stringify(window.__dbg.roster()) : '-')); throw e });
-    await H.waitForFunction(c => import('/nx/nearby.js').then(NB => NB.__test.code() && NB.__test.code() !== c), offer, { timeout: 15000 }).catch(() => {}) }
+    await scan(H, await code(G));
+    await G.waitForSelector('#bandBar.show', { timeout: 20000 }).catch(async e => { console.log('guest says:', await G.textContent('#bandMsg')); throw e });
+    await code(H, offer) }
   const G1 = await dev('ben');
   await joinNearby(G1, 'Ben');
   t(/Done — start playing/.test(await H.textContent('.nb-done')), 'host sees Ben joined and can start');
@@ -80,7 +81,7 @@ const errs = [];
   t(await H.evaluate(() => song.lyrics[0]) === 'Hoot hoot in the night', 'Ana gets Ben’s lyric line');
   // a third player joins later through Add a player, owns Bass, and gets the whole song so far
   const G2 = await dev('cy', { prefs: { owned: ['bass'], inst: 'bass' } });
-  await H.click('#bbAdd'); await H.waitForFunction(() => import('/nx/nearby.js').then(NB => !!NB.__test.code()), null, { timeout: 15000 });
+  await H.click('#bbAdd');
   await joinNearby(G2, 'Cy'); await H.click('.nb-done'); await G2.waitForTimeout(1500);
   t(await roster(G2) === 'Ana:keys,Ben:drums,Cy:bass', 'Cy joins late on Bass; everyone sees 3 players');
   t(JSON.stringify(await tracks(G2)) === JSON.stringify(await tracks(H)) && await G2.evaluate(() => song.title) === 'Owl Song', 'the newcomer gets the whole song from the host');
@@ -121,10 +122,11 @@ const errs = [];
   await D.waitForSelector('#turnBox.show');
   t(await D.textContent('#turnTitle') === 'Dee’s turn' && /Your instrument: Piano/.test(await D.textContent('#turnInst')), 'turn card: “Dee’s turn — your instrument: Piano”');
   await D.screenshot({ path: SHOT('device-turn-phone') });
-  await D.click('#turnGo');
+  await D.click('#turnGo'); await D.evaluate(() => scrollTo(0, 0)); await D.waitForTimeout(300);
+  await D.screenshot({ path: SHOT('device-bandbar-phone') });
   t(await D.evaluate(() => cur) === 'keys' && await D.textContent('#bbRoom') === '📱 This device' && /Next: Eli/.test(await D.textContent('#bbNext')), 'Dee plays Piano; the band bar says This device and Next: Eli');
   await D.click('[data-i=drums]');
-  t(await D.evaluate(() => cur) === 'keys' && /Eli's part/.test(await D.textContent('#msg')), 'Dee can’t play Eli’s instrument on Dee’s turn');
+  t(await D.evaluate(() => cur) === 'keys' && /Eli's part/.test(await D.textContent('#msg')), 'Dee can’t play Eli’s instrument on Dee’s turn: ' + await D.textContent('#msg'));
   // Dee really records: Rec, the count-in, then play pads with the keyboard
   await D.click('#recBtn'); await D.waitForFunction(() => T.playing && stepAt(ac.currentTime) > 1, null, { timeout: 8000 });
   for (const k of ['a', 's', 'd', 'f', 'g']) { await D.keyboard.down(k); await D.waitForTimeout(90); await D.keyboard.up(k); await D.waitForTimeout(350) }
