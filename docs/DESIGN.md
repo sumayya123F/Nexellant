@@ -2035,3 +2035,23 @@ How it works (`games/gridlock/index.html`):
 - 💡 The mirror and glass mix is picked automatically for each level; nobody draws it by hand.
 - Tests: 28 checks on a computer and a phone (which levels, badge, hint, glass stops the ball, mirrors reflect, no
   errors); the earlier key, gameplay and How to Play tests still pass.
+
+## 20. Fully offline: nearby play and same-device play (December 2026)
+Owner: "Make it fully offline even the sign in and multiplayer". Owner's choices:
+- ✅ **Multiplayer with no internet = both ways:**
+  - **Nearby play:** phones and computers on the same Wi-Fi, or on one phone's hotspot (mobile data can be off),
+    connect straight to each other. To join, you scan the host's QR code, then the host scans yours. No server and
+    no internet. (Browsers can't link phones over Bluetooth, and players far apart still need the internet.)
+  - **Same-device play:** when there's only one device, players share it.
+- ✅ **All four multiplayer games:** GRIDLOCK, NONOTUNE, JAMBOX and UNO (UNO gains multiplayer for the first time).
+- ✅ **Sign-in stays as it is:** quick profiles and sign-in codes already work offline; email sign-in needs the
+  internet.
+- ✅ **Save and send later:** comments, reactions, room chat messages and follows written offline are kept on the
+  device, marked "waiting", and sent as soon as the internet is back.
+- 💡 Same-device play in each game:
+  - GRIDLOCK: split screen for 2 (Together or Race), each with their own keys or touch buttons.
+  - NONOTUNE: Race = take turns on the same puzzle, fastest wins; Duet = one grid, take turns.
+  - JAMBOX: one band on one device: members take turns recording their parts of one song.
+  - UNO: pass and play for 2–4 people (computer players can fill the table); your hand is hidden while the device is
+    passed.
+- 💡 Nearby play needs a camera on both devices to scan the codes. Invites and calls still need the internet.
