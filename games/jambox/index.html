@@ -292,6 +292,23 @@ html.calm .bigplay{animation:none}
 .sw2:after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 .sw2[aria-checked=true]{background:linear-gradient(90deg,var(--pink),#9b5de5)}.sw2[aria-checked=true]:after{left:28px}
 .how.one{grid-template-columns:1fr}
+/* playing with no internet: nearby and one device */
+.fsec{margin:6px 0 -4px;font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.offnote{margin:-4px 2px 0;font-weight:700;color:var(--gold)}body.light .offnote{color:#a0620a}
+.form .row.nb button{flex:1 1 150px}
+#devBand{display:flex;flex-direction:column;align-items:center;gap:0}#devBand small{font-weight:600;color:var(--muted);font-size:13px}
+.bandbar .code.plain{font:800 14px system-ui,sans-serif;letter-spacing:0}
+.devl{display:grid;gap:8px;margin:12px 0 8px}
+.devm{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px;border-radius:14px;background:var(--panel2);border-left:4px solid var(--c,#888)}
+.devm .dn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font-weight:800}
+.devm input,.devm select{min-height:44px;min-width:0;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px;font:600 16px system-ui,sans-serif}
+.devm button{min-height:44px;width:44px;padding:0}
+.devm.solo{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:430px){.devm{grid-template-columns:28px minmax(0,1fr) auto}.devm select{grid-column:2/-1}.devm.solo{grid-template-columns:28px minmax(0,1fr)}.devm.solo select{grid-column:2}}
+.turnbox{text-align:center;max-width:420px}.turnbox .tbig{font-size:64px;line-height:1.1}.turnbox h3{font-size:26px}
+.turnbox .tinst{font-size:19px;font-weight:800;margin:4px 0 8px}.turnbox .tinst b{color:var(--c,var(--gold))}
+.turnbox .members{justify-content:center;margin:10px 0 0}.turnbox .row{justify-content:center}.turnbox .row button{flex:1}
+.mem.turn{outline:2px solid var(--gold)}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -371,7 +388,7 @@ html.calm .bigplay{animation:none}
       <span class="sep"></span><span class="pos" id="pos">Bar 1 · 1</span>
     </div>
     <div class="bandbar" id="bandBar"><b id="bbName"></b><span class="code" id="bbRoom" title="Room code — friends join with it"></span>
-      <span class="members" id="bbMembers"></span><span id="bbNx"></span><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
+      <span class="members" id="bbMembers"></span><span id="bbNx"></span><button id="bbAdd" hidden>➕ Add a player</button><button id="bbNext" hidden>Next player ▶</button><button id="bbChar" title="Your character">🧑‍🎤</button><button id="bbLeave">Leave band</button></div>
     <div class="path" id="path" aria-label="Steps: parts, harmony, AI vocals"></div>
     <div class="goal" id="goal"></div>
     <div class="stagebox" id="stageBox"><canvas id="stageCv"></canvas><button id="stageHide" title="Hide the stage">✕ Stage</button></div>
@@ -429,8 +446,13 @@ html.calm .bigplay{animation:none}
       <label>Your name<input id="nameIn" maxlength="16" autocomplete="off" placeholder="Nickname"></label>
       <label>Band name<input id="bandIn" maxlength="24" autocomplete="off" placeholder="The Night Owls"></label>
       <div class="row" style="align-items:center"><span class="av" id="formAv">👤</span><span class="muted" style="flex:1" id="formChar">No character — friends see 👤</span><button id="formCharBtn">🧑‍🎤 Character</button></div>
+      <div class="fsec">🌐 Over the internet</div>
       <button class="primary" id="makeBand">🎸 Start a band</button>
       <div class="row"><input id="joinCode" maxlength="4" autocomplete="off" placeholder="CODE" aria-label="Room code"><button id="joinBand">Join a band</button></div>
+      <p class="offnote" id="offNote" hidden>Needs the internet — use Nearby or This device instead.</p>
+      <div class="fsec">📶 No internet needed</div>
+      <div class="row nb"><button id="nbHost">📶 Host nearby</button><button id="nbJoin">📶 Join nearby</button></div>
+      <button id="devBand">📱 This device<small>2 to 4 friends take turns on one device</small></button>
       <div class="msg" id="bandMsg"></div>
     </div>
     <h2>How bands work</h2>
@@ -438,6 +460,7 @@ html.calm .bigplay{animation:none}
       <li><b>One song, the whole band</b><span>Start a band and share its 4-letter code. The leader (whoever started it) picks the tempo, key and length.</span></li>
       <li><b>One instrument each</b><span>Everyone plays an instrument they own that nobody else is playing. More instruments in the shop = room for more friends (up to 8).</span></li>
       <li><b>Play together</b><span>Friends hear what you play straight away, and from the next time round the loop it's perfectly in time. Anyone can write lyrics.</span></li>
+      <li><b>No internet? No problem</b><span><strong>📶 Nearby:</strong> on the same Wi-Fi or one phone's hotspot, one friend hosts and the others scan the host's code. <strong>📱 This device:</strong> 2 to 4 friends share one device and take turns playing their parts.</span></li>
     </ol>
   </section>
 
@@ -477,9 +500,11 @@ html.calm .bigplay{animation:none}
       <article><h3>● Make a part</h3><p>Tap the pads to play. Every pad fits the song's key, so nothing sounds wrong. Press <b>● Rec</b>, wait for the four clicks, and play: what you play goes into the loop, which keeps going round. ↶ undoes, ✎ Edit notes lets you fix single notes. Each instrument is one part.</p></article>
       <article><h3>🎼 Build the harmony</h3><p>Record more parts on top of each other. The song has <b>harmony</b> when <b>3 instrument parts</b> (not counting Vocals), at least <b>2 of them with notes</b> (not only drums), play <b>together in half of the bars</b> or more. The steps bar above the song shows how far you are: ① Parts → ② Harmony → ③ AI vocals.</p></article>
       <article><h3>✨ AI vocals (after the harmony)</h3><p>Once the harmony is complete, the AI singer unlocks. It listens to your parts, writes lyrics and a melody that fit the harmony, and sings them on the Vocals part. It's optional: you can also write the lyrics yourself and sing the Vocals pads.</p></article>
-      <article><h3>👥 Bands (up to 8 players)</h3><p>Open <b>Band Mode</b>, name your band and start it: friends join with its 4-letter code. Up to <b>8 players</b> make one song together. The leader (who started the band) picks the tempo, key and length.</p></article>
+      <article><h3>👥 Bands (up to 8 players)</h3><p>Open <b>Band Mode</b>, name your band and start it: friends join with its 4-letter code (this needs the internet). Up to <b>8 players</b> make one song together. The leader (who started the band) picks the tempo, key and length.</p></article>
+      <article><h3>📶 Nearby: a band with no internet</h3><p>Friends right next to you can play as a band with no internet. Everyone joins the same Wi-Fi, or one phone's hotspot (its mobile data can be off). In <b>Band Mode</b>, one person taps <b>📶 Host nearby</b>. Each friend taps <b>📶 Join nearby</b> and scans the host's code with the camera, then the host scans the friend's code. The host leads the band, and <b>➕ Add a player</b> brings in more friends, up to 8.</p></article>
+      <article><h3>📱 This device: take turns</h3><p>Only one phone or computer? In <b>Band Mode</b> tap <b>📱 This device</b>. Give 2 to 4 members a name and a different instrument each, then start. The screen shows whose turn it is and which instrument they play: record your part, then tap <b>Next player ▶</b> and pass the device on. Everyone's parts play together as one band song, and it's kept in <b>My songs</b>.</p></article>
       <article><h3>🤝 How members contribute</h3><p>Everyone plays a different instrument they own, so nobody plays over someone else's part; an instrument someone is playing is locked for the others. Friends hear what you play at once, and every part joins the band's loop. Anyone can write lyrics. Whoever plays Vocals can add the AI singer once the band's harmony is complete.</p></article>
-      <article><h3>👑 Top Bands</h3><p>Bands earn points for harmony, AI vocals and finished songs, and the best are ranked in <b>Top Bands</b>.</p></article>
+      <article><h3>👑 Top Bands</h3><p>Bands earn points for harmony, AI vocals and finished songs, and the best are ranked in <b>Top Bands</b>. Top Bands is a live online list, so it needs the internet.</p></article>
     </div>
   </section>
 </div>
@@ -530,9 +555,20 @@ html.calm .bigplay{animation:none}
   <p class="muted">Add more parts until they make <b>harmony</b>; then the <b>AI singer</b> unlocks. The steps bar above the song shows where you are.</p>
   <div class="row"><button class="primary" id="introGo">Let's go</button><button id="introHelp">📖 How to play</button></div></div></div>
 <div class="toast" id="toast"></div>
+<div class="overlay" id="devBox"><div class="box wide"><h3>📱 One band, one device</h3>
+  <p class="muted">Give each member a name and a different instrument. Then take turns: each member plays their part, and all the parts make one song.</p>
+  <div class="devl" id="devList"></div>
+  <div class="row" style="margin-top:0;align-items:center"><button id="devAdd">＋ Add a member</button><span class="muted" id="devAddNote" style="flex:1;font-size:13px"></span></div>
+  <div class="msg" id="devMsg"></div>
+  <div class="row"><button class="primary" id="devGo">🎸 Start the band</button><button id="devClose">Cancel</button></div></div></div>
 <div class="overlay" id="confirm"><div class="box"><h3 id="cfTitle"></h3><p class="muted" id="cfText"></p>
   <div class="row"><button class="primary" id="cfYes">Yes</button><button id="cfNo">Cancel</button></div></div></div>
 
+<div class="overlay" id="turnBox"><div class="box turnbox" id="turnPanel"><div class="tbig" id="turnIcon">🎹</div><h3 id="turnTitle"></h3>
+  <p class="tinst" id="turnInst"></p>
+  <p class="muted" id="turnTip"></p>
+  <div class="members" id="turnList"></div>
+  <div class="row"><button class="primary" id="turnGo">▶ Start my turn</button></div></div></div>
 <script src="../realtime-config.js"></script>
 <script>
 'use strict';
@@ -858,8 +894,10 @@ function saveNow(){clearTimeout(saveT);if(!song)return;song.upd=Date.now();
   // an empty song isn't kept in the list
   const i=songs.indexOf(song);if(i<0&&hasStuff(song))songs.unshift(song);else if(i>=0&&!hasStuff(song))songs.splice(i,1);
   store.set('jambox-songs',songs);prefs.cur=song.id;savePrefs();checkRewards()}
-const canEdit=()=>!band.net||song!==band.song||cur===band.inst;     // in a band you only change your own instrument's part
-function notMine(){say(band.inst?`That's ${(takenBy(cur)||{name:'someone'}).name}'s part — you play the ${INST[band.inst].name}.`:'You’re listening — all your instruments are being played. Tap a 🔒 instrument to get another one.');return true}
+const canEdit=()=>inDev()?cur===devInst():!band.net||song!==band.song||cur===band.inst;     // in a band you only change your own instrument's part
+const bandSong=()=>!!song&&(!!band.net&&song===band.song||inDev());   // a band's song is open (online, nearby or on this device)
+const bandInst=()=>inDev()?devInst():band.inst;
+function notMine(){const mine=bandInst();say(mine?`That's ${(takenBy(cur)||{name:'someone'}).name}'s part — ${inDev()?`it's ${dev.members[dev.turn].name}'s turn on the`:'you play the'} ${INST[mine].name}.`:'You’re listening — all your instruments are being played. Tap a 🔒 instrument to get another one.');return true}
 const track=id=>song.tracks[id]||(song.tracks[id]=[]);
 const used=S=>ORDER.filter(id=>S.tracks[id]&&S.tracks[id].length);
 const volOf=id=>song.vol[id]==null?.8:song.vol[id];
@@ -869,7 +907,7 @@ const title=S=>S.title.trim()||'Untitled song';
 let undo=[];
 function pushUndo(id,words){undo.push({song:song.id,id,notes:JSON.parse(JSON.stringify(track(id))),
   words:words?{ly:song.lyrics.slice(),title:song.title,ai:(song.ai||[]).slice()}:null});if(undo.length>40)undo.shift()}
-function doUndo(){for(let i=undo.length-1;i>=0;i--){const u=undo[i];undo.splice(i,1);if(u.song!==song.id||(band.net&&song===band.song&&u.id!==band.inst))continue;
+function doUndo(){for(let i=undo.length-1;i>=0;i--){const u=undo[i];undo.splice(i,1);if(u.song!==song.id||(bandSong()&&u.id!==bandInst()))continue;
   song.tracks[u.id]=u.notes;recPass=null;if(u.words){song.lyrics=u.words.ly;song.title=u.words.title;song.ai=u.words.ai;$('title').value=song.title;paintLines()}if(u.id!==cur)pickInst(u.id);save();drawAll();say('Undone.');return}say('Nothing to undo.')}
 
 /* ---------- the loop (a look-ahead scheduler) ---------- */
@@ -903,6 +941,7 @@ function setTempo(b){b=Math.min(160,Math.max(70,b));if(b===song.bpm)return;
 const held=new Map();                                  // finger / key -> what it is holding
 let recPass=null;                                      // undo is saved once per instrument per time round the loop
 function padDown(p,who){const a=audio();if(!a||p>=padCount(cur)||held.has(who))return;
+  if(inDev()&&cur!==devInst())return notMine();
   if(band.net&&song===band.song){if(band.inst!==cur)return notMine();
     if(!INST[cur].sing)band.net.send('hit',{i:cur,p,on:1})}
   const I=INST[cur],out=a.createGain();out.connect(master);
@@ -938,8 +977,8 @@ function paintTransport(){
 function paintChips(){
   $('chips').innerHTML=ORDER.map(id=>{const I=INST[id],n=(song.tracks[id]||[]).length;
     return `<button class="chip${id===cur?' cur':''}${owned(id)?'':' locked'}" data-i="${id}" style="--c:${I.col}"><i></i>${I.icon} ${I.name}`+
-      (band.net&&takenBy(id)?` <small>${esc(takenBy(id).name)}</small>`:'')+
-      (owned(id)?(n?` <span class="n">${n}</span>`:''):` <small>🔒 ${I.price}</small>`)+`</button>`}).join('').replace(/class="chip([^"]*)" data-i="(\w+)"/g,(m,c,id)=>`class="chip${c}${band.net&&takenBy(id)?' taken':''}" data-i="${id}"`)}
+      ((band.net||inDev())&&takenBy(id)?` <small>${esc(takenBy(id).name)}</small>`:'')+
+      (owned(id)?(n?` <span class="n">${n}</span>`:''):` <small>🔒 ${I.price}</small>`)+`</button>`}).join('').replace(/class="chip([^"]*)" data-i="(\w+)"/g,(m,c,id)=>`class="chip${c}${(band.net||inDev())&&takenBy(id)?' taken':''}" data-i="${id}"`)}
 function paintPads(){const I=INST[cur],n=padCount(cur);$('stage').classList.toggle('listen',!canEdit());
   $('stage').style.setProperty('--cur',I.col);$('instName').textContent=I.icon+' '+I.name;
   $('pads').style.setProperty('--cols',n);$('pads').style.setProperty('--mcols',n/2);
@@ -990,7 +1029,9 @@ function frame(){if(!T.playing||!ac)return;const now=ac.currentTime;
   paintKaraoke(a);drawStrip();drawGrid();requestAnimationFrame(frame)}
 
 /* ---------- studio controls ---------- */
-function pickInst(id){if(!owned(id)){openBuy(id);return}
+function pickInst(id){if(inDev()&&id!==devInst()){const who=takenBy(id),m=dev.members[dev.turn];
+    return say(who?`That's ${who.name}'s part — it's ${m.name}'s turn on the ${INST[m.inst].name}.`:`In this band ${m.name} plays the ${INST[m.inst].name}.`)}
+  if(!owned(id)){openBuy(id);return}
   if(band.net){const who=takenBy(id);if(who)return say(`${who.name} is playing the ${INST[id].name}.`);
     for(const k of [...held.keys()])padUp(k);band.inst=id;cur=id;prefs.inst=id;savePrefs();undo=[];band.net.track(myMeta());paintBand();paintPads();drawAll();say('');return}
   for(const k of [...held.keys()])padUp(k);cur=id;prefs.inst=id;savePrefs();paintPads();drawAll();say('')}
@@ -1105,7 +1146,7 @@ function openAI(offer){if(!song)return;if(!aiReady(song)){say('The AI singer unl
   $('aiYes').textContent=(song.tracks.vocals||[]).length?'🔁 Write another':'✨ Add a singer';$('aiNo').textContent=offer?'No thanks':'Cancel';
   $('aiBox').classList.add('show')}
 function maybeOfferSinger(){const S=song,ae=document.activeElement;if(!S||S.asked||T.rec||$('aiBox').classList.contains('show')||ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
-  if(band.net&&S===band.song&&band.inst!=='vocals')return;
+  if(bandSong()&&bandInst()!=='vocals')return;
   if((S.tracks.vocals||[]).length||!aiReady(S))return;            // the AI singer comes after the harmony
   S.asked=true;if(!(band.net&&S===band.song))store.set('jambox-songs',songs);setTimeout(()=>{if(song===S&&$('studio').classList.contains('show'))openAI(true)},700)}
 $('aiMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;aiMood=b.dataset.m;
@@ -1113,11 +1154,11 @@ $('aiMood').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;aiMood
 $('aiVox').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;song.vox=b.dataset.v;if(!(band.net&&song===band.song))setVox(b.dataset.v);
   document.querySelectorAll('#aiVox button').forEach(x=>x.classList.toggle('on',x===b));const a=audio();if(a)sing(hz(padMidi('vocals',2,song)[0]),a.currentTime+.02,.3,.5,null,{o:'l',v:'AH',w:-1})};
 $('aiNo').onclick=()=>$('aiBox').classList.remove('show');
-$('aiYes').onclick=()=>{$('aiBox').classList.remove('show');if(!aiReady(song))return;if(band.net&&song===band.song&&band.inst!=='vocals')return say("In a band the AI singer sings for whoever plays the Vocals.");
+$('aiYes').onclick=()=>{$('aiBox').classList.remove('show');if(!aiReady(song))return;if(bandSong()&&bandInst()!=='vocals')return say("In a band the AI singer sings for whoever plays the Vocals.");
   const mood=aiSing(aiMood);if(cur!=='vocals')pickInst('vocals');save();paintLines();drawAll();paintPads();mission('sing');
   say(`✨ The AI singer wrote a ${MOODS[mood].name.toLowerCase()} song for you and is singing it. Press ✨ AI singer for another, or ↶ to undo.`,'good');
   if(!T.playing)start()};
-$('aiBtn').onclick=()=>{if(band.net&&song===band.song&&band.inst!=='vocals')return notMine();openAI(false)};
+$('aiBtn').onclick=()=>{if(bandSong()&&bandInst()!=='vocals')return notMine();openAI(false)};
 /* ---------- song videos: Stage, MV, Lyrics and Visualizer, recorded live while the song plays twice ---------- */
 const VKINDS={stage:['🎭','Stage','Your band on the neon stage'],mv:['🎬','MV','A music video: city, beach, space and club'],
   lyrics:['🔤','Lyrics','Big words that pop as they’re sung'],viz:['🌈','Visualizer','Rings and bars that move with the music']};
@@ -1141,7 +1182,7 @@ async function recordVideo(){const a=audio();if(!a||!song)return;
   let three=null,gl=null;
   if(vid.kind==='stage'||vid.kind==='mv'){const C=await chars();if(C){gl=document.createElement('canvas');gl.width=W;gl.height=H;
       try{three=C.stage(gl,()=>({on:true,a:vid.step}),{size:[W,H],manual:true,mv:vid.kind==='mv'});three.theme(false);
-        three.set(stageMembers(),{sign:song.band||title(song),names:!!band.net&&song===band.song})}catch(e){three=null}}
+        three.set(stageMembers(),{sign:song.band||title(song),names:bandSong()})}catch(e){three=null}}
     if(!three)vid.kind='lyrics'}
   stop();vidPhase('rec');const metro=prefs.metro;prefs.metro=false;
   const dest=a.createMediaStreamDestination();outBus.connect(dest);const an=a.createAnalyser();an.fftSize=512;an.smoothingTimeConstant=.75;outBus.connect(an);
@@ -1339,10 +1380,11 @@ window.addEventListener('resize',()=>{if(song)drawStrip()});
 window.addEventListener('pagehide',saveNow);
 
 /* ---------- screens ---------- */
-function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen','helpScreen'].includes(id))leaveBand(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));document.body.classList.toggle('onHome',id==='home');window.scrollTo(0,0)}
+function show(id){if(id!=='studio')stop();if(id!=='studio'&&band.net&&!['shopScreen','charScreen','helpScreen'].includes(id))leaveBand(true);
+  if(id!=='studio'&&dev.on&&!['shopScreen','charScreen','helpScreen'].includes(id))endDev(true);document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));document.body.classList.toggle('onHome',id==='home');window.scrollTo(0,0)}
 function freshSong(){const S=newSong();S.band=prefs.band;return S}
 function openStudio(s){if(s&&s!==song){stop();undo=[]}song=s||song||freshSong();if(!(band.net&&song===band.song))song.vox=myVox();rvSoon();cur=owned(prefs.inst)?prefs.inst:'keys';
-  if(band.net&&song===band.song)cur=band.inst||cur;
+  if(band.net&&song===band.song)cur=band.inst||cur;if(inDev())cur=devInst();
   $('title').value=song.title;show('studio');lyricAt=0;paintGoal();paintTransport();paintPads();paintLines();drawAll();say('');saveNow();maybeIntro()}
 /* ---------- coins: finished songs, missions, the shop ---------- */
 const SONG_COINS=20,SONG_DAILY=3;
@@ -1454,7 +1496,7 @@ $('playBtnHome').onclick=()=>openStudio(song);
 $('songsBtnHome').onclick=$('songsBtn').onclick=()=>{saveNow();paintSongs();show('songsScreen')};
 $('newSong').onclick=()=>openStudio(freshSong());
 $('songsBack').onclick=()=>{if(song)openStudio(song);else{paintHome();show('home')}};
-$('studioBack').onclick=()=>{if(band.net)return ask('Leave the band?','You can save a copy of the song first with 💾 Save a copy.',()=>leaveBand());saveNow();paintHome();show('home');if(window.NX&&NX.ads&&song&&hasStuff(song))NX.ads.between()};   // a Nexellant ad now and then, after a song
+$('studioBack').onclick=()=>{if(inDev())return askEndDev();if(band.net)return ask('Leave the band?','You can save a copy of the song first with 💾 Save a copy.',()=>leaveBand());saveNow();paintHome();show('home');if(window.NX&&NX.ads&&song&&hasStuff(song))NX.ads.between()};   // a Nexellant ad now and then, after a song
 /* ---------- characters (3D, optional): a free pick, extras bought with coins ---------- */
 const CHARS={person:{name:'Person',icon:'🧑',price:0,body:'#3b2a20'},cat:{name:'Cat',icon:'🐱',price:0,body:'#f4a259'},
   robot:{name:'Robot',icon:'🤖',price:0,body:'#9aa7b8'},fox:{name:'Fox',icon:'🦊',price:60,body:'#ff7b2e'},bear:{name:'Bear',icon:'🐻',price:60,body:'#8b5a3c'},
@@ -1519,12 +1561,13 @@ $('charItems').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;con
 $('charTry').onclick=e=>{if(e.target.id==='charOff'){charTry={...(okChar(myChar)||{kind:null})};paintCharScreen();if(charView)charView.set(charTry);return}
   if(e.target.id==='charBuy'){const u=unpaid(charTry),total=u.reduce((a,x)=>a+x[2],0);if(!spend(total))return;
     for(const x of u)if(!myChar.owned.includes(x[1]))myChar.owned.push(x[1]);commitChar();toast(`🎉 ${u.map(x=>x[3]).join(', ')} — yours!`);paintCharScreen()}};
-function closeChar(){charTry=null;if(band.net&&band.song)openStudio(band.song);else{paintHome();show('home')}}
+function closeChar(){charTry=null;if(inDevBand())openStudio(dev.song);else if(band.net&&band.song)openStudio(band.song);else{paintHome();show('home')}}
 $('charBack').onclick=closeChar;$('charBtnHome').onclick=openChar;$('bbChar').onclick=openChar;$('formCharBtn').onclick=openChar;
 
 /* ---------- the stage: everyone's character at their instrument ---------- */
 let stageV=null,stageLoading=false;
 function stageMembers(){
+  if(inDev())return dev.members.map((m,i)=>({cfg:i===0?charPublic():null,inst:m.inst,col:INST[m.inst].col,name:m.name,me:i===dev.turn}));
   if(band.net&&song===band.song)return byJoin(band.roster).map(p=>{const me=p.id===band.net.id,inst=me?band.inst:p.inst;
     return{cfg:me?charPublic():p.ch,inst,col:inst?INST[inst].col:'#9aa0b4',name:me?'You':p.name,me}});
   const list=[{cfg:charPublic(),inst:cur,col:INST[cur].col,me:true}];                 // alone: you, plus the other parts with notes
@@ -1533,7 +1576,7 @@ function refreshStage(){const on=prefs.stage&&!!song;$('stageBox').classList.tog
   if(!on||!$('studio').classList.contains('show'))return;
   if(!stageV){if(stageLoading||C3D===false)return;stageLoading=true;chars().then(C=>{stageLoading=false;if(!C){refreshStage();return}
     stageV=C.stage($('stageCv'),()=>T.playing&&ac?{on:true,a:stepAt(ac.currentTime-(ac.outputLatency||0))}:{on:false});refreshStage()});return}
-  stageV.theme(light());stageV.set(stageMembers(),{sign:band.net&&song===band.song?(song.band||'JAMBOX'):(song.title.trim()||song.band||'JAMBOX'),names:!!band.net&&song===band.song})}
+  stageV.theme(light());stageV.set(stageMembers(),{sign:bandSong()?(song.band||'JAMBOX'):(song.title.trim()||song.band||'JAMBOX'),names:bandSong()})}
 $('stageHide').onclick=()=>{prefs.stage=false;savePrefs();refreshStage()};
 $('stageShow').onclick=()=>{prefs.stage=true;savePrefs();refreshStage()};
 
@@ -1543,13 +1586,23 @@ const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offl
 const NET_KIND=new URLSearchParams(location.search).get('net')==='local'?'local':'supabase';
 const BAND_MAX=8,EVENTS=['tr','set','ly','full','want','hit'];
 let sbClient=null;
-// one room = one channel: presence says who is here and what they play; broadcast carries the song's changes
-function makeNet(h){
-  const id=uid();let ch=null,bc=null,beat=0,meta=null,others=new Map(),alive=false;
+// one room = one channel: presence says who is here and what they play; broadcast carries the song's changes.
+// kind 'nearby': devices on the same Wi-Fi or hotspot, no internet (nx/nearby.js); the host's device is the room,
+// join('host') shows the pairing card at once, join('guest') resolves when connected ('cancel' if the player closed it)
+const offlineNow=()=>!navigator.onLine&&NET_KIND!=='local';
+const OFFLINE_SAY='Needs the internet — use Nearby or This device instead.';
+function makeNet(h,kind){
+  const id=uid(),KIND=kind||NET_KIND;let ch=null,bc=null,nb=null,beat=0,meta=null,others=new Map(),alive=false;
   const post=(ev,p)=>{try{bc&&bc.postMessage({ev,p:{...p,id}})}catch(e){}};
-  return{id,
+  const norm=list=>list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',at:+p.at||0,inst:INST[p.inst]?p.inst:null,band:maskWords(cleanText(p.band).slice(0,24)),ch:okChar(p.ch)}));
+  const net={id,nearby:KIND==='nearby',role:null,
     async join(name,m){meta=m;alive=true;
-      if(NET_KIND==='local'){others=new Map();bc=new BroadcastChannel('jambox-'+name);
+      if(KIND==='nearby'){let NB;try{NB=await import('../../nx/nearby.js')}catch(e){return'error'}
+        const o={game:'jambox',title:(m.band?m.band+' — ':'')+'JAMBOX band',max:BAND_MAX,name:m.name,meta:m,
+          onRoster:()=>{if(alive)h.onRoster()},onMsg:(ev,p)=>{if(alive&&p&&EVENTS.includes(ev))h.onMsg(ev,p)},onDrop:()=>{if(alive)h.onDrop()}};
+        try{nb=name==='host'?await NB.host(o):await NB.join(o)}catch(e){nb=null;return'error'}
+        if(!nb)return'cancel';net.id=nb.id;net.role=nb.role;return'ok'}
+      if(KIND==='local'){others=new Map();bc=new BroadcastChannel('jambox-'+name);
         bc.onmessage=e=>{const{ev,p}=e.data||{};if(!p||p.id===id)return;
           if(ev==='hi'||ev==='beat'){const was=others.get(p.id);others.set(p.id,{...p.meta,id:p.id,seen:Date.now()});if(ev==='hi')post('beat',{meta});
             if(!was||JSON.stringify({...was,seen:0})!==JSON.stringify({...p.meta,id:p.id,seen:0}))h.onRoster()}
@@ -1565,13 +1618,16 @@ function makeNet(h){
         c.subscribe(async st=>{if(ch!==c)return end('error');
           if(st==='SUBSCRIBED'&&!done){try{await c.track(meta)}catch(e){return end('error')}setTimeout(()=>{h.onRoster();end('ok')},700)}
           else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){if(!done)end('error');else if(alive)h.onDrop()}})})},
-    track(m){meta=m;if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
-    send(ev,p){if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
-    raw(){const list=[];if(bc){list.push(meta);for(const v of others.values())list.push(v)}else if(ch){for(const ms of Object.values(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push(m)}}return list},
-    roster(){const list=[];if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
+    track(m){meta=m;if(nb)nb.track(m);else if(bc)post('beat',{meta});else if(ch)ch.track(m).catch(()=>{})},
+    send(ev,p){if(nb)nb.send(ev,p);else if(bc)post(ev,p);else if(ch)ch.send({type:'broadcast',event:ev,payload:{...p,id}}).catch(()=>{})},
+    raw(){const list=[];if(nb)return nb.roster();if(bc){list.push(meta);for(const v of others.values())list.push(v)}else if(ch){for(const ms of Object.values(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push(m)}}return list},
+    // nearby: the host's list is in joining order (host first) on every device, so that order is the band's order
+    roster(){if(nb)return norm(nb.roster().map((p,i)=>({...p,at:i})));const list=[];if(bc){list.push({...meta,id});for(const v of others.values())list.push(v)}
       else if(ch){for(const[k,ms]of Object.entries(ch.presenceState())){const m=ms[ms.length-1];if(m)list.push({...m,id:k})}}
-      return list.map(p=>({id:p.id,name:cleanName(p.name)||'Player',at:+p.at||0,inst:INST[p.inst]?p.inst:null,band:maskWords(cleanText(p.band).slice(0,24)),ch:okChar(p.ch)}))},
-    async leave(){alive=false;clearInterval(beat);if(bc){post('bye',{});bc.close();bc=null}if(ch){const c=ch;ch=null;try{await sbClient.removeChannel(c)}catch(e){}}}}}
+      return norm(list)},
+    addPlayer(){if(nb)nb.addPlayer()},
+    async leave(){alive=false;clearInterval(beat);if(nb){const n=nb;nb=null;try{await n.leave()}catch(e){}}if(bc){post('bye',{});bc.close();bc=null}if(ch){const c=ch;ch=null;try{await sbClient.removeChannel(c)}catch(e){}}}};
+  return net}
 const band={name:'',net:null,room:null,me:0,roster:[],inst:null,song:null,solo:null,sent:null,syncT:0,remote:new Map(),known:new Set()};
 const byJoin=L=>[...L].sort((a,b)=>(a.at-b.at)||(a.id<b.id?-1:a.id>b.id?1:0));
 const leaderId=()=>{const L=byJoin(band.roster);return L.length?L[0].id:null};
@@ -1581,28 +1637,35 @@ const myName=()=>{try{return cleanName(localStorage.getItem('nexellant-name')||'
 const myMeta=()=>({name:band.name||myName(),at:band.me,inst:band.inst,band:prefs.band,ch:charPublic()});
 const roomCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let r='';for(let i=0;i<4;i++)r+=A[Math.floor(Math.random()*A.length)];return r};
 function bandSay(t,cls){$('bandMsg').textContent=t;$('bandMsg').className='msg'+(cls?' '+cls:'')}
-function openBandScreen(){paintCharCards();$('nameIn').value=myName();$('bandIn').value=prefs.band;bandSay('');show('bandScreen')}
+function openBandScreen(){paintCharCards();$('nameIn').value=myName();$('bandIn').value=prefs.band;bandSay('');paintOnline();show('bandScreen')}
+function paintOnline(){const off=offlineNow();for(const k of['makeBand','joinBand','joinCode'])$(k).disabled=off;$('offNote').hidden=!off}
+addEventListener('online',paintOnline);addEventListener('offline',paintOnline);
 function saveForm(){const n=cleanName($('nameIn').value),b=maskWords(cleanText($('bandIn').value).slice(0,24));$('nameIn').value=n;$('bandIn').value=b;
   try{localStorage.setItem('nexellant-name',n)}catch(e){}prefs.band=b;savePrefs();return n}
-async function joinBand(room,create){band.name=saveForm();if(!band.name)return bandSay('Pick a nickname first.','bad'),$('nameIn').focus();
+const BAND_BTNS=['makeBand','joinBand','nbHost','nbJoin','devBand'];
+async function joinBand(room,create,kind){const near=kind==='nearby';band.name=saveForm();if(!band.name)return bandSay('Pick a nickname first.','bad'),$('nameIn').focus();
   if(create&&!prefs.band)return bandSay('Give your band a name first.','bad'),$('bandIn').focus();
-  if(band.net)await leaveBand(true);bandSay('Connecting…');$('makeBand').disabled=$('joinBand').disabled=true;
-  const net=makeNet({onRoster:bandRoster,onMsg:bandMsg,onDrop:bandDrop});band.me=Date.now();band.inst=null;
-  const r=await net.join('jb-room-'+room,myMeta());$('makeBand').disabled=$('joinBand').disabled=false;
-  if(r!=='ok'){await net.leave();return bandSay('Can’t reach the band service right now — check your internet and try again.','bad')}
+  if(!near&&offlineNow())return bandSay(OFFLINE_SAY,'bad');
+  if(band.net)await leaveBand(true);bandSay(near?(create?'':'Scan the host’s code…'):'Connecting…');for(const k of BAND_BTNS)$(k).disabled=true;
+  const net=makeNet({onRoster:bandRoster,onMsg:bandMsg,onDrop:bandDrop},near?'nearby':null);band.me=Date.now();band.inst=null;
+  const r=await net.join(near?(create?'host':'guest'):'jb-room-'+room,myMeta());for(const k of BAND_BTNS)$(k).disabled=false;paintOnline();
+  if(r==='cancel'){await net.leave();return bandSay('')}
+  if(r!=='ok'){await net.leave();return bandSay(near?'Nearby play couldn’t start on this device. Try again.':'Can’t reach the band service right now — check your internet and try again.','bad')}
+  if(near&&!create){bandSay('Joining the band…');const t0=Date.now();                       // the host's list of players comes right after connecting
+    while(net.roster().length<2&&Date.now()-t0<5000)await new Promise(r=>setTimeout(r,100));bandSay('')}
   const L=byJoin(net.roster()),rank=L.findIndex(p=>p.id===net.id);
-  if(!create&&L.length<2){await net.leave();return bandSay(`No band is playing in room ${room} — check the code.`,'bad')}
+  if(!near&&!create&&L.length<2){await net.leave();return bandSay(`No band is playing in room ${room} — check the code.`,'bad')}
   if(rank>=BAND_MAX){await net.leave();return bandSay(`That band is full (${BAND_MAX} players).`,'bad')}
-  stop();band.net=net;band.room=room;band.roster=L;band.known=new Set(L.map(p=>p.id));band.remote.clear();
+  stop();band.net=net;band.room=near?'':room;band.roster=L;band.known=new Set(L.map(p=>p.id));band.remote.clear();
   band.solo=song;const S=newSong();S.band=create?prefs.band:(L[0].band||'');S.title='';band.song=S;song=S;undo=[];
   band.sent={tr:{},set:'',ly:[]};pickFree();
   if(!create)net.send('want',{});
   openStudio(S);paintBand();
-  toast(create?`🎸 ${S.band} is ready — friends join with code ${room}`:`🎸 You joined ${S.band||'the band'}!`);
-  if(window.NX&&NX.room)NX.room.enter({room,url:NX.roomUrl('band='+room),name:band.name,slot:'#bbNx'})}   // 📨 Invite · 📞 Call
-function pickFree(){const me=band.net.id,others=band.roster.filter(p=>p.id!==me&&p.inst);
+  toast(create?(near?`🎸 ${S.band} is ready — friends nearby tap Join nearby and scan your code`:`🎸 ${S.band} is ready — friends join with code ${room}`):`🎸 You joined ${S.band||'the band'}!`);
+  if(!near&&window.NX&&NX.room)NX.room.enter({room,url:NX.roomUrl('band='+room),name:band.name,slot:'#bbNx'})}   // 📨 Invite · 📞 Call
+function pickFree(){const me=band.net.id,others=band.roster.filter(p=>p.id!==me&&p.inst),mine=band.roster.find(p=>p.id===me),myAt=mine?mine.at:band.me;
   // two players on one instrument: the one who joined first keeps it, the other moves to a free one
-  const first=p=>p.at<band.me||(p.at===band.me&&p.id<me),blocked=new Set(others.filter(first).map(p=>p.inst)),taken=new Set(others.map(p=>p.inst));
+  const first=p=>p.at<myAt||(p.at===myAt&&p.id<me),blocked=new Set(others.filter(first).map(p=>p.inst)),taken=new Set(others.map(p=>p.inst));
   if(band.inst&&owned(band.inst)&&!blocked.has(band.inst))return;
   const was=band.inst;band.inst=[prefs.inst,...ORDER].find(id=>owned(id)&&!taken.has(id))||null;
   if(band.inst!==was){band.net.track(myMeta());if(band.inst)cur=band.inst;if(song===band.song)paintPads();
@@ -1650,32 +1713,95 @@ function bandMsg(ev,p){if(!band.net||!band.song)return;const S=band.song,from=ba
     const el=document.querySelector(`[data-l="${i}"]`);if(el&&document.activeElement!==el)el.value=v;paintKaraoke(-1);paintRhymes();save()}}
 function refreshBandSong(){if(song!==band.song)return;if($('title')!==document.activeElement)$('title').value=song.title;
   paintTransport();paintPads();paintLines();drawAll();paintBand()}
-function paintBand(){refreshStage();const on=!!band.net&&song===band.song;$('bandBar').classList.toggle('show',on);$('keepBtn').style.display=on?'':'none';
-  $('songsBtn').style.display=on?'none':'';if(!on)return;
-  $('bbName').textContent='🎸 '+(band.song.band||'Band');$('bbRoom').textContent=band.room;const L=byJoin(band.roster),lead=leaderId();
+function paintBand(){refreshStage();const on=!!band.net&&song===band.song,d=inDev();$('bandBar').classList.toggle('show',on||d);$('keepBtn').style.display=on?'':'none';
+  $('songsBtn').style.display=on||d?'none':'';$('bbNext').hidden=!d;$('bbAdd').hidden=!(on&&band.net.nearby&&band.net.role==='host');
+  $('bbLeave').textContent=d?'🏁 End band':'Leave band';
+  if(d)return paintDevBar();if(!on)return;
+  $('bbName').textContent='🎸 '+(band.song.band||'Band');$('bbRoom').textContent=band.net.nearby?'📶 Nearby':band.room;$('bbRoom').classList.toggle('plain',band.net.nearby);
+  $('bbRoom').title=band.net.nearby?'Playing nearby, with no internet':'Room code — friends join with it';const L=byJoin(band.roster),lead=leaderId();
   for(const p of L)if(p.id===band.net.id)p.inst=band.inst;                         // my own entry may lag behind
   $('bbMembers').innerHTML=L.map(p=>`<span class="mem${p.id===band.net.id?' me':''}" style="--c:${p.inst?INST[p.inst].col:'#888'}">${avatar(p.id===band.net.id?charPublic():p.ch,paintBand)}${p.id===lead?'⭐ ':''}${esc(p.name)}${p.id===band.net.id?' (you)':''} · ${p.inst?INST[p.inst].name:'listening'}</span>`).join('')}
 async function leaveBand(quiet){const net=band.net;if(!net)return;stop();band.net=null;clearTimeout(band.syncT);if(window.NX&&NX.room)NX.room.leave();
   for(const v of band.remote.values())try{v.out.disconnect()}catch(e){}band.remote.clear();await net.leave();
   const back=band.solo;band.song=null;band.roster=[];band.inst=null;song=back||null;paintBand();
   if(!quiet){openBandScreen();bandSay('You left the band. Your solo songs are where you left them.')}}
-function bandDrop(){if(!band.net)return;say('Connection lost — trying to rejoin…','bad');const room=band.room,keep=band.song;
+function keepCopy(src){const S=fixSong(JSON.parse(JSON.stringify(src)));S.id=uid();S.made=S.upd=Date.now();S.paid=true;
+  if(!hasStuff(S))return false;songs.unshift(S);store.set('jambox-songs',songs);return S}
+function bandDrop(){if(!band.net)return;
+  if(band.net.nearby){const kept=band.song&&keepCopy(band.song);      // nearby: the host's device is the room, so the band ends with it
+    leaveBand(true).then(()=>{openBandScreen();bandSay(kept?`The host stopped the band. A copy of “${title(kept)}” is in My songs.`:'The host stopped the band.','bad')});return}
+  say('Connection lost — trying to rejoin…','bad');const room=band.room,keep=band.song;
   setTimeout(async()=>{if(!band.net||band.room!==room)return;const old=band.net;band.net=null;await old.leave();
     const net=makeNet({onRoster:bandRoster,onMsg:bandMsg,onDrop:bandDrop});const r=await net.join('jb-room-'+room,myMeta());
     if(r!=='ok'){await net.leave();say('Still offline — your band song stays here; press Leave band to stop.','bad');return}
     band.net=net;band.roster=net.roster();band.known=new Set(band.roster.map(p=>p.id));band.song=keep;band.sent.tr[band.inst]='';net.send('want',{});bandSync();bandRoster();say('Back with the band.','good')},4000)}
 $('friendsBtn').onclick=openBandScreen;
+/* ---------- one band on one device: 2–4 members take turns, each on their own instrument, making one song ---------- */
+const DEV_MAX=4,dev={on:false,song:null,members:[],turn:0,solo:null};
+function inDev(){return dev.on&&!!song&&song===dev.song}
+const inDevBand=()=>dev.on&&!!dev.song;
+const devInst=()=>dev.members[dev.turn].inst;
+let devDraft=[];
+function openDev(){band.name=saveForm();if(!prefs.band)return bandSay('Give your band a name first.','bad'),$('bandIn').focus();
+  const mine=ORDER.filter(owned),first=owned(prefs.inst)?prefs.inst:'keys';
+  devDraft=[{name:band.name,inst:first},{name:'',inst:mine.find(id=>id!==first)}];$('devMsg').textContent='';paintDev();$('devBox').classList.add('show')}
+function paintDev(){const mine=ORDER.filter(owned),free=mine.filter(id=>!devDraft.some(m=>m.inst===id)),solo=devDraft.length<=2;
+  $('devList').innerHTML=devDraft.map((m,i)=>`<div class="devm${solo?' solo':''}" style="--c:${INST[m.inst].col}"><span class="dn">${i+1}</span>
+    <input data-n="${i}" maxlength="16" autocomplete="off" placeholder="Player ${i+1}" value="${esc(m.name)}" aria-label="Member ${i+1}: name">
+    <select data-i="${i}" aria-label="Member ${i+1}: instrument">${mine.map(id=>`<option value="${id}"${id===m.inst?' selected':''}>${INST[id].icon} ${INST[id].name}</option>`).join('')}</select>
+    ${solo?'':`<button data-x="${i}" aria-label="Remove member ${i+1}" title="Remove">✕</button>`}</div>`).join('');
+  $('devAdd').disabled=devDraft.length>=DEV_MAX||!free.length;
+  $('devAddNote').textContent=devDraft.length>=DEV_MAX?'4 members is the most on one device.':!free.length?'Each member needs a different instrument: get more in the 🛒 shop for more members.':''}
+$('devList').oninput=e=>{const i=e.target.dataset.n;if(i!=null)devDraft[+i].name=e.target.value};
+$('devList').onchange=e=>{const i=e.target.dataset.i;if(i==null)return;const m=devDraft[+i],id=e.target.value,o=devDraft.find(x=>x!==m&&x.inst===id);
+  if(o)o.inst=m.inst;m.inst=id;paintDev()};                                     // one instrument each: picking a taken one swaps the two
+$('devList').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;devDraft.splice(+b.dataset.x,1);paintDev()};
+$('devAdd').onclick=()=>{const free=ORDER.filter(owned).filter(id=>!devDraft.some(m=>m.inst===id));if(!free.length||devDraft.length>=DEV_MAX)return;
+  devDraft.push({name:'',inst:free[0]});paintDev();const L=document.querySelectorAll('#devList input');L[L.length-1].focus()};
+$('devClose').onclick=()=>shut('devBox');
+$('devGo').onclick=()=>{const mem=devDraft.map((m,i)=>({name:cleanName(m.name)||`Player ${i+1}`,inst:m.inst}));
+  if(mem.length<2)return $('devMsg').textContent='A band needs at least 2 members.';shut('devBox');startDev(mem)};
+$('devBand').onclick=openDev;
+async function startDev(mem){if(band.net)await leaveBand(true);stop();
+  const S=newSong();S.band=prefs.band;dev.solo=song;dev.song=S;dev.members=mem;dev.turn=0;dev.on=true;song=S;undo=[];
+  openStudio(S);paintBand();toast(`🎸 ${S.band}: ${mem.map(m=>m.name).join(', ')}`);showTurn()}
+function devParts(){return dev.members.filter(m=>(dev.song.tracks[m.inst]||[]).length)}
+function showTurn(){if(!inDevBand())return;stop();for(const k of [...held.keys()])padUp(k);const m=dev.members[dev.turn],I=INST[m.inst];
+  cur=m.inst;if(inDev()){paintPads();drawAll();paintBand()}
+  $('turnPanel').style.setProperty('--c',I.col);$('turnIcon').textContent=I.icon;$('turnTitle').textContent=`${m.name}’s turn`;
+  $('turnInst').innerHTML=`Your instrument: <b>${esc(I.name)}</b>`;
+  $('turnTip').textContent=(dev.song.tracks[m.inst]||[]).length?`Your ${I.name} part is already in the song. Add more, fix notes or listen — then tap Next player.`
+    :`Press ● Rec and play your ${I.name} part. Everyone’s parts play together. When you’re done, tap Next player and pass the device.`;
+  $('turnList').innerHTML=dev.members.map((x,i)=>`<span class="mem${i===dev.turn?' turn':''}" style="--c:${INST[x.inst].col}"><i></i>${(dev.song.tracks[x.inst]||[]).length?'✓ ':''}${esc(x.name)} · ${INST[x.inst].name}</span>`).join('');
+  $('turnBox').classList.add('show');setTimeout(()=>$('turnGo').focus(),50)}
+$('turnGo').onclick=()=>{shut('turnBox');if(!inDevBand())return;openStudio(dev.song);paintBand();const m=dev.members[dev.turn];
+  say(`${m.name}, it’s your turn on the ${INST[m.inst].name}: press ● Rec and play.`)};
+$('turnBox').addEventListener('click',e=>{if(e.target===$('turnBox'))$('turnGo').click()});    // tapping outside the card also starts the turn
+function nextTurn(){if(!inDev())return;saveNow();if(devParts().length>=2)mission('band');dev.turn=(dev.turn+1)%dev.members.length;showTurn()}
+$('bbNext').onclick=nextTurn;
+function paintDevBar(){const S=dev.song;$('bbName').textContent='🎸 '+(S.band||'Band');$('bbRoom').textContent='📱 This device';$('bbRoom').classList.add('plain');
+  $('bbRoom').title='One band on one device: members take turns';
+  $('bbMembers').innerHTML=dev.members.map((m,i)=>`<span class="mem${i===dev.turn?' turn':''}" style="--c:${INST[m.inst].col}">${avatar(i===0?charPublic():null,paintBand)}${i===dev.turn?'▶ ':''}${esc(m.name)} · ${INST[m.inst].name}${(S.tracks[m.inst]||[]).length?' ✓':''}</span>`).join('');
+  const n=dev.members[(dev.turn+1)%dev.members.length];$('bbNext').textContent=`Next: ${n.name} ▶`}
+function askEndDev(){ask('End the band?',hasStuff(dev.song)?'Your band song stays in My songs.':'The song is still empty, so nothing is kept.',()=>endDev())}
+function endDev(quiet){if(!dev.on)return;stop();const S=dev.song;if(song===S)saveNow();if(devParts().length>=2)mission('band');
+  dev.on=false;dev.song=null;dev.members=[];dev.turn=0;shut('turnBox');if(song===S)song=dev.solo&&songs.includes(dev.solo)?dev.solo:(songs.includes(S)?S:null);dev.solo=null;paintBand();
+  if(!quiet){openBandScreen();bandSay(hasStuff(S)?`🎸 “${title(S)}” by ${S.band} is saved in My songs.`:'The band ended.',hasStuff(S)?'good':'')}}
 $('bandBack').onclick=()=>{paintHome();show('home')};
 $('makeBand').onclick=()=>joinBand(roomCode(),true);
 $('joinBand').onclick=()=>{const c=$('joinCode').value.toUpperCase().replace(/[^A-Z]/g,'');$('joinCode').value=c;
   if(c.length!==4)return bandSay('Room codes have 4 letters.','bad');joinBand(c,false)};
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBand').click()});
-$('bbLeave').onclick=()=>ask('Leave the band?','You can save a copy of the song first with 💾 Save a copy.',()=>leaveBand());
-$('keepBtn').onclick=()=>{if(!band.song)return;const S=fixSong(JSON.parse(JSON.stringify(band.song)));S.id=uid();S.made=S.upd=Date.now();S.paid=true;
-  if(!hasStuff(S))return say('The song is still empty — play something first!');songs.unshift(S);store.set('jambox-songs',songs);toast(`💾 “${title(S)}” saved to My songs`)};
+$('bbLeave').onclick=()=>inDev()?askEndDev():ask('Leave the band?','You can save a copy of the song first with 💾 Save a copy.',()=>leaveBand());
+$('keepBtn').onclick=()=>{if(!band.song)return;const S=keepCopy(band.song);
+  if(!S)return say('The song is still empty — play something first!');toast(`💾 “${title(S)}” saved to My songs`)};
+$('nbHost').onclick=()=>joinBand('',true,'nearby');
+$('nbJoin').onclick=()=>joinBand('',false,'nearby');
+$('bbAdd').onclick=()=>{if(band.net&&band.net.nearby)band.net.addPlayer()};
 window.addEventListener('pagehide',()=>{if(band.net)band.net.leave()});
 function bandHash(){const m=/[#&]band=([A-Za-z]{4})\b/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);  // an invite link
   const c=m[1].toUpperCase();if(band.net&&band.room===c)return;openBandScreen();$('joinCode').value=c;
+  if(offlineNow())return bandSay(`To join band ${c} you need the internet. With no internet, use Nearby or This device.`,'bad');
   if(myName())joinBand(c,false);else bandSay(`Pick a nickname, then tap Join to play with band ${c}.`)}
 window.addEventListener('hashchange',bandHash);
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
@@ -1729,7 +1855,7 @@ function paintPath(){const S=song;if(!S)return;const h=harmonyState(S),v=(S.trac
   if(wasHarm&&wasHarm.id===S.id&&!wasHarm.done&&h.done)toast('🎼 Harmony! The AI singer is now available.');
   wasHarm={id:S.id,done:h.done}}
 $('path').onclick=e=>{if(!e.target.closest('#pathAI'))return;if(!aiReady(song))return say('Build the harmony first: 3 instrument parts, 2 with notes, playing together in half the bars.');
-  if(band.net&&song===band.song&&band.inst!=='vocals')return say('In a band the AI singer sings for whoever plays the Vocals.');openAI(false)};
+  if(bandSong()&&bandInst()!=='vocals')return say('In a band the AI singer sings for whoever plays the Vocals.');openAI(false)};
 
 /* ---------- How to play, and a first welcome ---------- */
 let helpFrom='home';
@@ -1741,12 +1867,12 @@ function maybeIntro(){if(store.get('jambox-intro',0))return;store.set('jambox-in
 
 /* ---------- band points and the Top Bands leaderboard ---------- */
 const BKEY='jambox-bands',bkey=n=>String(n||'').trim().toLowerCase();
-function bandPoints(){const S=song;if(!(band.net&&S===band.song&&S.band))return;const B=store.get(BKEY,{}),k=bkey(S.band);if(!k)return;
+function bandPoints(){const S=song;if(!(bandSong()&&S.band))return;const B=store.get(BKEY,{}),k=bkey(S.band);if(!k)return;
   const b=B[k]||(B[k]={name:S.band,pts:0,songs:0,best:0,last:0}),got=S.got||(S.got={}),h=harmonyState(S),f=finishState(S);let add=0,why=[];
   if(h.done&&!got.h){got.h=1;add+=50;why.push('harmony')}
   if(h.done&&(S.ai||[]).length&&(S.tracks.vocals||[]).length&&!got.v){got.v=1;add+=25;why.push('AI vocals')}
   if(f.done&&!got.f){got.f=1;const n=Math.min(8,used(S).length);add+=100+10*n;b.songs++;why.push('a finished song')}
-  b.best=Math.max(b.best||0,Math.min(8,band.roster.length));if(!add){B[k]=b;store.set(BKEY,B);return}
+  b.best=Math.max(b.best||0,Math.min(8,inDev()?dev.members.length:band.roster.length));if(!add){B[k]=b;store.set(BKEY,B);return}
   b.pts+=add;b.last=Date.now();b.name=S.band;B[k]=b;store.set(BKEY,B);lbUpdate();toast(`👑 ${S.band} +${add} band points for ${why.join(' and ')}`)}
 const cleanBand=x=>{if(!x||typeof x!=='object')return null;const name=maskWords(cleanText(x.name).slice(0,24)),pts=Math.max(0,Math.min(1e6,Math.round(+x.pts||0)));
   return name?{name,pts,songs:Math.max(0,Math.min(1e4,Math.round(+x.songs||0))),best:Math.max(0,Math.min(8,Math.round(+x.best||0))),last:+x.last||0}:null};
@@ -1758,7 +1884,7 @@ const lbMeta=()=>({name:myName()||'Player',at:Date.now(),inst:null,band:prefs.ba
 function lbRoster(){if(!lb.net)return;const R=lb.net.raw(),m=new Map();lb.n=R.length;
   for(const x of R)for(const b of(Array.isArray(x.top)?x.top.slice(0,5):[])){const c=cleanBand(b);if(!c||!c.pts)continue;const k=bkey(c.name),o=m.get(k);if(!o||c.pts>o.pts)m.set(k,c)}
   lb.bands=[...m.values()];if($('topScreen').classList.contains('show'))paintTop()}
-async function lbConnect(){if(lb.net||lb.state==='connecting')return;lb.state='connecting';paintTop();
+async function lbConnect(){if(lb.net||lb.state==='connecting')return;if(offlineNow()){lb.state='off';lb.bands=[];paintTop();return}lb.state='connecting';paintTop();
   const net=makeNet({onRoster:lbRoster,onMsg(){},onDrop(){if(lb.net!==net)return;lb.net=null;lb.state='off';lb.bands=[];net.leave();paintTop()}});
   const r=await net.join('jb-top',lbMeta());
   if(r!=='ok'){net.leave();lb.state='off';lb.bands=[];paintTop();return}
@@ -1777,6 +1903,7 @@ function paintTop(){const mine=new Set(myBands().map(b=>bkey(b.name))),on=lb.sta
 function openTop(){show('topScreen');paintTop();lbConnect()}
 $('topBtn').onclick=openTop;$('topBack').onclick=()=>{paintHome();show('home')};$('topRetry').onclick=lbConnect;
 setTimeout(lbConnect,1500);   // share your bands' points while JAMBOX is open
+addEventListener('online',()=>setTimeout(lbConnect,800));
 document.body.classList.toggle('onHome',$('home').classList.contains('show'));
 </script>
 </body>

@@ -948,7 +948,7 @@ $('playBtn').onclick=()=>{
   if(hearts<=0){setMsg('');showOutOfHearts()}
   else setMsg(`That's not the tune yet — check the clues. −1 ♥`,'bad');
 };
-const curRespawn=()=>respawnPrice(P.difficulty)*(ctx==='race'?2**(P.local?LOC.respawns:MP.respawns):1);   // in a race the price doubles each time
+const curRespawn=()=>respawnPrice(P.difficulty)*(ctx==='race'?2**(P.local?(LOC?LOC.respawns:0):MP.respawns):1);   // in a race the price doubles each time
 function showOutOfHearts(){
   const pr=curRespawn(),b=$('respawnBtn');
   $('ohText').textContent=ctx==='race'&&P.local?`The tune went sour too many times. Respawn keeps your grid (the price doubles each time); Restart clears your grid — your clock keeps running. Or end your turn.`
@@ -1755,7 +1755,7 @@ setInterval(()=>{
     if(MP.wait>=12)return mpFail(`Room ${MP.code} didn't answer — try again.`)}
   if(ctx==='race'&&P&&P.mp&&MP.round&&MP.progs[myId]&&Date.now()-MP.progSent>4000){MP.progSent=Date.now();mpSend(Object.assign({t:'prog'},MP.progs[myId]))}
 },500);
-window.addEventListener('pagehide',()=>{if(MP.ch)dropChannel()});
+window.addEventListener('pagehide',()=>{if(MP.ch||MP.nb)dropChannel()});
 
 /* --- screens: play with friends, and the room --- */
 function setMpMsg(t,k=''){const m=$('mpMsg');m.textContent=t;m.className='msg '+k}
@@ -1771,8 +1771,7 @@ function paintOnline(){                                    // online rooms stay 
 function drawMp(msg){
   show('mpScreen');$('mpName').value=getName();paintOnline();
   ['nbHost','nbJoin','locBtn'].forEach(id=>$(id).disabled=false);setNbMsg('');
-  if(!RT_OK)setMpMsg("Playing with friends isn't switched on for this copy of Nexellant yet — solo play works as always.",'bad');
-  else setMpMsg(msg||'',msg?'bad':'');
+  setMpMsg(msg||'',msg?'bad':'');
 }
 window.addEventListener('online',()=>{if($('mpScreen').classList.contains('show'))paintOnline()});
 window.addEventListener('offline',()=>{if($('mpScreen').classList.contains('show'))paintOnline()});
@@ -1842,6 +1841,173 @@ function hostStart(){
   if(MP.kind==='nearby')G.game.seed=MP.code;               // nearby players have no room code: the host's own one keeps the pre-crossed cells the same for all
   sendLobby();
 }
+
+
+/* --- nearby: the same rooms, straight between devices on one Wi-Fi or hotspot (nx/nearby.js), with no internet --- */
+let nbMod=null;
+const nbLoad=()=>nbMod||(nbMod=import('../../nx/nearby.js').catch(e=>{nbMod=null;throw e}));
+function setNbMsg(t,k=''){const m=$('nbMsg');m.textContent=t;m.className='msg '+k}
+async function nbStart(mode){                              // mode 'race' or 'duet': host a nearby room; null: join one
+  saveName();mpReset();$('nbPick').classList.remove('show');setMpMsg('');
+  let NB;try{NB=await nbLoad()}catch(e){setNbMsg("Nearby play couldn't start — reload the page and try again.",'bad');return}
+  const token=++MP.token;
+  Object.assign(MP,{kind:'nearby',code:makeRoomCode(),creating:mode,joinedAt:mode?1:Date.now(),status:'connecting'});   // the host's device is always first in the room
+  const o={game:'nonotune',title:'NONOTUNE',name:myName(),max:mode?CAP[mode]:CAP.race,meta:{name:myName(),joinedAt:MP.joinedAt,uid:myId},
+    onRoster:()=>{if(token===MP.token&&MP.nb)onRoster()},
+    onMsg:(ev,p)=>{if(token!==MP.token||ev!=='g'||!p||typeof p!=='object')return;p.id=typeof p.uid==='string'?p.uid:'';onMsg(p)},
+    onDrop:()=>{if(token===MP.token&&MP.nb){MP.nb=null;nbEnded()}}};
+  ['nbHost','nbJoin'].forEach(id=>$(id).disabled=true);
+  if(mode){const net=await NB.host(o);if(token!==MP.token){net.leave();return}MP.nb=net;onConnected();return}
+  setNbMsg("Scan the code on the host's screen…");
+  const net=await NB.join(o);
+  if(token!==MP.token){if(net)net.leave();return}
+  if(!net){mpReset();drawMp();return}                       // cancelled
+  MP.nb=net;onConnected();if(!MP.heard)setNbMsg('Connected! Waiting for the host…','good');
+}
+function nbEnded(){                                        // a guest lost the host: the host left, or the connection dropped
+  const playing=P&&P.mp&&$('game').classList.contains('show');
+  if(playing&&!solved){stopAlong();stopSweep();fxEnd()}
+  $('outOfHearts').classList.remove('show');$('raceOver').classList.remove('show');
+  const msg="The host left or the connection was lost, so the nearby game ended.";
+  mpReset();
+  if(playing&&solved){$('rewardLine').textContent=msg;return}
+  drawMp();setNbMsg(msg+' Both devices must be on the same Wi-Fi.','bad');
+}
+$('nbHost').onclick=()=>$('nbPick').classList.add('show');
+$('nbJoin').onclick=()=>nbStart(null);
+$('nbPickCancel').onclick=()=>$('nbPick').classList.remove('show');
+$('nbPick').addEventListener('click',e=>{const b=e.target.closest('[data-nbmode]');if(b)nbStart(b.dataset.nbmode);else if(e.target.id==='nbPick')$('nbPick').classList.remove('show')});
+
+/* ---------- 📱 this device: 2–4 players share one screen ----------
+   Race: everyone solves the same puzzle in turn, each turn timed, with a "Pass to …" screen between turns so nobody sees the
+   answer; the fastest right tune wins, and the picture is revealed to everyone at the end. Duet: one shared grid (shared hearts
+   and hints); players take turns and hand over with ⇄ Pass. Like rooms: 3 hints each, none to buy, no stage progress saved;
+   a solved picture goes into the Songbook. No coins: everyone shares this device's wallet. */
+const LOC_KEY='nonotune-local';
+let LS=Object.assign({mode:'race',names:[],diff:'Easy',pick:'random'},store.get(LOC_KEY,{}));   // the setup, remembered
+if(!['race','duet'].includes(LS.mode))LS.mode='race';if(!DIFFS.some(d=>d[0]===LS.diff))LS.diff='Easy';
+if(!Array.isArray(LS.names))LS.names=[];LS.names=LS.names.slice(0,4).map(v=>String(v||'').slice(0,16));
+let LOC=null,locTick=0;                                    // LOC: the game on now
+const fmtTime=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${pad(s%60)}`};
+function setLocMsg(t,k=''){const m=$('locMsg');m.textContent=t;m.className='msg '+k}
+const locStopTick=()=>{clearInterval(locTick);locTick=0};
+function locKeep(){LS.names=[...$('locNames').querySelectorAll('input')].map(i=>i.value.slice(0,16));store.set(LOC_KEY,LS)}
+function drawLocal(msg){
+  locStopTick();LOC=null;$('passBox').classList.remove('show');$('outOfHearts').classList.remove('show');cancelCount();
+  if(!LS.names.length)LS.names=[getName(),''];while(LS.names.length<2)LS.names.push('');
+  paintLocal();show('localScreen');setLocMsg(msg||'');
+}
+function paintLocal(){
+  document.querySelectorAll('[data-lmode]').forEach(b=>{const on=b.dataset.lmode===LS.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('locRule').textContent=LS.mode==='race'
+    ?"Take turns solving the same puzzle. Between turns the screen says who's next, so nobody sees the answer. Each turn has a clock and 3 hints — the fastest right tune wins."
+    :'Solve one grid together, taking turns. Tap ⇄ Pass to hand over to the next player. Hearts and hints are shared.';
+  $('locNames').innerHTML=LS.names.map((v,i)=>`<div class="locname"><span>${i+1}.</span><input maxlength="16" value="${esc(v)}" placeholder="Player ${i+1}" aria-label="Player ${i+1}'s name" autocomplete="off" spellcheck="false">${
+    LS.names.length>2?`<button data-lrm="${i}" aria-label="Remove player ${i+1}">✕</button>`:''}</div>`).join('');
+  $('locAdd').style.display=LS.names.length>=4?'none':'';
+  $('locDiffs').innerHTML=DIFFS.map(([d,k])=>`<button data-ldiff="${d}" class="${LS.diff===d?'on':''}" aria-pressed="${LS.diff===d}">${d} ${k}×${k}</button>`).join('');
+  const ps=byDiff(LS.diff);if(LS.pick!=='random'&&!ps.some(p=>p.id===LS.pick))LS.pick='random';
+  $('locPick').innerHTML='<option value="random">🎲 Surprise me (maybe mirrored)</option>'+ps.map((p,i)=>`<option value="${p.id}"${LS.pick===p.id?' selected':''}>Stage ${i+1}${progress.solved.includes(p.id)?' ✓':''}</option>`).join('');
+  $('locStart').textContent=LS.mode==='race'?'▶ Start the race':'▶ Start the duet';
+}
+$('locBtn').onclick=()=>{saveName();mpReset();if(!LS.names.length||!LS.names[0].trim())LS.names[0]=getName();drawLocal()};
+$('locBack').onclick=()=>{locKeep();drawMp()};
+$('localScreen').addEventListener('click',e=>{
+  const m=e.target.closest('[data-lmode]');if(m){locKeep();LS.mode=m.dataset.lmode;paintLocal()}
+  const d=e.target.closest('[data-ldiff]');if(d){locKeep();LS.diff=d.dataset.ldiff;LS.pick='random';paintLocal()}
+  const r=e.target.closest('[data-lrm]');if(r){locKeep();LS.names.splice(+r.dataset.lrm,1);paintLocal()}
+});
+$('locAdd').onclick=()=>{locKeep();if(LS.names.length<4)LS.names.push('');paintLocal();const ins=$('locNames').querySelectorAll('input');ins[ins.length-1].focus()};
+$('locPick').onchange=e=>{LS.pick=e.target.value;store.set(LOC_KEY,LS)};
+$('locStart').onclick=()=>locStart();
+function locStart(){
+  locKeep();const seen=new Map();
+  const names=LS.names.map((v,i)=>{const nm=v.trim()?cleanName(v):`Player ${i+1}`,k=nm.toLowerCase(),c=(seen.get(k)||0)+1;seen.set(k,c);return c>1?`${nm} ${c}`:nm});
+  const ps=byDiff(LS.diff);let b=ps.find(p=>p.id===LS.pick),mirror=false;
+  if(!b){b=ps[Math.floor(Math.random()*ps.length)];mirror=Math.random()<.5}   // like rooms: a mirrored picture is new again
+  LOC={mode:LS.mode,names,base:b.id,mirror,seed:makeRoomCode()+Date.now().toString(36),turn:0,times:[],respawns:0,final:false,armed:0,t0:0};
+  if(LOC.mode==='race')locPass();else locOpen();
+}
+function locAgain(){if(LS.pick==='random')locStart();else drawLocal('Pick the next puzzle, then start.')}
+function locPuzzle(){const b=PUZ.find(q=>q.id===LOC.base),mir=LOC.mirror;
+  return{id:'local-'+LOC.seed,base:b.id,title:b.title,difficulty:b.difficulty,size:b.size,local:true,   // same id each turn = same pre-crossed cells
+    solution:mir?b.solution.map(r=>[...r].reverse().join('')):b.solution,colors:mir?b.colors.map(r=>[...r].reverse()):b.colors}}
+function locOpen(){
+  $('passBox').classList.remove('show');openPuzzle(locPuzzle(),LOC.mode);
+  $('gameBack').textContent=LOC.final?'← Done':LOC.mode==='race'?'← Give up':'← Stop';$('toStagesBtn').textContent='Done';
+  LOC.armed=0;LOC.respawns=0;$('mpBar').style.display='';locStopTick();
+  if(LOC.final)return;
+  if(LOC.mode==='race'){LOC.t0=performance.now();locTick=setInterval(locPaintBar,500);setMsg(`Go, ${LOC.names[LOC.turn]}! Solve it as fast as you can.`)}
+  else setMsg(`${LOC.names[0]} starts. Tap ⇄ Pass when it's the next player's turn.`);
+  locPaintBar();
+}
+const locDone=()=>LOC.times.map((t,i)=>[i,t]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]);
+function locPaintBar(){
+  if(!LOC||!P||!P.local||!$('game').classList.contains('show'))return;const el=$('mpBar'),nm=esc(LOC.names[LOC.turn]||'');
+  if(LOC.mode==='race'){
+    const past=LOC.times.map((t,i)=>`${esc(LOC.names[i])}: ${t==null?'gave up':fmtTime(t)}`).join(' · ');
+    if(LOC.final){const w=locDone()[0];el.innerHTML=`<div class="loc"><span>${w?`🏆 ${esc(LOC.names[w[0]])} wins!`:'🏁 Race over'}</span><span class="past">${past}</span></div>`;return}
+    el.innerHTML=`<div class="loc"><span>🏁 ${nm}'s turn <small class="muted">· player ${LOC.turn+1} of ${LOC.names.length}</small></span>`
+      +`<span class="clock" aria-label="Time">⏱ ${fmtTime(performance.now()-LOC.t0)}</span>${past?`<span class="past">${past}</span>`:''}</div>`;
+  }else{const next=LOC.names[(LOC.turn+1)%LOC.names.length];
+    el.innerHTML=`<div class="loc"><span>🎶 ${solved?'Solved together!':`${nm}'s turn`}</span>${solved?'':`<button id="locPass">⇄ Pass to ${esc(next)}</button>`}</div>`}
+}
+$('mpBar').addEventListener('click',e=>{
+  if(!e.target.closest('#locPass')||!LOC||LOC.mode!=='duet'||solved||!P||!P.local)return;
+  LOC.turn=(LOC.turn+1)%LOC.names.length;locPaintBar();setMsg(`🎶 ${LOC.names[LOC.turn]}'s turn.`,'good');audio();chime(rowFreq(0,5),0,.12);
+});
+function locTurnEnd(ok){                                   // a race turn is over: hide the grid and pass the device on
+  const ms=performance.now()-LOC.t0,prev=LOC.names[LOC.turn];locStopTick();stopSweep();
+  $('outOfHearts').classList.remove('show');$('guess').classList.remove('show');
+  LOC.times[LOC.turn]=ok?ms:null;
+  if(ok){audio();[4,3,2,0].forEach((k,j)=>chime(rowFreq(k,5),j*.1,.16))}
+  $('board').innerHTML='';cells=[];                         // nothing of this grid stays on screen for the next player
+  LOC.turn++;
+  const note=ok?`✓ ${prev} played the right tune in ${fmtTime(ms)}!`:`${prev} ended their turn.`;
+  if(LOC.turn<LOC.names.length)locPass(note);else locResults(note);
+}
+function locRanks(final){
+  const rows=final?[...locDone(),...LOC.times.map((t,i)=>[i,t]).filter(x=>x[1]==null)]:LOC.times.map((t,i)=>[i,t]);
+  const w=locDone()[0];
+  return rows.map(([i,t],k)=>`<li><span>${final?`${k+1}. `:''}${esc(LOC.names[i])}</span><b>${final&&w&&w[0]===i?'🏆 ':''}${t==null?'gave up':fmtTime(t)}</b></li>`).join('');
+}
+function locPass(note){
+  const nm=LOC.names[LOC.turn];
+  $('passIcon').textContent='📱';$('passTitle').textContent=`Pass to ${nm}`;
+  $('passInfo').textContent=`${note?note+' ':''}${nm}, it's your turn — everyone else, no peeking! The clock starts after 3, 2, 1.`;
+  $('passRanks').innerHTML=locRanks(false);
+  $('passBtns').innerHTML=`<button class="primary" id="passGo">I'm ${esc(nm)} — start!</button><button id="passStop">Stop the race</button>`;
+  $('passBox').classList.add('show');
+}
+function locResults(note){
+  const w=locDone()[0];
+  $('passIcon').textContent=w?'🏆':'🎼';
+  $('passTitle').textContent=w?`${LOC.names[w[0]]} wins!`:'Nobody solved it this time';
+  $('passInfo').textContent=w?`${note} The fastest right tune took ${fmtTime(w[1])}. Everyone can look now!`:'That was a tricky one. Race again, or pick an easier size.';
+  $('passRanks').innerHTML=locRanks(true);
+  $('passBtns').innerHTML=(w?'<button class="primary" id="passSee">🎼 See the picture and hear it</button>':'')+'<button id="passAgain">↻ Race again</button><button id="passDone">Done</button>';
+  $('passBox').classList.add('show');
+}
+$('passBox').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!LOC)return;
+  if(b.id==='passGo'){$('passBox').classList.remove('show');countdown(()=>{if(LOC)locOpen()})}
+  else if(b.id==='passStop'||b.id==='passDone')drawLocal();
+  else if(b.id==='passAgain'){$('passBox').classList.remove('show');locAgain()}
+  else if(b.id==='passSee'){LOC.final=true;locOpen();win()}
+});
+function locWin(lines){                                    // the picture is revealed: a race's end, or a duet solved
+  if(ctx==='race'){const w=locDone()[0];if(w)lines.push(`🏆 ${LOC.names[w[0]]} wins in ${fmtTime(w[1])}`)}
+  else{const ns=LOC.names;lines.push(`You solved it together, ${ns.length>1?ns.slice(0,-1).join(', ')+' and '+ns[ns.length-1]:ns[0]}!`)}
+  if(!progress.heard.includes(P.base||P.id))lines.push('📖 Added to your Songbook');
+  setTimeout(locPaintBar,0);
+}
+function locBack(){                                        // ← in a one-device game: two taps to give up a turn or stop
+  if(solved||!LOC)return drawLocal();
+  if(Date.now()-LOC.armed>4000){LOC.armed=Date.now();
+    setMsg(LOC.mode==='race'?`Give up this turn, ${LOC.names[LOC.turn]}? Tap ← Give up again.`:'Stop the duet? Tap ← Stop again.','bad');return}
+  if(LOC.mode==='race')locTurnEnd(false);else drawLocal();
+}
+function locOutLeave(){if(LOC&&LOC.mode==='race'&&!solved)locTurnEnd(false);else drawLocal()}
 
 /* ---------- settings ---------- */
 $('settingsBtn').onclick=()=>{$('setSound').checked=settings.sound;$('setEasyEar').checked=settings.easyEar;$('settings').classList.add('show')};
