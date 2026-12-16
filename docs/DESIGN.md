@@ -1594,3 +1594,15 @@ people... is also in the right and blocks the map."
 - ✅ ⇄ still moves them to the other side and is remembered. 💡 On that side they go under the map instead of over it.
 - 💡 If there isn't room on the chosen side (a phone held sideways, between the map and the ▲▼ buttons), they use the
   other side until there is; if there's no room anywhere, only their small – and ⇄ buttons show.
+
+## 27. GRIDLOCK: racing computer balls need a key too (December 2026)
+Owner: "I want the AI balls to also get the key first before going to the exit, but I still want to be able to collect
+the key myself even if the AI balls collect it first."
+- ✅ On a level with a locked gate, the racing computer ball (Nova) rolls to the key first, then heads for the gate
+  (pressing switches on the way if the level needs them). Without a key the gate doesn't let it finish.
+- ✅ The key stays where it is: Nova takes a key of its own, and you can still collect it yourself, before or after
+  Nova. Your gate stays locked until you do.
+- 💡 Nova carries a small golden key above its antenna, and a note says "Nova found a key 🔑 and is heading for the
+  gate. The key is still there for you!" (only while you haven't got yours).
+- 💡 Only the racing ball goes to the gate; the other computer balls explore, follow or keep away as before, so they
+  don't need a key. Each time Nova starts again from the start it needs a new key.
