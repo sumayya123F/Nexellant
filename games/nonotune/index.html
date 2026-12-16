@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NONOTUNE — Nexellant</title>
+<link rel="icon" href="icon.png">
 <style>
 :root{--bg:#141019;--panel:#211a29;--ink:#fbf6ee;--muted:#b9aec4;--gold:#ffd66e;--red:#f16d76;--green:#5fd39a;
 --paper:#f4ead5;--paper2:#eadcc0;--line:rgba(110,80,45,.22);--line5:rgba(110,80,45,.55);--hole:#2a2017;--clue:#5a4632;--cs:30px}
@@ -23,6 +24,7 @@ button.on,body.light button.on{background:#f2c65e;color:#2a2017}
 .screen{display:none}.screen.show{display:block}
 h1{font-size:clamp(34px,7vw,56px);letter-spacing:-.03em;margin:22px 0 4px;font-weight:900}
 h1 span{color:#e6a43c}
+h1.logoH{margin:8px 0 0;line-height:0}h1.logoH img{width:min(80vw,360px);height:auto}
 h2{margin:14px 0 4px;font-size:24px}
 .muted{color:var(--muted)}
 .diffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:22px}
@@ -233,7 +235,7 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
   </header>
 
   <section id="home" class="screen">
-    <h1>NONO<span>TUNE</span></h1>
+    <h1 class="logoH"><img src="logo-sm.webp" alt="NONOTUNE" width="480" height="297"></h1>
     <p class="muted">Every row is a note, every column is a beat. Solve the picture — and it plays its song.</p>
     <button class="daily" id="dailyBtn"></button>
     <div class="diffs" id="diffs"></div>

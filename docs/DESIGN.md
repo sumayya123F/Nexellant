@@ -1903,3 +1903,31 @@ tracks, characters or look.
   - settings;
   - the practice run;
   - the phone joystick.
+
+---
+
+## 17. Logos and icons for every playable game (December 2026)
+
+✅ Owner: "make a logo and an icon for each game like JAMBOX and PetalPop." JAMBOX and PetalPop keep the owner's own logos.
+💡 Claude drew original logos for the other playable games, in the same glossy style: chunky 3D lettering with a coloured glow and a picture of the game above it.
+
+- **GRIDLOCK**: a glossy blue ball in a neon isometric maze with a glowing exit.
+- **VYRO**: a wave, snowy mountains and clouds (the three worlds). The O is the glossy ball, with speed lines.
+- **NONOTUNE**: a picture-puzzle grid whose filled squares make a ♪, with its number clues.
+- **Mind Vault**: a round vault door with a glowing ? dial, number clues and a golden key. In the game, only the
+  lettering is used, under the game's own progress door.
+- **UNO**: a fan of four glossy cards (our own card design) with red, gold and blue letters. It is not the official
+  UNO logo.
+- **Boat Simulation**: a sailboat on a little sea with the sun, plus "BOAT" with a "SIMULATION" ribbon.
+
+**Where the logos are used**
+- On the website's game cards and game pages (`logo-sm.webp` and `logo.webp`).
+- As the title on each game's start screen.
+- `icon.png` (192 px) is each game's browser-tab icon.
+
+UNO's and Boat Simulation's files are in `games/art/`. Boat Simulation's own folder is not changed, so its game tab
+keeps its current icon.
+
+❓ The owner can send their own pictures for any of these, as they did for JAMBOX and PetalPop, and they will replace
+these.
+❓ Preview games (not playable yet) keep their emoji cards until they are built.

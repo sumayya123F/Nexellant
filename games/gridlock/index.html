@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>GRIDLOCK — Nexellant</title>
+<link rel="icon" href="icon.png">
 <style>
 :root{--bg:#070b1d;--panel:#111a38;--ink:#eef3ff;--muted:#9fb0d8;--accent:#49b6ff;--gold:#ffd66e;--green:#5fd39a}
 body.light{--bg:#f4e9df;--panel:#fffaf5;--ink:#3a2418;--muted:#8a6a58;--accent:#c8673f}
@@ -22,6 +23,7 @@ body.light button.primary{background:linear-gradient(135deg,#d9774a,#b9512e)}
 .brand{font-weight:900;letter-spacing:.2em;font-size:14px;color:var(--accent)}
 h1{font-size:clamp(38px,8vw,64px);letter-spacing:.06em;margin:24px 0 4px;font-weight:900}
 h1 span{color:var(--accent)}
+h1.logoH{margin:10px 0 0;line-height:0}h1.logoH img{width:min(86vw,400px);height:auto}
 .muted{color:var(--muted)}
 .screen{display:none}.screen.show{display:block}
 h2{margin:22px 0 8px}
@@ -164,7 +166,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
     <div class="topr"><span class="wallet" title="Your Nexellant coins">🪙 <b id="walletN">0</b></span><button id="musicBtn" class="sbtn" aria-label="Music on or off"></button><button id="sfxBtn" class="sbtn" aria-label="Sound effects on or off"></button><button id="themeBtn" aria-label="Switch light and dark"></button></div>
   </header>
   <section class="screen show" id="levelsScreen">
-    <h1>GRID<span>LOCK</span></h1>
+    <h1 class="logoH"><img src="logo-sm.webp" alt="GRIDLOCK" width="480" height="302"></h1>
     <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
     <button class="mine" id="myBall"><img id="myBallImg" alt="Your ball"><span><b>Your ball</b><small id="myBallInfo">Colour, patterns and decorations</small></span><i>🎨</i></button>
     <button class="mine" id="mpBtn"><span class="mpicon">👥</span><span><b>Multiplayer</b><small>Together · Race · Team Challenge — with friends or anyone online</small></span><i>→</i></button>

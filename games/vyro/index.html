@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>VYRO — Nexellant</title>
+<link rel="icon" href="icon.png">
 <meta name="theme-color" content="#9fd8ec">
 <style>
 :root{--ink:#14263a;--muted:#55708a;--sea:#14a3b4;--coral:#ff7a6b;--sun:#ffb347;--panel:#ffffffe8}
@@ -23,6 +24,7 @@ button.go{background:linear-gradient(135deg,#ff8a5b,#ff5f8f);color:#fff;box-shad
 .coins{font-weight:900;background:#fff;border-radius:99px;padding:6px 12px;white-space:nowrap}
 .logo{font-size:clamp(56px,16vw,92px);font-weight:900;letter-spacing:.06em;margin:6px 0 0;line-height:1;
   background:linear-gradient(120deg,#ff7a6b,#ffb347 45%,#14a3b4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo img{display:block;width:min(62vw,300px);height:auto;margin:0 auto}
 .sub{color:var(--muted);font-weight:700;margin:4px 0 6px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:14px;border-radius:18px;background:#fff}
@@ -117,7 +119,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 <div class="ov show" id="startOv">
   <div class="card">
     <div class="top"><a href="../../index.html">← Nexellant</a><span class="row" style="gap:6px"><span class="coins" id="gemPill">💎 0</span><span class="coins" id="coinPill">🪙 0</span></span></div>
-    <div class="logo">VYRO</div>
+    <div class="logo"><img src="logo-sm.webp" alt="VYRO" width="480" height="357"></div>
     <div class="sub">Roll fast, read the world, never fall.</div>
     <h3>Choose your world</h3>
     <div class="worlds" id="worlds"></div>
