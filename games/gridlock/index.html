@@ -222,7 +222,7 @@ body.light .stag{background:#fff9;color:#3a2418}
     <div class="aikinds" id="aiKinds"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
-      On a phone, hold ▲ ▼ to roll; tap ⟲ ⟳ to turn a corner, hold to turn freely (⤒ jump is on the left, next to turning); swipe to look, and tap the map to open it.</p>
+      On a phone, hold ▲ ▼ to roll; hold ⟲ ⟳ to turn: the longer you hold, the further you turn (⤒ jump is on the left, next to turning); swipe to look, and tap the map to open it.</p>
   </section>
   <section class="screen" id="modesScreen">
     <button id="modesBack" style="margin-top:14px">← All levels</button>
@@ -328,7 +328,7 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing exit gate and roll into it. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
   <h4>⌨️ Keyboard</h4><ul><li><b>W</b> or <b>↑</b> roll forward (hold longer to go faster) · <b>S</b> or <b>↓</b> roll back</li><li><b>A D</b> or <b>← →</b> turn</li>
     <li><b>Space</b> jump, in levels with blocks · bounce pads launch you over tall blocks</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
-  <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Tap ⟲ ⟳ to turn a corner, hold to turn freely. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
+  <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Hold ⟲ ⟳ to turn: the longer you hold, the further you turn, all the way round if you like. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it. Racing computer balls need a key too: they grab one first, but the key stays there for you.</p>
   <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. Mirror walls show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
@@ -1168,11 +1168,11 @@ function startLevel(i,inMatch){
   endSplit();
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
-  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,snapTo:null,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
+  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Tap ⟲ ⟳ to turn a corner, hold to turn freely (A / D on a keyboard). Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Some walls are mirrors: that ball in them is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Hold ⟲ ⟳ to turn, the longer the further (A / D on a keyboard). Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Some walls are mirrors: that ball in them is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
   musicStart(levelIdx);paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -1275,11 +1275,9 @@ function step(dt){
 function rollMe(dt,K){         // your ball, from the keys or buttons held
   const f=K.fwd||K.KeyW||K.ArrowUp,bk=K.back||K.KeyS||K.ArrowDown,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
-  // a tap on ⟲ ⟳ finishes as a smooth quarter turn (see snapTurn); holding a turn key or button always turns freely
-  let turn=lt&&!rt?1:rt&&!lt?-1:0;const snap=!lt&&!rt&&ball.snapTo!=null;
-  if(snap){const r=ball.snapTo-ball.yaw;turn=Math.sign(r)*Math.max(.3,Math.min(1,Math.abs(r)*2.5))}
+  // ⟲ ⟳ (and A / D) turn only while held: a tap turns a little, a long hold all the way round (owner, December 2026)
+  const turn=lt&&!rt?1:rt&&!lt?-1:0;
   ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn},dt);if(bump&&!ball.onGlass)thud(bump);
-  if(snap&&(ball.snapTo-ball.yaw)*ball.snapDir<=.01){ball.yaw=ball.snapTo;ball.turnV=0;ball.snapTo=null}
   if(ball.onGlass&&!ball.wasGlass&&Math.abs(ball.speed)+(bump||0)>.6)SFX.tink();ball.wasGlass=ball.onGlass;rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
@@ -1814,17 +1812,12 @@ window.addEventListener('pointermove',e=>{if(!lookDrag||e.pointerId!==lookDrag.i
 const endLook=e=>{if(lookDrag&&e.pointerId===lookDrag.id){const B=pl(lookDrag.p);lookDrag=null;B.dragging=false;B.lastDrag=performance.now()}};
 window.addEventListener('pointerup',endLook);window.addEventListener('pointercancel',endLook);
 // on-screen buttons: hold to roll / turn; several fingers at once
-// A quick tap on ⟲ or ⟳ turns only a few degrees while held, so when it's let go (or the phone cancels the touch) the turn
-// carries on to the next right angle: you face the next corridor. Held for longer, it turns freely and stops where you let go.
-const TURNB={left:[0,1],right:[0,-1],left2:[1,1],right2:[1,-1]};     // button: [player, direction]
-function snapTurn(B,y0,d){const q=Math.PI/2;if(Math.abs(B.yaw-y0)>=1.4)return;
-  const n=Math.round(y0/q);let tg=Math.abs(y0-n*q)<.15?(n+d)*q:(d>0?Math.ceil(y0/q):Math.floor(y0/q))*q;
-  while((tg-B.yaw)*d<.05)tg+=d*q;B.snapTo=tg;B.snapDir=d}
-document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,T=TURNB[k];let held=null;
+// ⟲ and ⟳ turn while they're held and stop the moment they're let go: the longer the hold, the further the turn.
+// (They used to finish a quick tap as a quarter turn; the owner asked for the turn to follow the press instead.)
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
   const on=e=>{e.preventDefault();if(state!=='play')return;keys[k]=true;if(k==='jump'||k==='jump2')pl(k==='jump'?0:1).jumpAt=performance.now();
-    if(T){const B=pl(T[0]);B.snapTo=null;held=B.yaw}     // a new turn replaces one still finishing
     b.classList.add('on');audio();try{b.setPointerCapture(e.pointerId)}catch(x){}};
-  const off=()=>{keys[k]=false;b.classList.remove('on');if(T&&held!=null){const y0=held;held=null;if(state==='play'||state==='paused')snapTurn(pl(T[0]),y0,T[1])}};
+  const off=()=>{keys[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
   b.addEventListener('contextmenu',e=>e.preventDefault())});
 const coarse=()=>window.matchMedia&&matchMedia('(pointer: coarse)').matches;

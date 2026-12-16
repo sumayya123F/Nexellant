@@ -1505,7 +1505,7 @@ Owner: "Make it fully offline even the sign in and multiplayer". Owner's choices
     in the same daily limit as online matches. No level progress is saved from split screen.
   - When offline, the online buttons stay visible but are switched off, with "📵 Needs the internet — use Nearby or
     This device instead."
-- ✅ **Phones (owner: "people on touch screens cannot turn left and right"):** a quick tap on ⟲ ⟳ now turns a full
+- ❌ (replaced in §28) **Phones (owner: "people on touch screens cannot turn left and right"):** a quick tap on ⟲ ⟳ now turns a full
   corner (a quarter turn); holding turns freely and stops where you let go. 💡 Only on touch: keyboard A/D still turn
   freely, so people at a computer can nudge their aim.
 - 💡 Save and send later: waiting items show "⏳ Waiting to send" and go out by themselves when the internet is
@@ -1606,3 +1606,11 @@ the key myself even if the AI balls collect it first."
   gate. The key is still there for you!" (only while you haven't got yours).
 - 💡 Only the racing ball goes to the gate; the other computer balls explore, follow or keep away as before, so they
   don't need a key. Each time Nova starts again from the start it needs a new key.
+
+## 28. GRIDLOCK: ⟲ ⟳ turn only while you hold them (December 2026)
+Owner: "When I just tap the left or right button once and not hold, it turns 360 degrees. I want it to turn the time
+you tap the button, like if you hold it for long, it will turn all the way around."
+- ✅ ⟲ and ⟳ turn only while they're pressed and stop the moment they're let go: a quick tap turns a little, a longer
+  hold turns further, and holding long enough turns all the way round. This replaces the quarter turn on a tap (§20).
+- 💡 The turn eases out over a moment (a few degrees) so it doesn't jerk to a stop. A and D on a keyboard already
+  worked this way; split screen's Player 2 buttons work the same.
