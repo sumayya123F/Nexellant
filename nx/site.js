@@ -375,13 +375,19 @@ function checkAI() { if (aiOK !== null || !navigator.onLine) return Promise.reso
   return fetch('api/help', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => (aiOK = !!j.ok)).catch(() => false) }
 function greet() { if (!chat.length) chat.push({ bot: true, html: `Hi! I'm Nexellant's Help Assistant. Ask me anything about the website or a game, or add a screenshot and ask what you're looking at.${NX.hasProfile() ? '' : ' You\'re playing as a guest, which is fine for every game.'}`, sugg: ['How do rooms work?', 'How do I play PetalPop?', 'A game has no sound', 'Install the app'] }) }
 // Claude's answer, made safe: escaped first, then **bold**, `code`, lists, and links only to Nexellant's own pages
-function md(t) { const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\[([^\]]+)\]\((#\/[A-Za-z0-9%._~\/-]*)\)/g, (m, a, h) => `<a class="hlink" href="${h}">${a}</a>`).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+function md(t) {   // players should never see markup symbols: anything that isn't bold, a list or a page link becomes plain words
+  const links = [], clean = s => s.replace(/<\/?[a-z][^>]*>/gi, '').replace(/[<>]/g, '').replace(/`+/g, '').replace(/(^|\s)[*_]+(?=\s|$)/g, '$1')
+    .replace(/\*\*(.+?)\*\*/g, '\u0001$1\u0002').replace(/__(.+?)__/g, '\u0001$1\u0002').replace(/\*([^*]+)\*/g, '$1').replace(/(^|\W)_([^_]+)_(?=\W|$)/g, '$1$2').replace(/[*]/g, '')
+    .replace(/~~(.+?)~~/g, '$1').replace(/\[([^\]]+)\]\((#\/[A-Za-z0-9%._~\/-]*)\)/g, (m, x, h) => '\u0003' + (links.push([x, h]) - 1) + '\u0004')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\(?#\/[A-Za-z0-9%._~\/-]*\)?/g, '').replace(/\[([^\]]+)\]/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  const inl = s => esc(clean(s)).replace(/\u0001(.+?)\u0002/g, '<b>$1</b>').replace(/[\u0001\u0002]/g, '')
+    .replace(/\u0003(\d+)\u0004/g, (m, i) => { const [x, h] = links[+i]; return `<a class="hlink" href="${h}">${esc(x.replace(/[*_`]/g, ''))}</a>` });
   const out = []; let list = null;
-  for (const raw of String(t).replace(/\r/g, '').split('\n')) { const l = raw.trim(), o = /^\d+[.)]\s+(.*)/.exec(l), u = /^[-*•]\s+(.*)/.exec(l);
+  for (const raw of String(t).replace(/\r/g, '').split('\n')) { const l = raw.trim().replace(/^>+\s*/, '').replace(/^#+\s*/, ''), o = /^\d+[.)]\s+(.*)/.exec(l), u = /^[-*•+]\s+(.*)/.exec(l);
+    if (/^([-*_=]\s*){3,}$/.test(l) || /^\|.*\|$/.test(l) && /^[|:\-\s]+$/.test(l)) continue;
     if (o || u) { const k = o ? 'ol' : 'ul'; if (!list || list.k !== k) { if (list) out.push(`<${list.k}>${list.i.join('')}</${list.k}>`); list = { k, i: [] } } list.i.push(`<li>${inl((o || u)[1])}</li>`); continue }
     if (list) { out.push(`<${list.k}>${list.i.join('')}</${list.k}>`); list = null }
-    if (l) out.push(`<p>${inl(l.replace(/^#+\s*/, ''))}</p>`) }
+    const p = inl(l.replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ' · ')); if (p) out.push(`<p>${p}</p>`) }
   if (list) out.push(`<${list.k}>${list.i.join('')}</${list.k}>`);
   return out.join('') }
 // what this device can honestly report about itself (Claude can't see accounts, rooms or saved games)

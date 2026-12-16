@@ -1,7 +1,7 @@
 // Nexellant AI voice for game calls: turns a short typed line into speech with ElevenLabs.
 // The ElevenLabs key never reaches the browser: it lives in the Vercel environment variable ELEVENLABS_API_KEY
 // (Vercel → the project → Settings → Environment Variables), and only this function uses it.
-//   GET  /api/voice                      → { ok, voices: [{ id, name }] }   (ok is false until the key is set)
+//   GET  /api/voice                      → { ok, voices: [{ id, name }] }   (ok is false until the key is set; the voices are listed either way)
 //   POST /api/voice  { text, voice }     → audio/mpeg
 //   POST /api/voice  { text, sing: 'female' | 'male' }  → JSON { audio: base64 mp3, a: { c: chars, s: starts, e: ends } }
 //        JAMBOX's real singing voice: one lyric line spoken by a singer voice, with the time of every letter, so the
@@ -71,7 +71,7 @@ async function readBody(req) {
 
 module.exports = async function handler(req, res) {
   const key = process.env.ELEVENLABS_API_KEY;
-  if (req.method === 'GET') return send(res, 200, { ok: !!key, voices: key ? voices() : [] });
+  if (req.method === 'GET') return send(res, 200, { ok: !!key, voices: voices() });   // the list even before the key is set, so players can choose
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Use GET or POST.' }) }
   if (!key) return send(res, 503, { error: 'The AI voice isn’t set up on this website yet.' });
   if (!sameSite(req)) return send(res, 403, { error: 'Only Nexellant pages can use the AI voice.' });

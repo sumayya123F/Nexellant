@@ -60,14 +60,15 @@ function profile() { const p = P();
   ${helpCard()}</div>` }
 // the AI voice you speak with in Meeting Room calls (ElevenLabs, through the site's /api/voice); nothing is chosen for you
 let VO = null;   // null: not asked yet; [] : none available; [{id,name}]
+let VOK = false;
 function voiceCard(p) { if (VO === null) { VO = 'loading'; fetch(ROOT + 'api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(j => { VO = j && j.ok && Array.isArray(j.voices) ? j.voices : []; if (cur && cur.name === 'profile') draw(true) }) }
+    .then(j => { VO = j && Array.isArray(j.voices) ? j.voices : []; VOK = !!(j && j.ok); if (cur && cur.name === 'profile') draw(true) }) }
   const v = p.voice, list = Array.isArray(VO) ? VO : [];
   return `<div class="card" id="voiceCard"><h3>My call voice</h3><p class="muted" style="margin:0 0 12px;font-size:14px">In Meeting Room calls you talk with push-to-talk, and the room hears you in this voice.</p>
     <p style="margin:0 0 10px"><b>${v ? (v.id === 'own' ? 'Your own voice' : esc(v.name)) : 'Not chosen yet'}</b></p>
     ${VO === 'loading' ? '<p class="muted">Loading the voices…</p>' : `<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="f" id="vVoice" style="flex:1;min-width:180px"><option value="">Choose a voice…</option>${list.map(x => `<option value="${esc(x.id)}" ${v && v.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="own" ${v && v.id === 'own' ? 'selected' : ''}>My own voice (no AI)</option></select>
       <button class="btn s" data-act="hearvoice">▶ Hear it</button><button class="btn s p" data-act="savevoice">Save</button></div>
-      ${list.length ? '' : '<p class="muted" style="font-size:13px;margin:8px 0 0">The AI voices aren\'t available right now (offline, or not set up on this website yet). You can still choose your own voice.</p>'}`}</div>` }
+      ${!list.length ? '<p class="muted" style="font-size:13px;margin:8px 0 0">The AI voices couldn\'t load (you may be offline). You can still choose your own voice.</p>' : VOK ? '' : '<p class="muted" style="font-size:13px;margin:8px 0 0">You can choose and save a voice now. It starts speaking in calls as soon as Nexellant\'s AI voice service is switched on; until then the room hears your own voice.</p>'}`}</div>` }
 const helpCard = () => `<div class="card"><h3>Help</h3><p class="muted" style="margin:0 0 12px">How to use Nexellant, and an assistant that answers your questions about it.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="help">Open Help</button><button class="btn g" data-go="settings">Settings</button></div></div>`;
 

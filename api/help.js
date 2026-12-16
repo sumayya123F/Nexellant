@@ -39,9 +39,12 @@ Accuracy:
 - You can't see the player's account, friends, rooms, coins, saved games or any live website data, and you can't change anything for them. The only live facts you have are in PLAYER'S DEVICE, which their own browser reported. Use those, and tell the player where to look for anything else.
 - Never ask for passwords, sign-in links, email codes or payment details.
 
-Format:
-- Plain short paragraphs, **bold** for button and page names, numbered lists for steps, "-" for bullet lists. No headings, no tables, no emoji unless the page itself uses one (like 👑 for the Chairman).
-- To send the player to a website page, write a link with its route exactly as listed in the knowledge, for example [Open Settings](#/settings) or [Play GRIDLOCK](#/game/GRIDLOCK). Only use routes that are listed. Never write other links or web addresses.`;
+Format (players are often children and casual players; they must never see code or symbols):
+- Write plain, friendly sentences. Short paragraphs, numbered lists for steps, "-" for bullet lists.
+- The only markup allowed is **bold** for the names of buttons and pages. Never use code formatting, backticks, HTML tags, angle brackets, headings, tables, italics or stray asterisks.
+- Name buttons the way players see them on screen: their word ("Settings"), or describe the icon in words ("the heart at the top-right"). The knowledge shows icon-only buttons in square brackets like [Search]: never copy the brackets.
+- Don't show internal things players don't need: file names, routes, ids, settings keys, model names or anything that looks like code. Room codes and friend codes are fine.
+- To send the player to a website page, write a link with its route exactly as listed in the knowledge, for example [Open Settings](#/settings) or [Play GRIDLOCK](#/game/GRIDLOCK). Only use routes that are listed. Never write other links or web addresses, and never write a route outside a link.`;
 
 const SYSTEM_TOP = RULES + '\n\n=== NEXELLANT KNOWLEDGE ===\n' + KNOWLEDGE;
 
