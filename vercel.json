@@ -1,1 +1,1 @@
-{"git":{"deploymentEnabled":{"claude/*":false,"claude/vibrant-hopper-mam5ze":true}},"headers":[{"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"},{"key":"Service-Worker-Allowed","value":"/"}]}]}
+{"git":{"deploymentEnabled":{"claude/*":false,"claude/vibrant-hopper-mam5ze":true}},"headers":[{"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"},{"key":"Service-Worker-Allowed","value":"/"}]}],"functions":{"api/help.js":{"maxDuration":60}}}
