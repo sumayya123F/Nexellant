@@ -1493,6 +1493,21 @@ Owner: "Make it fully offline even the sign in and multiplayer". Owner's choices
   - Calling UNO: when someone has one card left there is a short moment to call UNO before anyone can catch them.
   - Nearby (**📶 Play nearby**): one person taps Host nearby and shows a QR code, everyone else taps Join nearby.
     Players join only while the table waits in the lobby, not in the middle of a game.
+- 💡 GRIDLOCK with no internet (in Multiplayer):
+  - Nearby: 📶 Host nearby / 📶 Join nearby in all three modes. The host's device is the room; it picks the maze and
+    presses Start, and can add players with ➕ Add players. If the host leaves, the game ends for everyone. Nearby
+    needs a nickname, the same as online.
+  - Split screen for 2 (Together and Race): wide screens split left and right, tall screens top and bottom (phones
+    play best sideways). Player 1 uses W A S D, Space, Z X B and their own saved ball; Player 2 uses the arrow keys and
+    Enter and picks a colour. Each half has its own small map; there is no big map. Treasure and the key are shared.
+    A Race ends the moment the first ball reaches the gate; Together ends when both are there.
+  - Split-screen coins go into this device's wallet: +10 when both make it in Together, +30 for a Race win, counted
+    in the same daily limit as online matches. No level progress is saved from split screen.
+  - When offline, the online buttons stay visible but are switched off, with "📵 Needs the internet — use Nearby or
+    This device instead."
+- ✅ **Phones (owner: "people on touch screens cannot turn left and right"):** a quick tap on ⟲ ⟳ now turns a full
+  corner (a quarter turn); holding turns freely and stops where you let go. 💡 Only on touch: keyboard A/D still turn
+  freely, so people at a computer can nudge their aim.
 - 💡 Save and send later: waiting items show "⏳ Waiting to send" and go out by themselves when the internet is
   back (and every 2 minutes while online). Pages you visited are kept, so a profile you opened before can be read
   offline, with a note that it may be out of date.
