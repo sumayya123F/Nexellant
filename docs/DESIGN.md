@@ -1772,3 +1772,29 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
 - ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
 - ✅ Owner pictures received and built: the logo, the main menu and the Blooming Garden level map. (No other pictures needed.)
 
+
+## 14. Help Assistant with Claude (December 2026)
+
+The owner's brief "Nexellant Help Assistant — AI Helper and Implementation Brief".
+
+- ✅ A real AI assistant powered by Claude, for the whole website: navigation, games (rules, controls, mechanics),
+  troubleshooting, settings, guests and profiles, saved progress, friends, Meeting Rooms, invites and calls.
+- ✅ Screenshots: the player adds one (picture button, paste or drop) and asks; Claude reads it and doesn't ask them to
+  describe it. Answers come as short steps, remember the whole conversation, and avoid "I don't know" dead ends.
+- ✅ Accurate: never invents buttons, features, settings or mechanics; says it can't see live account data.
+- ✅ The key stays on the server (`ANTHROPIC_API_KEY` in Vercel, used only by `api/help.js`). Errors are handled
+  gracefully. Minimal, opens and closes easily, desktop and phone, dark and light, and never inside games.
+- 💡 Where it lives: the Help page's assistant now uses Claude, and a round **?** button at the bottom-right of every
+  other website page opens the same conversation in a small panel (✕ or Esc closes it). Hidden on the Help page and
+  inside a room, where the chat box sits at the bottom.
+- 💡 Knowledge that follows the site: `tools/build-help.mjs` opens the real website and every playable game in a
+  browser and writes down what they show (menus, help and how-to-play screens), plus the hand-written
+  `docs/help-guide.md`. `tools/build-sw.py` runs it, so every site update refreshes it.
+- 💡 What Claude is told about the player is only what their own browser reports: the page open, theme, motion,
+  guest or profile, online, installed, device size, favorites and coins counts. Nothing is stored.
+- 💡 Fallback: no key, offline or an error → the previous built-in answers, with one short line saying why.
+- 💡 Model: the newest Claude Opus by default (`HELP_FAMILY` / `HELP_MODEL` change it), with Claude's server-side
+  refusal fallback turned on; 20 questions per person per 5 minutes; screenshots resized to 1568 px JPEG.
+- ❓ Cost: Opus gives the best answers; `HELP_FAMILY=sonnet` or `haiku` costs less if traffic grows. Owner's choice.
+- ❓ Should the ? button also appear inside games (for example in their pause menus)? Not built: the brief says not to
+  interfere with games.

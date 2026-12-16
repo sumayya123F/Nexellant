@@ -15,7 +15,7 @@ Playable now: UNO, GRIDLOCK, VYRO, JAMBOX, NONOTUNE, Mind Vault, PetalPop and Bo
 - The menu (☰): Home, My Rooms, Meeting Rooms, Friends, Invite Friends, Settings, Update, then Profile and Help at the bottom. A small dot next to Update means a new version is ready.
 - The homepage: the welcome with Play UNO and Browse all games, Featured, then All games with category chips (Card games, Fights, Puzzle, Arcade, Music, Strategy, Adventures, Escape Room, Simulation). Each game card has ♡ (favorite) and Play, or Preview when it is still being made. Tapping a card opens the game's own page on the website.
 - Inside a game, "← Nexellant" (or "⌂ Home" in UNO) at the top-left goes back to the website.
-- The Help Assistant: the Help page (menu → Help) has the assistant and the Help topics. On the other website pages, the round "?" button at the bottom-right opens the assistant in a small panel; ✕ or Esc closes it. The assistant isn't shown inside games.
+- The Help Assistant: the Help page (menu → Help) has the assistant and the Help topics. On the other website pages (except inside a room), the round "?" button at the bottom-right opens the assistant in a small panel; ✕ or Esc closes it. The assistant isn't shown inside games.
 - The assistant can read a screenshot: tap the picture button next to the question box (or paste or drop an image), then ask.
 
 ## Profiles, guests and saved progress

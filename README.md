@@ -85,13 +85,25 @@ Playing with friends needs the internet; everything else works offline.
   their room, and invite them to yours. Code: `nx/social.js` (loaded only when needed by `nx/nx.js`) and
   `nx/bus.js` (Realtime channels).
 - In a game room with a code (JAMBOX band, NONOTUNE room, GRIDLOCK private room) a **📨 Invite · 📞 Call** bar
-  appears. Calls are voice or video, up to 6 people, browser to browser (`nx/call.js`, WebRTC with Google's public
+  appears. Calls are voice or video, up to 8 people, browser to browser (`nx/call.js`, WebRTC with Google's public
   STUN servers; there is no TURN server, so some school or work networks can't connect).
 - **🗣️ AI voice** in calls: type a line and an ElevenLabs voice says it to everyone in the call, through the Vercel
   function `api/voice.js`. The key is never in the website.
 
 - Invites ask first: the friend gets **Accept / Decline** and the inviter sees the answer. 👤 → *Who can invite me*
   (anyone with my code, only people I follow, nobody).
+
+## Help Assistant (Claude)
+The Help page and the **?** button at the bottom-right of every website page (never inside games) open the Help
+Assistant. It answers with Claude through the Vercel function `api/help.js`, can read a screenshot the player adds,
+and remembers the conversation while the page is open. The key is never in the website:
+- **Set it up:** Vercel → the project → Settings → Environment Variables → `ANTHROPIC_API_KEY` (from
+  console.anthropic.com), then redeploy. Optional: `HELP_FAMILY` (`opus` by default, the most capable; `sonnet` or
+  `haiku` cost less), `HELP_MODEL` (an exact model id), `HELP_EFFORT` (`low`, `medium` by default, `high`).
+- Without the key, offline, or if Claude can't answer, the assistant uses the built-in answers in `nx/site.js`.
+- What it knows: `api/_help-knowledge.js`, written by `node tools/build-help.mjs` from the real pages and games plus
+  `docs/help-guide.md`. `python3 tools/build-sw.py` runs it for you, so the knowledge follows every site change.
+- `package.json` only lists the Anthropic SDK for the function; the website itself has no build step.
 
 ## Nexellant's own ads
 `nx/ads.js` shows ads for Nexellant's own games and features only (no ad network, no tracking, works offline): a

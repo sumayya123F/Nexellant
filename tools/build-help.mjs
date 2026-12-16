@@ -112,7 +112,7 @@ for (const [name, url] of GAMES) {
 await browser.close(); server.close();
 
 const guide = fs.readFileSync(path.join(ROOT, 'docs', 'help-guide.md'), 'utf8');
-const knowledge = `# Nexellant knowledge (written by tools/build-help.mjs on ${new Date().toISOString().slice(0, 10)})\n\n` + guide.trim() + '\n\n# What the pages and games show (read from the real website)\n\n' + parts.join('\n\n') + '\n';
+const knowledge = `# Nexellant knowledge (written by tools/build-help.mjs from the website)\n\n` + guide.trim() + '\n\n# What the pages and games show (read from the real website)\n\n' + parts.join('\n\n') + '\n';
 fs.writeFileSync(path.join(ROOT, 'api', '_help-knowledge.js'),
   '// Written by tools/build-help.mjs: the Help Assistant\'s knowledge of Nexellant. Don\'t edit by hand; edit docs/help-guide.md\n' +
   '// or the website, then run `node tools/build-help.mjs`.\nmodule.exports = ' + JSON.stringify(knowledge) + ';\n');

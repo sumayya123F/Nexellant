@@ -350,7 +350,8 @@ const HELP = [
 const GAME_HELP = { 'UNO': 'Match the top card by colour or number, or play a wild. Shout UNO when you have one card left. Choose 2 to 5 players before you start.',
   'GRIDLOCK': 'Hold ▲ (or W) to roll, ⟲ ⟳ (A / D) to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
   'VYRO': 'Steer left and right down the beach track and time your moves around the waves. Pick up the surf tool to ride them.',
-  'JAMBOX': 'Pick instruments in the studio, record a loop, then add lyrics and a singer. Band lets friends join your song with a code.',
+  'JAMBOX': 'Make a song with several instruments: record a part on each, and once three or more parts play together in harmony, the AI singer unlocks for lyrics and vocals. Band Mode lets up to 8 players make one song with a code.',
+  'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
   'NONOTUNE': 'Fill in squares so each row and column matches its number clues. A solved picture plays its tune. Hints cost a few coins.',
   'Mind Vault': 'Read each challenge, type your answer and open the lock. Hints help but lower your points.',
   'Boat Simulation': 'Steer with the arrow keys or WASD and explore the water.' };
@@ -359,28 +360,106 @@ function answer(q) { const n = norm(q), words = n.replace(/[^a-z0-9 ]/g, ' ').sp
   if (game) { const g = game, h = GAME_HELP[g.name];
     return { html: g.url ? `<b>${esc(g.name)}</b> is playable now. ${h ? esc(h) : esc(g.line)}` : `<b>${esc(g.name)}</b> (${esc(catOf(g).name)}) is being made. Its page shows a preview, and if you add it to your favorites it's one tap away when it's ready.`,
       go: [[g.url ? 'Play ' + g.name : 'See the preview', 'game/' + encodeURIComponent(g.name)]] } }
-  const scored = HELP.map(h => { const hay = norm(h.t + ' ' + h.k); let s = 0; for (const w of words) { if (hay.includes(w)) s += 2; else if (w.length > 4 && hay.includes(w.slice(0, -1))) s += 1 } return { h, s } }).filter(x => x.s).sort((a, b) => b.s - a.s);
+  const scored = HELP.map(h => { const hay = norm(h.t + ' ' + h.k), tt = norm(h.t); let s = 0; for (const w of words) { if (hay.includes(w)) s += tt.includes(w) ? 3 : 2; else if (w.length > 4 && hay.includes(w.slice(0, -1))) s += 1 } return { h, s } }).filter(x => x.s).sort((a, b) => b.s - a.s);
   if (!scored.length) return { html: `I couldn't match that to a Nexellant feature. Here's what I can help with most often — or try asking with a word like "rooms", "invite", "install" or a game's name.`, sugg: ['How do I invite friends?', 'How do rooms work?', 'Install the app', 'A game doesn\'t start'] };
   const best = scored[0].h, more = scored.slice(1, 3).filter(x => x.s >= scored[0].s - 1).map(x => x.h.t);
   return { html: best.a(), go: best.go, act: best.act, sugg: more } }
 const STOP = new Set('the and for how can what does why where who are you your with this that from have has into about when will there their them then than want need get got its not but was were his her she him our out all any one two some more most just like make made also very much many lot lots please hello thanks thank'.split(' '));
-let chat = [];
+/* ---------- the Help Assistant: Claude answers (api/help.js), with the built-in answers above when it can't ---------- */
+// One conversation, shown on the Help page and in the small panel the ? button opens on every other website page.
+// It is sent to /api/help only when the player asks; nothing is kept after the page closes.
+let chat = [], busy = false, pending = null, aiOK = null;   // pending: a screenshot waiting for the next question
+const chatViews = new Set();
+const ICON_IMG = '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20 16l-4.5-4.5L7 19"/></svg>';
+function checkAI() { if (aiOK !== null || !navigator.onLine) return Promise.resolve(!!aiOK && navigator.onLine);
+  return fetch('api/help', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => (aiOK = !!j.ok)).catch(() => false) }
+function greet() { if (!chat.length) chat.push({ bot: true, html: `Hi! I'm Nexellant's Help Assistant. Ask me anything about the website or a game, or add a screenshot and ask what you're looking at.${NX.hasProfile() ? '' : ' You\'re playing as a guest, which is fine for every game.'}`, sugg: ['How do rooms work?', 'How do I play PetalPop?', 'A game has no sound', 'Install the app'] }) }
+// Claude's answer, made safe: escaped first, then **bold**, `code`, lists, and links only to Nexellant's own pages
+function md(t) { const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((#\/[A-Za-z0-9%._~\/-]*)\)/g, (m, a, h) => `<a class="hlink" href="${h}">${a}</a>`).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+  const out = []; let list = null;
+  for (const raw of String(t).replace(/\r/g, '').split('\n')) { const l = raw.trim(), o = /^\d+[.)]\s+(.*)/.exec(l), u = /^[-*•]\s+(.*)/.exec(l);
+    if (o || u) { const k = o ? 'ol' : 'ul'; if (!list || list.k !== k) { if (list) out.push(`<${list.k}>${list.i.join('')}</${list.k}>`); list = { k, i: [] } } list.i.push(`<li>${inl((o || u)[1])}</li>`); continue }
+    if (list) { out.push(`<${list.k}>${list.i.join('')}</${list.k}>`); list = null }
+    if (l) out.push(`<p>${inl(l.replace(/^#+\s*/, ''))}</p>`) }
+  if (list) out.push(`<${list.k}>${list.i.join('')}</${list.k}>`);
+  return out.join('') }
+// what this device can honestly report about itself (Claude can't see accounts, rooms or saved games)
+function helpContext() { const sm = matchMedia('(max-width: 700px)').matches, touch = matchMedia('(pointer: coarse)').matches;
+  return { page: location.hash || '#/', theme: isLight() ? 'light' : 'dark', motion: calm() ? 'calm' : 'full', profile: NX.hasProfile() ? 'has a profile' : 'guest (no profile)',
+    online: navigator.onLine ? 'online' : 'offline', installed: NX.installed && NX.installed() ? 'yes' : 'no', device: `${touch ? 'touch screen' : 'mouse and keyboard'}, ${sm ? 'phone-sized' : 'large'} screen (${innerWidth}×${innerHeight})`,
+    favorites: favs.length, coins: coins(), notes: NOTE_PREF(), lang: navigator.language || '' } }
+// a screenshot, made small enough to send quickly (longest side 1568 px, JPEG)
+function readShot(file) { return new Promise((ok, no) => { if (!file || !/^image\//.test(file.type)) return no(new Error('type'));
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const s = Math.min(1, 1568 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const d = c.toDataURL('image/jpeg', 0.85); ok({ type: 'image/jpeg', data: d.split(',')[1], url: d }) };
+  im.onerror = () => { URL.revokeObjectURL(url); no(new Error('read')) }; im.src = url }) }
+function attach(file) { readShot(file).then(s => { pending = s; paintChat(); chatViews.forEach(v => v.q.focus()) }).catch(() => NX.note('That file isn\'t a picture I can read. Try a PNG or JPEG screenshot.', true)) }
+async function ask(q) { q = String(q || '').trim(); const shot = pending; if ((!q && !shot) || busy) return; pending = null;
+  chat.push({ me: true, text: q, html: (shot ? `<img class="shot" src="${shot.url}" alt="Your screenshot">` : '') + esc(q), image: shot && { type: shot.type, data: shot.data } });
+  busy = true; paintChat();
+  let a = null, why = '';
+  if (await checkAI()) {
+    const msgs = chat.filter(m => !m.typing && (m.me || m.ai)).map(m => m.me ? { role: 'user', text: m.text, image: m.image } : { role: 'assistant', text: m.text });
+    try { const r = await fetch('api/help', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: msgs, context: helpContext() }) }),
+        j = await r.json().catch(() => ({}));
+      if (j.ok && j.text) a = { bot: true, ai: true, text: j.text, html: md(j.text) }; else why = j.error || '' } catch (e) { why = navigator.onLine ? 'The assistant didn\'t answer.' : '' } }
+  else if (!navigator.onLine) why = 'You\'re offline, so here\'s the built-in help.';
+  if (!a) { const l = q ? answer(q) : { html: `I can't read screenshots right now. Tell me in a few words what you're trying to do, and I'll show you the way.`, sugg: ['A game doesn\'t start', 'How do rooms work?'] };
+    a = { bot: true, ...l, html: (why ? `<small class="aiwhy">${esc(why)}</small>` : '') + (shot && q ? '<small class="aiwhy">I can\'t read the screenshot right now, so this answer is from your words only.</small>' : '') + l.html } }
+  busy = false; chat.push(a); paintChat() }
+// one chat box: the Help page's (ids chat, askForm, askQ, sugg) or the panel's
+function chatBox(el, page) {
+  el.innerHTML = `<div class="chat"${page ? ' id="chat"' : ''} aria-live="polite"></div><div class="shotbar" hidden></div>
+    <form class="ask"${page ? ' id="askForm"' : ''}><button type="button" class="ic shotbtn" aria-label="Add a screenshot" title="Add a screenshot">${ICON_IMG}</button>
+    <input type="file" accept="image/*" hidden><input class="f" ${page ? 'id="askQ" ' : ''}placeholder="Ask a question…" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button class="btn p">Ask</button></form>
+    <div class="sugg"${page ? ' id="sugg"' : ''}></div>`;
+  const v = { el, page, c: el.querySelector('.chat'), q: el.querySelector('input.f'), bar: el.querySelector('.shotbar'), s: el.querySelector('.sugg') }, file = el.querySelector('input[type=file]');
+  el.querySelector('form').onsubmit = e => { e.preventDefault(); const q = v.q.value; if (!q.trim() && !pending) return; v.q.value = ''; ask(q) };
+  el.querySelector('.shotbtn').onclick = () => file.click(); file.onchange = () => { attach(file.files[0]); file.value = '' };
+  v.q.addEventListener('paste', e => { const f = [...(e.clipboardData || {}).files || []].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); attach(f) } });
+  el.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); el.classList.add('drop') } });
+  el.addEventListener('dragleave', () => el.classList.remove('drop'));
+  el.addEventListener('drop', e => { el.classList.remove('drop'); const f = [...e.dataTransfer.files].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); attach(f) } });
+  el.addEventListener('click', e => { const s = e.target.closest('[data-q]'); if (s) return ask(s.dataset.q); const a = e.target.closest('[data-hact]'); if (a && a.dataset.hact === 'install') return install();
+    if (e.target.closest('[data-unshot]')) { pending = null; paintChat() }
+    if (e.target.closest('.hlink, [data-go]') && !page && matchMedia('(max-width: 700px)').matches) closeHelpPanel() });
+  for (const x of chatViews) if (x.page === page) chatViews.delete(x);
+  chatViews.add(v); greet(); checkAI(); paintChat(); return v }
+function paintChat() { const last = chat[chat.length - 1];
+  const body = chat.map(m => `<div class="msg ${m.me ? 'me' : 'bot'}">${m.html}${m.go ? `<div>${m.go.map(([t, g]) => `<button class="btn s" data-go="${g}">${esc(t)}</button>`).join('')}</div>` : ''}${m.act ? `<div>${m.act.map(([t, a]) => `<button class="btn s p" data-hact="${a}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('')
+    + (busy ? '<div class="msg bot typing" aria-label="The assistant is writing"><i></i><i></i><i></i></div>' : '');
+  for (const v of chatViews) { if (!v.el.isConnected) { chatViews.delete(v); continue }
+    v.c.innerHTML = body; v.c.scrollTop = v.c.scrollHeight;
+    v.s.innerHTML = busy ? '' : (last && last.sugg || []).map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join('');
+    v.bar.hidden = !pending; v.bar.innerHTML = pending ? `<img src="${pending.url}" alt="Screenshot to send"><span>Screenshot added. Ask about it, or just tap Ask.</span><button type="button" class="ic" data-unshot aria-label="Remove the screenshot">✕</button>` : '';
+    v.el.querySelector('form .btn').disabled = busy } }
 function drawHelp(topic) { const v = $('helpView');
   v.innerHTML = `<h1>Help</h1><p class="lead">How to use Nexellant. Ask the assistant, or open a topic below.</p>
-  <div class="cols"><div class="card"><h3>Help Assistant</h3><p class="note-in" style="margin:0 0 10px">Ask about any part of Nexellant: games, rooms, friends, settings, installing.</p>
-    <div class="chat" id="chat" aria-live="polite"></div>
-    <form class="ask" id="askForm"><input class="f" id="askQ" placeholder="Ask a question…" autocomplete="off" aria-label="Your question"><button class="btn p">Ask</button></form>
-    <div class="sugg" id="sugg"></div></div>
+  <div class="cols"><div class="card"><h3>Help Assistant</h3><p class="note-in" style="margin:0 0 10px">Ask about anything on Nexellant: games and their controls, rooms, friends, settings, problems. Add a screenshot and ask what you're looking at.</p>
+    <div id="helpChat"></div></div>
   <div class="card"><h3>Topics</h3>${HELP.map(h => `<details class="topic" id="h-${h.id}"${topic === h.id ? ' open' : ''}><summary>${esc(h.t)}</summary><div>${h.a()}${h.go ? `<div style="margin-top:8px">${h.go.map(([t, g]) => `<button class="btn s" data-go="${g}">${esc(t)}</button>`).join(' ')}</div>` : ''}${h.act ? h.act.map(([t, a]) => `<button class="btn s" data-hact="${a}">${esc(t)}</button>`).join(' ') : ''}</div></details>`).join('')}</div></div>`;
-  if (!chat.length) chat.push({ bot: true, html: `Hi! I'm Nexellant's Help Assistant. ${NX.hasProfile() ? '' : 'You\'re playing as a guest, which is fine for every game. '}What can I help you with?`, sugg: ['How do rooms work?', 'Follow a friend', 'Install the app', 'Change the theme'] });
-  paintChat();
-  $('askForm').onsubmit = e => { e.preventDefault(); const q = $('askQ').value.trim(); if (!q) return; $('askQ').value = ''; ask(q) };
+  chatBox($('helpChat'), true);
   if (topic) setTimeout(() => { const d = $('h-' + topic); if (d) d.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }) }, 80) }
-function ask(q) { chat.push({ me: true, html: esc(q) }); const a = answer(q); chat.push({ bot: true, ...a }); paintChat() }
-function paintChat() { const c = $('chat'); if (!c) return; const last = chat[chat.length - 1];
-  c.innerHTML = chat.map(m => `<div class="msg ${m.me ? 'me' : 'bot'}">${m.html}${m.go ? `<div>${m.go.map(([t, g]) => `<button class="btn s" data-go="${g}">${esc(t)}</button>`).join('')}</div>` : ''}${m.act ? `<div>${m.act.map(([t, a]) => `<button class="btn s p" data-hact="${a}">${esc(t)}</button>`).join('')}</div>` : ''}</div>`).join('');
-  $('sugg').innerHTML = (last.sugg || []).map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join(''); c.scrollTop = c.scrollHeight }
-$('helpView').addEventListener('click', e => { const s = e.target.closest('[data-q]'); if (s) return ask(s.dataset.q); const a = e.target.closest('[data-hact]'); if (a && a.dataset.hact === 'install') install() });
+$('helpView').addEventListener('click', e => { const a = e.target.closest('details [data-hact]'); if (a && a.dataset.hact === 'install') install() });
+// the ? button and its panel, on every website page except Help itself (games never show it)
+const fab = document.createElement('button'), panel = document.createElement('div');
+fab.id = 'helpFab'; fab.className = 'helpfab'; fab.setAttribute('aria-label', 'Help Assistant'); fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-controls', 'helpPanel'); fab.textContent = '?';
+panel.id = 'helpPanel'; panel.className = 'helppanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Help Assistant');
+panel.innerHTML = `<div class="hph"><b>Help Assistant</b><button class="btn s" data-go="help">All help</button><button class="ic" id="helpX" aria-label="Close the Help Assistant"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="hpb"></div>`;
+document.body.append(fab, panel);
+let panelBox = null;
+function openHelpPanel() { if (!panelBox) panelBox = chatBox(panel.querySelector('.hpb'), false); else paintChat();
+  panel.classList.add('open'); fab.setAttribute('aria-expanded', 'true'); fab.textContent = '✕'; setTimeout(() => panelBox.q.focus(), 60) }
+function closeHelpPanel(back) { if (!panel.classList.contains('open')) return; panel.classList.remove('open'); fab.setAttribute('aria-expanded', 'false'); fab.textContent = '?'; if (back) fab.focus() }
+fab.onclick = () => panel.classList.contains('open') ? closeHelpPanel(true) : openHelpPanel();
+$('helpX').onclick = () => closeHelpPanel(true);
+panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeHelpPanel(true) } });
+panel.querySelector('[data-go="help"]').addEventListener('click', () => closeHelpPanel());
+function paintFab(page) { const hide = page === 'help' || page === 'room'; fab.hidden = hide; if (hide) closeHelpPanel() }
 
 /* ---------- the router: #/ home, #/game/UNO, #/settings… (the back button works everywhere) ---------- */
 const route = { name: '' };
@@ -394,7 +473,7 @@ function render() { const raw = decodeURIComponent((location.hash.match(/^#\/(.*
   if (page === 'home') { drawHome(); waves.kick() } else if (page === 'game') drawGame(arg); else if (page === 'favorites') drawFavorites();
   else if (page === 'settings') drawSettings(); else if (page === 'update') drawUpdate(); else if (page === 'help') drawHelp(arg);
   else { const el = $(page + 'View'); el.innerHTML = '<div class="empty">Loading…</div>'; NX.social().then(m => { if (route.name === page) m.view(el, page, arg) }) }
-  if (!(page === 'home' && !raw)) window.scrollTo(0, 0); closeAll() }
+  paintFab(page); if (!(page === 'home' && !raw)) window.scrollTo(0, 0); closeAll() }
 addEventListener('hashchange', render);
 // sign-in links from emails come back with their own #access_token…: leave those to the profile code, show home
 if (!/^#\//.test(location.hash) && location.hash && !/access_token|type=recovery|error_description/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
