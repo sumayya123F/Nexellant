@@ -239,7 +239,8 @@ const S=Object.assign({best:0,finish:'pearl',owned:['pearl'],runs:0,gems:0,col:'
 for(const k of['owned','ownCol','ownPat'])if(!Array.isArray(S[k]))S[k]=[];if(!S.owned.includes('pearl'))S.owned.unshift('pearl');
 for(const k of['dist','lv','lvGem'])if(!S[k]||typeof S[k]!=='object')S[k]={};
 const PREF_KEY='vyro-prefs';
-const P=Object.assign({sound:S.sound!==false,music:true,sfxVol:.8,musVol:.45,quality:S.quality||(matchMedia('(pointer:coarse)').matches?'low':'high'),touch:'stick'},(()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY))||{}}catch(e){return{}}})());
+const P=Object.assign({sound:S.sound!==false,music:false,sfxVol:.8,musVol:.45,quality:S.quality||(matchMedia('(pointer:coarse)').matches?'low':'high'),touch:'stick'},(()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY))||{}}catch(e){return{}}})());
+if(!P.musicPick)P.music=false;   // music waits until the player turns it on (musicPick: they chose it themselves)
 const save=()=>store.set('vyro',S),savePrefs=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(P))}catch(e){}};
 if(hasProf()&&sessionStorage.getItem('vyro'))save();   // a guest who has since made a profile keeps this tab's progress
 
@@ -910,10 +911,10 @@ $('quitBtn').onclick=()=>{if(LV&&LV.tut){tutSkip();return}if(LV){state='menu';$(
 $('restartBtn').onclick=()=>{if(LV&&LV.tut)startPractice();else if(LV)playLevel(curLv);else startRun()};
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;
 function paintPause(){$('pMusic').textContent=P.music?'🎵 Music on':'🎵 Music off';$('pSound').textContent=P.sound?'🔊 Sound on':'🔇 Sound off';$('restartBtn').style.display=''}
-$('pMusic').onclick=()=>{P.music=!P.music;savePrefs();audioOn();setVolumes();paintPause()};
+$('pMusic').onclick=()=>{P.music=!P.music;P.musicPick=1;savePrefs();audioOn();setVolumes();paintPause()};
 $('pSound').onclick=()=>{P.sound=!P.sound;savePrefs();audioOn();setVolumes();paintPause()};
 $('setBtn').onclick=()=>{$('optSound').checked=P.sound;$('optMusic').checked=P.music;$('sfxVol').value=P.sfxVol;$('musVol').value=P.musVol;$('optQ').value=P.quality;$('optTouch').value=P.touch;showOv('setOv')};
-for(const id of['optSound','optMusic','sfxVol','musVol'])$(id).addEventListener('input',()=>{P.sound=$('optSound').checked;P.music=$('optMusic').checked;P.sfxVol=+$('sfxVol').value;P.musVol=+$('musVol').value;savePrefs();audioOn();setVolumes()});
+for(const id of['optSound','optMusic','sfxVol','musVol'])$(id).addEventListener('input',()=>{P.sound=$('optSound').checked;if(P.music!==$('optMusic').checked)P.musicPick=1;P.music=$('optMusic').checked;P.sfxVol=+$('sfxVol').value;P.musVol=+$('musVol').value;savePrefs();audioOn();setVolumes()});
 $('setDone').onclick=()=>{const q=$('optQ').value;const ch=q!==P.quality;P.quality=q;P.touch=$('optTouch').value;savePrefs();if(ch){buildSea();resize();setShadows()}showOv('startOv')};
 $('tutAgain').onclick=()=>openHow(0);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause();if(AC){if(document.hidden)AC.suspend();else AC.resume()}});

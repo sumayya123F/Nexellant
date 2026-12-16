@@ -367,7 +367,9 @@ import * as THREE from './vendor/three.min.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
-let settings=Object.assign({sound:true,music:true,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
+let settings=Object.assign({sound:true,music:false,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
+// music waits until the player turns it on (musicPick: they chose it themselves; saved settings from before start with it off)
+if(!settings.musicPick)settings.music=false;
 let LEVELS=[],BASE=15;     // BASE: the hand-made levels in levels.json; the Endless ones come after them
 
 /* ---------- maze sizes (world units) ---------- */
@@ -1830,11 +1832,11 @@ function resume(){$('pause').classList.remove('show');musicStart(levelIdx);if(mp
 $('endBtn').onclick=()=>{const m=mp.match;if(!m||!isLeader())return;const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)};
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>SP.on?startSplit(SP.mode,SP.lv):startLevel(levelIdx);$('quitBtn').onclick=toMenu;
 $('setSound').onchange=e=>{settings.sound=e.target.checked;store.set('gridlock-settings',settings);paintSoundBtns()};
-$('setMusic').onchange=e=>{settings.music=e.target.checked;store.set('gridlock-settings',settings);paintSoundBtns()};   // it starts again when you resume
+$('setMusic').onchange=e=>{settings.music=e.target.checked;settings.musicPick=1;store.set('gridlock-settings',settings);paintSoundBtns()};   // it starts again when you resume
 // the same two switches on the menu, as small buttons next to the theme
 function paintSoundBtns(){const m=$('musicBtn'),f=$('sfxBtn');m.textContent='🎵';f.textContent=settings.sound?'🔊':'🔇';m.title=settings.music?'Music is on':'Music is off';f.title=settings.sound?'Sound effects are on':'Sound effects are off';
   m.setAttribute('aria-pressed',settings.music);f.setAttribute('aria-pressed',settings.sound);m.classList.toggle('off',!settings.music);f.classList.toggle('off',!settings.sound)}
-$('musicBtn').onclick=()=>{settings.music=!settings.music;store.set('gridlock-settings',settings);paintSoundBtns();if(!settings.music)musicStop()};
+$('musicBtn').onclick=()=>{settings.music=!settings.music;settings.musicPick=1;store.set('gridlock-settings',settings);paintSoundBtns();if(!settings.music)musicStop();else if(state==='play')musicStart(levelIdx)};
 $('sfxBtn').onclick=()=>{settings.sound=!settings.sound;store.set('gridlock-settings',settings);paintSoundBtns()};
 paintSoundBtns();
 $('howBtn').onclick=()=>$('howBox').classList.add('show');$('howPause').onclick=()=>$('howBox').classList.add('show');

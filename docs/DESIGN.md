@@ -1529,3 +1529,14 @@ category in nexellant". Owner's choices:
   characters).
 - 💡 Coins, saves and achievements from the music games stay in the browser on Nexellant's address; Nexellant Music has
   its own address, so it starts with its own wallet and saves.
+
+## 22. Music waits until you turn it on (December 2026)
+Owner: "In every game, I enter the game and the music comes immediately. I want to turn it on first, then the music
+will come. Keep the sound effects as is."
+- ✅ Background music starts **off** in GRIDLOCK, VYRO and PetalPop (the games with background music). Sound effects
+  are unchanged: on from the start, with their own switch.
+- 💡 Players who had saved settings from before start with music off once too. The game remembers music as on only
+  after the player turns it on themselves (`musicPick` in each game's saved settings).
+- 💡 In GRIDLOCK, turning music on from the 🎵 button starts it right away during a level.
+- Test: `tools/music/off-test.js` (26 checks).
+
