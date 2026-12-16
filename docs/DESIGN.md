@@ -1540,3 +1540,14 @@ will come. Keep the sound effects as is."
 - 💡 In GRIDLOCK, turning music on from the 🎵 button starts it right away during a level.
 - Test: `tools/music/off-test.js` (26 checks).
 
+## 23. GRIDLOCK: three phone and multiplayer fixes (December 2026)
+Owner: "yes fix those three GRIDLOCK problems".
+- ✅ **No sideways scroll on phones:** the menu's top row was wider than a phone screen (429 px on a 390 px phone), so
+  phones zoomed out and the page slid sideways. On screens up to 520 px wide the small GRIDLOCK title in the top row
+  is hidden (the big logo is right below it) and the buttons are a little narrower.
+- ✅ **Theme button no longer cut off:** on phones it shows just ☀️ or 🌙 (computers still show "Light" / "Dark"), and
+  it is fully on screen and tappable from 320 px up.
+- ✅ **Other players' balls roll the right way:** they rolled backwards in online and nearby games. They now roll the
+  way they actually move, forwards, backwards or sliding along a wall, like the computer balls.
+- Test: `tools/gridlock/phone-roll-test.js` (23 checks).
+
