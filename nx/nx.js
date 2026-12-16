@@ -35,8 +35,8 @@
   for (const k of ['AudioContext', 'webkitAudioContext']) { const O = window[k]; if (typeof O !== 'function' || O.nxTracked) continue;
     try { const T = class extends O { constructor(...a) { super(...a); NX.audioContexts.push(window.WeakRef ? new WeakRef(this) : this); if (NX.audioContexts.length > 40) NX.audioContexts.shift() } };
       T.nxTracked = true; window[k] = T } catch (_) {} }
-  addEventListener('offline', () => note("📴 You're offline. Your games still work; playing with friends comes back with the internet."));
-  addEventListener('online', () => note('📶 Back online.'));
+  addEventListener('offline', () => note("📴 You're offline. Your games still work, and you can play with people nearby (same Wi-Fi or hotspot) or on this device. Comments and messages wait and send when you're back."));
+  addEventListener('online', () => note('📶 Back online. Anything you wrote offline is being sent.'));
   if (!navigator.onLine) addEventListener('DOMContentLoaded', () => note("📴 You're offline. Your games still work."));
 
   // Part 2 — profile, friends, invites and calls (nx/social.js, loaded only when needed).
