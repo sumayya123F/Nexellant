@@ -223,6 +223,23 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
 .count{font-size:110px;font-weight:900;color:#fff;text-shadow:0 8px 30px #000a;animation:pop .5s}
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}}
 .ranks{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}.ranks li{display:flex;justify-content:space-between;gap:8px}
+/* nearby and this-device play */
+.mpsec{margin-top:26px}.mpsec h3{margin:0 0 2px;font-size:19px}.mpsec>.muted{margin:2px 0 0}
+.mpsec .diffs{margin-top:12px}.diff:disabled big{opacity:.8}
+.howto{margin-top:22px;background:var(--panel);border-radius:16px;padding:10px 14px}
+.howto summary{font-weight:800;cursor:pointer;min-height:30px;display:flex;align-items:center}
+.howto ul{margin:8px 0 4px;padding-left:20px}.howto li{margin:6px 0}
+.locnames{display:grid;gap:8px;margin:10px 0}
+.locname{display:flex;gap:8px;align-items:center}.locname span{font-weight:800;min-width:1.6em;color:var(--muted)}
+.locname input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff12;color:var(--ink);padding:8px 12px;font:inherit;max-width:320px}
+body.light .locname input{background:#fff;border-color:#0002}
+.locname button{min-width:44px;padding:0}
+.overlay.solid{background:var(--bg)}body.light .overlay.solid{background:#f6f2f9}
+.passbig{font-size:54px;text-align:center;margin:4px 0}
+.mpbar .loc{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.mpbar .loc button{min-height:40px;padding:6px 12px}
+.mpbar .clock{font-variant-numeric:tabular-nums;font-size:18px;color:#e6a43c}
+.mpbar .past{display:block;width:100%;color:var(--muted);font-size:13px;font-weight:600}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -328,21 +345,72 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
   <section id="mpScreen" class="screen">
     <button id="mpBack">← Home</button>
     <h2>👥 Play with friends</h2>
-    <p class="muted">Race your friends to the same picture, or solve one together as a Duet. Friends join with a 4-letter room code.</p>
+    <p class="muted">Race your friends to the same picture, or solve one together as a Duet — online, with devices next to you, or on this one.</p>
     <label class="field">Your name<input id="mpName" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Player"></label>
-    <div class="diffs">
-      <button class="diff" id="mkRace"><big>🏁 Make a Race room</big><span>2–8 players · the same puzzle for everyone</span><small>The first to play the right tune wins</small></button>
-      <button class="diff" id="mkDuet"><big>🎶 Make a Duet room</big><span>2 players · one shared grid</span><small>One solves the melody (top), one the bass (bottom)</small></button>
+    <div class="mpsec">
+      <h3>🌐 Online rooms</h3>
+      <p class="muted" id="mpOnlineNote">Friends anywhere join with a 4-letter room code.</p>
+      <div class="diffs">
+        <button class="diff" id="mkRace"><big>🏁 Make a Race room</big><span>2–8 players · the same puzzle for everyone</span><small>The first to play the right tune wins</small></button>
+        <button class="diff" id="mkDuet"><big>🎶 Make a Duet room</big><span>2 players · one shared grid</span><small>One solves the melody (top), one the bass (bottom)</small></button>
+      </div>
+      <h3 style="margin-top:14px">Join a friend's room</h3>
+      <div class="codein"><input id="mpCode" maxlength="6" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false">
+        <button id="mpJoin" class="primary">Join</button></div>
+      <p class="msg" id="mpMsg"></p>
     </div>
-    <h3>Join a friend's room</h3>
-    <div class="codein"><input id="mpCode" maxlength="6" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false">
-      <button id="mpJoin" class="primary">Join</button></div>
-    <p class="msg" id="mpMsg"></p>
+    <div class="mpsec">
+      <h3>📶 Nearby — no internet needed</h3>
+      <p class="muted">For phones and computers on the same Wi-Fi, or on one phone's hotspot. You join by scanning each other's QR codes.</p>
+      <div class="diffs">
+        <button class="diff" id="nbHost"><big>📶 Host nearby</big><span>Start a Race or a Duet here</span><small>Friends scan your code to join</small></button>
+        <button class="diff" id="nbJoin"><big>📶 Join nearby</big><span>Join a friend's game next to you</span><small>Scan the host's code</small></button>
+      </div>
+      <p class="msg" id="nbMsg"></p>
+    </div>
+    <div class="mpsec">
+      <h3>📱 This device</h3>
+      <p class="muted">Only one phone or computer? Pass it around.</p>
+      <div class="diffs">
+        <button class="diff" id="locBtn"><big>📱 This device</big><span>2–4 players share this screen</span><small>Race in turns, or solve a Duet in turns</small></button>
+      </div>
+    </div>
+    <details class="howto">
+      <summary>How playing together works</summary>
+      <ul>
+        <li><b>🌐 Online rooms</b> need the internet. Make a room and send friends its 4-letter code or invite link.</li>
+        <li><b>📶 Nearby</b> works with no internet when everyone is on the same Wi-Fi, or on one phone's hotspot. One player taps
+          <b>Host nearby</b> and picks Race or Duet. Each friend taps <b>Join nearby</b> and scans the host's code, then the host scans
+          the code on the friend's screen. The host picks the puzzle and starts.</li>
+        <li><b>📱 This device</b>: type everyone's names. In a <b>Race</b> you take turns solving the same puzzle — the device shows
+          "Pass to…" between turns so nobody sees the answer. Each turn has a clock and 3 hints; the fastest right tune wins.
+          In a <b>Duet</b> you solve one grid together: tap <b>⇄ Pass</b> to hand over to the next player. Hearts and hints are shared.</li>
+        <li>Race and Duet puzzles don't count as stages, but every picture you solve goes into your Songbook.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="localScreen" class="screen">
+    <button id="locBack">← Play with friends</button>
+    <h2>📱 Play on this device</h2>
+    <div class="tools" role="group" aria-label="Game" style="justify-content:flex-start">
+      <button data-lmode="race">🏁 Race</button><button data-lmode="duet">🎶 Duet</button>
+    </div>
+    <p class="muted" id="locRule"></p>
+    <h3>Players</h3>
+    <div class="locnames" id="locNames"></div>
+    <div class="tools" style="justify-content:flex-start"><button id="locAdd">＋ Add a player</button></div>
+    <div class="hostbox">
+      <div class="tools" role="group" aria-label="Difficulty" id="locDiffs"></div>
+      <label class="field">Puzzle<select id="locPick"></select></label>
+      <div class="tools"><button class="primary" id="locStart">▶ Start</button></div>
+    </div>
+    <p class="msg" id="locMsg"></p>
   </section>
 
   <section id="lobby" class="screen">
     <div class="bar"><button id="lobbyLeave">← Leave the room</button><span class="netdot" id="netDot"></span></div>
-    <div class="roomcard"><span><small>Room code</small><span class="roomcode" id="roomCode"></span></span><button id="roomInvite">🔗 Copy invite link</button></div>
+    <div class="roomcard"><span><small id="roomLbl">Room code</small><span class="roomcode" id="roomCode"></span></span><button id="roomInvite">🔗 Copy invite link</button></div>
     <h2 id="lobbyMode"></h2>
     <p class="muted" id="lobbyRule"></p>
     <div class="plist" id="lobbyPlayers"></div>
@@ -442,6 +510,21 @@ body.light .hostbox select{background:#fff;border-color:#0002}.hostbox select op
   <div class="row"><button class="primary" id="roRoom">Back to the room</button><button id="roKeep">Keep solving for fun</button></div>
 </div></div>
 
+<div class="overlay" id="nbPick"><div class="box">
+  <h3>📶 Host nearby</h3>
+  <p class="muted">What will you play? Friends next to you join by scanning your code — no internet needed.</p>
+  <div class="choices"><button data-nbmode="race">🏁 Race<br><small>2–8 players</small></button><button data-nbmode="duet">🎶 Duet<br><small>2 players</small></button></div>
+  <div class="row"><button id="nbPickCancel">Cancel</button></div>
+</div></div>
+
+<div class="overlay solid" id="passBox"><div class="box">
+  <div class="passbig" id="passIcon">📱</div>
+  <h3 id="passTitle"></h3>
+  <p class="muted" id="passInfo"></p>
+  <ol class="ranks" id="passRanks"></ol>
+  <div class="row" id="passBtns"></div>
+</div></div>
+
 <div class="overlay" id="guess"><div class="box">
   <h3>🔮 What's the picture?</h3>
   <p class="muted" id="guessInfo"></p>
@@ -484,7 +567,7 @@ let PUZ=[],MURALS=[],ctx='stage';
 
 /* ---------- screens ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('show',s.id===id));window.scrollTo(0,0);
-  if(window.NX&&NX.room&&MP.code)NX.room.place(id==='game'?'#nxSlot':null,id==='game')}   // the room bar: small in the puzzle's top row, in the corner elsewhere
+  if(window.NX&&NX.room&&MP.code&&MP.kind!=='nearby')NX.room.place(id==='game'?'#nxSlot':null,id==='game')}   // the room bar: small in the puzzle's top row, in the corner elsewhere
 function byDiff(d){return PUZ.filter(p=>p.difficulty===d)}
 function drawHome(){
   $('diffs').innerHTML=DIFFS.map(([d,n])=>{const ps=byDiff(d),done=ps.filter(p=>progress.solved.includes(p.id)).length;
@@ -494,7 +577,7 @@ function drawHome(){
   $('more').innerHTML=`<button class="diff" id="muralsBtn"><big>🖼 Murals</big><span>40×40 · four 20×20 parts</span><small>${parts} / ${total} parts solved</small></button>
     <button class="diff" id="songbookBtn"><big>📖 Songbook</big><span>Replay every tune you've found</span><small>${heard} / ${pics.length} pictures</small></button>
     <button class="diff" id="makerBtn"><big>✏️ Make a tune</big><span>Draw, check and share</span><small>${myTunes.length} made · ${friends.length} from friends</small></button>
-    <button class="diff" id="mpBtn"><big>👥 Play with friends</big><span>Race or Duet with a room code</span><small>2–8 players · same puzzle for everyone</small></button>`;
+    <button class="diff" id="mpBtn"><big>👥 Play with friends</big><span>Race or Duet — online, nearby or on this device</span><small>2–8 players · same puzzle for everyone</small></button>`;
   const d=dailyPuzzle(),done=progress.daily.done[d.key],sk=streakNow(),n=d.size;
   $('dailyBtn').innerHTML=`<span><big>📅 Daily Tune</big><small>${DAYS[new Date().getDay()]}: ${d.difficulty} ${n}×${n} · ${done?'✓ Solved today — come back tomorrow!':'A new puzzle for everyone today'}</small></span>
     <span class="streak">🔥 ${sk} day${sk===1?'':'s'}${progress.daily.best>1?`<small style="display:block;font-size:12px">best ${progress.daily.best}</small>`:''}</span>`;
@@ -608,6 +691,7 @@ document.addEventListener('click',e=>{
 $('stagesBack').onclick=drawHome;
 function goBack(){stopAlong();stopSweep();fxEnd();
   if(P&&P.mp)return mpLeaveGame();
+  if(P&&P.local)return locBack();
   if(ctx==='tune')drawMaker();else if(ctx==='daily')drawHome();else if(ctx==='songbook')drawSongbook();else if(ctx==='mural')drawMurals();else drawStages(curDiff)}
 $('gameBack').onclick=goBack;$('toStagesBtn').onclick=goBack;
 
@@ -688,7 +772,7 @@ function freshState(){
     empties.slice(0,Math.round(empties.length*share)).forEach(i=>{st[i]=2;locked.add(i)})}
 }
 function save(){
-  if(!P||solved||P.mp)return;                 // race and duet grids live only in the room
+  if(!P||solved||P.mp||P.local)return;        // race and duet grids live only in the room (or the one-device game)
   progress.grids[P.id]={st:st.join(''),locked:[...locked],hinted:[...hinted],hearts,hints};store.set('nonotune-progress',progress);
 }
 function openStage(id){const p=PUZ.find(q=>q.id===id);openPuzzle(p,p.difficulty==='Mural'?'mural':'stage')}
@@ -698,7 +782,7 @@ function openPuzzle(p,mode){
   cluesR=[...Array(n)].map((_,r)=>lineClue(sol.slice(r*n,r*n+n)));
   cluesC=[...Array(n)].map((_,c)=>lineClue([...Array(n)].map((_,r)=>sol[r*n+c])));
   solved=false;
-  const g=mode==='songbook'||P.mp?null:progress.grids[P.id];
+  const g=mode==='songbook'||P.mp||P.local?null:progress.grids[P.id];
   if(g&&g.st&&g.st.length===n*n){st=g.st.split('').map(Number);locked=new Set(g.locked);hinted=new Set(g.hinted||[]);
     hearts=g.hearts;hints=g.hints;undo=[]}
   else freshState();
@@ -727,7 +811,7 @@ function build(){
     d.innerHTML=cluesR[r].map(v=>`<span>${v}</span>`).join('');d.title='Tap to hear this row\'s rhythm';b.appendChild(d);rcEls.push(d);
     for(let c=0;c<n;c++){const e=document.createElement('div');let cls='cell';
       if(c===0)cls+=' c0';if(r===0)cls+=' r0';if((c+1)%5===0&&c<n-1)cls+=' b5r';if((r+1)%5===0&&r<n-1)cls+=' b5b';
-      if(ctx==='duet'&&r===duetHalf()-1)cls+=' halfline';
+      if(ctx==='duet'&&P.mp&&r===duetHalf()-1)cls+=' halfline';
       e.className=cls;e.dataset.i=r*n+c;b.appendChild(e);cells.push(e)}
   }
   layout();paintAll();
@@ -755,10 +839,10 @@ function paintAll(){for(let i=0;i<n*n;i++)paint(i);paintClues();paintStatus()}
 function paintStatus(){
   $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(Math.max(0,HEARTS-hearts));
   if(hints>0){$('hintBtn').textContent=`💡 Hint (${hints})`;$('hintBtn').disabled=solved;$('hintBtn').title=''}
-  else if(P.mp){$('hintBtn').textContent='💡 No hints left';$('hintBtn').disabled=true;$('hintBtn').title='Everyone gets the same hints in a room — they can\'t be bought'}
+  else if(P.mp||P.local){$('hintBtn').textContent='💡 No hints left';$('hintBtn').disabled=true;$('hintBtn').title='Everyone gets the same hints when you play together — they can\'t be bought'}
   else{const pr=HINT_PRICE[P.difficulty];$('hintBtn').textContent=`💡 Hint 🪙${pr}`;$('hintBtn').disabled=solved||coins()<pr;
     $('hintBtn').title=coins()<pr?'Not enough coins':'Buy a hint'}
-  {const ah=$('adHint');if(ah){const want=hints<=0&&!P.mp&&!solved&&window.NX&&NX.ads;ah.style.display=want?'':'none';   // a Nexellant ad for a free hint (puzzle games only)
+  {const ah=$('adHint');if(ah){const want=hints<=0&&!P.mp&&!P.local&&!solved&&window.NX&&NX.ads;ah.style.display=want?'':'none';   // a Nexellant ad for a free hint (puzzle games only)
     if(want&&!ah.dataset.on){ah.dataset.on='1';NX.ads.hint(ah,()=>{hints++;save();paintStatus();$('hintBtn').click()})}else if(!want)ah.dataset.on=''}}
   $('guessBtn').style.display=guessable()?'':'none';
   $('undoBtn').disabled=!undo.length||solved;
@@ -812,16 +896,16 @@ $('undoBtn').onclick=()=>{if(!undo.length||solved)return;stopSweep();const snap=
 $('hintBtn').onclick=()=>{
   if(solved)return;stopSweep();audio();
   const price=HINT_PRICE[P.difficulty];if(hints<=0&&coins()<price)return;
-  if(hints<=0&&P.mp)return;
+  if(hints<=0&&(P.mp||P.local))return;
   let pool=[];for(let i=0;i<n*n;i++)if(!locked.has(i)&&canEdit(i)&&(sol[i]?st[i]!==1:st[i]===1))pool.push(i);   // missing fills and wrong fills
   if(!pool.length)for(let i=0;i<n*n;i++)if(!locked.has(i)&&canEdit(i)&&!sol[i]&&st[i]!==2)pool.push(i);       // then unmarked empties
-  if(!pool.length){setMsg(ctx==='duet'?'Every cell in your half is already right!':'Every cell is already right — press ▶ Play the tune!','good');return}
+  if(!pool.length){setMsg(ctx==='duet'&&P.mp?'Every cell in your half is already right!':'Every cell is already right — press ▶ Play the tune!','good');return}
   const i=pool[Math.floor(Math.random()*pool.length)];
   const bought=hints<=0;if(hints>0)hints--;else if(!spend(price))return;
   st[i]=sol[i]?1:2;locked.add(i);hinted.add(i);
   if(sol[i])chime(rowFreq(Math.floor(i/n),n));
   paint(i);paintClues();paintStatus();save();
-  if(ctx==='duet'){if(MP.dSent)MP.dSent[i]=st[i];mpSend({t:'hint',i})}
+  if(ctx==='duet'&&P.mp){if(MP.dSent)MP.dSent[i]=st[i];mpSend({t:'hint',i})}
   cells[i].scrollIntoView({block:'nearest',inline:'nearest'});
   setMsg((bought?`Bought a hint (−🪙${price}). `:'')+(sol[i]?'Hint: this cell is part of the picture.':'Hint: this cell stays empty.'));
 };
@@ -858,33 +942,37 @@ $('playBtn').onclick=()=>{
   for(let r=0;r<n&&ok;r++)if(!same(lineClue(rowOf(r)),cluesR[r]))ok=false;
   for(let c=0;c<n&&ok;c++)if(!same(lineClue(colOf(c)),cluesC[c]))ok=false;
   if(ok)return win();
-  hearts--;paintStatus();save();if(ctx==='duet')mpSend({t:'heart'});
+  hearts--;paintStatus();save();if(ctx==='duet'&&P.mp)mpSend({t:'heart'});
   const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
   chime(rowFreq(n-1,n)/2,0,.25,true);
   if(hearts<=0){setMsg('');showOutOfHearts()}
   else setMsg(`That's not the tune yet — check the clues. −1 ♥`,'bad');
 };
-const curRespawn=()=>respawnPrice(P.difficulty)*(ctx==='race'?2**MP.respawns:1);   // in a race the price doubles each time
+const curRespawn=()=>respawnPrice(P.difficulty)*(ctx==='race'?2**(P.local?LOC.respawns:MP.respawns):1);   // in a race the price doubles each time
 function showOutOfHearts(){
   const pr=curRespawn(),b=$('respawnBtn');
-  $('ohText').textContent=ctx==='race'?`The tune went sour too many times. Respawn keeps your grid (the price doubles each time in a race); Restart clears your grid — the race goes on.`
+  $('ohText').textContent=ctx==='race'&&P.local?`The tune went sour too many times. Respawn keeps your grid (the price doubles each time); Restart clears your grid — your clock keeps running. Or end your turn.`
+    :ctx==='race'?`The tune went sour too many times. Respawn keeps your grid (the price doubles each time in a race); Restart clears your grid — the race goes on.`
+    :ctx==='duet'&&P.local?'Your team is out of hearts. Respawn keeps the grid and refills the shared hearts; Restart clears the grid.'
     :ctx==='duet'?`Your team is out of hearts. Either of you can respawn — it keeps the grid and refills the shared hearts — or restart the grid together.`
     :'The tune went sour too many times. Respawn keeps your grid and refills your hearts; Restart starts the stage again.';
-  $('ohStages').textContent=P.mp?'Back to the room':'Leave';
+  $('ohStages').textContent=P.mp?'Back to the room':P.local&&ctx==='race'?'End my turn':'Leave';
   b.textContent=`♥ Respawn — 🪙${pr}`;b.disabled=coins()<pr;b.title=coins()<pr?`You have 🪙${coins()}`:'';
   $('outOfHearts').classList.add('show');
 }
 $('respawnBtn').onclick=()=>{const pr=curRespawn();if(!spend(pr))return;hearts=HEARTS;save();paintStatus();
-  if(ctx==='race')MP.respawns++;if(ctx==='duet')mpSend({t:'respawn',k:pr});
+  if(ctx==='race'){if(P.local)LOC.respawns++;else MP.respawns++}if(ctx==='duet'&&P.mp)mpSend({t:'respawn',k:pr});
   $('outOfHearts').classList.remove('show');setMsg('♥ Hearts refilled — your grid is just as you left it.','good')};
 $('restartBtn').onclick=()=>{$('outOfHearts').classList.remove('show');delete progress.grids[P.id];store.set('nonotune-progress',progress);
-  freshState();setMsg('Fresh roll — try again!');paintAll();if(ctx==='duet'){MP.dSent=st.slice();mpSend({t:'restart'})}};
-$('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');if(P.mp){mpQuit();return}delete progress.grids[P.id];store.set('nonotune-progress',progress);goBack()};
+  freshState();setMsg('Fresh roll — try again!');paintAll();if(ctx==='duet'&&P.mp){MP.dSent=st.slice();mpSend({t:'restart'})}};
+$('ohStages').onclick=()=>{$('outOfHearts').classList.remove('show');if(P.mp){mpQuit();return}if(P.local){locOutLeave();return}delete progress.grids[P.id];store.set('nonotune-progress',progress);goBack()};
 
 function win(fromPartner){
   if(solved)return;
+  if(P.local&&ctx==='race'&&!LOC.final)return locTurnEnd(true);   // a turn in a one-device race: no reveal yet, the next player is waiting
   const lines=[],base=P.base||P.id;let k=0;
   if(P.mp)k=mpWin(lines,fromPartner);
+  else if(P.local)locWin(lines);
   else if(P.custom){lines.push('You solved it! Home-made tunes are just for fun — no coins.');
     const fr=friends.find(x=>x.id===P.id);if(fr&&!fr.solved){fr.solved=true;store.set('nonotune-friends',friends)}}
   else if(P.daily){const d=progress.daily;
@@ -906,11 +994,11 @@ function win(fromPartner){
   $('rewardLine').textContent=lines.join(' · ');
   reveal(()=>showSolvedBar());
 }
-function showSolvedBar(){if(window.NX&&NX.ads&&!P.mp)setTimeout(()=>NX.ads.between(),1800);   // a Nexellant ad now and then, after a solved tune (never in rooms)
+function showSolvedBar(){if(window.NX&&NX.ads&&!P.mp&&!P.local)setTimeout(()=>NX.ads.between(),1800);   // a Nexellant ad now and then, after a solved tune (never in rooms)
   $('solvedTitle').textContent=`🎼 ${P.title}`;$('solvedbar').classList.add('show');paintAlongBtn();paintChips($('instChips'));
-  $('alongBtn').style.display=P.mp?'none':'';
+  $('alongBtn').style.display=P.mp||P.local?'none':'';
   const ps=byDiff(P.difficulty),more=(ctx==='stage'||ctx==='mural')&&ps.indexOf(P)<ps.length-1;
-  $('nextBtn').style.display=more?'':'none';$('nextBtn').textContent=ctx==='mural'?'Next part →':'Next stage →';
+  $('nextBtn').style.display=more||P.local?'':'none';$('nextBtn').textContent=P.local?(ctx==='race'?'↻ Race again':'↻ Another duet'):ctx==='mural'?'Next part →':'Next stage →';
 }
 function showSongbookPage(){               // a solved picture from the songbook: shown in colour, ready to play
   solved=true;$('playing').style.display='none';paintStatus();$('board').classList.add('revealed');
@@ -923,7 +1011,7 @@ function reveal(done){
     ()=>{fxEnd();done&&done()},.3,(r,c,vol)=>voice(m[P.colors[r][c]],rowFreq(r,n),0,vol));
 }
 $('againBtn').onclick=()=>reveal();
-$('nextBtn').onclick=()=>{const ps=byDiff(P.difficulty),k=ps.indexOf(P);if(k<ps.length-1)openStage(ps[k+1].id)};
+$('nextBtn').onclick=()=>{if(P.local)return locAgain();const ps=byDiff(P.difficulty),k=ps.indexOf(P);if(k<ps.length-1)openStage(ps[k+1].id)};
 
 /* ---------- the picture comes alive on the beat ---------- */
 const ALIVE={
@@ -1024,7 +1112,7 @@ $('tapBtn').addEventListener('pointerdown',e=>{e.preventDefault();tapAlong()});
 document.addEventListener('keydown',e=>{if(along&&(e.code==='Space'||e.key===' ')){e.preventDefault();tapAlong()}});
 
 /* ---------- guess the picture early ---------- */
-function guessable(){return !!P&&!P.custom&&!P.mp&&!solved&&ctx!=='songbook'&&P.difficulty!=='Mural'&&!progress.heard.includes(P.base||P.id)&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
+function guessable(){return !!P&&!P.custom&&!P.mp&&!P.local&&!solved&&ctx!=='songbook'&&P.difficulty!=='Mural'&&!progress.heard.includes(P.base||P.id)&&!progress.solved.includes(P.id)&&!progress.guess[P.id]}
 function guessBonus(){let tot=0,ok=0;for(let i=0;i<n*n;i++)if(sol[i]){tot++;if(st[i]===1)ok++}
   return Math.max(1,Math.round(REWARD[P.difficulty]*(tot-ok)/tot))}
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
@@ -1359,7 +1447,9 @@ $('shareClose').onclick=()=>$('shareBox').classList.remove('show');
 
 /* ---------- play with friends: Race and Duet rooms over Supabase Realtime (Broadcast for messages, Presence for who is here) ----------
    Like Sunday Driver 2's rooms. Strictly additive: without the config, the SDK or a network, solo play is untouched.
-   The host (whoever has been in the room longest) keeps the room's state and referees the race; everyone else follows it. */
+   The host (whoever has been in the room longest) keeps the room's state and referees the race; everyone else follows it.
+   The same rooms also run "nearby" (MP.kind 'nearby'): over nx/nearby.js, straight between devices on one Wi-Fi or hotspot,
+   with no internet. There the host's device is the room: it is always the host, and the room ends if it leaves. */
 const RT=window.NEXELLANT_REALTIME||{},RT_OK=!!(RT.url&&RT.key&&!/YOUR-PROJECT/i.test(RT.url));
 const SDK_URL='../../vendor/supabase.js';   // kept in the site so it works offline and needs no CDN
 const ROOM_LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ',CAP={race:8,duet:2},MODES=['race','duet'];   // no I or O: they look like 1 and 0
@@ -1369,7 +1459,7 @@ const cleanName=t=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f-\u009f\u20
 function getName(){try{return localStorage.getItem('nexellant-name')||''}catch(e){return ''}}
 const myName=()=>cleanName(getName());
 const myId=(window.crypto&&crypto.randomUUID&&crypto.randomUUID())||Date.now().toString(36)+Math.random().toString(36).slice(2);
-const MP={code:null,ch:null,status:'off',token:0,joinedAt:0,creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,
+const MP={kind:'rt',nb:null,code:null,ch:null,status:'off',token:0,joinedAt:0,creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,
   checked:false,alone:0,wait:0,retry:0,lastLobby:0,round:0,progs:{},over:false,paid:false,respawns:0,dSent:null,armed:0,progT:0,progLast:'',progSent:0,cd:0};
 let rtClient=null,rtLoad=null;
 function getClient(){
@@ -1387,12 +1477,15 @@ function uniqueNames(list){const seen=new Map(),out=new Map();
 function readRoster(){
   const out=[];let s={};if(MP.ch)try{s=MP.ch.presenceState()||{}}catch(e){}
   for(const [id,metas] of Object.entries(s)){const m=Array.isArray(metas)&&metas[metas.length-1];if(m&&typeof m==='object')out.push({id,name:cleanName(m.name),joinedAt:+m.joinedAt||0})}
+  if(MP.kind==='nearby'){let list=[];try{list=MP.nb?MP.nb.roster():[]}catch(e){}   // nearby: players are known by the id they chose (meta.uid)
+    for(const m of list)if(m&&typeof m.uid==='string'&&m.uid.length<80&&!out.some(p=>p.id===m.uid))out.push({id:m.uid,name:cleanName(m.name),joinedAt:+m.joinedAt||0})}
   if(MP.status==='online'&&!out.some(p=>p.id===myId))out.push({id:myId,name:myName(),joinedAt:MP.joinedAt});   // presence can lag behind our own track
   return out.slice(0,30);
 }
 
 /* --- the connection --- */
-function dropChannel(){const ch=MP.ch;MP.ch=null;if(ch&&rtClient)Promise.resolve().then(()=>rtClient.removeChannel(ch)).catch(()=>{})}
+function dropChannel(){const ch=MP.ch;MP.ch=null;if(ch&&rtClient)Promise.resolve().then(()=>rtClient.removeChannel(ch)).catch(()=>{})
+  const nb=MP.nb;MP.nb=null;if(nb)try{nb.leave()}catch(e){}}
 function setNet(s){MP.status=s;paintNet();paintMpBar()}
 async function mpConnect(){
   const token=++MP.token;clearTimeout(MP.retry);dropChannel();if(!MP.code)return;
@@ -1424,7 +1517,7 @@ function onConnected(){
     MP.G={mode:MP.creating,diff:'Medium',pick:'random',seats:{top:null,bottom:null},phase:'lobby',round:0,game:null};
   }
   MP.everOnline=true;setNet('online');checkFull();if(!MP.code)return;onRoster();
-  if(window.NX&&NX.room){const g=$('game').classList.contains('show');NX.room.enter({room:MP.code,url:NX.roomUrl('room='+MP.code),name:getName(),dock:'br',slot:g?'#nxSlot':null,mini:g})}   // 📨 Invite · 📞 Call
+  if(window.NX&&NX.room&&MP.kind!=='nearby'){const g=$('game').classList.contains('show');NX.room.enter({room:MP.code,url:NX.roomUrl('room='+MP.code),name:getName(),dock:'br',slot:g?'#nxSlot':null,mini:g})}   // 📨 Invite · 📞 Call
   if($('mpScreen').classList.contains('show')&&(MP.creating||MP.heard))drawLobby();
   if(ctx==='duet'&&P&&P.mp&&!solved&&MP.round&&!first)mpSend({t:'need'});   // back after a hiccup: catch up with the partner
 }
@@ -1434,7 +1527,9 @@ function checkFull(){
   if(rank>cap){const c=MP.code;mpFail(`Room ${c} is full — a ${MP.L.mode==='duet'?'Duet':'Race'} room holds ${cap} players.`)}
 }
 function mpSend(msg){
-  if(!MP.ch||MP.status!=='online')return;const m=Object.assign({},msg,{id:myId});if(m.round==null)m.round=MP.round;
+  if(MP.status!=='online')return;const m=Object.assign({},msg,{id:myId});if(m.round==null)m.round=MP.round;
+  if(MP.kind==='nearby'){m.uid=myId;if(MP.nb)try{MP.nb.send('g',m)}catch(e){}return}
+  if(!MP.ch)return;
   try{const r=MP.ch.send({type:'broadcast',event:'g',payload:m});if(r&&r.catch)r.catch(()=>{})}catch(e){}
 }
 function tell(msg){mpSend(msg);if(isHost())hostHandle(myId,Object.assign({round:MP.round},msg))}   // to everyone, and to the referee
@@ -1474,7 +1569,7 @@ function cleanLobby(p){
   let game=null;const g=p.game;
   if(g&&typeof g==='object'&&typeof g.pid==='string'){const b=PUZ.find(q=>q.id===g.pid&&q.difficulty!=='Mural');
     if(b){const names={};if(g.names&&typeof g.names==='object')for(const [k,v] of Object.entries(g.names).slice(0,12))names[k]=cleanName(v);
-      game={pid:b.id,mirror:!!g.mirror,players:ids(g.players),quit:ids(g.quit),winner:str(g.winner),names}}}
+      game={pid:b.id,mirror:!!g.mirror,players:ids(g.players),quit:ids(g.quit),winner:str(g.winner),names,seed:str(g.seed)}}}
   if(phase!=='lobby'&&!game)return null;
   return{mode:p.mode,diff:DIFFS.some(d=>d[0]===p.diff)?p.diff:'Medium',pick:typeof p.pick==='string'?p.pick.slice(0,40):'random',
     seats:{top:str(s.top),bottom:str(s.bottom)},phase,round:Math.max(0,Math.floor(+p.round)||0),game};
@@ -1518,7 +1613,7 @@ function onLobby(){
 /* --- a game starts --- */
 function mpPuzzle(L){
   const g=L.game,b=PUZ.find(q=>q.id===g.pid),mir=g.mirror;
-  return{id:`room-${MP.code}-${L.round}`,base:b.id,title:b.title,difficulty:b.difficulty,size:b.size,mp:true,      // same id = same pre-crossed cells for everyone
+  return{id:`room-${g.seed||MP.code}-${L.round}`,base:b.id,title:b.title,difficulty:b.difficulty,size:b.size,mp:true,      // same id = same pre-crossed cells for everyone
     solution:mir?b.solution.map(r=>[...r].reverse().join('')):b.solution,colors:mir?b.colors.map(r=>[...r].reverse()):b.colors};
 }
 function mpBegin(L){
@@ -1643,18 +1738,19 @@ function mpLeaveGame(force){
 function mpQuit(){mpLeaveGame(true)}
 function mpReset(){
   if(window.NX&&NX.room)NX.room.leave();MP.token++;clearTimeout(MP.retry);clearTimeout(MP.progT);cancelCount();dropChannel();
-  Object.assign(MP,{code:null,status:'off',creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,checked:false,alone:0,wait:0,round:0,progs:{},over:false,dSent:null});
+  Object.assign(MP,{kind:'rt',nb:null,code:null,status:'off',creating:null,everOnline:false,roster:[],names:new Map(),L:null,G:null,heard:false,checked:false,alone:0,wait:0,round:0,progs:{},over:false,dSent:null});
 }
 function mpFail(msg){mpReset();drawMp(msg)}
 function mpEnter(code,creating){
-  if(!RT_OK)return;saveName();mpReset();Object.assign(MP,{code,creating,joinedAt:Date.now()});
+  if(!RT_OK)return;if(!navigator.onLine){drawMp();setMpMsg(OFFLINE_LINE,'bad');return}
+  saveName();mpReset();Object.assign(MP,{code,creating,joinedAt:Date.now()});
   drawMp();setMpMsg(creating?'Making your room…':`Looking for room ${code}…`);['mkRace','mkDuet','mpJoin'].forEach(id=>$(id).disabled=true);
   mpConnect();
 }
 setInterval(()=>{
   if(!MP.code||MP.status!=='online')return;
   if(isHost()&&MP.G&&Date.now()-MP.lastLobby>2000)sendLobby();             // the room's state, again and again, for anyone who missed it
-  if(!MP.creating&&!MP.heard){MP.alone=MP.roster.length<=1?MP.alone+.5:0;MP.wait+=.5;
+  if(!MP.creating&&!MP.heard&&MP.kind!=='nearby'){MP.alone=MP.roster.length<=1?MP.alone+.5:0;MP.wait+=.5;
     if(MP.alone>=3)return mpFail(`No room with code ${MP.code} — check the letters with your friend.`);
     if(MP.wait>=12)return mpFail(`Room ${MP.code} didn't answer — try again.`)}
   if(ctx==='race'&&P&&P.mp&&MP.round&&MP.progs[myId]&&Date.now()-MP.progSent>4000){MP.progSent=Date.now();mpSend(Object.assign({t:'prog'},MP.progs[myId]))}
@@ -1665,12 +1761,21 @@ window.addEventListener('pagehide',()=>{if(MP.ch)dropChannel()});
 function setMpMsg(t,k=''){const m=$('mpMsg');m.textContent=t;m.className='msg '+k}
 function setLobbyMsg(t,k=''){const m=$('lobbyMsg');m.textContent=t;m.className='msg '+k}
 function saveName(){const v=cleanName($('mpName').value);$('mpName').value=v;try{localStorage.setItem('nexellant-name',v)}catch(e){}return v}
+const OFFLINE_LINE='Online rooms need the internet — use Nearby or This device instead.';
+function paintOnline(){                                    // online rooms stay visible; without the internet they're switched off and say why
+  const off=!navigator.onLine;['mkRace','mkDuet','mpJoin','mpCode'].forEach(id=>$(id).disabled=!RT_OK||off);
+  $('mpOnlineNote').textContent=!RT_OK?"Online rooms aren't switched on for this copy of Nexellant yet — Nearby and This device still work."
+    :off?'No internet right now. '+OFFLINE_LINE:'Friends anywhere join with a 4-letter room code.';
+  $('mpOnlineNote').className=!RT_OK||off?'msg bad':'muted';$('mpOnlineNote').style.textAlign='left';
+}
 function drawMp(msg){
-  show('mpScreen');$('mpName').value=getName();
-  ['mkRace','mkDuet','mpJoin'].forEach(id=>$(id).disabled=!RT_OK);
+  show('mpScreen');$('mpName').value=getName();paintOnline();
+  ['nbHost','nbJoin','locBtn'].forEach(id=>$(id).disabled=false);setNbMsg('');
   if(!RT_OK)setMpMsg("Playing with friends isn't switched on for this copy of Nexellant yet — solo play works as always.",'bad');
   else setMpMsg(msg||'',msg?'bad':'');
 }
+window.addEventListener('online',()=>{if($('mpScreen').classList.contains('show'))paintOnline()});
+window.addEventListener('offline',()=>{if($('mpScreen').classList.contains('show'))paintOnline()});
 document.addEventListener('click',e=>{if(e.target.closest('#mpBtn'))drawMp()});
 $('mpBack').onclick=()=>{mpReset();drawHome()};
 $('mpName').addEventListener('change',saveName);
@@ -1679,11 +1784,12 @@ $('mkDuet').onclick=()=>mpEnter(makeRoomCode(),'duet');
 $('mpJoin').onclick=()=>{const c=normCode($('mpCode').value);if(!c){setMpMsg('A room code is 4 letters, like KQRT.','bad');return}$('mpCode').value=c;mpEnter(c,null)};
 $('mpCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('mpJoin').click()});
 $('lobbyLeave').onclick=()=>{mpReset();drawMp()};
-$('roomInvite').onclick=async()=>{const link=location.origin+location.pathname+'#room='+MP.code;
+$('roomInvite').onclick=async()=>{if(MP.kind==='nearby'){if(MP.nb&&isHost())MP.nb.addPlayer();return}
+  const link=location.origin+location.pathname+'#room='+MP.code;
   try{await navigator.clipboard.writeText(link);setLobbyMsg('Invite link copied ✓ — send it to your friends.','good')}catch(e){setLobbyMsg('Your invite link: '+link)}};
 function drawLobby(msg){show('lobby');paintLobby(true);setLobbyMsg(msg||'')}
 function paintNet(){const d=$('netDot');if(!d)return;
-  d.textContent=MP.status==='online'?'● Connected':MP.status==='connecting'?'○ Connecting…':'○ Reconnecting…';
+  d.textContent=MP.status==='online'?(MP.kind==='nearby'?'📶 Nearby':'● Connected'):MP.status==='connecting'?'○ Connecting…':'○ Reconnecting…';
   d.className='netdot '+(MP.status==='online'?'on':'bad')}
 let lobbyKey='';
 function paintLobby(force){
@@ -1691,14 +1797,17 @@ function paintLobby(force){
   paintNet();
   const L=MP.L,mode=L?L.mode:MP.creating||'race',ids=joinOrder(MP.roster),hid=hostId(),host=isHost()&&MP.G;
   const key=JSON.stringify([!!host,L,ids,MP.status,MP.code]);if(key===lobbyKey&&!force)return;lobbyKey=key;
-  $('roomCode').textContent=MP.code||'';
+  const near=MP.kind==='nearby';
+  $('roomLbl').textContent=near?'Nearby game · no internet needed':'Room code';
+  $('roomCode').textContent=near?'📶 '+(nameOf(hid)||''):MP.code||'';$('roomCode').style.letterSpacing=near?'0':'';$('roomCode').style.fontSize=near?'28px':'';
+  $('roomInvite').textContent=near?'➕ Add a player':'🔗 Copy invite link';$('roomInvite').style.display=near&&!isHost()?'none':'';
   $('lobbyMode').textContent=mode==='duet'?'🎶 Duet room':'🏁 Race room';
   $('lobbyRule').textContent=mode==='duet'
     ?'Two players, one grid: one solves the top half (the melody), the other the bottom half (the bass). The column clues run through both halves — so talk it through! Hearts and hints are shared.'
     :'Everyone gets the same puzzle; the first to play the right tune wins. You see how far the others are — never their cells. 3 hints each and no buying more; a respawn costs double each time.';
   $('lobbyPlayers').innerHTML=ids.map(p=>{const role=mode==='duet'&&L?(L.seats.top===p.id?'🎵 melody (top)':L.seats.bottom===p.id?'🎸 bass (bottom)':''):'';
       return `<div class="pl${p.id===myId?' me':''}"><b>${p.id===hid?'👑 ':''}${esc(MP.names.get(p.id)||p.name)}${p.id===myId?' (you)':''}</b><small>${[role,p.id===hid?'host':''].filter(Boolean).join(' · ')}</small></div>`}).join('')
-    +(ids.length<CAP[mode]?`<div class="pl"><small>${ids.length<2?'Waiting for friends — send them the room code!':`Room for ${CAP[mode]-ids.length} more`}</small></div>`:'');
+    +(ids.length<CAP[mode]?`<div class="pl"><small>${ids.length<2?(near?'Waiting for friends — tap ➕ Add a player':'Waiting for friends — send them the room code!'):`Room for ${CAP[mode]-ids.length} more`}</small></div>`:'');
   let last='';
   if(L&&L.phase==='over'&&L.game)last=`<p><b>${L.mode==='duet'?'🎶 You solved the last one together!':`🏆 ${esc(nameOf(L.game.winner))} won the last race.`}</b></p>`;
   if(host){const G=MP.G,ps=byDiff(G.diff),enough=ids.length>=2,busy=G.phase==='play';
@@ -1729,7 +1838,9 @@ function hostStart(){
   const ps=byDiff(G.diff);let b=ps.find(p=>p.id===G.pick),mirror=false;
   if(!b){b=ps[Math.floor(Math.random()*ps.length)];mirror=Math.random()<.5}   // a mirrored picture is new again, even if you've solved it
   const players=G.mode==='duet'?[G.seats.top,G.seats.bottom]:ids.slice(0,CAP.race),names={};for(const id of players)names[id]=nameOf(id);
-  G.round++;G.phase='play';G.game={pid:b.id,mirror,players,quit:[],winner:null,names};sendLobby();
+  G.round++;G.phase='play';G.game={pid:b.id,mirror,players,quit:[],winner:null,names};
+  if(MP.kind==='nearby')G.game.seed=MP.code;               // nearby players have no room code: the host's own one keeps the pre-crossed cells the same for all
+  sendLobby();
 }
 
 /* ---------- settings ---------- */
