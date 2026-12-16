@@ -1570,3 +1570,15 @@ need a paid AI key for it).
 - The picture check for uploads and camera photos still needs `ANTHROPIC_API_KEY`. Without it, players choose
   Nexellant's own pictures.
 
+## 25. More call voices (December 2026)
+Owner: "There was only 3 voices. I want more."
+- ✅ **More voices:** the voice list (Profile → My call voice, calls, Meeting Rooms) now shows every voice in the
+  website owner's ElevenLabs account: the ready-made ones and any the owner adds from ElevenLabs' Voice Library. Voices
+  the owner added come first, then the ready-made ones, in A to Z order.
+- 💡 Each voice gets a friendly name from what ElevenLabs says about it, for example "Sarah (soft, woman)". The list
+  is checked once an hour, so it costs nothing per player and adding a voice in ElevenLabs shows up within an hour.
+- 💡 If the key can't read the account's voices (it needs the Voices: Read permission), ElevenLabs doesn't answer, or
+  the key isn't set yet, a built-in list of 22 ElevenLabs ready-made voices is shown instead of 4.
+- 💡 A voice someone saved earlier (Rachel, Domi, Adam, Josh) keeps working, even if it isn't in the account's list.
+- ✅ The owner can still choose the list by hand with `ELEVENLABS_VOICES`; then only those voices are offered.
+- Voices are free to choose; only speaking uses ElevenLabs letters (free plan: about 10,000 a month).

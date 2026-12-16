@@ -8,28 +8,82 @@
 //        page can tune each syllable to the song's notes. Optional: ELEVENLABS_SING_FEMALE / ELEVENLABS_SING_MALE.
 //   POST /api/voice?sts=<voiceId>  (body: a short recording, audio/*)  → audio/mpeg
 //        Meeting Room walkie-talkie: what a member said, in the AI voice they picked in their profile (speech to speech).
-// Optional: ELEVENLABS_VOICES = "voiceId:Name,voiceId:Name" to offer other voices.
+// The voices offered: every voice the ElevenLabs account has (asked once an hour; the key needs to be allowed to read
+// voices), or ELEVENLABS_VOICES = "voiceId:Name,voiceId:Name" to pick them by hand.
 
+// Used when ElevenLabs can't be asked for the account's own list (no key yet, or the key may not read voices).
+// ElevenLabs' ready-made voices, which every account, free ones too, can use.
 const DEFAULT_VOICES = [
-  { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel (calm)' },
-  { id: 'AZnzlk1XvdvUeBnXmlld', name: 'Domi (bold)' },
-  { id: 'pNInz6obpgDQGcFmaJgB', name: 'Adam (deep)' },
-  { id: 'TxGEqnHWrfWFTfGW9XjX', name: 'Josh (young)' },
+  { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Sarah (soft, woman)' },
+  { id: 'FGY2WhTYpPnrIDTdsKH5', name: 'Laura (bright, woman)' },
+  { id: 'Xb7hH8MSUJpSbSDYk0k2', name: 'Alice (clear, woman)' },
+  { id: 'XrExE9yKIg1WjnnlVkGX', name: 'Matilda (friendly, woman)' },
+  { id: 'cgSgspJ2msm6clMCkdW9', name: 'Jessica (cheerful, woman)' },
+  { id: 'pFZP5JQG7iQjIQuC4Bku', name: 'Lily (warm, woman)' },
+  { id: 'XB0fDUnXU5powFXDhCwa', name: 'Charlotte (calm, woman)' },
+  { id: '9BWtsMINqrJLrRacOk9x', name: 'Aria (expressive, woman)' },
+  { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel (calm, woman)' },
+  { id: 'AZnzlk1XvdvUeBnXmlld', name: 'Domi (bold, woman)' },
+  { id: 'CwhRBWXzGAHq8TQ4Fs17', name: 'Roger (relaxed, man)' },
+  { id: 'IKne3meq5aSn9XLyUdCD', name: 'Charlie (lively, man)' },
+  { id: 'JBFqnCBsd6RMkjVDRZzb', name: 'George (storyteller, man)' },
+  { id: 'N2lVS1w4EtoT3dr4eOWO', name: 'Callum (husky, man)' },
+  { id: 'TX3LPaxmHKxFdv7VOQHJ', name: 'Liam (young, man)' },
+  { id: 'bIHbv24MWmeRgasZH58o', name: 'Will (friendly, man)' },
+  { id: 'cjVigY5qzO86Huf0OWal', name: 'Eric (smooth, man)' },
+  { id: 'iP95p4xoKVk53GoZ742B', name: 'Chris (casual, man)' },
+  { id: 'nPczCjzI2devNBz1zQrb', name: 'Brian (deep, man)' },
+  { id: 'onwK4e9ZLuTAKqWW03F9', name: 'Daniel (steady, man)' },
+  { id: 'pNInz6obpgDQGcFmaJgB', name: 'Adam (deep, man)' },
+  { id: 'TxGEqnHWrfWFTfGW9XjX', name: 'Josh (young, man)' },
 ];
+const MAX_VOICES = 60;
 const MAX_TEXT = 200;            // characters per line
 const PER_MINUTE = 30;           // lines per person per minute (a song asks for one per lyric line)
 const SING = { female: '21m00Tcm4TlvDq8ikWAM', male: 'TxGEqnHWrfWFTfGW9XjX' };   // Rachel, Josh
 const BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigg', 'fag', 'slut', 'whore', 'bastard', 'asshole', 'cock', 'penis',
   'vagina', 'porn', 'rape', 'nazi', 'hitler', 'retard', 'wank', 'twat', 'boob'];
 
-function voices() {
-  const raw = process.env.ELEVENLABS_VOICES;
-  if (!raw) return DEFAULT_VOICES;
+// the voices players can choose from:
+// 1. ELEVENLABS_VOICES = "voiceId:Name,voiceId:Name" in Vercel, if the owner wants to pick them by hand;
+// 2. otherwise every voice the ElevenLabs account has (its ready-made voices plus any added to My Voices), asked once
+//    an hour; 3. if that can't be asked, the ready-made list above.
+function chosenVoices() {
+  const raw = process.env.ELEVENLABS_VOICES; if (!raw) return null;
   const list = raw.split(',').map(s => s.trim()).filter(Boolean).map(s => {
     const i = s.indexOf(':'); const id = (i < 0 ? s : s.slice(0, i)).trim(), name = (i < 0 ? id : s.slice(i + 1)).trim();
     return /^[A-Za-z0-9]{10,40}$/.test(id) ? { id, name: name.slice(0, 30) || id } : null;
   }).filter(Boolean);
-  return list.length ? list : DEFAULT_VOICES;
+  return list.length ? list : null;
+}
+const nice = s => String(s || '').replace(/[_-]+/g, ' ').replace(/[^\p{L}\p{N} ,'.]/gu, '').trim().toLowerCase();
+function label(v) {   // "Sarah (soft, woman)" from what ElevenLabs says about the voice
+  const l = v.labels || {}, g = nice(l.gender), who = g === 'female' ? 'woman' : g === 'male' ? 'man' : g === 'neutral' ? '' : g;
+  const bits = [nice(l.description || l.descriptive || l.use_case).split(' ').slice(0, 2).join(' '), who].filter(Boolean);
+  const name = String(v.name || '').split(/\s+[-–—]\s+/)[0].trim().slice(0, 24) || 'Voice';
+  return (bits.length ? `${name} (${bits.join(', ')})` : name).slice(0, 40);
+}
+let cache = null;   // { at, list } for an hour (per server instance)
+// Find a voice by id: the account's voices, and also the built-in ones so a voice someone saved earlier keeps
+// working (unless the owner picked the list by hand with ELEVENLABS_VOICES, then only those).
+async function findVoice(key, id) {
+  const list = await voices(key);
+  return list.find(x => x.id === id) || (chosenVoices() ? null : DEFAULT_VOICES.find(x => x.id === id)) || null;
+}
+async function voices(key) {
+  const mine = chosenVoices(); if (mine) return mine;
+  if (!key) return DEFAULT_VOICES;
+  if (cache && Date.now() - cache.at < 3600000) return cache.list;
+  let list = null;
+  try {
+    const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key, Accept: 'application/json' } });
+    const j = r.ok ? await r.json() : null;
+    if (j && Array.isArray(j.voices)) list = j.voices.filter(v => v && /^[A-Za-z0-9]{10,40}$/.test(v.voice_id || ''))
+      .map(v => ({ id: v.voice_id, name: label(v), p: v.category === 'premade' ? 1 : 0 }))
+      .sort((a, b) => a.p - b.p || a.name.localeCompare(b.name)).slice(0, MAX_VOICES).map(({ id, name }) => ({ id, name }));
+  } catch (_) {}
+  list = list && list.length ? list : DEFAULT_VOICES;   // the key may not be allowed to read voices: the ready-made list still works
+  cache = { at: Date.now(), list }; return list;
 }
 
 // rude words are swapped for "beep", so a call never hears them
@@ -71,7 +125,7 @@ async function readBody(req) {
 
 module.exports = async function handler(req, res) {
   const key = process.env.ELEVENLABS_API_KEY;
-  if (req.method === 'GET') return send(res, 200, { ok: !!key, voices: voices() });   // the list even before the key is set, so players can choose
+  if (req.method === 'GET') return send(res, 200, { ok: !!key, voices: await voices(key) });   // the list even before the key is set, so players can choose
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Use GET or POST.' }) }
   if (!key) return send(res, 503, { error: 'The AI voice isn’t set up on this website yet.' });
   if (!sameSite(req)) return send(res, 403, { error: 'Only Nexellant pages can use the AI voice.' });
@@ -82,7 +136,7 @@ module.exports = async function handler(req, res) {
   if (sts) return speechToSpeech(req, res, key, sts[1]);
   const body = await readBody(req), text = clean(body.text || '');
   if (!text || !/[\p{L}\p{N}]/u.test(text)) return send(res, 400, { error: 'Type something to say.' });
-  const list = voices(), v = list.find(x => x.id === body.voice) || list[0];
+  const v = (await findVoice(key, body.voice)) || (await voices(key))[0];
   if (body.sing) return singLine(res, key, text, body.sing === 'male' ? 'male' : 'female');
 
   let r;
@@ -124,7 +178,7 @@ async function singLine(res, key, text, g) {
 
 // a walkie-talkie message (up to about 10 seconds) re-spoken in the member's chosen voice
 async function speechToSpeech(req, res, key, voiceId) {
-  if (!voices().some(v => v.id === voiceId)) return send(res, 400, { error: 'Pick one of the Nexellant voices.' });
+  if (!(await findVoice(key, voiceId))) return send(res, 400, { error: 'Pick one of the Nexellant voices.' });
   const type = String((req.headers || {})['content-type'] || '').split(';')[0].trim();
   if (!/^audio\/[a-z0-9.+-]+$/i.test(type)) return send(res, 400, { error: 'Send a recording.' });
   const parts = []; let size = 0;
