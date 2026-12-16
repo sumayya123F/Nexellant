@@ -71,10 +71,15 @@ const okMsg = (r, m) => m && /^[0-9a-z]{10}$/.test(m.id || '') && r.members.some
   ? { id: m.id, at: +m.at, c: m.c, n: memberName(r, m.c), t: cleanText(m.t), ...(typeof m.v === 'string' && /^[A-Za-z0-9]{2,40}$/.test(m.v) ? { v: m.v } : {}) } : null;
 export function post(id, text) { const r = get(id), t = cleanText(text); if (!r || !t || !me()) return false;
   const m = { id: rand(10), at: Date.now(), c: myCode(), n: me().name, t, ...(myVoice() ? { v: myVoice().id } : {}) };
-  chatAdd(id, [m]); const L = live.get(id); if (L) L.ch.send('chat', { m });
-  if (isPlayCheck(t)) startPlayCheck(id);
+  const L = live.get(id); if (!L || !L.ready) m.w = 1;   // no connection: it waits on this device (⏳) and goes out when the room connects
+  chatAdd(id, [m]); if (L && L.ready) L.ch.send('chat', { m });
+  if (isPlayCheck(t) && L && L.ready) startPlayCheck(id);
   changed(); return true }
 
+// messages written while offline: send them now, a little apart (members' devices ignore more than 6 in 5 seconds)
+function sendWaiting(id) { const w = chat(id).filter(m => m.w && m.c === myCode()); if (!w.length) return;
+  w.slice(-20).forEach((m, i) => setTimeout(() => { const L = live.get(id); if (!L || !L.ready) return; const { w: _, ...out } = m; L.ch.send('chat', { m: out });
+    const all = chat(id); for (const x of all) if (x.id === m.id) delete x.w; try { localStorage.setItem(chatKey(id), JSON.stringify(all)) } catch (_) {} changed() }, 300 + i * 950)) }
 /* ---------- live: the room's channels while Nexellant is open ---------- */
 export const live = new Map();   // id → {ch, jch, online: [{c,n,p,g,call}], unread, code, sentV}
 let active = sessionStorage.getItem('nx-room') || '', open = '';   // active: the room you're playing with; open: the room page on screen
@@ -86,7 +91,7 @@ const myPresence = () => ({ c: myCode(), n: me().name, p: A.myPic(), g: meta.g, 
 function connect(r) { if (live.has(r.id) || !navigator.onLine) return; const L = { online: [], unread: 0, code: r.code, sentV: 0 };
   L.ch = A.channel('nx-room-' + r.id, { key: A.TAB, onPresence: l => { L.online = l.filter(x => A.CODE_RE.test(x.c || '')); changed(); if (pcMod) pcMod.presence(r.id) }, onMsg: (ev, d) => roomMsg(r.id, ev, d) });
   L.ch.track(myPresence());
-  L.ch.ready.then(ok => { if (ok === 'ok') { const x = get(r.id), last = chat(r.id).slice(-1)[0]; if (x) L.ch.send('hi', { v: x.v, c: myCode(), last: last ? last.at : 0 }) } });
+  L.ch.ready.then(ok => { if (ok === 'ok') { L.ready = true; const x = get(r.id), last = chat(r.id).slice(-1)[0]; if (x) L.ch.send('hi', { v: x.v, c: myCode(), last: last ? last.at : 0 }); sendWaiting(r.id) } });
   L.jch = A.channel('nx-rjoin-' + r.code, { key: 'm-' + A.TAB, onMsg: (ev, d) => joinMsg(r.id, ev, d) });
   live.set(r.id, L) }
 function connectAll() { if (!me()) return; for (const r of mine()) { const L = live.get(r.id); if (L && L.code !== r.code) { L.ch.close(); L.jch.close(); live.delete(r.id) } connect(r) }
@@ -232,7 +237,7 @@ function chatHtml(r) { const lines = [...chat(r.id).map(m => ({ ...m, kind: 'm' 
   let day = ''; return lines.map(x => { const d = new Date(x.at).toLocaleDateString([], { month: 'short', day: 'numeric' }), sep = d !== day ? (day = d, `<div class="rm sys">${d}</div>`) : '';
     const time = new Date(x.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     if (x.kind === 's') return sep + `<div class="rm sys${x.k === 'pc' ? ' pc' : ''}">${esc(logLine(x))} · ${time}</div>`;
-    const mineMsg = x.c === myCode(); return sep + `<div class="rm${mineMsg ? ' me' : ''}">${mineMsg ? '' : `<small>${esc(memberName(r, x.c))}</small>`}${esc(x.t)}<small style="text-align:right;margin-top:2px">${time}</small></div>` }).join('') }
+    const mineMsg = x.c === myCode(); return sep + `<div class="rm${mineMsg ? ' me' : ''}">${mineMsg ? '' : `<small>${esc(memberName(r, x.c))}</small>`}${esc(x.t)}<small style="text-align:right;margin-top:2px">${x.w && mineMsg ? '⏳ waiting to send' : time}</small></div>` }).join('') }
 function room(r) { if (!me()) return guest('Meeting Room', 'Rooms are for people with a profile.'); if (!r) return `<button class="btn s g back" data-go="rooms">← My Rooms</button><div class="empty">This room isn't in your rooms any more.</div>`;
   const L = live.get(r.id), on = onlineCodes(r.id), boss = r.boss === myCode(), bossM = r.members.find(m => m.c === r.boss) || {}, st = settings(), call = callActive(r.id), v = myVoice();
   const people = r.members.slice().sort((a, b) => (on.includes(b.c) - on.includes(a.c)) || a.j - b.j).map(m => { const o = on.includes(m.c), pr = presenceOf(r.id, m.c);
@@ -251,7 +256,7 @@ function room(r) { if (!me()) return guest('Meeting Room', 'Rooms are for people
         ${boss ? '<button class="btn s" data-r="copycode">Copy</button><button class="btn s" data-r="sharecode">Share</button><button class="btn s g" data-r="newcode">New code</button>' : '<span class="muted" style="font-size:12px">The Chairman shares it</span>'}
         <span class="muted" style="margin-left:auto;font-size:13px">${on.length} online</span></div>
       <div id="rChat" aria-live="polite">${chatHtml(r)}</div>
-      <form class="rSend" data-r="sendform"><input class="f" id="rSay" maxlength="300" placeholder="${L ? 'Message the room' : 'You\'re offline — messages need the internet'}" autocomplete="off" ${L ? '' : 'disabled'}><button class="btn p" data-r="send" ${L ? '' : 'disabled'}>Send</button>
+      <form class="rSend" data-r="sendform"><input class="f" id="rSay" maxlength="300" placeholder="${L ? 'Message the room' : 'You\'re offline — write anyway, it\'s sent when you\'re back'}" autocomplete="off"><button class="btn p" data-r="send">Send</button>
         <button class="btn" type="button" data-r="pc" ${L ? '' : 'disabled'} title="A quick random game: the winner becomes the Chairman">🎲 Play Check</button></form></div>
     <div style="display:grid;gap:18px">
       <div class="card"><h3>Members</h3><div class="list">${people}</div></div>

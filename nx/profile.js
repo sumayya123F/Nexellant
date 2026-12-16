@@ -66,9 +66,24 @@ function load(id) { const own = !id;
   if (own ? state.own === 'loading' : state.other[id] === 'loading') return;
   own ? state.own = 'loading' : state.other[id] = 'loading';
   // a new profile is put in the database first
-  (A.prof && A.prof.pid ? Promise.resolve() : DB.sync()).then(() => DB.call('nx_view', { p_target: id || '' })).then(v => { if (own) { data.own = v; state.own = 'ok'; seen(v) } else { data.other[id] = v; state.other[id] = 'ok' } },
-    e => { const s = e.code === 'off' ? 'off' : e.code === 'missing' ? 'missing' : 'error'; own ? state.own = s : state.other[id] = s; if (!own) data.other[id] = { err: e.message } })
+  (A.prof && A.prof.pid ? Promise.resolve() : DB.sync()).then(() => DB.call('nx_view', { p_target: id || '' })).then(v => { keep(id, v); if (own) { data.own = v; state.own = 'ok'; seen(v) } else { data.other[id] = v; state.other[id] = 'ok' } },
+    e => { const c = e.code === 'offline' || !navigator.onLine ? kept(id) : null;   // offline: the copy from your last visit
+      if (c) { c.cached = true; if (own) { data.own = c; state.own = 'ok' } else { data.other[id] = c; state.other[id] = 'ok' } return }
+      const s = e.code === 'off' ? 'off' : e.code === 'missing' ? 'missing' : 'error'; own ? state.own = s : state.other[id] = s; if (!own) data.other[id] = { err: e.message } })
     .finally(() => redraw()) }
+// a copy of each profile page you open, so it still shows with no internet (the last 12 pages)
+const VKEY = () => (NX.pkey || 'nexellant-profile') + ':views';
+function kept(id) { try { const all = JSON.parse(localStorage.getItem(VKEY()) || '{}'), v = all[id || 'me']; return v ? JSON.parse(JSON.stringify(v.v)) : null } catch (_) { return null } }
+function keep(id, v) { try { const all = JSON.parse(localStorage.getItem(VKEY()) || '{}'), c = JSON.parse(JSON.stringify(v));
+    if (c.avatar && c.avatar.img && !id) c.avatar.img = '';   // your own picture is kept separately
+    all[id || 'me'] = { at: Date.now(), v: c }; const ks = Object.keys(all).sort((a, b) => all[b].at - all[a].at); for (const k of ks.slice(12)) delete all[k];
+    localStorage.setItem(VKEY(), JSON.stringify(all)) } catch (_) {} }
+// something you wrote offline was sent: show the real thing, and ask Helper about pictures ("sauce?") as usual
+addEventListener('nx-sent', e => { const { item, result } = e.detail || {}; if (!item || !/^nx_(comment|react)$/.test(item.fn)) return;
+  const owner = item.show && item.show.owner || ''; if (item.fn === 'nx_comment' && result && result.id) sauce(result.id, owner); refresh(owner) });
+addEventListener('nx-outbox', () => redraw());
+function sauce(id, owner) { const m = A.prof; if (!m) return; fetch(ROOT + 'api/sauce', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: m.code, key: m.key, id }) })
+  .then(x => x.ok ? x.json() : null).then(j => { if (j && j.answered) refresh(owner) }, () => {}) }
 function seen(v) { if (v && v.unread) { DB.call('nx_seen').catch(() => {}); NX.profileUnread && NX.profileUnread(0) } }
 const redraw = () => { if (host && document.body.contains(host.el)) host.redraw() };
 // after a change: ask again (keeps the page as it is meanwhile)
@@ -162,13 +177,15 @@ function commentsCard(v, st, id, own) {
       ${reacts(c.reactions, c.myReactions, can, id, c.id)}</div>${c.mine || own ? `<button class="pf-x" data-pfdel="${esc(c.id)}" data-pfo="${esc(id)}" aria-label="Delete this comment">Delete</button>` : ''}</div>
       ${rs.map(r => `<div class="pf-reply"><div class="pf-ch"><div class="pf-cb"><span class="who ${r.helper ? 'helper' : ''}">${r.helper ? '✨ Nexellant Helper' : esc(r.by.name)}</span><time>${when(r.at)}</time><p>${r.helper ? helperText(r.body) : esc(r.body)}</p></div>
         ${r.mine || own ? `<button class="pf-x" data-pfdel="${esc(r.id)}" data-pfo="${esc(id)}" aria-label="Delete this answer">Delete</button>` : ''}</div></div>`).join('')}</div>` };
-  return `<div class="card"><h3>Comments</h3>
+  const wait = DB.outbox().filter(x => x.show && x.show.kind === 'comment' && x.show.owner === (id || '')).reverse().map(x => `<div class="pf-c"><div class="pf-ch">${avatar(myAvatar(A.prof), 40)}<div class="pf-cb">
+      <span class="who">${esc(A.prof.name)}</span><time>⏳ Waiting to send</time><p>${esc(x.show.body)}</p></div></div></div>`).join('');
+  return `<div class="card"><h3>Comments</h3>${v.cached ? '<p class="pf-note" style="font-size:13px;margin:0 0 8px">📴 You\'re offline: this is what you saw last time. What you write now is sent when you\'re back online.</p>' : ''}
     <div style="margin:0 0 10px">${reacts(v.reactions, v.myReactions, can, id, 'p', own ? 'Reactions to your profile' : 'React to this profile')}</div>
     ${v.canComment ? `<textarea class="f" id="pfCm" maxlength="200" rows="2" placeholder="${own ? 'Write a note on your profile' : 'Write a comment'}"></textarea>
       <div style="display:flex;align-items:center;gap:8px"><button class="btn s p" data-pf="comment" data-pfo="${esc(id)}">Post</button><span class="pf-count" style="margin-left:auto"><span data-count="pfCm">0</span>/200</span></div>
       <p class="pf-note" style="font-size:13px">Friends see comments. Ask "sauce?" and Nexellant Helper says where the picture comes from.</p>`
       : `<p class="muted" style="margin:0">${own ? '' : 'The owner of this profile has turned off your comments.'}</p>`}
-    <div style="margin-top:8px">${top.length ? top.slice().reverse().map(item).join('') : '<p class="muted" style="margin:0">No comments yet.</p>'}</div></div>` }
+    <div style="margin-top:8px">${wait}${top.length ? top.slice().reverse().map(item).join('') : wait ? '' : '<p class="muted" style="margin:0">No comments yet.</p>'}</div></div>` }
 function reacts(counts, mine, can, owner, target, label) { counts = counts || {}; mine = mine || [];
   const show = can ? EMOJI : EMOJI.filter(e => counts[e]); if (!show.length) return '';
   return `<div class="pf-rx" role="group" aria-label="${esc(label || 'Reactions')}">${show.map(e => `<button data-pfrx="${e}" data-pft="${esc(target)}" data-pfo="${esc(owner)}" aria-pressed="${mine.includes(e)}" ${can ? '' : 'disabled'}>${e}${counts[e] ? ' ' + counts[e] : ''}</button>`).join('')}</div>` }
@@ -205,7 +222,8 @@ export async function click(e) { const b = e.target.closest('button'); if (!b ||
   if (d.pf === 'comment') return comment(d.pfo || '');
   if (d.pfdel) { if (!confirm('Delete this comment?')) return true; try { await DB.call('nx_comment_del', { p_id: d.pfdel }); refresh(d.pfo || '') } catch (er) { NX.note(er.message, true) } return true }
   if (d.pfrx) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
-    try { await DB.call('nx_react', { p_owner: d.pfo || p.pid, p_target: d.pft, p_emoji: d.pfrx, p_on: on }); refresh(d.pfo || '') } catch (er) { NX.note(er.message, true); refresh(d.pfo || '') } return true }
+    try { const r = await DB.send('nx_react', { p_owner: d.pfo || p.pid, p_target: d.pft, p_emoji: d.pfrx, p_on: on }, { kind: 'react', owner: d.pfo || '', target: d.pft, emoji: d.pfrx, on });
+      if (r.queued) NX.note('⏳ Saved. Your reaction will be sent when you\'re back online.'); else refresh(d.pfo || '') } catch (er) { NX.note(er.message, true); refresh(d.pfo || '') } return true }
   if (d.pfmod) { const what = d.pfmod; if (what === 'block' && !confirm('Block them? They won\'t be able to comment on or react to your profile.')) return true;
     try { await DB.call('nx_moderate', { p_pid: d.pid, p_what: what }); NX.note({ mute: 'They can\'t comment now.', unmute: 'They can comment again.', block: 'Blocked.', unblock: 'Unblocked.' }[what]); refresh('') } catch (er) { NX.note(er.message, true) } return true }
   if (d.pfroom) { const r = (p.rooms || []).find(x => x.id === d.pfroom); NX.go(r ? 'room/' + r.id : 'room/view/' + d.pfroom); return true }
@@ -220,10 +238,10 @@ function saveEdit() { const n = A.cleanName(host.el.querySelector('#pfName').val
 
 async function comment(owner) { const box = host.el.querySelector('#pfCm'), t = (box.value || '').trim(); if (!t) return true;
   if (/@[\p{L}\p{N}_]/u.test(t)) { NX.note('Tagging people isn\'t possible on Nexellant. Just write their name.', true); return true }
-  try { const r = await DB.call('nx_comment', { p_owner: owner || A.prof.pid, p_body: t, p_reply_to: '' }); box.value = ''; refresh(owner);
-    // a question about the picture gets an answer from Nexellant Helper
-    const m = A.prof; fetch(ROOT + 'api/sauce', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: m.code, key: m.key, id: r.id }) })
-      .then(x => x.ok ? x.json() : null).then(j => { if (j && j.answered) refresh(owner) }, () => {}) }
+  if (A.rude(t)) { NX.note('Please keep it friendly: that has a word Nexellant doesn\'t allow.', true); return true }
+  try { const r = await DB.send('nx_comment', { p_owner: owner || A.prof.pid, p_body: t, p_reply_to: '' }, { kind: 'comment', owner: owner || '', body: t }); box.value = '';
+    if (r.queued) { NX.note('⏳ Saved. It will be sent when you\'re back online.'); redraw(); return true }
+    refresh(owner); sauce(r.result.id, owner) }   // a question about the picture gets an answer from Nexellant Helper
   catch (er) { NX.note(er.message, true) } return true }
 
 /* ---------- your own picture: upload or camera, checked by api/avatar.js ---------- */

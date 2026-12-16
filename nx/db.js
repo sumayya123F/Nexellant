@@ -53,3 +53,30 @@ let unreadT = 0;
 export function watchUnread(cb) { clearInterval(unreadT); const tick = () => { if (document.hidden || !A.prof || !A.prof.key || !A.prof.pid) return;
     call('nx_unread').then(n => cb(+n || 0), () => {}) };
   tick(); unreadT = setInterval(tick, 90e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() }) }
+
+/* ---------- save and send later: what you write offline waits on this device ---------- */
+// Comments, reactions and game-page comments written with no internet are kept here, shown with ⏳, and sent as soon
+// as the internet is back. Each item: {id, fn, args (without your key), show, at, who (your friend code)}.
+// When one is sent, window gets an "nx-sent" event {detail: {item, result}}; "nx-outbox" when the list changes.
+const OKEY = () => (window.NX && window.NX.pkey || 'nexellant-profile') + ':outbox';
+const SKIP = new Set(['rude', 'tag', 'empty', 'friends', 'muted', 'missing', 'locked', 'emoji', 'name']);   // these would never go through
+export function outbox() { const p = A.prof; let l = []; try { l = JSON.parse(localStorage.getItem(OKEY()) || '[]') } catch (_) {} return Array.isArray(l) ? l.filter(x => p && x.who === p.code) : [] }
+function setOut(l) { try { localStorage.setItem(OKEY(), JSON.stringify(l.slice(-100))) } catch (_) {} dispatchEvent(new Event('nx-outbox')) }
+export function later(fn, args, show) { const p = A.prof; if (!p) return null;
+  let all = []; try { all = JSON.parse(localStorage.getItem(OKEY()) || '[]') } catch (_) {}
+  const item = { id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), fn, args: args || {}, show: show || null, at: Date.now(), who: p.code };
+  all.push(item); setOut(all); return item }
+// send now, or keep it for later when there's no internet. Resolves {sent: true, result} or {queued: item}; other errors throw.
+export async function send(fn, args, show) {
+  if (!navigator.onLine) return { queued: later(fn, args, show) };
+  try { return { sent: true, result: await call(fn, args) } } catch (e) { if (e.code === 'offline') return { queued: later(fn, args, show) }; throw e } }
+let flushing = false;
+export async function flush() { if (flushing || !navigator.onLine || !A.prof || !A.prof.key) return; flushing = true;
+  try { for (const item of outbox()) {
+      let result; try { result = await call(item.fn, item.args) }
+      catch (e) { if (SKIP.has(e.code)) { drop(item.id); A.note && A.note('⚠️ Something you wrote offline couldn’t be sent: ' + why(e)); continue } break }   // offline, slow or not set up yet: try again later
+      drop(item.id); dispatchEvent(new CustomEvent('nx-sent', { detail: { item, result } })) } }
+  finally { flushing = false } }
+function drop(id) { let all = []; try { all = JSON.parse(localStorage.getItem(OKEY()) || '[]') } catch (_) {} setOut(all.filter(x => x.id !== id)) }
+addEventListener('online', () => setTimeout(() => { sync(); flush() }, 1200));   // follows and profile changes made offline go up too
+setTimeout(flush, 2500); setInterval(flush, 120e3);
