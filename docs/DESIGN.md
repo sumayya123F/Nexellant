@@ -1838,3 +1838,68 @@ from coins, dark neon and light terracotta themes, chat, pause and results scree
   big map, coin spot, chest, gem, computer balls on Level 2, completing a level, wallet and progress kept after reload
   (other saved data untouched), touch ▲ button on a phone, two players on the local test network (race start, position
   sync, finish seen by the other), keys (21 checks), sound switches (8 checks), How to Play and hex (11 checks).
+
+---
+
+## 16. VYRO — complete brief (December 2026)
+
+The owner's full VYRO brief (sections 1–11). It is a separate, original ball-slope game: no copy of another game's
+tracks, characters or look.
+
+**✅ Built from the brief**
+- **Controls**: a smooth floating touch joystick (it appears where your thumb lands, steers left/right, up is faster
+  and down is slower, and it recentres when you let go), plus WASD and the arrow keys. The old buttons are still in
+  Settings → Touch controls.
+- **Physics**: momentum on slopes, rolling that matches the speed, soft bumps off rocks, and jumps with a straight run-up.
+- **Three worlds**, chosen on the home screen:
+  - 🏖 **Beach**: rolling waves; a limited surf tool lets you ride them for a short time; slippery water slides; split
+    routes.
+  - 🏔 **Mountain**: avalanches that cover one side of the path. Cracks always appear on that side about 28 m first,
+    and the ice rumbles. Blue snow-glide lanes are faster and slippery, and they leave a groove trail behind the ball.
+  - ☁ **Sky**: tailwinds (gold streaks, pushing you forward) and crosswinds (coral streaks plus a ⚠ CROSSWIND sign,
+    pushing you sideways in gusts). They look different so you can tell them apart.
+- **No Easy/Normal/Hard**: each world's levels get harder bit by bit. After the hand-made levels (8 Beach, 6
+  Mountain, 6 Sky), new levels keep being made from the same rules, so there's always a next level.
+- **Checkpoints you light**: a checkpoint arch lights up when you roll through it (not when you fly over it). A fall
+  takes you back to the last lit checkpoint; with none lit yet, the level restarts.
+- **Modes**: Endless shows your current and best distance for each world. Levels shows which levels you've finished,
+  with a world picker.
+- **Ball Studio**: a glossy ball (no stripes) that reflects the world it's in. Turn it by dragging.
+  - Finishes for coins: Pearl, Gloss, Sea Glass 60, Coral 120, Sunset 200, Mirror 300.
+  - Colours: 8 free, plus Ruby 3, Gold 4, Aurora 5, Opal 6 and Galaxy 8 gems.
+  - Patterns for gems: Ripple 3, Marble 4, Stars 5, Facets 6, Petals 7.
+- **How to Play** button on the home screen: 8 illustrated pages, skippable, and you can open it again any time.
+  **Try it** starts a guided practice run (steer, speed up, slow down, a checkpoint, a rock, a jump, the finish).
+  It also opens by itself the first time.
+- **Saving**: with a Nexellant profile, VYRO progress (levels, distances, ball, gems, tutorial done) is saved on the
+  device. A guest's progress lasts only while the tab is open; the home screen tells guests this. Making a profile
+  later keeps what you did in that tab. Settings (sound, music, volumes, touch, graphics) are always kept.
+- **Look and sound**: bright and glossy, nothing scary. Each world has its own effects (spray, snow, wind streaks).
+  Each world also has its own gentle music. Music and sound have separate switches and volume sliders.
+
+**💡 Claude's choices (change any of them)**
+- **Gems**:
+  - in Endless, one about every 650–900 m;
+  - in Levels, one per level, about halfway or on the risky side of a split, counted only the first time.
+- Endless keeps the earlier ✅ rule: a fall ends the run (no checkpoints in Endless).
+- If an avalanche hits you, it slows you to about half speed and pushes you aside. It doesn't end the run.
+- The tutorial practice always uses the Beach world, then puts you back in your own world.
+
+**❓ Open**
+- The coin wallet is shared by every Nexellant game, and for guests it is still kept on the device. Should guest
+  coins also last only while the tab is open?
+
+**Tests** (Playwright, Chromium, desktop and phone size)
+- An automated driver finished all 20 hand-made levels and 3 generated ones without falling.
+- Endless reached 1,500 m in each world with no errors.
+- 34 feature checks passed. They cover:
+  - How to Play;
+  - checkpoints (lighting, respawn, restarting with none lit, flying over doesn't count);
+  - cracks before the avalanche;
+  - snow-glide speed and both winds;
+  - gems counted once;
+  - Studio purchases and drag;
+  - guest and profile saving;
+  - settings;
+  - the practice run;
+  - the phone joystick.

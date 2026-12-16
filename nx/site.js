@@ -36,7 +36,7 @@ const GAMES = [
   { name: 'Ping Pong', cat: 'arcade', glyph: '🏓', c: ['#e0703a', '#4a1d0c'], line: 'Table tennis: quick rallies and fast reflexes.' },
   { name: 'GRIDLOCK', cat: 'arcade', glyph: '🔵', url: 'games/gridlock/index.html', c: ['#38bdf8', '#3730a3'], line: 'Roll a glossy ball through 3D mazes, or race up to 8 friends.',
     about: 'Find the glowing exit in mazes across 16 worlds, from meadows to a library. Collect coins, open treasure chests, find the hidden gem, and keep going in the endless levels.', facts: ['3D mazes', 'Endless levels', 'Multiplayer'] },
-  { name: 'VYRO', cat: 'arcade', glyph: '🌊', url: 'games/vyro/index.html', c: ['#ff8a5b', '#0e7490'], line: 'Roll down a beach track, dodge the waves, or surf them.',
+  { name: 'VYRO', cat: 'arcade', glyph: '🌊', url: 'games/vyro/index.html', c: ['#ff8a5b', '#0e7490'], line: 'Roll through beach, mountain and sky worlds: surf waves, dodge avalanches, ride the wind.',
     about: 'A ball rolls down a beach track while the waves rise around it. Dodge them, or grab the surf tool and ride them.', facts: ['Endless mode', 'Levels', 'Surf tool'] },
   { name: 'JAMBOX', cat: 'music', glyph: '🎤', url: 'games/jambox/index.html', img: { sm: 'games/jambox/logo-sm.webp', big: 'games/jambox/logo.webp' }, c: ['#ff5d8f', '#6d28d9'], line: 'Make a song in minutes, add an AI singer, play in a band.',
     about: 'A music studio: pick instruments, record loops, write lyrics, add a singer and turn your song into a music video. Form a band with friends.', facts: ['Studio', 'AI singer', 'Bands'] },
@@ -356,7 +356,7 @@ const HELP = [
 ];
 const GAME_HELP = { 'UNO': 'Match the top card by colour or number, or play a wild. Shout UNO when you have one card left. Choose 2 to 5 players before you start.',
   'GRIDLOCK': 'Hold ▲ (or W) to roll, ⟲ ⟳ (A / D) to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
-  'VYRO': 'Steer left and right down the beach track and time your moves around the waves. Pick up the surf tool to ride them.',
+  'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run.',
   'JAMBOX': 'Make a song with several instruments: record a part on each, and once three or more parts play together in harmony, the AI singer unlocks for lyrics and vocals. Band Mode lets up to 8 players make one song with a code.',
   'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
   'NONOTUNE': 'Fill in squares so each row and column matches its number clues. A solved picture plays its tune. Hints cost a few coins.',
