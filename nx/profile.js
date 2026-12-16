@@ -14,6 +14,9 @@ const IMG_KEY = () => NX.pkey + ':avatar';   // your uploaded picture, kept on t
 let host = null;           // {el, redraw}
 let data = { own: null, other: {} };   // nx_view answers: own, and others by id
 let state = { own: 'idle', other: {} }; // idle | loading | ok | off | error
+// a "sauce?" question about the profile picture (the same plain words api/sauce.js listens for): people can answer it
+const ASKS = /\b(sauce|source|src)\b|\b(where|who).{0,40}\b(pfp|avatar|pic|picture|photo|image|drawing|art)\b/i;
+let answering = '';   // the question you're writing an answer to
 let picking = false, editing = false, allAch = false, avatarOn = null, busy = '', camStream = null;
 
 const PERSON = '<svg viewBox="0 0 24 24" style="width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>';
@@ -45,7 +48,7 @@ function css() { if (document.getElementById('pfCss')) return; const s = documen
 .pf-c{padding:12px 0;border-top:1px solid var(--line)}.pf-c:first-child{border-top:0}.pf-ch{display:flex;gap:10px;align-items:flex-start}
 .pf-cb{flex:1;min-width:0}.pf-cb p{margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}.pf-cb .who{font-weight:750;font-size:14px;border:0;background:none;padding:0;color:inherit;cursor:pointer}
 .pf-cb .who.helper{color:var(--accent);cursor:default}.pf-cb time{color:var(--muted);font-size:12px;margin-left:6px}
-.pf-reply{margin:8px 0 0 50px;padding:10px 12px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+.pf-reply.pf-ask{background:none;border:0;padding:0}.pf-reply{margin:8px 0 0 50px;padding:10px 12px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
 .pf-rx{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pf-rx button{border:1px solid var(--line);background:var(--raise);border-radius:999px;padding:3px 9px;font-size:14px;min-height:30px;cursor:pointer}
 .pf-rx button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}.pf-rx button:disabled{cursor:default;opacity:.75}
 .pf-x{border:0;background:none;color:var(--muted);font-size:13px;padding:2px 6px;cursor:pointer;margin-left:auto;flex:none}
@@ -80,7 +83,7 @@ function keep(id, v) { try { const all = JSON.parse(localStorage.getItem(VKEY())
     localStorage.setItem(VKEY(), JSON.stringify(all)) } catch (_) {} }
 // something you wrote offline was sent: show the real thing, and ask Helper about pictures ("sauce?") as usual
 addEventListener('nx-sent', e => { const { item, result } = e.detail || {}; if (!item || !/^nx_(comment|react)$/.test(item.fn)) return;
-  const owner = item.show && item.show.owner || ''; if (item.fn === 'nx_comment' && result && result.id) sauce(result.id, owner); refresh(owner) });
+  const owner = item.show && item.show.owner || ''; if (item.fn === 'nx_comment' && result && result.id && !(item.args && item.args.p_reply_to)) sauce(result.id, owner); refresh(owner) });
 addEventListener('nx-outbox', () => redraw());
 function sauce(id, owner) { const m = A.prof; if (!m) return; fetch(ROOT + 'api/sauce', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: m.code, key: m.key, id }) })
   .then(x => x.ok ? x.json() : null).then(j => { if (j && j.answered) refresh(owner) }, () => {}) }
@@ -171,19 +174,25 @@ function gameCommentsCard(v, st, own) { const list = v && v.gameComments;
 function commentsCard(v, st, id, own) {
   if (!v || !v.comments) return `<div class="card"><h3>Comments</h3>${offNote(st)}</div>`;
   const top = v.comments.filter(c => !c.replyTo), replies = v.comments.filter(c => c.replyTo), can = !!v.canReact;
-  const item = c => { const rs = replies.filter(r => r.replyTo === c.id);
+  const waiting = DB.outbox().filter(x => x.show && x.show.kind === 'comment' && x.show.owner === (id || ''));
+  const item = c => { const rs = replies.filter(r => r.replyTo === c.id), asks = !c.helper && !c.mine && v.canComment && ASKS.test(c.body);   // not under your own question
+    const waitAns = waiting.filter(x => x.show.replyTo === c.id).map(x => `<div class="pf-reply"><div class="pf-ch"><div class="pf-cb"><span class="who">${esc(A.prof.name)}</span><time>⏳ Waiting to send</time><p>${esc(x.show.body)}</p></div></div></div>`).join('');
+    const ans = !asks ? '' : answering === c.id
+      ? `<div class="pf-reply"><textarea class="f" id="pfAns" maxlength="200" rows="2" placeholder="${own ? 'Say where your picture comes from' : 'Say where the picture comes from'}"></textarea>
+        <div style="display:flex;align-items:center;gap:8px"><button class="btn s p" data-pf="ansPost" data-pfq="${esc(c.id)}" data-pfo="${esc(id)}">Answer</button><button class="btn s g" data-pf="ansCancel">Cancel</button><span class="pf-count" style="margin-left:auto"><span data-count="pfAns">0</span>/200</span></div></div>`
+      : `<div class="pf-reply pf-ask"><button class="btn s g" data-pf="answer" data-pfq="${esc(c.id)}">💬 ${own ? 'Answer this' : 'I know! Answer'}</button></div>`;
     return `<div class="pf-c"><div class="pf-ch">${c.helper ? avatar({ k: 'nx', id: 'icon:person' }, 40) : avatar(c.by.avatar, 40)}<div class="pf-cb">
       ${c.by.pid && !c.helper ? `<button class="who" data-go="profile/${esc(c.by.pid)}">${esc(c.by.name)}</button>` : `<span class="who">${esc(c.by.name)}</span>`}<time>${when(c.at)}</time><p>${esc(c.body)}</p>
       ${reacts(c.reactions, c.myReactions, can, id, c.id)}</div>${c.mine || own ? `<button class="pf-x" data-pfdel="${esc(c.id)}" data-pfo="${esc(id)}" aria-label="Delete this comment">Delete</button>` : ''}</div>
       ${rs.map(r => `<div class="pf-reply"><div class="pf-ch"><div class="pf-cb"><span class="who ${r.helper ? 'helper' : ''}">${r.helper ? '✨ Nexellant Helper' : esc(r.by.name)}</span><time>${when(r.at)}</time><p>${r.helper ? helperText(r.body) : esc(r.body)}</p></div>
-        ${r.mine || own ? `<button class="pf-x" data-pfdel="${esc(r.id)}" data-pfo="${esc(id)}" aria-label="Delete this answer">Delete</button>` : ''}</div></div>`).join('')}</div>` };
-  const wait = DB.outbox().filter(x => x.show && x.show.kind === 'comment' && x.show.owner === (id || '')).reverse().map(x => `<div class="pf-c"><div class="pf-ch">${avatar(myAvatar(A.prof), 40)}<div class="pf-cb">
+        ${r.mine || own ? `<button class="pf-x" data-pfdel="${esc(r.id)}" data-pfo="${esc(id)}" aria-label="Delete this answer">Delete</button>` : ''}</div></div>`).join('')}${waitAns}${ans}</div>` };
+  const wait = waiting.filter(x => !x.show.replyTo).reverse().map(x => `<div class="pf-c"><div class="pf-ch">${avatar(myAvatar(A.prof), 40)}<div class="pf-cb">
       <span class="who">${esc(A.prof.name)}</span><time>⏳ Waiting to send</time><p>${esc(x.show.body)}</p></div></div></div>`).join('');
   return `<div class="card"><h3>Comments</h3>${v.cached ? '<p class="pf-note" style="font-size:13px;margin:0 0 8px">📴 You\'re offline: this is what you saw last time. What you write now is sent when you\'re back online.</p>' : ''}
     <div style="margin:0 0 10px">${reacts(v.reactions, v.myReactions, can, id, 'p', own ? 'Reactions to your profile' : 'React to this profile')}</div>
     ${v.canComment ? `<textarea class="f" id="pfCm" maxlength="200" rows="2" placeholder="${own ? 'Write a note on your profile' : 'Write a comment'}"></textarea>
       <div style="display:flex;align-items:center;gap:8px"><button class="btn s p" data-pf="comment" data-pfo="${esc(id)}">Post</button><span class="pf-count" style="margin-left:auto"><span data-count="pfCm">0</span>/200</span></div>
-      <p class="pf-note" style="font-size:13px">Friends see comments. Ask "sauce?" and Nexellant Helper says where the picture comes from.</p>`
+      <p class="pf-note" style="font-size:13px">Friends see comments. ${own ? 'When a friend asks "sauce?" about your picture, you can answer them.' : 'Ask "sauce?" to find out where the picture comes from: the owner or a friend can answer.'}</p>`
       : `<p class="muted" style="margin:0">${own ? '' : 'The owner of this profile has turned off your comments.'}</p>`}
     <div style="margin-top:8px">${wait}${top.length ? top.slice().reverse().map(item).join('') : wait ? '' : '<p class="muted" style="margin:0">No comments yet.</p>'}</div></div>` }
 function reacts(counts, mine, can, owner, target, label) { counts = counts || {}; mine = mine || [];
@@ -220,6 +229,9 @@ export async function click(e) { const b = e.target.closest('button'); if (!b ||
   if (d.pf === 'upload') { const f = host.el.querySelector('#pfFile'); f.onchange = () => { const file = f.files && f.files[0]; f.value = ''; if (file) fromFile(file) }; f.click(); return true }
   if (d.pf === 'camera') { camera(); return true }
   if (d.pf === 'comment') return comment(d.pfo || '');
+  if (d.pf === 'answer') { answering = d.pfq; redraw(); setTimeout(() => { const i = host.el.querySelector('#pfAns'); if (i) i.focus() }, 20); return true }
+  if (d.pf === 'ansCancel') { answering = ''; redraw(); return true }
+  if (d.pf === 'ansPost') return answer(d.pfo || '', d.pfq);
   if (d.pfdel) { if (!confirm('Delete this comment?')) return true; try { await DB.call('nx_comment_del', { p_id: d.pfdel }); refresh(d.pfo || '') } catch (er) { NX.note(er.message, true) } return true }
   if (d.pfrx) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
     try { const r = await DB.send('nx_react', { p_owner: d.pfo || p.pid, p_target: d.pft, p_emoji: d.pfrx, p_on: on }, { kind: 'react', owner: d.pfo || '', target: d.pft, emoji: d.pfrx, on });
@@ -235,6 +247,15 @@ function saveEdit() { const n = A.cleanName(host.el.querySelector('#pfName').val
   const bio = A.cleanBio(host.el.querySelector('#pfBio').value); if (/@[\p{L}\p{N}_]/u.test(bio)) { say('Tagging people isn\'t possible on Nexellant.'); return true }
   if (A.rude(bio)) { say('Please keep your bio friendly.'); return true }
   A.save({ ...A.prof, name: n, bio }); editing = false; redraw(); NX.note('Saved.'); return true }
+
+// an answer to a "sauce?" question: a reply under it, by the profile's owner or a friend (the same rules as comments)
+async function answer(owner, q) { const box = host.el.querySelector('#pfAns'), t = (box && box.value || '').trim(); if (!t) return true;
+  if (/@[\p{L}\p{N}_]/u.test(t)) { NX.note('Tagging people isn\'t possible on Nexellant. Just write their name.', true); return true }
+  if (A.rude(t)) { NX.note('Please keep it friendly: that has a word Nexellant doesn\'t allow.', true); return true }
+  try { const r = await DB.send('nx_comment', { p_owner: owner || A.prof.pid, p_body: t, p_reply_to: q }, { kind: 'comment', owner: owner || '', body: t, replyTo: q }); answering = '';
+    if (r.queued) { NX.note('⏳ Saved. It will be sent when you\'re back online.'); redraw(); return true }
+    NX.note('Thanks! Your answer is under the question.'); refresh(owner) }
+  catch (er) { NX.note(er.message, true) } return true }
 
 async function comment(owner) { const box = host.el.querySelector('#pfCm'), t = (box.value || '').trim(); if (!t) return true;
   if (/@[\p{L}\p{N}_]/u.test(t)) { NX.note('Tagging people isn\'t possible on Nexellant. Just write their name.', true); return true }

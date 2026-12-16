@@ -1,6 +1,6 @@
 // Shared by api/avatar.js and api/sauce.js (files starting with _ aren't web addresses on Vercel).
 // They need two Vercel environment variables (Vercel → the project → Settings → Environment Variables):
-//   ANTHROPIC_API_KEY          Claude, which checks profile pictures and answers "sauce?" questions
+//   ANTHROPIC_API_KEY          Claude, which checks profile pictures (people answer "sauce?" questions, not the AI)
 //   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API keys → the secret "service_role" key. It lets these
 //                              functions save a checked picture and the Helper's answers; it never reaches the browser.
 // Optional: SUPABASE_URL (the project address; the one in games/realtime-config.js is used without it),

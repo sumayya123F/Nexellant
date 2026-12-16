@@ -75,7 +75,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await ann.page.click('.pf-tog'); await wait(600);
   // Ann deletes the Helper's answer
   const dels = await ann.page.locator('.pf-reply [data-pfdel]').count(); ann.page.once('dialog', d => d.accept()); await ann.page.click('.pf-reply [data-pfdel]'); await wait(800);
-  ok(dels === 1 && await ann.page.locator('.pf-reply').count() === 0, 'the owner deletes the Helper\'s answer');
+  ok(dels === 1 && await ann.page.locator('.pf-reply:not(.pf-ask)').count() === 0, 'the owner deletes the Helper\'s answer');
 
   // her own picture: upload (checked first)
   await ann.page.click('[data-pf=pick]'); await wait(300);
@@ -89,8 +89,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await ann.page.locator('.pf-hero .pf-av img[src^="data:image"]').count() === 1, 'an accepted picture becomes the avatar');
   await go(ben, '#/'); await go(ben, '#/profile/' + annPid); await ben.page.waitForSelector('.pf-hero h1');
   ok(await ben.page.locator('.pf-hero .pf-av img[src^="data:image"]').count() === 1, 'friends see the uploaded picture');
-  await setAi({ asks: true, found: null }); await ben.page.fill('#pfCm', 'where is that pic from?'); await ben.page.click('[data-pf=comment]'); await wait(1500);
-  ok((await ben.page.textContent('body')).includes('couldn\'t confirm where this picture comes from. Added by Ann, who credits: drawn by me'), 'sauce? on an upload: couldn\'t confirm, added by Ann');
+  await ben.page.fill('#pfCm', 'where is that pic from?'); await ben.page.click('[data-pf=comment]'); await wait(1500);
+  ok((await ben.page.textContent('body')).includes('Ann uploaded this picture and credits: drawn by me. Ann or a friend can answer where it comes from.'), 'sauce? on an upload: Helper leaves the answer to people');
+  // Ann answers her friend's question from her own profile
+  await go(ann, '#/'); await go(ann, '#/profile'); await ann.page.waitForSelector('[data-pf=answer]');
+  ok(/Answer this/.test(await ann.page.textContent('[data-pf=answer]')), 'the owner sees "Answer this" under the question');
+  await ann.page.click('[data-pf=answer]'); await ann.page.fill('#pfAns', 'I drew it with my cousin'); await ann.page.click('[data-pf=ansPost]'); await wait(1200);
+  await go(ben, '#/'); await go(ben, '#/profile/' + annPid); await ben.page.waitForSelector('.pf-hero h1'); await wait(600);
+  const rep = await ben.page.locator('.pf-reply', { hasText: 'I drew it with my cousin' }).count();
+  ok(rep === 1, 'Ben sees Ann\'s answer under his question');
+  ok(await ben.page.locator('[data-pf=answer]').count() === 0, 'there is no Answer button under your own question');
+  if (SHOTS) await ben.page.locator('.card', { hasText: 'I drew it with my cousin' }).screenshot({ path: SHOTS + '/sauce-answer.png' });
 
   // game page comments: anyone reads, profiles write; they show on the writer's profile
   await go(cat, '#/game/GRIDLOCK'); await cat.page.waitForSelector('#gcText'); await cat.page.fill('#gcText', 'The mazes are great'); await cat.page.click('[data-gcpost]'); await wait(800);

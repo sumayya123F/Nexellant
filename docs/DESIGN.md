@@ -1551,3 +1551,22 @@ Owner: "yes fix those three GRIDLOCK problems".
   way they actually move, forwards, backwards or sliding along a wall, like the computer balls.
 - Test: `tools/gridlock/phone-roll-test.js` (23 checks).
 
+## 24. "sauce?" is answered by people, not AI (December 2026)
+Owner: "I (or any people) could be the one answering people who ask 'sauce?' instead of AI" (so the website doesn't
+need a paid AI key for it).
+- ✅ **People answer:** under a "sauce?" question on a profile, the profile's owner sees **💬 Answer this** and the
+  owner's other friends see **💬 I know! Answer**. Answers appear under the question, with the same rules as comments:
+  friends only, friendly words, 200 letters, no tagging; the owner can delete any of them. They also work offline
+  (sent later).
+- ✅ **No AI:** Nexellant Helper no longer searches the web or uses Claude to read the question.
+- 💡 Nexellant Helper still adds a short note from Nexellant's own records, which is free and instant: which
+  Nexellant picture it is (with a button to the game for a game icon), "a photo [name] took with their camera", or
+  for an upload "[name] uploaded this picture and credits: …. [name] or a friend can answer where it comes from."
+- 💡 A question counts as "sauce?" when it uses plain words: sauce, source, src, or "where/who … pic/picture/photo/
+  pfp/avatar/image/drawing/art". There's no Answer button under your own question.
+- 💡 Followers who aren't friends can't see comments, so they can't answer, the same as before. The profile's owner
+  sees new answers in their Profile number like other comments; the person who asked sees them next time they open
+  the profile.
+- The picture check for uploads and camera photos still needs `ANTHROPIC_API_KEY`. Without it, players choose
+  Nexellant's own pictures.
+

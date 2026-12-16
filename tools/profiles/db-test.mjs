@@ -98,17 +98,19 @@ await sync(A, [B, C], { p_avatar: { k: 'img' } }); ok((await rpc('nx_view', { ..
 
 // sauce?
 const ask = async (u, owner, body) => { const c = (await rpc('nx_comment', { ...as(u), p_owner: owner.pid, p_body: body, p_reply_to: '' })).data; const r = await post('sauce', { code: u.code, key: u.key, id: c.id }); return { c, r } };
-await setAi({ asks: true, found: null });
+const aiCalls = async () => (await fetch(BASE + '/__test/ai').then(r => r.json())).calls.length, before = await aiCalls();
 let s = await ask(B, A, 'sauce?'); let cm = (await rpc('nx_view', { ...as(B), p_target: A.pid })).data.comments;
-let rep = cm.find(x => x.replyTo === s.c.id); ok(s.r.answered && rep && rep.helper && /couldn't confirm/.test(rep.body) && /Added by Ann, who credits: drawn by my cousin/.test(rep.body), 'an unknown upload: couldn\'t confirm, with the credit');
-const looks = (await fetch(BASE + '/__test/ai').then(r => r.json())).calls.filter(c => /find where/.test(c.sys)).length;
-await setAi({ found: { what: 'the character Zed', url: 'https://example.org/zed' } });
-s = await ask(B, A, 'where is that pic from'); cm = (await rpc('nx_view', { ...as(B), p_target: A.pid })).data.comments; rep = cm.find(x => x.replyTo === s.c.id);
-ok(rep && /couldn't confirm/.test(rep.body), 'the same picture is looked up once (the first answer is kept)');
-ok((await fetch(BASE + '/__test/ai').then(r => r.json())).calls.filter(c => /find where/.test(c.sys)).length === looks, 'no second web search');
-await setAi({ asks: false }); s = await ask(B, A, 'nice score today!'); ok(s.r.answered === false, 'ordinary comments get no answer');
-s = await ask(B, A, 'gg'); ok(s.r.answered === false, 'short chat isn\'t even sent to the AI');
-await setAi({ asks: true });
+let rep = cm.find(x => x.replyTo === s.c.id); ok(s.r.answered && rep && rep.helper && rep.body === 'Ann uploaded this picture and credits: drawn by my cousin. Ann or a friend can answer where it comes from.', 'an upload: Helper gives the credit and leaves the answer to people');
+// people answer: the owner and friends reply under the question
+const ansA = await rpc('nx_comment', { ...as(A), p_owner: A.pid, p_body: 'My cousin drew it for my birthday', p_reply_to: s.c.id });
+const ansB = await rpc('nx_comment', { ...as(B), p_owner: A.pid, p_body: 'Her cousin is a great artist', p_reply_to: s.c.id });
+cm = (await rpc('nx_view', { ...as(B), p_target: A.pid })).data.comments;
+ok(!ansA.err && !ansB.err && cm.filter(x => x.replyTo === s.c.id && !x.helper).length === 2, 'the owner and a friend can both answer under the question');
+ok((await rpc('nx_comment', { ...as(D), p_owner: A.pid, p_body: 'I know!', p_reply_to: s.c.id })).err, 'someone who isn\'t a friend can\'t answer');
+ok((await rpc('nx_comment', { ...as(B), p_owner: A.pid, p_body: 'bad word fuck', p_reply_to: s.c.id })).err, 'answers must be friendly too');
+s = await ask(B, A, 'where is that pic from'); ok(s.r.answered, 'other plain wordings are recognised');
+s = await ask(B, A, 'nice score today!'); ok(s.r.answered === false, 'ordinary comments get no answer');
+s = await ask(B, A, 'what is it?'); ok(s.r.answered === false, 'without AI, only plain "sauce?" questions get Helper\'s note');
 s = await ask(A, C, 'sauce?'); cm = (await rpc('nx_view', { ...as(A), p_target: C.pid })).data.comments; rep = cm.find(x => x.replyTo === s.c.id);
 ok(rep && /the cat picture, one of Nexellant's own pictures/.test(rep.body), 'a Nexellant picture is answered from the records');
 ok((await post('sauce', { code: A.code, key: A.key, id: s.c.id })).answered === false, 'each question is answered once');
@@ -116,10 +118,6 @@ await sql(`update nx_profiles set avatar = '{"k":"img","cam":true}', avatar_img 
 s = await ask(A, C, 'who took that photo?'); cm = (await rpc('nx_view', { ...as(A), p_target: C.pid })).data.comments; rep = cm.find(x => x.replyTo === s.c.id);
 ok(rep && rep.body === 'A photo Cat took with their camera on Nexellant.', 'a camera photo');
 ok(!(await rpc('nx_comment_del', { ...as(C), p_id: rep.id })).err, 'the owner can delete the Helper\'s answer');
-// a fresh upload with a clear match
-const PNG2 = 'data:image/png;base64,' + Buffer.from('another picture ' + Date.now()).toString('base64');
-await post('avatar', { code: B.code, key: B.key, img: PNG2, cam: false, src: '' });
-s = await ask(A, B, 'sauce'); cm = (await rpc('nx_view', { ...as(A), p_target: B.pid })).data.comments; rep = cm.find(x => x.replyTo === s.c.id);
-ok(rep && rep.body === 'This looks like the character Zed. Source: https://example.org/zed', 'a clear match gives the source link');
+ok(await aiCalls() === before, 'sauce? never calls the AI');
 
 console.log(fails ? `${fails} of ${n} FAILED` : `ALL ${n} PASS`); process.exit(fails ? 1 : 0);
