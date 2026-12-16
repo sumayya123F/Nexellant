@@ -64,6 +64,8 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
   background:none!important;box-shadow:0 6px 20px #0006;cursor:pointer;touch-action:manipulation}
 .mini canvas,#bigMapCv{display:block;width:100%;height:100%;border-radius:50%}
 @media (max-width:860px){.hint{top:calc(env(safe-area-inset-top) + 64px + 150px)}}
+/* phones: the top row must fit the screen (a row wider than the screen made phones zoom out and cut the theme button off) */
+@media (max-width:520px){.top .brand{display:none}.tl{display:none}.topr{gap:6px}.topr .sbtn,#themeBtn{min-width:38px;padding:6px 8px}.wallet{padding:7px 10px}}
 @media (max-width:520px){.mini{width:116px;height:116px}.hint{top:calc(env(safe-area-inset-top) + 64px + 126px)}}
 #bigMap .box{max-width:none;width:auto;padding:16px}
 #bigMap .mapwrap{width:min(84vw,70vh);height:min(84vw,70vh);margin:8px auto 12px}
@@ -381,7 +383,7 @@ const PADS={small:{v:9.5,h:1.2},medium:{v:10.5,h:1.6},large:{v:11.5,h:2}};   // 
 
 /* ---------- theme: Classic follows the site's light / dark ---------- */
 const isLight=()=>{try{return localStorage.getItem('nexellant-theme')==='light'}catch(e){return false}};
-function paintTheme(){document.body.classList.toggle('light',isLight());$('themeBtn').textContent=isLight()?'🌙 Dark':'☀️ Light';if(world)applyTheme()}
+function paintTheme(){document.body.classList.toggle('light',isLight());$('themeBtn').innerHTML=isLight()?'🌙<span class="tl"> Dark</span>':'☀️<span class="tl"> Light</span>';$('themeBtn').title=isLight()?'Dark':'Light';if(world)applyTheme()}
 $('themeBtn').onclick=()=>{try{localStorage.setItem('nexellant-theme',isLight()?'dark':'light')}catch(e){}paintTheme()};
 window.addEventListener('storage',e=>{if(e.key==='nexellant-theme')paintTheme()});
 
@@ -1850,7 +1852,7 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   seen:seen?seen.G.reduce((a,b)=>a+b,0)+(seen.U?seen.U.reduce((a,b)=>a+b,0):0):0,exitSeen:world?exitSeen():false,floor:world&&below()?'U':'G',
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
-  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
+  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin,q:p.mesh.quaternion.toArray()})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
   __sound(){return{music:settings.music,sound:settings.sound,playing:MUS.on,bars:MUS.bar}},
   __mirror(){return world?{on:!!world.mirror,glass:world.glass.map(b=>{const M=world.map,cx=c=>world.X(c)+world.ax.w[c]/2,cz=r=>world.Z(r)+world.az.w[r]/2,v=M[b.r-1][b.c]!=='#'&&M[b.r+1][b.c]!=='#';return{r:b.r,c:b.c,x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,from:v?{x:cx(b.c),z:cz(b.r+1)}:{x:cx(b.c+1),z:cz(b.r)}}}),mirrors:world.mirrors.map(m=>({x:m.c.x,z:m.c.z,nx:m.n.x,nz:m.n.z,len:m.len,on:m.u.on.value})),levels:LEVELS.map(l=>mirrorOf(l)?l.id:'').filter(Boolean)}:null},
   __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
@@ -2248,8 +2250,9 @@ function mpFrame(dt,now){
     const age=Math.min(.25,(now-pr.last)/1000),fx=-Math.sin(pr.tw),fz=-Math.cos(pr.tw),k=Math.min(1,dt*10);
     const ox=pr.x,oz=pr.z;pr.x+=(pr.tx+fx*pr.sp*age-pr.x)*k;pr.z+=(pr.tz+fz*pr.sp*age-pr.z)*k;pr.y+=(pr.ty-pr.y)*Math.min(1,dt*14);
     let dw=pr.tw-pr.yaw;dw=Math.atan2(Math.sin(dw),Math.cos(dw));pr.yaw+=dw*k;
-    pr.mesh.position.set(pr.x,pr.y+BR,pr.z);const dr=Math.hypot(pr.x-ox,pr.z-oz)*(pr.sp<0?-1:1);
-    if(dr)pr.mesh.rotateOnWorldAxis(new THREE.Vector3(-Math.cos(pr.yaw),0,Math.sin(pr.yaw)).normalize(),-dr/BR)}
+    // roll the way the ball actually moved (forwards, backwards or sliding along a wall), like the computer balls
+    pr.mesh.position.set(pr.x,pr.y+BR,pr.z);const mx=pr.x-ox,mz=pr.z-oz,d=Math.hypot(mx,mz);
+    if(d>1e-5&&d<2)pr.mesh.rotateOnWorldAxis(new THREE.Vector3(-mz/d,0,mx/d),-d/BR)}
   // computer balls in Together: the host moves them, everyone else follows
   if(!isLeader())for(const a of ais)if(a.got){const k=Math.min(1,dt*10);a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;a.y+=(a.ty-a.y)*k;let dw=a.tw-a.yaw;dw=Math.atan2(Math.sin(dw),Math.cos(dw));a.yaw+=dw*k;a.roll+=(a.troll-a.roll)*k}
   if(state!=='play'&&state!=='done')return;
