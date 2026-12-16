@@ -1614,3 +1614,18 @@ you tap the button, like if you hold it for long, it will turn all the way aroun
   hold turns further, and holding long enough turns all the way round. This replaces the quarter turn on a tap (§20).
 - 💡 The turn eases out over a moment (a few degrees) so it doesn't jerk to a stop. A and D on a keyboard already
   worked this way; split screen's Player 2 buttons work the same.
+
+## 29. Sign up with a Nexellant code, no password (December 2026)
+Owner: "In the email, I want sign up, not sign in. And I want the sign up to be for Nexellant, not real Apple passcode.
+I want the code to be for Nexellant only, not using Apple or anything else."
+- ✅ **Sign up first:** the Email tab (Profile page and the 👤 pop-up) starts with **Sign up**: email, name, Sign up.
+  "I already have an account" switches to Email me a code. The pop-up's title is "Sign up".
+- ✅ **A Nexellant code, no password:** Nexellant emails a code (6 numbers); typing it in finishes signing up, or signs
+  you back in. With no password box, the phone (Apple Passwords / passkeys) and browsers have no password to offer, and
+  the boxes ask them not to fill anything in. The code works for an hour; Send a new code and Use another email are
+  there. The link in the email still works too. Old accounts made with a password sign in with a code the same way.
+- 💡 The email's words come from two Supabase templates; docs/supabase/email-templates.md has the text ("Your
+  Nexellant sign-up code"). The owner pastes them once in Supabase → Authentication → Emails → Templates.
+- 💡 The third tab is now called **Other device** (it takes the move code from another device), so it isn't confused
+  with signing in.
+- ❌ Passwords and "Forgot password?" are gone from the sign-up form.
