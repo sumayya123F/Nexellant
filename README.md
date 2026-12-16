@@ -88,12 +88,14 @@ These need a small database. **Set it up once:**
 2. Vercel → the project → Settings → Environment Variables:
    - `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API keys → the secret service_role key. It is only
      used by `api/avatar.js` and `api/sauce.js` and never reaches the browser.
-   - `ANTHROPIC_API_KEY`: the same key as the Help Assistant. It checks uploaded pictures and answers "sauce?".
+   - `ANTHROPIC_API_KEY` (optional, paid use): the same key as the Help Assistant. It checks uploaded pictures and
+     camera photos. "sauce?" doesn't need it: people answer those questions (the profile's owner and their friends),
+     and Nexellant Helper only adds what Nexellant's own records say.
    - `SUPABASE_URL` only if the project isn't the one in `games/realtime-config.js`.
 3. Redeploy.
 
 Without step 1, profiles work as before and the page says comments are coming. Without step 2, uploading pictures and
-camera photos stay hidden, and "sauce?" isn't answered. Tables are closed to the browser (row level security, no
+camera photos stay hidden, and Nexellant Helper adds nothing under "sauce?" (people can still answer). Tables are closed to the browser (row level security, no
 policies): pages only call the `nx_*` functions, which check the profile's secret key and decide what each person
 sees. Tests: `tools/profiles/` (see the top of `server.mjs`).
 
