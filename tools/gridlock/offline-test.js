@@ -136,18 +136,25 @@ const Q = Math.PI / 2, right = y => Math.abs(y / Q - Math.round(y / Q)) < 1e-3;
   await L.screenshot({ path: shot('split-phone-portrait') });
   await L.context().close();
 
-  /* ---------- touch turning: a tap turns a full corner ---------- */
+  /* ---------- touch turning: ⟲ ⟳ turn only while held (owner: a tap mustn't spin you round) ---------- */
   const P = await mk('phone', { ...ph13, deviceScaleFactor: 1 });
   await P.click('[data-lv="0"]'); await W(1500);
-  const yaw = async () => (await S(P)).yaw, settle = () => until(P, () => Math.abs(window.gridlock.state.yaw / (Math.PI / 2) - Math.round(window.gridlock.state.yaw / (Math.PI / 2))) < 1e-3, null, 20000);
-  let y0 = await yaw(); await press(P, '#padL [data-k="left"]', 100); await settle(); await W(800); let y = await yaw();
-  t(right(y) && Math.abs(y - y0 - Q) < 1e-3, 'a quick tap on ⟲ turns exactly a quarter turn left (' + (((y - y0) * 180 / Math.PI).toFixed(1)) + '°)');
-  y0 = y; await press(P, '#padL [data-k="right"]', 100); await settle(); await W(800); y = await yaw();
-  t(right(y) && Math.abs(y0 - y - Q) < 1e-3, 'a quick tap on ⟳ turns a quarter turn right');
-  y0 = y; await press(P, '#padL [data-k="left"]', 60, true); await settle(); await W(800); y = await yaw();
-  t(right(y) && Math.abs(y - y0 - Q) < 1e-3, 'a touch the phone cancels at once still turns the corner');
-  y0 = y; await press(P, '#padL [data-k="left"]', 2600); const yr = await yaw(); await W(1500); y = await yaw();
-  t(y - y0 > Q + .05 && Math.abs(y - yr) < .15, 'holding ⟲ turns freely past a quarter turn and stops on release (' + ((y - y0) * 180 / Math.PI).toFixed(0) + '°)');
+  const yaw = async () => (await S(P)).yaw, deg = v => (v * 180 / Math.PI).toFixed(0) + '°';
+  let y0 = await yaw(); await press(P, '#padL [data-k="left"]', 100); let ya = await yaw(); await W(2500); let y = await yaw();
+  t(y - y0 > 0 && y - y0 < Q / 2 && Math.abs(y - ya) < .1, 'a quick tap on ⟲ turns a little left and stops when let go (' + deg(y - y0) + ', ' + deg(y - ya) + ' after letting go)');
+  y0 = y; await press(P, '#padL [data-k="right"]', 100); ya = await yaw(); await W(2500); y = await yaw();
+  t(y0 - y > 0 && y0 - y < Q / 2 && Math.abs(y - ya) < .1, 'a quick tap on ⟳ turns a little right and stops (' + deg(y0 - y) + ', ' + deg(ya - y) + ' after letting go)');
+  y0 = y; await press(P, '#padL [data-k="left"]', 60, true); ya = await yaw(); await W(2500); y = await yaw();
+  t(Math.abs(y - ya) < .1 && y - y0 < Q / 2, 'a touch the phone cancels at once doesn\'t keep turning (' + deg(y - y0) + ')');
+  y0 = y; await press(P, '#padL [data-k="left"]', 300); const short = (await yaw()) - y0; await W(1500);
+  y0 = await yaw(); await press(P, '#padL [data-k="left"]', 1200); const long = (await yaw()) - y0; await W(1500);
+  t(long > short * 2, 'a longer hold turns further (' + deg(short) + ' for a short hold, ' + deg(long) + ' for a longer one)');
+  // hold until it has gone all the way round, then let go: it stops there
+  y0 = await yaw(); const all = await P.evaluate(() => new Promise(res => { const el = document.querySelector('#padL [data-k="left"]'), r = el.getBoundingClientRect(),
+    o = { pointerId: 7, bubbles: true, cancelable: true, pointerType: 'touch', clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }, y0 = gridlock.state.yaw, t0 = performance.now();
+    el.dispatchEvent(new PointerEvent('pointerdown', o)); const tick = () => { if (gridlock.state.yaw - y0 >= 2 * Math.PI + .2 || performance.now() - t0 > 40000) { el.dispatchEvent(new PointerEvent('pointerup', o)); res(gridlock.state.yaw - y0) } else requestAnimationFrame(tick) }; tick() }));
+  ya = await yaw(); await W(1500); y = await yaw();
+  t(all >= 2 * Math.PI && Math.abs(y - ya) < .1, 'holding ⟲ long enough turns all the way round, and stops when let go (' + deg(all) + ', ' + deg(y - ya) + ' after letting go)');
   const m0 = await S(P); await press(P, '#padR [data-k="fwd"]', 2000); const m1 = await S(P);
   t(Math.hypot(m1.x - m0.x, m1.z - m0.z) > .1, '▲ still rolls');
   await P.context().close();
