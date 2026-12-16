@@ -2009,3 +2009,29 @@ How it works:
 - Tests: `tools/profiles/` has a test server that answers like Supabase from a real local Postgres, with a stand-in
   for Claude. `db-test.mjs` (64 checks of who may see and do what) and `ui-test.js` (39 checks in a browser as four
   people, on a computer and a phone) both pass.
+
+## 19. GRIDLOCK: halls of mirrors (December 2026)
+Owner's choices (grilling, December 2026):
+- ✅ **M1 = A, a hall of mirrors.** GRIDLOCK stays a maze game: mirrors and glass make the maze harder to read, not a
+  new kind of game.
+- ✅ **S6 = C, both.** Ordinary levels stay. Mirror levels come more and more often as you go on, and a mirror level
+  mixes ordinary walls, mirror walls and glass walls.
+- ✅ **T1:** a mirror shows the maze behind you, the computer balls, other players and **your own ball**. Your own ball
+  is still never drawn on screen otherwise (the view stays first-person).
+- ✅ **T2:** a few glass walls in each mirror level, more in harder levels. Glass shines faintly and makes a "tink" when
+  you bump it. You can see through glass, but not roll through it.
+
+How it works (`games/gridlock/index.html`):
+- **Which levels:** Easy 1–3 never; Easy 4 ("Mirror Hall") always, to meet it; then each level has a fixed chance that
+  grows with the level number, up to 7 in 10 (the same levels every time). Today that is Easy 4, Easy 5, Medium 4,
+  Hard 3, Hard 4 and most Endless levels. The level list marks them 🪞 Hall of mirrors.
+- **Glass:** 2 in Easy, 3 in Medium, 4 in Hard, up to 6 in Endless. Only thin walls between two open spaces become
+  glass (so there is always something to see behind it), never next to the start or exit, and spread apart. Glass
+  still counts as a wall for rolling and for the computer balls.
+- **Mirrors:** about half of the straight runs of wall faces. The nearest one or two mirrors you are facing show a live
+  reflection (one on phones, to keep them smooth); mirrors further away look like polished silver. A thin light frame
+  and a soft moving sheen tell a mirror from an open corridor.
+- **Map:** mirrors are silver lines, glass is light blue.
+- 💡 The mirror and glass mix is picked automatically for each level; nobody draws it by hand.
+- Tests: 28 checks on a computer and a phone (which levels, badge, hint, glass stops the ball, mirrors reflect, no
+  errors); the earlier key, gameplay and How to Play tests still pass.

@@ -283,6 +283,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
   <h4>📱 Touch</h4><ul><li>The arrow buttons roll and turn; ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it.</p>
+  <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. Mirror walls show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
   <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
   <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. You can turn them off in the pause menu.</p>
@@ -342,7 +343,7 @@ function drawLevels(){
   ensureLv(BASE+endlessNext()-1);
   for(const diff of ['Easy','Medium','Hard','Endless'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l,i])=>l.difficulty===diff&&(diff!=='Endless'||i>=LEVELS.length-6)).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
-      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}</button>`}).join('');
+      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}${mirrorOf(l)?'<i class="tr">🪞 Hall of mirrors</i>':''}</button>`}).join('');
   const n=LEVELS.slice(0,BASE).filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${BASE}`;
   $('gems').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>{const [name,col,kind]=gemOf(i),got=!!lvT(l.id).g,hex='#'+col.toString(16).padStart(6,'0');
     return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(name):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
@@ -395,6 +396,7 @@ const SFX={
   land(v){if(!gap('land',90))return;tone(95+v*5,0,.18,Math.min(.24,.06+v*.03),{to:48});hiss(0,.07,Math.min(.06,.01+v*.008),{type:'lowpass',f:600})},
   bump(k){if(!gap('bump',110))return;tone(196,0,.1,k,{type:'triangle',to:140});hiss(0,.04,k*.6,{f:900,q:1.5})},
   boing(){if(!gap('boing',120))return;tone(196,0,.32,.12,{to:620,slide:.18});tone(294,.03,.26,.05,{type:'triangle',to:880,slide:.16})},
+  tink(){if(!gap('tink',160))return;bell(2637,0,.6,.07);bell(3951,.012,.4,.035);tone(5274,0,.08,.02);hiss(0,.03,.02,{type:'highpass',f:7000,q:.7})},   // a bump into glass
   rumble(){if(!gap('rumble',1500))return;hiss(0,1,.06,{type:'lowpass',f:220,to:140});tone(55,0,1,.05,{attack:.15})},
   count(go){if(go){bell(NT.D6,0,.6,.12);tone(NT.D5,0,.5,.06,{type:'triangle'})}else bell(NT.D5,0,.3,.14)},
   ui(){if(!gap('ui',50))return;hiss(0,.022,.09,{f:2600,q:3});tone(NT.E6,0,.05,.06)},
@@ -751,6 +753,59 @@ function axisPos(n,first){const p=[],w=[];let a=first;for(let i=0;i<n;i++){const
 function panel(ax_,ay,az_,bx,by,bz,h){const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute([ax_,ay,az_,bx,by,bz,bx,by+h,bz,ax_,ay+h,az_],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));
   g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();return g}
+/* ---------- the hall of mirrors ---------- */
+// Which levels: none of the first two, Easy 4 always (to meet it), then more and more often as you go on (up to 7 in 10).
+const MIRROR_CACHE={};
+const lvIndex=lv=>{const m=/^(easy|medium|hard|endless)-(\d+)$/.exec(lv.id||'');if(!m)return 0;const n=+m[2];return m[1]==='easy'?n-1:m[1]==='medium'?4+n:m[1]==='hard'?9+n:14+n};
+function mirrorOf(lv){if(lv.id in MIRROR_CACHE)return MIRROR_CACHE[lv.id];const i=lvIndex(lv),R=seeded(lv.id+':mirror');
+  const on=lv.id==='easy-4'||(i>=2&&R()<Math.min(.7,.12+.045*i));
+  return MIRROR_CACHE[lv.id]=on?{glass:{Easy:2,Medium:3,Hard:4}[lv.difficulty]||Math.min(6,3+Math.floor((i-14)/6))}:null}
+// a mirror shows a picture of the scene seen from behind it (rendered each frame for the nearest mirrors you face);
+// further away it's polished silver. A thin frame and a soft sheen tell a mirror from an open way.
+const BLANK=new THREE.DataTexture(new Uint8Array([128,140,160,255]),1,1);BLANK.needsUpdate=true;
+function mirrorMaterial(len,h){return new THREE.ShaderMaterial({uniforms:{tex:{value:BLANK},tm:{value:new THREE.Matrix4()},on:{value:0},sz:{value:new THREE.Vector2(len,h)},
+    tint:{value:new THREE.Color(0xdde8f5)},silver:{value:new THREE.Color(0x8d9db8)},frame:{value:new THREE.Color(0xe8f2ff)}},
+  vertexShader:'uniform mat4 tm;varying vec4 vP;varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vP=tm*vec4(position,1.0);vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform sampler2D tex;uniform float on;uniform vec2 sz;uniform vec3 tint,silver,frame;varying vec4 vP;varying vec2 vUv;varying vec3 vW;'+
+    'void main(){vec3 col=mix(silver*.45,silver,vUv.y);if(on>.5)col=texture2DProj(tex,vP).rgb*tint;'+
+    'float sheen=pow(max(0.,sin((vW.x+vW.z)*.7+vW.y*1.3)),30.)*.07;col+=vec3(sheen);'+
+    'vec2 d=min(vUv,1.-vUv)*sz;float f=1.-smoothstep(.03,.08,min(d.x,d.y));col=mix(col,frame,f*.7);'+
+    'gl_FragColor=vec4(col,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'})}
+const MIR={rts:[],cam:new THREE.PerspectiveCamera(),fr:new THREE.Frustum(),m4:new THREE.Matrix4(),rot:new THREE.Matrix4(),v:new THREE.Vector3(),cp:new THREE.Vector3(),
+  look:new THREE.Vector3(),tgt:new THREE.Vector3(),plane:new THREE.Plane(),clip:new THREE.Vector4(),q:new THREE.Vector4(),lastRoll:0};
+function mirrorPass(){const ms=world.mirrors;if(!ms||!ms.length)return;
+  const coarse=matchMedia('(pointer:coarse)').matches,K=coarse?1:2,scale=coarse?.5:.75,size=renderer.getDrawingBufferSize(new THREE.Vector2());
+  const w=Math.max(64,Math.round(size.x*scale)),h=Math.max(64,Math.round(size.y*scale));
+  while(MIR.rts.length<K)MIR.rts.push(new THREE.WebGLRenderTarget(w,h,{samples:coarse?0:4}));
+  for(const rt of MIR.rts)if(rt.width!==w||rt.height!==h)rt.setSize(w,h);
+  camera.updateMatrixWorld();MIR.fr.setFromProjectionMatrix(MIR.m4.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const cp=MIR.cp.setFromMatrixPosition(camera.matrixWorld),pick=[];
+  for(const m of ms){m.u.on.value=0;m.u.tex.value=BLANK;
+    const side=m.n.x*(cp.x-m.c.x)+m.n.z*(cp.z-m.c.z);if(side<=.05||!MIR.fr.intersectsSphere(m.sphere))continue;
+    // the nearest point of the mirror, and how squarely you face it: mirrors you look straight at come first
+    const ax=m.n.x?0:1,az=m.n.z?0:1,px=m.c.x+ax*Math.max(-m.len/2,Math.min(m.len/2,cp.x-m.c.x)),pz=m.c.z+az*Math.max(-m.len/2,Math.min(m.len/2,cp.z-m.c.z));
+    const dist=Math.hypot(cp.x-px,cp.z-pz);if(dist>20)continue;pick.push([dist/(.25+side/Math.max(.01,Math.hypot(cp.x-m.c.x,cp.z-m.c.z))),m])}
+  pick.sort((a,b)=>a[0]-b[0]);const chosen=pick.slice(0,K).map(p=>p[1]);if(!chosen.length)return;
+  // your own ball appears in the reflections only
+  const me=world.me;if(me){const fx=ball.x-(MIR.px??ball.x),fz=ball.z-(MIR.pz??ball.z),dr=Math.hypot(fx,fz);MIR.px=ball.x;MIR.pz=ball.z;
+    me.position.set(ball.x,ball.y+BR,ball.z);if(dr>1e-4&&dr<2)me.rotateOnWorldAxis(MIR.v.set(-fz,0,fx).normalize(),-dr/BR);me.visible=true}
+  const shadow=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;
+  chosen.forEach((m,i)=>{const rt=MIR.rts[i];renderMirror(m,rt);m.u.tex.value=rt.texture;m.u.on.value=1});
+  renderer.shadowMap.autoUpdate=shadow;renderer.setRenderTarget(null);if(me)me.visible=false}
+function renderMirror(m,rt){const mesh=m.mesh,vc=MIR.cam,n=m.n,P=m.c,cp=MIR.cp;
+  // the camera seen in the mirror: reflected through the mirror's plane
+  MIR.v.subVectors(P,cp);MIR.v.reflect(n).negate().add(P);
+  MIR.rot.extractRotation(camera.matrixWorld);MIR.look.set(0,0,-1).applyMatrix4(MIR.rot).add(cp);
+  MIR.tgt.subVectors(P,MIR.look).reflect(n).negate().add(P);
+  vc.position.copy(MIR.v);vc.up.set(0,1,0).applyMatrix4(MIR.rot).reflect(n);vc.lookAt(MIR.tgt);
+  vc.far=camera.far;vc.near=camera.near;vc.updateMatrixWorld();vc.projectionMatrix.copy(camera.projectionMatrix);
+  m.u.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse).multiply(mesh.matrixWorld);
+  // nothing behind the mirror's plane is drawn (an oblique near plane)
+  MIR.plane.setFromNormalAndCoplanarPoint(n,P).applyMatrix4(vc.matrixWorldInverse);
+  const c=MIR.clip.set(MIR.plane.normal.x,MIR.plane.normal.y,MIR.plane.normal.z,MIR.plane.constant),e=vc.projectionMatrix.elements,q=MIR.q;
+  q.set((Math.sign(c.x)+e[8])/e[0],(Math.sign(c.y)+e[9])/e[5],-1,(1+e[10])/e[14]);c.multiplyScalar(2/c.dot(q));
+  e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w;vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert();
+  mesh.visible=false;renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,vc);mesh.visible=true}
 function buildWorld(lv){
   if(world){scene.remove(world.group);world.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own){const m=o.material;['map','emissiveMap'].forEach(k=>m[k]&&!m[k].userData.shared&&m[k].dispose());m.dispose()}})}
   const map=lv.map,R=map.length,C=map[0].length,under=lv.under||null;
@@ -779,6 +834,21 @@ function buildWorld(lv){
     if(under[r][c]==='E'){exit=cellCenter(r,c,-UD);exitMap=under}
     if(under[r][c]!=='#')continue;let near=false;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(!uwall(r+dr,c+dc))near=true;
     if(near)urects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c,bot:-UD,top:0})}
+  // the hall of mirrors (some levels): a few walls are glass, and whole runs of wall faces are mirrors
+  const MI=mirrorOf(lv),glass=[],mirrorRuns=[];
+  if(MI){const rnd=seeded(lv.id+':mirror-walls'),open=(r,c)=>r>=0&&c>=0&&r<R&&c<C&&map[r][c]!=='#';
+    const busy=new Set((lv.bridges||[]).map(j=>'c'+j.c)),nearSE=(r,c)=>{for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const ch=(map[r+dr]||'')[c+dc];if(ch==='S'||ch==='E')return true}return false};
+    // glass: a thin piece of wall between two open cells (so you can see the way you can't take), spread apart
+    const cand=rects.filter(b=>b.r%2!==b.c%2&&b.r>0&&b.c>0&&b.r<R-1&&b.c<C-1&&!busy.has('c'+b.c)&&!nearSE(b.r,b.c)&&((open(b.r-1,b.c)&&open(b.r+1,b.c))||(open(b.r,b.c-1)&&open(b.r,b.c+1))));
+    for(let i=cand.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
+    for(const b of cand){if(glass.length>=MI.glass)break;if(glass.every(o=>Math.abs(o.r-b.r)+Math.abs(o.c-b.c)>5)){b.glass=true;glass.push(b)}}
+    // mirrors: the wall faces that look onto open floor, joined into runs along the same line; about half the runs are mirrors
+    const face=new Map();for(const b of rects)if(!b.glass)for(const [d,dr,dc] of [['n',-1,0],['s',1,0],['w',0,-1],['e',0,1]])if(open(b.r+dr,b.c+dc))face.set(d+b.r+','+b.c,b);
+    const used=new Set();
+    for(const [k,b] of face){if(used.has(k))continue;const d=k[0],along=d==='n'||d==='s'?[0,1]:[1,0];
+      let r=b.r,c=b.c;while(face.has(d+(r-along[0])+','+(c-along[1])))r-=along[0],c-=along[1];       // the start of the run
+      const run=[];while(face.has(d+r+','+c)){used.add(d+r+','+c);run.push(face.get(d+r+','+c));r+=along[0];c+=along[1]}
+      if(rnd()<.5&&mirrorRuns.length<40)mirrorRuns.push({d,cells:run})}}
   const solids=rects.concat(urects,blocks.map(b=>Object.assign(b,{bot:0,block:true}))),decks=[],doors=[],bridges=[],movers=[],holes=[],ramps=[];
   // ramps: up onto a bridge, or down into the tunnels
   const hOf=f=>f===1?BH:f===-1?-UD:0;
@@ -816,12 +886,26 @@ function buildWorld(lv){
   // walls: one instanced box per wall cell, with a glowing cap on top
   const box=new THREE.BoxGeometry(1,1,1),shade=[],pos=box.attributes.position;   // walls are darker at the foot and lighter at the top
   for(let i=0;i<pos.count;i++){const v=pos.getY(i)<0?.62:1.08;shade.push(v,v,v)}box.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
-  const walls=new THREE.InstancedMesh(box,mats.wall,rects.length),caps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mats.cap,rects.length);
+  const solidW=rects.filter(b=>!b.glass),walls=new THREE.InstancedMesh(box,mats.wall,solidW.length),caps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mats.cap,solidW.length);
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new THREE.Vector3();
-  rects.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;
+  solidW.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;
     m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));walls.setMatrixAt(i,m);
     m.compose(new THREE.Vector3(b.x0+w/2,WH+.03,b.z0+d/2),q,one.set(w,.06,d));caps.setMatrixAt(i,m)});
   g.add(walls,caps);
+  // glass walls: see-through, with a faint shine
+  let glassMat=null;
+  if(glass.length){glassMat=new THREE.MeshStandardMaterial({color:0xcff4ff,emissive:0x8fe6ff,emissiveIntensity:.25,roughness:.05,metalness:.2,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
+    const gm=own(new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),glassMat,glass.length));
+    glass.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));gm.setMatrixAt(i,m)});gm.renderOrder=2;g.add(gm)}
+  // mirrors: a flat plane just in front of each run of wall faces (they show the world as it is, you included)
+  const mirrors=mirrorRuns.map(run=>{const a=run.cells[0],z=run.cells[run.cells.length-1],d=run.d,E=.012;
+    const x0=Math.min(a.x0,z.x0),x1=Math.max(a.x1,z.x1),z0=Math.min(a.z0,z.z0),z1=Math.max(a.z1,z.z1);
+    const len=d==='n'||d==='s'?x1-x0:z1-z0,h=WH-.04,mesh=own(new THREE.Mesh(new THREE.PlaneGeometry(len,h),mirrorMaterial(len,h)));
+    const n=new THREE.Vector3(d==='e'?1:d==='w'?-1:0,0,d==='s'?1:d==='n'?-1:0);
+    mesh.position.set(d==='w'?x0-E:d==='e'?x1+E:(x0+x1)/2,h/2+.02,d==='n'?z0-E:d==='s'?z1+E:(z0+z1)/2);mesh.rotation.y={s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2}[d];
+    g.add(mesh);mesh.updateMatrixWorld();return{mesh,n,c:mesh.position.clone(),len,u:mesh.material.uniforms,sphere:new THREE.Sphere(mesh.position.clone(),Math.hypot(len,h)/2)}});
+  // your own ball, only ever seen in a mirror
+  const me=mirrors.length?makeBallMesh(look):null;if(me){me.visible=false;me.userData.own=true;me.castShadow=false;g.add(me)}
   const lampAt=[];
   if(under){
     const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(holes,.05),{depth:SLAB-.02,bevelEnabled:false}),mats.slab);slab.rotation.x=-Math.PI/2;slab.position.y=-SLAB;
@@ -912,7 +996,7 @@ function buildWorld(lv){
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
   world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,under,X,Z,ax,az,ox,oz,
-    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,locked:!!tr.key,t:0};
+    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,locked:!!tr.key,t:0,glass,glassMat,mirrors,me,mirror:!!MI};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
@@ -940,6 +1024,9 @@ function drawMap(cv,radius){
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(sn[r*C+c]&&map[r][c]!=='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.02,b-.02,w+.04,h+.04)}
   x.fillStyle=U?(L?'#e0a070':'#b98cff'):(L?'#c8673f':'#46b4ff');
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(sn[r*C+c]&&map[r][c]==='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.05,b-.05,w+.1,h+.1)}
+  if(!U&&world.glass&&world.glass.length){x.fillStyle=L?'#9fd8ef':'#bff3ff';for(const b of world.glass)if(sn[b.r*C+b.c])x.fillRect(b.x0+.15,b.z0+.15,b.x1-b.x0-.3,b.z1-b.z0-.3)}
+  if(!U&&world.mirrors)for(const m of world.mirrors){const [r,c]=cellOf(m.c.x-m.n.x*.5,m.c.z-m.n.z*.5);if(!sn[r*C+c]&&!seenAt(m.c.x+m.n.x,m.c.z+m.n.z))continue;
+    x.strokeStyle=L?'#7a8aa8':'#e8f2ff';x.lineWidth=.35;x.beginPath();const hx=m.n.x?0:m.len/2,hz=m.n.z?0:m.len/2;x.moveTo(m.c.x-hx,m.c.z-hz);x.lineTo(m.c.x+hx,m.c.z+hz);x.stroke()}
   // ramps: chevrons pointing the way up
   for(const d of world.ramps){if(U&&d.lo>=0)continue;if(!seenAt((d.x0+d.x1)/2,(d.z0+d.z1)/2)&&!seenAt(d.x0+.5,d.z0+.5)&&!seenAt(d.x1-.5,d.z1-.5))continue;
     x.fillStyle=d.lo<0?(L?'#5aa878':'#2f8f6a'):(L?'#c9b8a4':'#5a6f99');x.fillRect(d.x0,d.z0,d.x1-d.x0,d.z1-d.z0);
@@ -1020,7 +1107,7 @@ function startLevel(i,inMatch){
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. ⟲ ⟳ (A / D) turn. Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Some walls are mirrors: that ball in them is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
   musicStart(levelIdx);paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -1044,6 +1131,7 @@ function collide(B,px,pz){
   let x=px,z=pz;const y=B.y,head=y+2*BR,tol=B.air?CLIP:.06;
   for(let it=0;it<3;it++){let hit=false;
     for(const b of world.solids){if(b.x1<x-BR-.1||b.x0>x+BR+.1||b.z1<z-BR-.1||b.z0>z+BR+.1||head<=b.bot||(b.on&&!b.on()))continue;
+      if(b.glass&&Math.hypot(x-Math.max(b.x0,Math.min(x,b.x1)),z-Math.max(b.z0,Math.min(z,b.z1)))<BR+.02)B.onGlass=true;
       const cx=Math.max(b.x0,Math.min(x,b.x1)),cz=Math.max(b.z0,Math.min(z,b.z1));
       if(y>=(b.ramp?b.ramp.at(cx,cz)-.45:b.top-(b.block?tol:.06)))continue;     // above it (or rolling up the ramp)
       let dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz);
@@ -1117,7 +1205,8 @@ function step(dt){
   moveBridges(dt);const K=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show')?{}:keys;
   const f=K.fwd||K.KeyW||K.ArrowUp,bk=K.back||K.KeyS||K.ArrowDown,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
-  const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump)thud(bump);rollSound(ball.speed,!ball.air);
+  ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn:lt&&!rt?1:rt&&!lt?-1:0},dt);if(bump&&!ball.onGlass)thud(bump);
+  if(ball.onGlass&&!ball.wasGlass&&Math.abs(ball.speed)+(bump||0)>.6)SFX.tink();ball.wasGlass=ball.onGlass;rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
   if(held!==null){ball.lookYaw+=(held-ball.lookYaw)*Math.min(1,dt*10)}
@@ -1591,6 +1680,8 @@ function render(t){
     a.needsUpdate=true}if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
   drawAI(t);drawTreasure(t);
   world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const shut=world.sealed||world.locked,sl=shut?.15:1;mats.gate.color.set(shut?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
+  if(world.glassMat)world.glassMat.emissiveIntensity=.22+.12*Math.sin(t*.0021);
+  mirrorPass();
   renderer.render(scene,camera);
 }
 function loop(now){
@@ -1674,6 +1765,7 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
   ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
   __sound(){return{music:settings.music,sound:settings.sound,playing:MUS.on,bars:MUS.bar}},
+  __mirror(){return world?{on:!!world.mirror,glass:world.glass.map(b=>{const M=world.map,cx=c=>world.X(c)+world.ax.w[c]/2,cz=r=>world.Z(r)+world.az.w[r]/2,v=M[b.r-1][b.c]!=='#'&&M[b.r+1][b.c]!=='#';return{r:b.r,c:b.c,x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,from:v?{x:cx(b.c),z:cz(b.r+1)}:{x:cx(b.c+1),z:cz(b.r)}}}),mirrors:world.mirrors.map(m=>({x:m.c.x,z:m.c.z,nx:m.n.x,nz:m.n.z,len:m.len,on:m.u.on.value})),levels:LEVELS.map(l=>mirrorOf(l)?l.id:'').filter(Boolean)}:null},
   __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
   __teamSwitches(){return world.switches.filter(s=>s.team).map(s=>({x:s.x,z:s.z,on:s.on}))},
   __shade:(c,t)=>shadeApart(c,t),__snap:(sz,sh)=>snap(wearing(),sz,sh),__snapL:(L,sz)=>snap(Object.assign({},look,L),sz),
