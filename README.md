@@ -120,9 +120,12 @@ the `ADS` list at the top of `nx/ads.js`.
 
 **Setup for the owner:**
 1. **AI voice (calls):** in Vercel → the project → Settings → Environment Variables, add `ELEVENLABS_API_KEY` with your
-   ElevenLabs API key (Production), then redeploy. Optional: `ELEVENLABS_VOICES` = `voiceId:Name,voiceId:Name` to
-   offer other voices (default: Rachel, Domi, Adam, Josh). Each line costs ElevenLabs characters (up to 200 per line,
-   12 lines a minute per person).
+   ElevenLabs API key (Production), then redeploy. `/api/voice` then says `"ok":true`. Players can choose from every
+   voice in your ElevenLabs account (the ready-made ones plus any you add in ElevenLabs' Voice Library), checked once an
+   hour. For that the key needs the **Voices: Read** permission (or no restrictions); otherwise, or before the key is
+   set, a built-in list of 22 ElevenLabs ready-made voices is shown. Optional: `ELEVENLABS_VOICES` =
+   `voiceId:Name,voiceId:Name` to offer only voices you pick by hand. Each line costs ElevenLabs characters (up to 200
+   per line, 12 lines a minute per person).
 2. **Email accounts:** in Supabase → Authentication → Sign In / Providers, make sure **Email** is enabled. In
    Authentication → URL Configuration set the **Site URL** to the site's address (for example
    `https://nexellant-game.vercel.app/`) and add it to **Redirect URLs**, so confirmation and password-reset emails
