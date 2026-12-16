@@ -45,6 +45,8 @@ function profile() { const p = P();
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" data-act="signin" ${off ? 'disabled' : ''}>Sign in</button><button class="btn" data-act="signup" ${off ? 'disabled' : ''}>Create account</button><button class="btn g s" data-act="forgot" ${off ? 'disabled' : ''}>Forgot password?</button></div>`
       : `<p class="muted" style="margin:0 0 10px">Paste the sign-in code from your other device (Profile → Move to another device).</p><textarea class="f" id="vPaste" rows="3" placeholder="NXP-…" style="font-family:ui-monospace,monospace;font-size:12px"></textarea>
         <div style="margin-top:12px"><button class="btn p" data-act="paste">Sign in</button></div>`}${msgBox()}</div></div>
+      <div class="card" id="voiceCard"><h3>My call voice</h3><p class="muted" style="margin:0 0 12px;font-size:14px">In calls with friends you talk with push-to-talk, in a voice you choose. Calls need a profile, so the voice list appears here as soon as you create one: type a name above and tap <b>Create my profile</b>.</p>
+        <button class="btn s" data-act="voiceprof">Create a profile to choose a voice</button></div>
       ${helpCard()}</div>` }
   const rooms = (p.rooms || []).length;
   return `<h1>Profile</h1><p class="lead">Your name, friend code and account.</p>
@@ -137,6 +139,7 @@ async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).v
   if (a === 'copylink') return A.copy(ROOT + '#/friends/follow/' + p.code, 'Link copied — send it to a friend.');
   if (a === 'share') { const url = ROOT + '#/friends/follow/' + p.code; if (navigator.share) { try { await navigator.share({ title: 'Follow me on Nexellant', text: `Follow me on Nexellant: my friend code is ${p.code}.`, url }) } catch (_) {} return } return A.copy(url, 'Link copied — send it to a friend.') }
   if (a === 'follow') return follow(v('vFollow'));
+  if (a === 'voiceprof') { tab = 'quick'; draw(true); setTimeout(() => { const n = cur.el.querySelector('#vName'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus() } }, 30); return }
   if (a === 'savevoice' || a === 'hearvoice') { const sel = cur.el.querySelector('#vVoice'), id = sel && sel.value; if (!id) return NX.note('Choose a voice first.', true);
     const name = id === 'own' ? 'My own voice' : (Array.isArray(VO) && (VO.find(x => x.id === id) || {}).name) || 'Voice';
     if (a === 'savevoice') { A.save({ ...P(), voice: { id, name } }); draw(true); return NX.note(`🗣️ Your call voice: ${id === 'own' ? 'your own voice' : name}.`) }

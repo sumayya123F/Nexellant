@@ -320,6 +320,11 @@ const HELP = [
     a: () => `Type <b>Play Check</b> in a room's chat, or tap 🎲 <b>Play Check</b>. Nexellant picks a quick game at random (Rock Paper Scissors, Dice Duel or Quick Tap) and every member who is online plays, even from inside a game. A tie replays the same game between the tied players. The winner becomes the Chairman.`, go: [['Meeting Rooms', 'meet']] },
   { id: 'walkie', t: 'Calls while you play', k: 'walkie talkie voice talk push hold call video screen share microphone mic camera hear voice ai elevenlabs decline accept',
     a: () => `Calls happen while you play. Open a game from your room; the <b>Chairman</b> starts a voice or video call from the room button in the game, and everyone gets Accept or Decline (declining doesn't affect the chat or your game). Talking is <b>push-to-talk</b>: hold the button, speak, let go; one person at a time, and the speaker's avatar glows. You speak in the AI voice you choose in <b>Profile</b>. Video calls show the other players' <b>game screens</b> in small screens at the side, never cameras, while you keep playing your own game.`, go: [['Profile', 'profile'], ['Meeting Rooms', 'meet']] },
+  { id: 'voice', t: 'Choosing your call voice', k: 'voice voices choose choosing pick select change ai elevenlabs robotic robot speak speaking talk talking hear sing singer singing vocals',
+    a: () => (NX.hasProfile() ? `Open <b>Profile</b> and scroll to <b>My call voice</b>. Pick a voice from the list, tap <b>▶ Hear it</b> to try it, then <b>Save</b>.`
+        : `Voices are for calls with friends, so they belong to a profile. You're a guest right now: open <b>Profile</b>, type a name and tap <b>Create my profile</b> (free, a few seconds). <b>My call voice</b> then appears on the same page: pick a voice and tap <b>Save</b>.`)
+      + ' ' + voiceStatus(), go: [['Open Profile', 'profile']],
+    fix: () => `Let's try these, one at a time:<ol>${NX.hasProfile() ? '' : '<li>Make sure you created a profile: the voice list only shows on your Profile page once you have one.</li>'}<li>Reload the page, then open <b>Profile</b> again and wait a moment for <b>Loading the voices…</b> to finish.</li><li>If the list says the voices couldn't load, check that you're online.</li><li>Choose a voice, then tap <b>Save</b> (not only ▶ Hear it). The name of your voice shows in bold above the list.</li><li>If the voice still sounds like a robot or like your own voice, the natural AI voices aren't switched on yet on Nexellant. ${voiceStatus(true)}</li></ol>`, more: ['How do calls work?', 'Make a profile'] },
   { id: 'favorites', t: 'Favorites', k: 'favorite favourites heart save saved like quick access',
     a: () => `Tap the ♡ on any game to save it. Your favorites are always at the top-right of every page (the heart). You have ${favs.length} right now.`, go: [['Favorites', 'favorites']] },
   { id: 'search', t: 'Searching', k: 'search find look for where',
@@ -338,9 +343,11 @@ const HELP = [
     a: () => `Nexellant only shows a few short notes. You can turn them off in <b>Settings → Notifications</b>. Invites are questions, so they always ask; choose who can invite you in Settings too.`, go: [['Settings', 'settings']] },
   { id: 'ads', t: 'About the ads', k: 'ads ad advert advertisement hint reward skip',
     a: () => `Nexellant only shows its own short ads, about its own games, never other companies. They're always labelled "Ad · Nexellant", never cover a game you're playing, and close by themselves. In Mind Vault and NONOTUNE you can choose to see one for a free hint, 3 times a day.` },
-  { id: 'start3d', t: 'A game doesn\'t start', k: 'not working broken black screen doesn\'t start load stuck error blank 3d crash freeze',
+  { id: 'start3d', t: 'A game doesn\'t start', k: 'black screen start starting load loading stuck error blank 3d crash freeze frozen slow lag',
+    fix: () => `If it still doesn't start:<ol><li>Close the game and open it again from its page.</li><li>Open <b>Update</b> and tap <b>Check for updates</b>, then reload.</li><li>Close other tabs and apps, especially on older phones.</li><li>For GRIDLOCK, VYRO and Boat Simulation, try another browser (Chrome, Edge, Safari or Firefox): they need 3D graphics, which some browsers turn off.</li></ol>`,
     a: () => `${navigator.onLine ? '' : 'You\'re offline right now, which is fine for games you\'ve opened before. '}GRIDLOCK, VYRO and Boat Simulation need 3D graphics: if your browser has it turned off, they show a message on their start screen. Try reloading the page; if it still doesn't start, open <b>Update</b> and check for updates.`, go: [['Update', 'update']] },
-  { id: 'sound', t: 'No sound', k: 'sound audio mute music hear silent volume',
+  { id: 'sound', t: 'No sound', k: 'sound sounds audio mute muted music silent volume quiet loud',
+    fix: () => `Still no sound? Try this:<ol><li>Tap inside the game once (browsers wait for a tap before playing sound).</li><li>Turn your device's volume up and switch off silent mode.</li><li>Open the game's menu or pause menu and check its <b>Music</b> and <b>Sound</b> switches.</li><li>Reload the page.</li></ol>`,
     a: () => `Browsers only allow sound after you tap or press a key, so tap the game once. Check your device's volume, and the game's own sound switch in its menu.` },
   { id: 'progress', t: 'Saved progress', k: 'progress save saved lost levels data delete clear browser reset',
     a: () => `Your games, levels and coins are saved on this device. Clearing your browser's data for this site removes them. Your profile can be moved to another device from <b>Profile</b>.`, go: [['Profile', 'profile']] },
@@ -355,15 +362,34 @@ const GAME_HELP = { 'UNO': 'Match the top card by colour or number, or play a wi
   'NONOTUNE': 'Fill in squares so each row and column matches its number clues. A solved picture plays its tune. Hints cost a few coins.',
   'Mind Vault': 'Read each challenge, type your answer and open the lock. Hints help but lower your points.',
   'Boat Simulation': 'Steer with the arrow keys or WASD and explore the water.' };
-function answer(q) { const n = norm(q), words = n.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+const TROUBLE = /\b(still|cant|cannot|can not|doesnt|doesn t|didnt|didn t|wont|isnt|not working|dont work|broken|problem|issue|wrong|fix|nothing|same|again|help)\b/;
+const VAGUE = new Set('game games work works working worked still cant cannot doesnt didnt wont isnt dont broken problem problems issue issues wrong fix nothing same again help happen happens happening try tried trying use using way thing things know'.split(' '));
+function answer(q, last) { const n = norm(q), flat = n.replace(/['’`]/g, ''), words = flat.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !VAGUE.has(w)),
+    trouble = TROUBLE.test(flat.replace(/[^a-z0-9 ]/g, ' '));
+  const scored = HELP.map(h => { const hay = norm(h.t + ' ' + h.k), tt = norm(h.t); let s = 0; for (const w of words) { if (hay.includes(w)) s += tt.includes(w) ? 3 : 2; else if (w.length > 4 && hay.includes(w.slice(0, -1))) s += 1 } return { h, s } }).filter(x => x.s).sort((a, b) => b.s - a.s);
   const game = GAMES.find(g => n.includes(norm(g.name)));
-  if (game) { const g = game, h = GAME_HELP[g.name];
+  const topic = (h, deeper) => ({ topic: h.id + (deeper || trouble && h.fix ? '+' : ''), html: deeper && h.fix ? h.fix() : h.a() + (trouble && h.fix ? `<div class="hfix">${h.fix()}</div>` : ''), go: h.go, act: h.act, sugg: h.more || scored.slice(1, 3).map(x => x.h.t) });
+  // a game's name together with a real problem word (voice, sound, start…) answers the problem
+  const GAME_PROBLEMS = ['voice', 'sound', 'start3d', 'progress', 'coins'];
+  if (game && !(scored.length && scored[0].s >= 2 && GAME_PROBLEMS.includes(scored[0].h.id))) { const g = game, h = GAME_HELP[g.name];
     return { html: g.url ? `<b>${esc(g.name)}</b> is playable now. ${h ? esc(h) : esc(g.line)}` : `<b>${esc(g.name)}</b> (${esc(catOf(g).name)}) is being made. Its page shows a preview, and if you add it to your favorites it's one tap away when it's ready.`,
       go: [[g.url ? 'Play ' + g.name : 'See the preview', 'game/' + encodeURIComponent(g.name)]] } }
-  const scored = HELP.map(h => { const hay = norm(h.t + ' ' + h.k), tt = norm(h.t); let s = 0; for (const w of words) { if (hay.includes(w)) s += tt.includes(w) ? 3 : 2; else if (w.length > 4 && hay.includes(w.slice(0, -1))) s += 1 } return { h, s } }).filter(x => x.s).sort((a, b) => b.s - a.s);
-  if (!scored.length) return { html: `I couldn't match that to a Nexellant feature. Here's what I can help with most often — or try asking with a word like "rooms", "invite", "install" or a game's name.`, sugg: ['How do I invite friends?', 'How do rooms work?', 'Install the app', 'A game doesn\'t start'] };
-  const best = scored[0].h, more = scored.slice(1, 3).filter(x => x.s >= scored[0].s - 1).map(x => x.h.t);
-  return { html: best.a(), go: best.go, act: best.act, sugg: more } }
+  if (scored.length) { const best = scored[0].h; if (last === best.id + '+') return lastResort(best); return topic(best, last === best.id) }
+  // "I still can't", "it doesn't work": carry on with what we were talking about, one step further
+  const prev = last && HELP.find(h => h.id === last.replace(/\+$/, ''));
+  if (prev && (trouble || !words.length)) { if (last.endsWith('+') || !prev.fix) return lastResort(prev); return { ...topic(prev, true), topic: prev.id + '+' } }
+  return { html: trouble ? `Sorry it isn't working. Tell me which game or page you're on and what happens when you try, and I'll walk you through it. These fix most problems:<ol><li>Reload the page.</li><li>Open <b>Update</b> and tap <b>Check for updates</b>.</li><li>Make sure you're online if you're playing with friends.</li></ol>`
+      : `Tell me a little more: which game or page is it about, and what would you like to do? For example "choose my call voice", "invite a friend" or "GRIDLOCK controls".`,
+    go: trouble ? [['Update', 'update']] : null, sugg: ['Choose my call voice', 'A game doesn\'t start', 'How do rooms work?', 'A game has no sound'] } }
+// after the steps: what's left, without repeating them
+function lastResort(h) { return { topic: h.id + '+', html: (h.id === 'voice' ? `<p>${voiceStatus(true)}</p>` : '')
+    + `<p>If it still isn't right, add a screenshot with the picture button next to the question box, or tell me exactly what you see on the screen when you try, and I'll look at it with you.</p>`, go: h.go, sugg: h.more } }
+// is the natural AI voice service switched on? (api/voice says so; asked once)
+let voiceOn = null;
+function voiceStatus(short) { if (voiceOn === null && navigator.onLine) { voiceOn = 'asking'; fetch('api/voice', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { voiceOn = !!(j && j.ok) }).catch(() => { voiceOn = false }) }
+  if (voiceOn === true) return short ? 'The AI voices are switched on, so reload the page and try again.' : '';
+  return short ? 'That part is switched on by the Nexellant team, not on your device, so there is nothing more to change on your side: your saved voice starts working as soon as it is on. Until then, calls send your own voice and JAMBOX sings with its built-in voice.'
+    : 'Right now the natural AI voices may not be switched on yet. You can still choose and save one: until they are on, the room hears your own voice and JAMBOX sings with its built-in voice.' }
 const STOP = new Set('the and for how can what does why where who are you your with this that from have has into about when will there their them then than want need get got its not but was were his her she him our out all any one two some more most just like make made also very much many lot lots please hello thanks thank'.split(' '));
 /* ---------- the Help Assistant: Claude answers (api/help.js), with the built-in answers above when it can't ---------- */
 // One conversation, shown on the Help page and in the small panel the ? button opens on every other website page.
@@ -373,7 +399,7 @@ const chatViews = new Set();
 const ICON_IMG = '<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20 16l-4.5-4.5L7 19"/></svg>';
 function checkAI() { if (aiOK !== null || !navigator.onLine) return Promise.resolve(!!aiOK && navigator.onLine);
   return fetch('api/help', { cache: 'no-store' }).then(r => r.ok ? r.json() : { ok: false }).then(j => (aiOK = !!j.ok)).catch(() => false) }
-function greet() { if (!chat.length) chat.push({ bot: true, html: `Hi! I'm Nexellant's Help Assistant. Ask me anything about the website or a game, or add a screenshot and ask what you're looking at.${NX.hasProfile() ? '' : ' You\'re playing as a guest, which is fine for every game.'}`, sugg: ['How do rooms work?', 'How do I play PetalPop?', 'A game has no sound', 'Install the app'] }) }
+function greet() { voiceStatus(); if (!chat.length) chat.push({ bot: true, html: `Hi! I'm Nexellant's Help Assistant. Ask me anything about the website or a game, or add a screenshot and ask what you're looking at.${NX.hasProfile() ? '' : ' You\'re playing as a guest, which is fine for every game.'}`, sugg: ['How do rooms work?', 'How do I play PetalPop?', 'A game has no sound', 'Install the app'] }) }
 // Claude's answer, made safe: escaped first, then **bold**, `code`, lists, and links only to Nexellant's own pages
 function md(t) {   // players should never see markup symbols: anything that isn't bold, a list or a page link becomes plain words
   const links = [], clean = s => s.replace(/<\/?[a-z][^>]*>/gi, '').replace(/[<>]/g, '').replace(/`+/g, '').replace(/(^|\s)[*_]+(?=\s|$)/g, '$1')
@@ -414,7 +440,7 @@ async function ask(q) { q = String(q || '').trim(); const shot = pending; if ((!
         j = await r.json().catch(() => ({}));
       if (j.ok && j.text) a = { bot: true, ai: true, text: j.text, html: md(j.text) }; else why = j.error || '' } catch (e) { why = navigator.onLine ? 'The assistant didn\'t answer.' : '' } }
   else if (!navigator.onLine) why = 'You\'re offline, so here\'s the built-in help.';
-  if (!a) { const l = q ? answer(q) : { html: `I can't read screenshots right now. Tell me in a few words what you're trying to do, and I'll show you the way.`, sugg: ['A game doesn\'t start', 'How do rooms work?'] };
+  if (!a) { const lastTopic = (chat.slice(0, -1).reverse().find(m => m.bot && !m.typing && (m.topic || m.ai)) || {}).topic, l = q ? answer(q, lastTopic) : { html: `I can't read screenshots right now. Tell me in a few words what you're trying to do, and I'll show you the way.`, sugg: ['A game doesn\'t start', 'How do rooms work?'] };
     a = { bot: true, ...l, html: (why ? `<small class="aiwhy">${esc(why)}</small>` : '') + (shot && q ? '<small class="aiwhy">I can\'t read the screenshot right now, so this answer is from your words only.</small>' : '') + l.html } }
   busy = false; chat.push(a); paintChat() }
 // one chat box: the Help page's (ids chat, askForm, askQ, sugg) or the panel's
