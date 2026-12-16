@@ -147,7 +147,7 @@ async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).v
     try { const r = await fetch(ROOT + 'api/voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: `Hi, it's ${P().name}. This is my Nexellant voice.`, voice: id }) });
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The voice didn\'t answer.'); new Audio(URL.createObjectURL(await r.blob())).play() } catch (e) { NX.note(e.message || 'The voice didn\'t answer.', true) } return }
   if (a === 'rename') { const n = A.cleanName(v('vName')), pr = A.nameProblem(n); if (pr) return say(pr); A.save({ ...p, name: n }); msg = 'Name saved.'; msgOk = true; return draw() }
-  if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify({ c: p.code, n: p.name, f: p.follows.map(f => [f.code, f.name]) })))).replace(/=+$/, '');
+  if (a === 'move') { const code = 'NXP-' + btoa(unescape(encodeURIComponent(JSON.stringify(A.moveData(p))))).replace(/=+$/, '');
     cur.el.querySelector('#vMove').innerHTML = `<p class="muted" style="font-size:14px">On your other device, open Nexellant → Profile → Sign-in code, and paste this. Keep it private: it is your profile.</p><textarea class="f" readonly rows="3" style="font-family:ui-monospace,monospace;font-size:12px">${code}</textarea><div style="margin-top:8px"><button class="btn s" data-act="copymove">Copy</button></div>`;
     cur.el.querySelector('#vMove').dataset.code = code; return }
   if (a === 'copymove') return A.copy(cur.el.querySelector('#vMove').dataset.code, 'Sign-in code copied.');
