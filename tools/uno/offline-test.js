@@ -182,12 +182,15 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 860 };
     t((await st(G2)).view.hand.length === 11 && /You draw 4 cards/.test(await G2.innerText('#notice')), 'Cy’s phone shows his four new cards');
     await G1.screenshot({ path: OUT + 'nearby-guest-phone.png' }); await H.screenshot({ path: OUT + 'nearby-host.png' });
     // play a few rounds of turns from all three devices
+    await H.evaluate(() => uno.__hand(1, [{ c: 'red', v: '1' }, { c: 'green', v: '4' }, { c: 'blue', v: '6' }, { c: 'yellow', v: '2' }, { c: 'red', v: 'skip' }, { c: 'green', v: '7' }]));   // a full hand again, so the game lasts
     await H.evaluate(() => uno.__speed(0.05));
     const pages = [H, G1, G2]; let moves = 0;
     for (let i = 0; i < 400 && moves < 14; i++) { for (const p of pages) { const m = await p.evaluate(() => uno.__move()); if (m === 'play' || m === 'draw') moves++ } await wait(60); if ((await st(H)).over) break }
     t(moves >= 14 || (await st(H)).over, `the three devices took turns (${moves} moves)`);
     // Cy leaves mid-game: his seat becomes a computer player and the game goes on
+    let cyLeft = false;
     if (!(await st(H)).over) {
+      cyLeft = true;
       await G2.click('#settingsTop'); await wait(1200);
       s = await st(H);
       t(s.players[2].left && !s.players[2].human && s.players[2].name === 'Cy' || s.over, 'Cy left: he keeps his seat and the computer plays it');
@@ -204,7 +207,7 @@ const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 860 };
     await G1.screenshot({ path: OUT + 'nearby-end-guest-phone.png' });
     await H.click('#again'); await wait(500);
     g = await st(G1); s = await st(H);
-    t(s.round === 2 && g.view.round === 2 && !(await G1.isVisible('#endModal')) && s.players.length === 3, 'Play again: round 2 starts on Ben’s phone too (Ana, Ben and Nova)');
+    t(s.round === 2 && g.view.round === 2 && !(await G1.isVisible('#endModal')) && s.players.map(p => p.name).join(',') === (cyLeft ? 'Ana,Ben,Nova' : 'Ana,Ben,Cy,Nova'), 'Play again: round 2 starts on Ben’s phone too, without Cy ' + JSON.stringify([s.round, g.view && g.view.round, s.players.map(p => p.name)]));
     // the host leaves: Ben sees a friendly message and goes back to the start
     await H.click('#newGameTop'); await G1.waitForSelector('#infoModal:not(.hidden)', { timeout: 8000 }).catch(() => {});
     t(await G1.isVisible('#infoModal') && /Ana left the game/.test(await G1.innerText('#infoModal')) && await G1.isVisible('#setup'), 'host left: Ben sees "Ana left the game" and is back at the start');

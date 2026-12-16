@@ -4,7 +4,8 @@
 //
 // const net = await NB.host({game, title, max, name, meta, onRoster, onMsg, onDrop})   // shows "add players" at once
 // const net = await NB.join({game, title, name, meta, onRoster, onMsg, onDrop})        // null if cancelled
-// net: {id, role, track(meta), send(ev, p), roster() → [{id, ...meta}], addPlayer(), leave()}
+// net: {id, role, track(meta), send(ev, p), sendTo(id, ev, p), roster() → [{id, ...meta}], addPlayer(), leave()}
+// sendTo: the host sends to one player only (say, their own cards); a guest's sendTo goes to the host only.
 // Messages arrive as onMsg(ev, {...p, id: sender}). Same contract as the games' own local/online connections.
 const ROOT = new URL('../', import.meta.url).href;
 const uid = () => 'n' + Math.random().toString(36).slice(2, 10);
@@ -116,12 +117,13 @@ export async function host(o) {
   const shareRoster = () => { const list = roster(); for (const p of peers.values()) sendTo(p.dc, { t: 'r', list }); h.onRoster && h.onRoster() };
   function onData(p, m) {
     if (m.t === 'meta') { p.meta = m.meta || {}; shareRoster() }
-    else if (m.t === 'm') { const pay = { ...(m.p || {}), id: p.id }; h.onMsg && h.onMsg(m.ev, pay);
-      for (const q of peers.values()) if (q !== p) sendTo(q.dc, { t: 'm', ev: m.ev, p: pay }) } }
+    else if (m.t === 'm' || m.t === 'h') { const pay = { ...(m.p || {}), id: p.id }; h.onMsg && h.onMsg(m.ev, pay);
+      if (m.t === 'm') for (const q of peers.values()) if (q !== p) sendTo(q.dc, { t: 'm', ev: m.ev, p: pay }) } }
   function drop(p) { if (!peers.has(p.id)) return; peers.delete(p.id); try { p.pc.close() } catch (_) {} if (alive) shareRoster() }
   const net = { id, role: 'host', nearby: true,
     track(m) { meta = { ...m, name: (m && m.name) || meta.name }; shareRoster() },
     send(ev, p) { const pay = { ...(p || {}), id }; for (const q of peers.values()) sendTo(q.dc, { t: 'm', ev, p: pay }) },
+    sendTo(to, ev, p) { const q = peers.get(to); if (q) sendTo(q.dc, { t: 'm', ev, p: { ...(p || {}), id } }) },   // only that player gets it
     roster, addPlayer: () => addPlayer(),
     async leave() { alive = false; for (const p of [...peers.values()]) { sendTo(p.dc, { t: 'bye' }); try { p.pc.close() } catch (_) {} } peers.clear() } };
 
@@ -159,6 +161,7 @@ export async function host(o) {
         const ok = await new Promise(res => { if (dc.readyState === 'open') return res(true); const t = setTimeout(() => res(false), 20000);
           dc.onopen = () => { clearTimeout(t); res(true) }; pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { clearTimeout(t); res(false) } } });
         if (!ok) { pc.close(); return say('Couldn’t connect. ' + HELP, true) }
+        if (typeof a.i === 'string' && /^n[0-9a-z]{4,12}$/.test(a.i) && a.i !== id && !peers.has(a.i)) p.id = a.i;   // the guest's own id
         peers.set(p.id, p); p.meta = { name: a.n || 'Player' };
         wire(dc, m => onData(p, m), () => drop(p));
         pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState)) drop(p) };
@@ -182,6 +185,7 @@ export function join(o) {
     const net = { id, role: 'guest', nearby: true,
       track(m) { meta = { ...m, name: (m && m.name) || meta.name }; sendTo(dc, { t: 'meta', meta }) },
       send(ev, p) { sendTo(dc, { t: 'm', ev, p: p || {} }) },
+      sendTo(to, ev, p) { sendTo(dc, { t: 'h', ev, p: p || {} }) },   // to the host only (guests only reach the host)
       roster: () => list.length ? list : [{ ...meta, id }], addPlayer() {},
       async leave() { alive = false; sendTo(dc, { t: 'bye' }); try { pc && pc.close() } catch (_) {} } };
     function step1() {
@@ -205,7 +209,7 @@ export function join(o) {
       pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState) && settled && alive) { alive = false; h.onDrop && h.onDrop() } };
       try { await pc.setRemoteDescription({ type: 'offer', sdp: off.s }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc) }
       catch (_) { return bad('That code is out of date. Ask the host to make a new one.') }
-      const code = await pack({ k: 'a', g: o.game, n: meta.name || 'Player', s: trimSdp(pc.localDescription.sdp) });
+      const code = await pack({ k: 'a', g: o.game, n: meta.name || 'Player', i: id, s: trimSdp(pc.localDescription.sdp) });
       TEST.code = code; TEST.scan = null;
       pn.innerHTML = `<button class="nb-x" aria-label="Close">✕</button><h2>📶 Joining ${esc(off.h || 'the host')}</h2>
         <p><span class="nb-step">2</span>Now the host taps <b>Scan their code</b> and scans this:</p><div class="nb-qrbox"></div>
