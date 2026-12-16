@@ -1582,3 +1582,15 @@ Owner: "There was only 3 voices. I want more."
 - 💡 A voice someone saved earlier (Rachel, Domi, Adam, Josh) keeps working, even if it isn't in the account's list.
 - ✅ The owner can still choose the list by hand with `ELEVENLABS_VOICES`; then only those voices are offered.
 - Voices are free to choose; only speaking uses ElevenLabs letters (free plan: about 10,000 a month).
+
+## 26. Call screens don't cover the map (December 2026)
+Owner: "The mini screen is in the right not left where you cannot see the map. Also the word that says waiting for
+people... is also in the right and blocks the map."
+- ✅ **Left side first:** in a video call, the other players' small game screens (and "Waiting for the others to
+  join…") now start on the left. Most games keep their map at the top right (GRIDLOCK's round map).
+- 💡 **Never on top of the game:** the screens move down below anything the game shows in that corner (coins, map,
+  buttons) and stop above the controls lower down. They also stay clear of the open room menu. This works in every
+  game without changing the games.
+- ✅ ⇄ still moves them to the other side and is remembered. 💡 On that side they go under the map instead of over it.
+- 💡 If there isn't room on the chosen side (a phone held sideways, between the map and the ▲▼ buttons), they use the
+  other side until there is; if there's no room anywhere, only their small – and ⇄ buttons show.

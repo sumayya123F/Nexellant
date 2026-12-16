@@ -37,7 +37,7 @@ Playable now: UNO, GRIDLOCK, VYRO, Mind Vault, PetalPop and Boat Simulation. Eve
 - Meeting Rooms (menu → Meeting Rooms): create a public or private room, join a public room, or join a private one with its code. A room has up to 10 members and you can be in up to 4 rooms. My Rooms lists your rooms. Each room has a chat with its code at the top.
 - The Chairman 👑 renames the room, chooses public or private and starts calls. Play Check (type "Play Check" in the room chat, or tap 🎲 Play Check) picks a quick game that decides a new Chairman.
 - Invites always ask the other player first (Accept or Decline). Settings → Privacy and invites chooses who can invite you.
-- Calls happen while you play: push-to-talk (hold the button, speak, let go), in the AI voice chosen in Profile. Video calls show the other players' game screens, never cameras. Calls go straight between players and some school or work networks block them.
+- Calls happen while you play: push-to-talk (hold the button, speak, let go), in the AI voice chosen in Profile. Video calls show the other players' game screens, never cameras. They appear as small screens on the left, below the game's own corner things (like coins), so they never cover a game's map or buttons; ⇄ moves them to the other side (remembered) and – hides them. If there's no room on that side, they move to the other side for a while. Calls go straight between players and some school or work networks block them.
 
 ## Troubleshooting (in this order)
 - No sound: tap or click inside the game once (browsers only allow sound after a tap), check the device volume and the game's own sound switch in its settings.

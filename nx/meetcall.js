@@ -151,21 +151,43 @@ function signal(d) { if (!C || !C.video || d.to !== C.key || typeof d.from !== '
     else if (d.c) { if (!pc.remoteDescription) p.early.push(d.c); else await pc.addIceCandidate(d.c).catch(() => {}) } } catch (e) { console.warn('call', e) } }) }
 
 /* ---------- the small screens along the side ---------- */
-let ms = null, msSide = localStorage.getItem('nx-ms-side') === 'left' ? 'left' : 'right', msMin = false;
-function paintScreens() { const show = C && C.video; if (!show) { if (ms) { ms.classList.add('out'); const m = ms; ms = null; setTimeout(() => m.remove(), 300) } return } css();
+// They start on the left (most games keep their map at the top right) and move down below anything of the game's in
+// that corner (coins, a map, buttons), so they never cover it. ⇄ moves them to the other side, which is remembered.
+let ms = null, msSide = localStorage.getItem('nx-ms-side') === 'right' ? 'right' : 'left', msMin = false, msTimer = 0;
+const MS_SKIP = '.nx-ms,.nx-rbar,.nx-ring,.nx-note,.nx-toast';   // ours; the open room menu (.nx-rp) is kept clear too
+function roomOn(side) {   // where the small screens can go on this side: {top, bottom}
+  ms.dataset.side = side; const W = innerWidth, H = innerHeight, mine = ms.getBoundingClientRect(), x0 = mine.left - 6, x1 = mine.right + 6;
+  const boxes = [];   // the game's own things on this side: small, visible, not one of ours
+  for (const e of document.querySelectorAll('[data-nx-avoid],button,canvas,.pill,.hud>*,[class*=mini],[id*=map],[id*=Map],.nx-rp')) {
+    if (!e.classList.contains('nx-rp') && e.closest(MS_SKIP)) continue; const r = e.getBoundingClientRect();
+    if (!r.width || !r.height || r.width > W * .45 || r.height > H * .5 || r.right < x0 || r.left > x1 || r.bottom < 0 || r.top > H) continue;
+    const st = getComputedStyle(e); if (st.visibility === 'hidden' || +st.opacity === 0) continue; boxes.push(r) }
+  boxes.sort((a, b) => a.top - b.top);
+  const need = Math.min(Math.max(ms.scrollHeight, 70), 150);
+  let top = W <= 600 ? 56 : 64, bottom = H - 12;
+  for (const r of boxes) { if (r.bottom <= top - 4) continue; if (r.top >= top + need) { bottom = r.top - 8; break } top = Math.max(top, r.bottom + 8) }
+  return { top, bottom: Math.min(bottom, H - 12) } }
+function placeScreens() { if (!ms) return; ms.classList.remove('nofit'); ms.style.maxHeight = '';
+  let side = msSide, at = roomOn(side);
+  if (at.bottom - at.top < 70) { const other = side === 'left' ? 'right' : 'left', o = roomOn(other);   // no room here: the other side for now
+    if (o.bottom - o.top >= 70) { side = other; at = o } else { side = msSide; at = roomOn(side); ms.classList.add('nofit') } }   // no room anywhere: only the small buttons
+  ms.dataset.side = side; ms.style.top = Math.round(Math.min(at.top, innerHeight - 40)) + 'px'; ms.style.maxHeight = Math.max(32, Math.round(at.bottom - at.top)) + 'px' }
+addEventListener('resize', () => placeScreens());
+function paintScreens() { const show = C && C.video; if (!show) { clearInterval(msTimer); msTimer = 0; if (ms) { ms.classList.add('out'); const m = ms; ms = null; setTimeout(() => m.remove(), 300) } return } css();
+  if (!msTimer) msTimer = setInterval(placeScreens, 1000);
   if (!ms) { ms = document.createElement('div'); ms.className = 'nx-ms'; ms.setAttribute('aria-label', 'Other players\' game screens'); document.body.appendChild(ms);
     ms.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m === 'side') { msSide = msSide === 'right' ? 'left' : 'right'; localStorage.setItem('nx-ms-side', msSide) } else if (b.dataset.m === 'min') msMin = !msMin; paintScreens() } }
   ms.dataset.side = msSide; ms.classList.toggle('min', msMin);
   const others = people().filter(x => x.c !== R.myCode()), keep = new Map([...ms.querySelectorAll('video[data-k]')].map(v => [v.dataset.k, v])), talker = floorHolder() || C.playing;
   const head = `<div class="nx-msh"><button data-m="min" aria-label="${msMin ? 'Show' : 'Hide'} the screens">${msMin ? '▣' : '–'}</button><button data-m="side" aria-label="Move to the other side">⇄</button></div>`;
   ms.innerHTML = head + (msMin ? '' : others.map(x => `<div class="nx-mst${x.c === talker ? ' talk' : ''}" data-key="${esc(x.key)}"><span>${x.c === talker ? '🔊 ' : ''}${esc(x.n || 'Player')}${x.g ? ' · ' + esc(x.g) : ''}</span>${x.v ? '' : '<em>Not sharing yet</em>'}</div>`).join('') || '<div class="nx-mst empty"><em>Waiting for the others to join…</em></div>');
-  if (msMin) return;
+  placeScreens(); if (msMin) return;
   for (const t of ms.querySelectorAll('.nx-mst[data-key]')) { const k = t.dataset.key, p = C.peers.get(k), x = others.find(o => o.key === k); if (!p || !p.stream || !x || !x.v) continue;
     const v = keep.get(k) || Object.assign(document.createElement('video'), { autoplay: true, playsInline: true, muted: true }); v.dataset.k = k; v.muted = true; if (v.srcObject !== p.stream) v.srcObject = p.stream; t.prepend(v); v.play().catch(() => {}) } }
 
 /* ---------- the room button in games ---------- */
 let bar = null, barOpen = false, barVoice = false;
-export function paint() { paintScreens(); if (!R.GAME) return; const id = barRoom(), r = id && R.get(id);
+export function paint() { paintScreens(); setTimeout(placeScreens, 0); if (!R.GAME) return; const id = barRoom(), r = id && R.get(id);
   if (!r) { if (bar) { bar.remove(); bar = null } return } css();
   if (!bar) { bar = document.createElement('div'); bar.className = 'nx-rbar'; document.body.appendChild(bar); wireBar() }
   if (C && C.rec) return paintTalk();    // don't rebuild the button under a finger that's holding it
@@ -240,7 +262,7 @@ function css() { if (document.getElementById('nxMcCss')) return; const s = docum
 .nx-ringc>small{color:#9fb1d8;font-weight:500}.nx-ringi{font-size:34px}
 @keyframes nxDrop{from{opacity:0;transform:translate(-50%,-16px)}}
 .nx-ms{position:fixed;top:max(64px,calc(env(safe-area-inset-top) + 56px));right:max(8px,env(safe-area-inset-right));z-index:2147482800;width:clamp(112px,17vw,210px);max-height:calc(100vh - 140px);overflow:auto;display:flex;flex-direction:column;gap:8px;transition:opacity .3s,transform .3s;animation:nxMs .35s ease}
-.nx-ms[data-side=left]{right:auto;left:max(62px,calc(env(safe-area-inset-left) + 58px))}.nx-ms.out{opacity:0;transform:translateX(16px)}.nx-ms.min{width:auto}
+.nx-ms[data-side=left]{right:auto;left:max(62px,calc(env(safe-area-inset-left) + 58px))}.nx-ms[data-side=left] .nx-msh{justify-content:flex-start}.nx-ms.out{opacity:0;transform:translateX(16px)}.nx-ms.min,.nx-ms.nofit{width:auto}.nx-ms.nofit .nx-mst{display:none}
 @keyframes nxMs{from{opacity:0;transform:translateX(16px)}}
 .nx-msh{display:flex;gap:4px;justify-content:flex-end}.nx-msh button{width:28px;height:24px;border-radius:8px;border:1px solid #ffffff2e;background:#0b1530d9;color:#fff;font-size:12px}
 .nx-mst{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#0b1530e6;border:1px solid #ffffff2e;display:grid;place-items:center;transition:box-shadow .2s;animation:nxMs .35s ease}
@@ -254,3 +276,6 @@ export function boot() { paint(); const j = (() => { try { return JSON.parse(ses
   R.setActive(j.id); let tries = 0; const t = setInterval(() => { tries++;
     if (R.callActive(j.id) === j.cid) { clearInterval(t); join(j.id, j.cid) } else if (tries > 14) { clearInterval(t); sessionStorage.removeItem(JOIN); NX.note('The call has ended.') } }, 500) }
 addEventListener('pagehide', () => { if (C) { const j = { id: C.id, cid: C.cid }; leave(true); sessionStorage.setItem(JOIN, JSON.stringify(j)) } });
+
+// for tests only: pretend a video call with these people is on (null ends it), to check where the small screens go
+export const __test = { screens(list) { C = list ? { id: 't', cid: 'vtest0000', video: true, key: 'kme', list, peers: new Map(), floor: null, clips: [], queue: [], playing: '' } : null; paintScreens() } };
