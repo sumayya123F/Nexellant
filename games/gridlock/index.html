@@ -330,7 +330,7 @@ body.light .stag{background:#fff9;color:#3a2418}
     <li><b>Space</b> jump, in levels with blocks · bounce pads launch you over tall blocks</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
   <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Tap ⟲ ⟳ to turn a corner, hold to turn freely. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
-  <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it.</p>
+  <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it. Racing computer balls need a key too: they grab one first, but the key stays there for you.</p>
   <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. Mirror walls show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
   <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
@@ -1603,7 +1603,7 @@ function makeAI(name){
   const foot=own(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.06,12),tube.material.clone()));
   ant.add(tube,tip,halo,foot);grp.add(ant);grp.visible=false;world.group.add(grp);
   Object.assign(a,{grp,body,ant,tipMat,halo});return a}
-function placeAI(a,n){const p=nav.pos(n);Object.assign(a,{x:p.x,z:p.z,y:p.f?-UD:0,vy:0,air:false,speed:0,turnV:0,kx:0,kz:0,path:null,wait:false,live:true,scale:1,gone:0,timer:.3+Math.random()});
+function placeAI(a,n){const p=nav.pos(n);if(a.keyM)a.keyM.visible=false;Object.assign(a,{hasKey:false,x:p.x,z:p.z,y:p.f?-UD:0,vy:0,air:false,speed:0,turnV:0,kx:0,kz:0,path:null,wait:false,live:true,scale:1,gone:0,timer:.3+Math.random()});
   a.yaw=Math.random()*Math.PI*2;a.grp.visible=true}
 function spawnAI(){
   clearAI();if(!settings.ai)return;const lv=LEVELS[levelIdx],names=AI_LEVELS[lv.id]||lv.ai||[];if(!names.length)return;
@@ -1618,8 +1618,9 @@ function pickGoal(a){
   const far=(n,k)=>D.dist[n]>=k,wander=(minD)=>{let best=null,bs=-1;for(const n of reach){if(!far(n,minD))continue;const v=a.visits.get(n)||0,p=nav.pos(n);
       let s=Math.random()/(1+v);if(a.kind==='careful')s*=Math.min(1,Math.hypot(p.x-ball.x,p.z-ball.z)/18);if(s>bs){bs=s;best=n}}return best};
   let goal=null,mode='roam';
-  if(a.kind==='competitive'){const ex=world.exit,ef=ex.y<-1?1:0,[r,c]=cellOf(ex.x,ex.z),e=nav.id(ef,r,c);
-    if(isFinite(D.dist[e])){goal=e;mode='race'}
+  if(a.kind==='competitive'){const ex=world.exit,ef=ex.y<-1?1:0,[r,c]=cellOf(ex.x,ex.z),e=nav.id(ef,r,c),ky=world.tr&&world.tr.key;
+    if(ky&&!a.hasKey){const [kr,kc]=cellOf(ky.x,ky.z),k=nav.id(ky.f,kr,kc);if(isFinite(D.dist[k])){goal=k;mode='key'}}   // a locked gate: its own key first
+    else if(isFinite(D.dist[e])){goal=e;mode='race'}
     else{let best=null;for(const sw of world.switches)if(!sw.on){const n=nav.id(0,sw.r,sw.c);if(isFinite(D.dist[n])&&(best==null||D.dist[n]<D.dist[best]))best=n}if(best!=null){goal=best;mode='switch'}}}
   else if(a.kind==='curious'){
     const near_=Math.hypot(ball.x-a.x,ball.z-a.z)<16&&Math.abs(ball.y-a.y)<1.5;
@@ -1667,7 +1668,7 @@ function thinkAI(a,dt){
   let turnAt=0;if(nx){const a1=Math.atan2(t.x-(prevW?prevW.x:a.x),t.z-(prevW?prevW.z:a.z)),a2=Math.atan2(nx.x-t.x,nx.z-t.z);turnAt=Math.abs(wrapA(a2-a1))}
   const reach=turnAt<.3&&nx?2.2:1.3;
   if(dist<reach&&(t.ramp||t.deck||t.f===fl)){a.visits.set(t.id,(a.visits.get(t.id)||0)+1);a.wp++;a.go=false;
-    if(a.wp>=W.length){a.path=null;if(a.mode==='follow')a.replanT=0;else if(a.mode!=='race')a.timer=a.kind==='explorer'?.2:.4+Math.random()*1.5}return inp}
+    if(a.wp>=W.length){a.path=null;if(a.mode==='follow')a.replanT=0;else if(a.mode!=='race'&&a.mode!=='key')a.timer=a.kind==='explorer'?.2:.4+Math.random()*1.5}return inp}
   const d=face(t.x,t.z);inp.fwd=true;
   if(Math.abs(d)>1.1)inp.cap=Math.min(inp.cap,1.2);else if(Math.abs(d)>.5)inp.cap=Math.min(inp.cap,3);
   if(turnAt>.6&&dist<5)inp.cap=Math.min(inp.cap,2.6+dist*.55);
@@ -1691,8 +1692,14 @@ function stepAI(dt){
     a.stuckT+=dt;if(a.stuckT>1.3){const mv=Math.hypot(a.x-a.lastP[0],a.z-a.lastP[1]);
       if(mv<.5&&inp.fwd&&a.timer<=0&&!a.air){a.backT=.6;a.backTurn=Math.random()<.5?1:-1;a.path=null;a.stuck=(a.stuck||0)+1}
       a.stuckT=0;a.lastP=[a.x,a.z]}
-    // the racer reached the gate
-    if(a.kind==='competitive'&&Math.hypot(a.x-world.exit.x,a.z-world.exit.z)<1.6&&Math.abs(a.y-world.exit.y)<1.5){
+    // the racer takes a key of its own: the key stays where it is for you (owner: "I still want to be able to collect the
+    // key myself even if the AI balls collect it first")
+    const ky=world.tr&&world.tr.key;
+    if(a.kind==='competitive'&&ky&&!a.hasKey&&floorOf(a)===ky.f&&Math.abs(a.y-ky.y)<1.5&&Math.hypot(a.x-ky.x,a.z-ky.z)<1.5){
+      a.hasKey=true;a.path=null;a.timer=0;if(!a.keyM){a.keyM=keyMesh();a.keyM.scale.setScalar(.42);a.keyM.position.y=BR+.95;a.grp.add(a.keyM)}a.keyM.visible=true;
+      near(a,()=>SFX.key());if(state==='play'&&!ky.got)showHint(`${a.name} found a key 🔑 and is heading for the gate. The key is still there for you!`)}
+    // the racer reached the gate (with a key, if the gate is locked)
+    if(a.kind==='competitive'&&(!ky||a.hasKey)&&Math.hypot(a.x-world.exit.x,a.z-world.exit.z)<1.6&&Math.abs(a.y-world.exit.y)<1.5){
       a.live=false;a.gone=8;a.fade=now;a.path=null;near(a,()=>SFX.exit());
       if(!world.raced&&state==='play'){world.raced=true;showHint(`${a.name} reached the gate first — keep going, there's no losing here!`)}}}
 }
@@ -1723,6 +1730,7 @@ function drawAI(t){
     // the antenna leans a little against speed changes and wobbles after a bounce
     a.sway[0]+=(Math.max(-.35,Math.min(.35,(a.accel||0)*.05))-a.sway[0])*.12;
     const wob=sq>0?Math.sin(t*.04)*.25*sq:0;a.ant.rotation.set(a.sway[0]*Math.cos(a.yaw)+wob,0,-a.sway[0]*Math.sin(a.yaw)+wob*.6);
+    if(a.keyM&&a.keyM.visible){a.keyM.rotation.y=t*.002;a.keyM.position.y=BR+.95+Math.sin(t*.004)*.06}
     const p=.5+.5*Math.sin(t*.003+a.name.length);a.tipMat.emissiveIntensity=1.1+.9*p;a.halo.material.opacity=.1+.14*p}}
 function render(t){
   if(SP.on&&SP.view){renderSplit(t);return}
@@ -1852,7 +1860,7 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   seen:seen?seen.G.reduce((a,b)=>a+b,0)+(seen.U?seen.U.reduce((a,b)=>a+b,0):0):0,exitSeen:world?exitSeen():false,floor:world&&below()?'U':'G',
   switches:world?world.switches.filter(s=>s.on).length:0,movers:world?world.movers.map(m=>m.off):[],
   exit:world&&{x:world.exit.x,z:world.exit.z,y:world.exit.y},cell:world&&cellOf(ball.x,ball.z),
-  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin,q:p.mesh.quaternion.toArray()})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
+  ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,hasKey:!!a.hasKey,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin,q:p.mesh.quaternion.toArray()})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
   __sound(){return{music:settings.music,sound:settings.sound,playing:MUS.on,bars:MUS.bar}},
   __mirror(){return world?{on:!!world.mirror,glass:world.glass.map(b=>{const M=world.map,cx=c=>world.X(c)+world.ax.w[c]/2,cz=r=>world.Z(r)+world.az.w[r]/2,v=M[b.r-1][b.c]!=='#'&&M[b.r+1][b.c]!=='#';return{r:b.r,c:b.c,x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,from:v?{x:cx(b.c),z:cz(b.r+1)}:{x:cx(b.c+1),z:cz(b.r)}}}),mirrors:world.mirrors.map(m=>({x:m.c.x,z:m.c.z,nx:m.n.x,nz:m.n.z,len:m.len,on:m.u.on.value})),levels:LEVELS.map(l=>mirrorOf(l)?l.id:'').filter(Boolean)}:null},
   __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
