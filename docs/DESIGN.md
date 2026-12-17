@@ -1140,7 +1140,7 @@ These two music games, and every note about them, now live in their own website,
 flower-matching puzzle with its own look: not Candy Crush, not Lily's Garden, no garden renovation, no story, no characters.
 There was no earlier PetalPop code to keep (only the catalogue card), so this is the first build.
 
-Files: `engine.js` (rules, no drawing), `levels.js` (30 levels), `demos.js` (the demonstrations), `index.html` (everything you see and hear).
+Files: `engine.js` (rules, no drawing), `levels.js` (30 levels), `endless.js` (the endless levels after them), `demos.js` (the demonstrations), `index.html` (everything you see and hear).
 Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node tools/petalpop-calibrate.mjs` (plays every level with simulated players).
 
 ### Built as specified (✅)
@@ -1207,18 +1207,18 @@ Tests: `node tools/petalpop-test.mjs` (rules, shapes, levels, every demo); `node
 - 💡 **Map pages:** five levels per garden, six gardens: Blooming Garden (1–5), Dewdrop Meadow (6–10), Twistvine Hollow (11–15), Lotus Lake (16–20),
   Sunpetal Hills (21–25), Castle Gardens (26–30). Arrows, a swipe or the arrow keys change garden; each has its own sky colour.
 - 💡 **Tapping a level** opens a small card first (board shape, moves, goals, best stars, anything new) with Play.
-- 💡 **My Items** shows what the player has collected so far: special flowers made, Lotuses and Lilies grown, flowers matched, drops, soil, Twistvines, stars.
-- 💡 **Workshop** shows "coming soon": nothing was specified for it, so no new mechanic was invented.
+- 💡 **My Items** shows your seeds, your basket and what you have grown so far (see §34).
+- ✅ **Workshop**: makes seeds from your basket or coins (see §34; was "coming soon").
 - 💡 **The coin +** explains how coins are earned (no shop or purchase).
 
 ### Questions for the owner (❓)
-- ❓ What should **My Items** and the **Workshop** be? (For example decorations bought with coins, or boosters.) And should the **coin +** open a shop?
+- ✅ What should **My Items** and the **Workshop** be? Answered in §34 (seeds). ❓ Should the **coin +** open a shop?
 - ❓ Are the garden names right, and is five levels per garden the intended size?
 - ❓ Are the special flower effects and names above right, or were others agreed (for example a different power for the L/T flower)?
 - ❓ Should the Pink Lotus come from something else (for example only from certain matches), and should the Water Lily come from the watering can?
 - ❓ Simultaneous matches: one special per moment for the whole board, or one per separate group of flowers?
 - ❓ Board transformations (expanding, splitting, rotating or connecting sections) were "can be explored": not built yet. Which one first, if any?
-- ❓ Should there be more than 30 levels, or an endless mode like other Nexellant games?
+- ✅ More than 30 levels: levels never run out (§34).
 - ✅ Owner pictures received and built: the logo, the main menu and the Blooming Garden level map. (No other pictures needed.)
 
 
@@ -1670,8 +1670,9 @@ and poisoned **the same as you**.
 - ✅ **Nets** from the Medium levels on, in every world: 2 in Medium, 3 in Hard, 1–3 in Endless (more as you go). None
   in Easy. Each hangs over a straight bit of corridor, never by the start, the exit, a block, a pad, a ramp or a
   bridge; one or two are on the way to the exit, the others off it.
-- 💡 **Every 9 seconds:** up high for about 4½ s, then it **shakes and creaks** for a second (its shadow on the floor
-  darkens), drops in under half a second, lies on the floor for 1½ s and is pulled up again. Each net has its own
+- ✅ **Fast** (owner: "I want the net to go fast", chose "faster everything"): **every 5.6 seconds** (was 9): up high
+  for about 2½ s, then it **shakes and creaks** for 0.8 s (its shadow on the floor darkens), snaps down in 0.22 s (was
+  0.4), lies on the floor for 1 s and is pulled up again in 0.9 s. Each net has its own
   timing, on the level's clock, so in a match everyone sees the same net at the same moment.
 - ✅ **Caught:** the net holds you for a moment ("Caught in a net! 🕸️ Back to the start."), then you're back at the
   start, facing the same way as when the level began. Your coins, key and treasure are kept.
@@ -1708,3 +1709,34 @@ should be **realistic** (faster = further).
 - 💡 On the map: an orange strip with chevrons up the slope and a line at the tall end. How to Play has 🛝 Jump ramps;
   the Medium 1 hint explains them. Computer balls use them the same way (curious Pixel likes to visit them).
 - Tests: tools/gridlock/ramp-test.js (13 checks).
+
+## 34. PetalPop: endless levels, and seeds from the Workshop (December 2026)
+Owner: "For petalpop, i want something to do with the items and i want the levels endless". Answers: levels never run out;
+items = "any official ideas or special mechanics like how i really want nexellant to be" (the design was left to Claude).
+
+**Endless levels** (`games/petalpop/endless.js`)
+- ✅ Levels never run out: after Level 30, new levels keep coming, with stars and coins like before.
+- 💡 Each new level is made from its number, so it is the same level for everyone, every time. The five board shapes take turns
+  (square, hexagon, diamond, circle, cross) and the goals take turns too (water, soil, Twistvines, mixes, and some score-only levels).
+- 💡 Slowly harder: from Level 31 to about Level 150, fewer moves (28 down to 22), more six-colour boards, bigger goals, more Twistvines.
+- 💡 Fair stars: before you play a new level, 12 pretend players play it in secret (about a second, a little at a time so nothing freezes).
+  If most of them can't finish the goals, the hardest goal is made a little easier. The 1, 2 and 3 star scores come from how they scored,
+  the same way the 30 garden levels were set. The answer is remembered on the device, and the next level is got ready while you look at the map
+  or the end card.
+- 💡 The map keeps going: new gardens after Castle Gardens (Moonflower Glade, Rainbow Fields, Starlight Orchard, Misty Valley, Honeybee Heath,
+  Crystal Pond, Butterfly Bend, Cloudberry Cove, then again with a number). You can look one garden ahead.
+- 💡 Level 30's end card says "All 30 gardens bloomed!" and "New levels keep growing, forever." and shows Next level.
+
+**Seeds and the Workshop** (all 💡, original)
+- 💡 **Your basket**: everything you clear goes in it: petals (flowers cleared), water drops, soil and Twistvines. It starts with everything
+  you had already collected, so the items you have are worth something straight away. My Items shows it, with the seeds and "Grown so far".
+- 💡 **The Workshop** turns the basket, or coins, into **seeds** of the five special flowers:
+  Breeze Bloom (120 petals + 5 drops, or 40 coins), Petal Burst (150 petals + 5 soil, or 50), Water Lily (20 drops, or 50),
+  Pink Lotus (10 drops + 10 soil, or 70), Sun Blossom (300 petals + 2 Twistvines, or 90).
+- 💡 **Planting**: in a level, the seed pouch sits next to Hint. Tap a seed, then a plain flower: it grows into that special flower.
+  It costs no move. Up to 3 seeds a level. Not on Twistvines or on flowers that are already special. Then you use it as usual
+  (Breeze Bloom and Petal Burst keep the flower's colour and need a match; Sun Blossom, Lotus and Lily work when swapped).
+- 💡 Gifts: a new player starts with a Breeze Bloom seed and a Petal Burst seed to try, and your first 3 stars on any level give a free seed.
+- 💡 How to Play has a "Seeds and the Workshop" section. Rules tested in `tools/petalpop-test.mjs` (plant, endless levels).
+- ❓ Are the prices right? (They are easy to change.)
+

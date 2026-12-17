@@ -1475,12 +1475,15 @@ function buildTreasure(lv,g,cellCenter,solids,open){
     const kg=glowDisc(0xffc94a,2.6,.7);kg.position.set(kp.x,kp.y+.02,kp.z);g.add(kg);key={f:kf,x:kp.x,z:kp.z,y:kp.y,mesh:km,glow:kg,got:0}}
   return{chests,gem,spots,key}}
 /* ---------- nets and venomous mushrooms (owner, December 2026) ---------- */
-// A net hangs high over a corridor. Every 9 seconds it shakes, drops, lies on the floor for a moment and is pulled up again.
+// A net hangs high over a corridor. Every 5.6 seconds it shakes, drops, lies on the floor for a moment and is pulled up again
+// (owner: "I want the net to go fast": before, it went round every 9 seconds and dropped in 0.4 s).
 // Under it when it drops: back to the start. It runs on the level's own clock, so in a match everyone sees the same net.
-const NETP=9;
+// up high until SHAKE, shaking until DROP, falling until LAND, on the floor until RISE, rising until TOP, then up high again.
+// SAFE: from here (rising past the ball) round to DROP, rolling under it is safe.
+const NET={P:5.6,SHAKE:2.4,DROP:3.2,LAND:3.42,RISE:4.4,TOP:5.3,SAFE:4.9},NETP=NET.P;
 const netPhase=(n,t)=>((t+n.ph)%NETP+NETP)%NETP;
-function netH(c,up){const e=k=>k*k*(3-2*k);return c<5.6?up:c<6?up-(up-.04)*((c-5.6)/.4)**2:c<7.6?.04:.04+(up-.04)*e((c-7.6)/1.4)}
-const netShakes=c=>c>=4.4&&c<5.6;
+function netH(c,up){const e=k=>k*k*(3-2*k),N=NET;return c<N.DROP?up:c<N.LAND?up-(up-.04)*((c-N.DROP)/(N.LAND-N.DROP))**2:c<N.RISE?.04:c<N.TOP?.04+(up-.04)*e((c-N.RISE)/(N.TOP-N.RISE)):up}
+const netShakes=c=>c>=NET.SHAKE&&c<NET.DROP;
 let netTex=null;
 function netTexture(){if(netTex)return netTex;const S=128,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
   x.strokeStyle='#f3e6c6';x.lineWidth=4;x.lineCap='round';
@@ -1532,7 +1535,7 @@ function stepHazards(dt){const hz=world.hz;if(!hz.nets.length&&!hz.shrooms.lengt
   const who=SP.on?[pl(0),pl(1)]:[ball];if(!mp.match||isLeader())for(const a of ais)if(a.live)who.push(a);
   for(const B of who){
     if(B.trapT>0){B.trapT-=dt;B.speed=0;B.kx=B.kz=0;if(B.trapT<=0)sendHome(B);continue}
-    for(const n of hz.nets)if(n.cy>=5.6&&n.cy<6.1&&n.h<B.y+2*BR&&B.y>-.5&&Math.abs(B.x-n.x)<n.hw&&Math.abs(B.z-n.z)<n.hw){caught(B,n);break}
+    for(const n of hz.nets)if(n.cy>=NET.DROP&&n.cy<NET.LAND+.1&&n.h<B.y+2*BR&&B.y>-.5&&Math.abs(B.x-n.x)<n.hw&&Math.abs(B.z-n.z)<n.hw){caught(B,n);break}
     if(B.trapT>0)continue;
     let touch=false;for(const s of hz.shrooms)if(Math.abs(B.y-s.y)<.9&&Math.hypot(B.x-s.x,B.z-s.z)<BR+.5){touch=true;if(!B.inShroom)poisoned(B)}
     B.inShroom=touch}
@@ -1553,7 +1556,7 @@ function poisoned(B){B.poison=world.t+POISON;near(B,()=>SFX.poison());
   if(state==='play')showHint(SP.on?`${who_(B)} touched a venomous mushroom! 🍄 Slow and wobbly for a few seconds.`:'Ouch, a venomous mushroom! 🍄 You\'re poisoned: slow and wobbly for a few seconds.')}
 // how they look this frame
 function drawHazards(t){const hz=world.hz;
-  for(const n of hz.nets){const sh=netShakes(n.cy)?Math.sin(t*.045+n.i)*.07*(n.cy-4.4)/1.2:0,top=Math.max(n.up+6,WH+8);
+  for(const n of hz.nets){const sh=netShakes(n.cy)?Math.sin(t*.06+n.i)*.08*(n.cy-NET.SHAKE)/(NET.DROP-NET.SHAKE):0,top=Math.max(n.up+6,WH+8);
     n.grp.position.set(n.x+sh,n.h,n.z+sh*.6);const len=Math.max(.1,top-n.h-1.75);n.rope.scale.y=len;n.rope.position.y=1.75+len/2;
     const down=1-n.h/n.up;n.sh.material.opacity=.12+.5*down+(netShakes(n.cy)?.12+.1*Math.sin(t*.02):0)}
   for(const s of hz.shrooms)s.glow.material.opacity=.26+.14*Math.sin(t*.003+s.i)}
@@ -1801,8 +1804,8 @@ function thinkAI(a,dt){
   const nt=t.f===0&&!t.deck&&world.hz.netAt.get(t.id);
   if(nt&&!(Math.abs(a.x-nt.x)<nt.hw+BR&&Math.abs(a.z-nt.z)<nt.hw+BR)){const dn=Math.hypot(nt.x-a.x,nt.z-a.z),stop=nt.hw+BR+.7;
     if(dn<stop+4.5){const v=Math.max(1.5,vmax*.85),T=(dn+nt.hw+BR)/v+v/(2*ACC),m={competitive:.1,curious:.3,careful:1.2}[a.kind]??.6;
-      const q=(nt.cy-8.3+NETP)%NETP;                                // the net is safely up from 8.3 s round to 5.6 s (6.3 s)
-      if(q+T+m>6.3){a.netWait=true;face(nt.x,nt.z);const c=(dn-stop)*1.4;if(c>.3){inp.fwd=true;inp.cap=Math.min(inp.cap,c)}else if(a.speed>.2)inp.back=true;return inp}
+      const q=(nt.cy-NET.SAFE+NETP)%NETP;                           // the net is safely up from SAFE round to DROP
+      if(q+T+m>NET.DROP+NETP-NET.SAFE){a.netWait=true;face(nt.x,nt.z);const c=(dn-stop)*1.4;if(c>.3){inp.fwd=true;inp.cap=Math.min(inp.cap,c)}else if(a.speed>.2)inp.back=true;return inp}
       }}
   let turnAt=0;if(nx){const a1=Math.atan2(t.x-(prevW?prevW.x:a.x),t.z-(prevW?prevW.z:a.z)),a2=Math.atan2(nx.x-t.x,nx.z-t.z);turnAt=Math.abs(wrapA(a2-a1))}
   const reach=turnAt<.3&&nx?2.2:1.3;
@@ -2015,7 +2018,7 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   __set(o){Object.assign(ball,o)},__treasure(){const tr=world.tr;return{chests:tr.chests.map(c=>({x:c.x,z:c.z,y:c.y,open:c.open,rot:c.grp.rotation.y})),gem:{x:tr.gem.x,z:tr.gem.z,y:tr.gem.y,found:tr.gem.found},spots:tr.spots.map(q=>({x:q.x,z:q.z,y:q.y,ready:q.ready,got:!!q.got,deck:q.deck}))}},
   __ai(i,o){Object.assign(ais[i],o);if(o.live)ais[i].grp.visible=true},
   __hazards(){const hz=world&&world.hz;return hz?{nets:hz.nets.map(n=>({x:n.x,z:n.z,r:n.r,c:n.c,h:n.h,cy:n.cy,hw:n.hw,ph:n.ph,up:n.up})),
-    cells:hz.nets.map(n=>[n.r,n.c]),shrooms:hz.shrooms.map(s=>({x:s.x,z:s.z,y:s.y,f:s.f,r:s.r,c:s.c})),t:world.t,start:{x:world.start.x,z:world.start.z},map:world.map,poison:poisonK(ball),trapped:ball.trapT||0,
+    cells:hz.nets.map(n=>[n.r,n.c]),shrooms:hz.shrooms.map(s=>({x:s.x,z:s.z,y:s.y,f:s.f,r:s.r,c:s.c})),t:world.t,start:{x:world.start.x,z:world.start.z},map:world.map,timing:NET,poison:poisonK(ball),trapped:ball.trapT||0,
     ai:ais.map(a=>({name:a.name,poison:poisonK(a),trapped:a.trapT||0,home:a.home,wait:!!a.netWait,dodge:a.dodge||0,caught:a.nets||0,stuck:a.stuck||0}))}:null},
   __setT(t){world.t=t},
   __ramps(){return world?{pads:world.pads.length,tall:world.blocks.filter(b=>b.kind==='B').length,jumps:world.ramps.filter(d=>d.jump).map(d=>({r:d.r,c:d.c,x0:d.x0,x1:d.x1,z0:d.z0,z1:d.z1,hi:d.hi,ux:d.ux,uz:d.uz,a0:d.a0,a1:d.a1})),Bs:world.map.reduce((n,row)=>n+[...row].filter(ch=>ch==='B').length,0)}:null},

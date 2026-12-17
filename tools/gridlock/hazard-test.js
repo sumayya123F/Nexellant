@@ -33,32 +33,33 @@ let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+m)};
   const n=h.nets[0],M=h.map,alongZ=M[n.r-1][n.c]!=='#';
   console.log('net',n.r,n.c,alongZ?'along z':'along x','up',n.up);
   await p.screenshot({path:D+'hz-start.png'});
-  const setCy=cy=>p.evaluate(([cy,ph])=>gridlock.__setT(((cy-ph)%9+9)%9+90),[cy,n.ph]);
+  const N=h.timing,setCy=cy=>p.evaluate(([cy,ph,P])=>gridlock.__setT(((cy-ph)%P+P)%P+90),[cy,n.ph,N.P]);
+  t(N.P<=6&&N.LAND-N.DROP<=.25,`the nets go fast: round every ${N.P} s, falling in ${(N.LAND-N.DROP).toFixed(2)} s`);
   // look at it from two cells away while it's up
   const back=alongZ?{x:n.x,z:n.z+9.4,yaw:0}:{x:n.x+9.4,z:n.z,yaw:Math.PI/2};
-  await setCy(4.9);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw,lookPitch:.15,lookYaw:0}),back);await p.waitForTimeout(400);
+  await setCy(1);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw,lookPitch:.15,lookYaw:0}),back);await p.waitForTimeout(400);
   await p.screenshot({path:D+'hz-net-up.png'});
-  await setCy(5.3);await p.evaluate(n=>gridlock.__set({x:n.x,z:n.z,y:0,vy:0,air:false,speed:0,lookPitch:.6}),n);
+  await setCy(N.DROP-.2);await p.evaluate(n=>gridlock.__set({x:n.x,z:n.z,y:0,vy:0,air:false,speed:0,lookPitch:.6}),n);
   t(await until(()=>gridlock.__hazards().trapped>0,null,8000),'the net drops on the ball and holds it');
   await p.screenshot({path:D+'hz-caught.png'});
   t(/caught in a net/i.test(await p.innerText('#hint')),'hint: caught in a net');
   t(await until(()=>{const h=gridlock.__hazards(),s=gridlock.state;return !h.trapped&&Math.hypot(s.x-h.start.x,s.z-h.start.z)<.5},null,8000),'then the ball is back at the start');
   // a net on the floor blocks the way
   const from=alongZ?{x:n.x,z:n.z+4.7,yaw:0}:{x:n.x+4.7,z:n.z,yaw:Math.PI/2};
-  await setCy(6.2);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw,lookPitch:0}),from);
+  await setCy(N.LAND+.15);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw,lookPitch:0}),from);
   await p.keyboard.down('ArrowUp');await p.waitForTimeout(1300);
   let s=await S();await p.keyboard.up('ArrowUp');
   const gapTo=st=>alongZ?st.z-n.z:st.x-n.x;
   t(gapTo(s)>n.hw+.5,`a net lying on the floor blocks the way (stopped ${gapTo(s).toFixed(2)} from its middle)`);
   // and while it's up high you can roll right under it
-  await setCy(.2);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw}),from);
+  await setCy(N.SAFE+.1);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw}),from);
   await p.keyboard.down('ArrowUp');const passed=await until(([n,z])=>{const s=gridlock.state;return(z?s.z-n.z:s.x-n.x)<-n.hw-.5},[n,alongZ],8000);await p.keyboard.up('ArrowUp');
   h=await H();s=await S();t(passed&&!h.trapped,`while it is up you roll under it and out the other side (${gapTo(s).toFixed(2)}, t ${h.t.toFixed(1)})`);
 
   // a computer ball is caught too, and goes back to where it started
   const aiN=(await S()).ai.length;
   if(aiN){await p.evaluate(()=>gridlock.__ai(0,{trapT:0}));const home=(await H()).ai[0].home;t(home!=null,'the computer ball remembers its home');
-    await setCy(5.3);await p.evaluate(n=>gridlock.__ai(0,{x:n.x,z:n.z,y:0,vy:0,air:false,speed:0,path:null,timer:9,live:true}),n);
+    await setCy(N.DROP-.2);await p.evaluate(n=>gridlock.__ai(0,{x:n.x,z:n.z,y:0,vy:0,air:false,speed:0,path:null,timer:9,live:true}),n);
     t(await until(()=>gridlock.__hazards().ai[0].trapped>0,null,8000),'a computer ball under a dropping net is caught');
     t(await until(n=>{const a=gridlock.state.ai[0];return gridlock.__hazards().ai[0].trapped===0&&Math.hypot(a.x-n.x,a.z-n.z)>2.5},n,8000),'and goes back home');}
   else console.log('(no computer balls in medium-1)');
