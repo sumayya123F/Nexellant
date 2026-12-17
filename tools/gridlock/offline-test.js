@@ -60,6 +60,10 @@ const Q = Math.PI / 2, right = y => Math.abs(y / Q - Math.round(y / Q)) < 1e-3;
   await H.screenshot({ path: shot('nearby-race') });
   await G.evaluate(e => gridlock.__set({ x: e.x, z: e.z, y: e.y, speed: 0 }), pg.exit);
   t(await until(H, () => window.gridlock.state.mp.match && window.gridlock.state.mp.match.fin >= 1), 'the host sees that the guest reached the gate first');
+  // each device's race clock moves with its own frames (a slow test browser can run one behind), so the host waits
+  // until its clock is past the guest's time before rolling into the gate
+  const gt = (await S(G)).time;        // the guest's clock just after it finished: its race time, or a little more
+  await until(H, t => window.gridlock.state.time > t + 1, gt, 60000);
   await H.evaluate(e => gridlock.__set({ x: e.x, z: e.z, y: e.y, speed: 0 }), pg.exit);
   t(await until(H, () => document.querySelector('#mpDone').classList.contains('show')) && await until(G, () => document.querySelector('#mpDone').classList.contains('show')), 'the race ends on both devices');
   t(/Ben wins/.test(await H.textContent('#mpDoneTitle')) && /You win/.test(await G.textContent('#mpDoneTitle')), 'both see who won (' + await H.textContent('#mpDoneTitle') + ')');

@@ -1447,8 +1447,8 @@ How it works:
 Owner's choices (grilling, December 2026):
 - ✅ **M1 = A, a hall of mirrors.** GRIDLOCK stays a maze game: mirrors and glass make the maze harder to read, not a
   new kind of game.
-- ✅ **S6 = C, both.** Ordinary levels stay. Mirror levels come more and more often as you go on, and a mirror level
-  mixes ordinary walls, mirror walls and glass walls.
+- ✅ **S6 = C, both.** Ordinary levels stay. Mirror levels come more and more often as you go on. (A mirror level first
+  mixed ordinary, mirror and glass walls; since §31 it has no ordinary walls.)
 - ✅ **T1:** a mirror shows the maze behind you, the computer balls, other players and **your own ball**. Your own ball
   is still never drawn on screen otherwise (the view stays first-person).
 - ✅ **T2:** a few glass walls in each mirror level, more in harder levels. Glass shines faintly and makes a "tink" when
@@ -1648,3 +1648,16 @@ your own new password." Asked whether to keep the Quick profile: "Yes, replace i
   SUPABASE_SERVICE_ROLE_KEY; the owner chose to keep the check and add the keys later. Until then everyone, with or
   without an account, picks one of Nexellant's pictures.
 - ❌ Emailed sign-up codes (§29) and Quick profiles for new players.
+
+## 31. GRIDLOCK: halls of mirrors have no ordinary walls (December 2026)
+Owner: "In the mirror maze levels, I want all the walls to be mirrors and clear glass. No ordinary wall."
+- ✅ **Every wall face you can see is a mirror** (before: about half of the runs, at most 40). The nearest one or two you
+  face show a live reflection, the others polished silver, as before.
+- ✅ **No ordinary wall anywhere:** the wall tops are polished silver with a bright frame, and in levels with tunnels the
+  tunnel walls are silver too.
+- ✅ **Clear glass, and more of it:** 4 in Easy, 6 in Medium, 8 in Hard, up to 12 in Endless (before 2/3/4/6), allowed a
+  little closer together. The glass is clearer (less tint), still with a faint shine and the "tink", so you can tell
+  it's there.
+- Ordinary levels are unchanged. Which levels are halls of mirrors is unchanged.
+- Checked: frames per second on a mirror level stay about the same as before. Tests: mirror 28, offline 51 (the race
+  check now waits for the slower test browser's clock), phone roll 23, AI key 16.

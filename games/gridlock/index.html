@@ -331,7 +331,7 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Hold ⟲ ⟳ to turn: the longer you hold, the further you turn, all the way round if you like. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it. Racing computer balls need a key too: they grab one first, but the key stays there for you.</p>
-  <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. Mirror walls show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
+  <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. There every wall is a mirror or clear glass. Mirrors show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
   <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
   <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. You can turn them off in the pause menu.</p>
@@ -812,7 +812,7 @@ const MIRROR_CACHE={};
 const lvIndex=lv=>{const m=/^(easy|medium|hard|endless)-(\d+)$/.exec(lv.id||'');if(!m)return 0;const n=+m[2];return m[1]==='easy'?n-1:m[1]==='medium'?4+n:m[1]==='hard'?9+n:14+n};
 function mirrorOf(lv){if(lv.id in MIRROR_CACHE)return MIRROR_CACHE[lv.id];const i=lvIndex(lv),R=seeded(lv.id+':mirror');
   const on=lv.id==='easy-4'||(i>=2&&R()<Math.min(.7,.12+.045*i));
-  return MIRROR_CACHE[lv.id]=on?{glass:{Easy:2,Medium:3,Hard:4}[lv.difficulty]||Math.min(6,3+Math.floor((i-14)/6))}:null}
+  return MIRROR_CACHE[lv.id]=on?{glass:{Easy:4,Medium:6,Hard:8}[lv.difficulty]||Math.min(12,8+Math.floor((i-14)/6))}:null}
 // a mirror shows a picture of the scene seen from behind it (rendered each frame for the nearest mirrors you face);
 // further away it's polished silver. A thin frame and a soft sheen tell a mirror from an open way.
 const BLANK=new THREE.DataTexture(new Uint8Array([128,140,160,255]),1,1);BLANK.needsUpdate=true;
@@ -888,21 +888,22 @@ function buildWorld(lv){
     if(under[r][c]==='E'){exit=cellCenter(r,c,-UD);exitMap=under}
     if(under[r][c]!=='#')continue;let near=false;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(!uwall(r+dr,c+dc))near=true;
     if(near)urects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c,bot:-UD,top:0})}
-  // the hall of mirrors (some levels): a few walls are glass, and whole runs of wall faces are mirrors
+  // the hall of mirrors (some levels): no ordinary walls (owner: "all the walls mirrors and clear glass"). Some thin walls
+  // are clear glass; every other wall face you can see is a mirror, and the wall tops are polished silver.
   const MI=mirrorOf(lv),glass=[],mirrorRuns=[];
   if(MI){const rnd=seeded(lv.id+':mirror-walls'),open=(r,c)=>r>=0&&c>=0&&r<R&&c<C&&map[r][c]!=='#';
     const busy=new Set((lv.bridges||[]).map(j=>'c'+j.c)),nearSE=(r,c)=>{for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const ch=(map[r+dr]||'')[c+dc];if(ch==='S'||ch==='E')return true}return false};
     // glass: a thin piece of wall between two open cells (so you can see the way you can't take), spread apart
     const cand=rects.filter(b=>b.r%2!==b.c%2&&b.r>0&&b.c>0&&b.r<R-1&&b.c<C-1&&!busy.has('c'+b.c)&&!nearSE(b.r,b.c)&&((open(b.r-1,b.c)&&open(b.r+1,b.c))||(open(b.r,b.c-1)&&open(b.r,b.c+1))));
     for(let i=cand.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]]}
-    for(const b of cand){if(glass.length>=MI.glass)break;if(glass.every(o=>Math.abs(o.r-b.r)+Math.abs(o.c-b.c)>5)){b.glass=true;glass.push(b)}}
-    // mirrors: the wall faces that look onto open floor, joined into runs along the same line; about half the runs are mirrors
+    for(const b of cand){if(glass.length>=MI.glass)break;if(glass.every(o=>Math.abs(o.r-b.r)+Math.abs(o.c-b.c)>3)){b.glass=true;glass.push(b)}}
+    // mirrors: every wall face that looks onto open floor, joined into runs along the same line
     const face=new Map();for(const b of rects)if(!b.glass)for(const [d,dr,dc] of [['n',-1,0],['s',1,0],['w',0,-1],['e',0,1]])if(open(b.r+dr,b.c+dc))face.set(d+b.r+','+b.c,b);
     const used=new Set();
     for(const [k,b] of face){if(used.has(k))continue;const d=k[0],along=d==='n'||d==='s'?[0,1]:[1,0];
       let r=b.r,c=b.c;while(face.has(d+(r-along[0])+','+(c-along[1])))r-=along[0],c-=along[1];       // the start of the run
       const run=[];while(face.has(d+r+','+c)){used.add(d+r+','+c);run.push(face.get(d+r+','+c));r+=along[0];c+=along[1]}
-      if(rnd()<.5&&mirrorRuns.length<40)mirrorRuns.push({d,cells:run})}}
+      mirrorRuns.push({d,cells:run})}}
   const solids=rects.concat(urects,blocks.map(b=>Object.assign(b,{bot:0,block:true}))),decks=[],doors=[],bridges=[],movers=[],holes=[],ramps=[];
   // ramps: up onto a bridge, or down into the tunnels
   const hOf=f=>f===1?BH:f===-1?-UD:0;
@@ -940,7 +941,11 @@ function buildWorld(lv){
   // walls: one instanced box per wall cell, with a glowing cap on top
   const box=new THREE.BoxGeometry(1,1,1),shade=[],pos=box.attributes.position;   // walls are darker at the foot and lighter at the top
   for(let i=0;i<pos.count;i++){const v=pos.getY(i)<0?.62:1.08;shade.push(v,v,v)}box.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
-  const solidW=rects.filter(b=>!b.glass),walls=new THREE.InstancedMesh(box,mats.wall,solidW.length),caps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mats.cap,solidW.length);
+  // in a hall of mirrors the wall bodies are polished silver with a bright frame on top, not ordinary walls
+  const silver=MI?new THREE.MeshStandardMaterial({color:0xc9d6e6,metalness:.85,roughness:.16,vertexColors:true,emissive:0x2a3446,emissiveIntensity:.35}):null,
+    rim=MI?new THREE.MeshStandardMaterial({color:0xeef5ff,emissive:0xbfd8ff,emissiveIntensity:.55,metalness:.4,roughness:.2}):null;
+  const solidW=rects.filter(b=>!b.glass),walls=new THREE.InstancedMesh(box,silver||mats.wall,solidW.length),caps=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),rim||mats.cap,solidW.length);
+  if(MI)walls.userData.own=caps.userData.own=true;     // their materials belong to this level
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new THREE.Vector3();
   solidW.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;
     m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));walls.setMatrixAt(i,m);
@@ -948,7 +953,7 @@ function buildWorld(lv){
   g.add(walls,caps);
   // glass walls: see-through, with a faint shine
   let glassMat=null;
-  if(glass.length){glassMat=new THREE.MeshStandardMaterial({color:0xcff4ff,emissive:0x8fe6ff,emissiveIntensity:.25,roughness:.05,metalness:.2,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
+  if(glass.length){glassMat=new THREE.MeshStandardMaterial({color:0xe6faff,emissive:0x9feaff,emissiveIntensity:.22,roughness:.04,metalness:.15,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide});
     const gm=own(new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),glassMat,glass.length));
     glass.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0;m.compose(new THREE.Vector3(b.x0+w/2,WH/2,b.z0+d/2),q,one.set(w,WH,d));gm.setMatrixAt(i,m)});gm.renderOrder=2;g.add(gm)}
   // mirrors: a flat plane just in front of each run of wall faces (they show the world as it is, you included)
@@ -965,7 +970,7 @@ function buildWorld(lv){
     const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(holes,.05),{depth:SLAB-.02,bevelEnabled:false}),mats.slab);slab.rotation.x=-Math.PI/2;slab.position.y=-SLAB;
     slab.castShadow=slab.receiveShadow=true;g.add(slab);
     const uf=new THREE.Mesh(new THREE.ShapeGeometry(shape([])),mats.floor);uf.rotation.x=-Math.PI/2;uf.position.y=-UD;uf.receiveShadow=true;g.add(uf);
-    const uw=new THREE.InstancedMesh(box,mats.wall,urects.length);
+    const uw=new THREE.InstancedMesh(box,silver||mats.wall,urects.length);if(silver)uw.userData.own=true;
     urects.forEach((b,i)=>{const w=b.x1-b.x0,d=b.z1-b.z0,top=wall(b.r,b.c)?0:-SLAB;     // beside a way down the wall rises to the ground
       m.compose(new THREE.Vector3(b.x0+w/2,(top-UD)/2,b.z0+d/2),q,one.set(w,top+UD,d));uw.setMatrixAt(i,m);
       const {r,c}=b;if(r%2===c%2||((r>>1)+(c>>1))%2)return;                                  // lamps on every other wall
@@ -1172,7 +1177,7 @@ function startLevel(i,inMatch){
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Hold ⟲ ⟳ to turn, the longer the further (A / D on a keyboard). Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Some walls are mirrors: that ball in them is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Hold ⟲ ⟳ to turn, the longer the further (A / D on a keyboard). Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Every wall is a mirror or glass: that ball in the mirrors is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
   musicStart(levelIdx);paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
