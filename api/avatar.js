@@ -44,6 +44,11 @@ function deviceOk(d) {
 
 module.exports = async function handler(req, res) {
   const mode = !nx.svcReady() ? '' : nx.aiReady() ? 'claude' : 'device', on = !!mode;
+  if (req.method === 'GET' && /[?&]test=1/.test(req.url || '')) {   // open /api/avatar?test=1 to see if saving pictures works
+    if (!nx.svcReady()) return nx.send(res, 200, { works: false, answer: 'There is no Supabase secret key on this website yet. Add SUPABASE_SERVICE_ROLE_KEY in Vercel, then redeploy.' });
+    try { await nx.svc('nx_svc_auth', { p_code: 'NX-TEST-00', p_key: 'test' }); return nx.send(res, 200, { works: true, answer: 'Saving pictures works. Check: ' + (mode === 'claude' ? 'Claude.' : 'free, on the player\'s device.') }) }
+    catch (e) { return nx.send(res, 200, { works: false, answer: nx.dbWhy(e) }) }
+  }
   if (req.method === 'GET') return nx.send(res, 200, { ok: on, mode });
   if (req.method !== 'POST') return nx.send(res, 405, { ok: false, error: 'Use POST.' });
   if (!nx.sameSite(req)) return nx.send(res, 403, { ok: false, error: 'Only Nexellant can use this.' });
@@ -60,6 +65,7 @@ module.exports = async function handler(req, res) {
     return nx.send(res, 200, { ok: true });
   } catch (e) {
     console.error('avatar:', e && e.message);
+    if (e && e.db) return nx.send(res, 502, { ok: false, error: 'The picture couldn\'t be saved. ' + nx.dbWhy(e) });
     return nx.send(res, 502, { ok: false, error: 'The picture couldn\'t be checked just now. Try again in a moment.' });
   }
 };
