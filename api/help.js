@@ -52,7 +52,7 @@ const SYSTEM_TOP = RULES + '\n\n=== NEXELLANT KNOWLEDGE ===\n' + KNOWLEDGE;
 
 /* ---------- small helpers (the same as api/voice.js) ---------- */
 function send(res, code, obj) {
-  res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
+  res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(obj));
 }
 
