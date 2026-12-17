@@ -1615,7 +1615,7 @@ you tap the button, like if you hold it for long, it will turn all the way aroun
 - 💡 The turn eases out over a moment (a few degrees) so it doesn't jerk to a stop. A and D on a keyboard already
   worked this way; split screen's Player 2 buttons work the same.
 
-## 29. Sign up with a Nexellant code, no password (December 2026)
+## 29. Sign up with a Nexellant code, no password (December 2026) — ❌ replaced by §30
 Owner: "In the email, I want sign up, not sign in. And I want the sign up to be for Nexellant, not real Apple passcode.
 I want the code to be for Nexellant only, not using Apple or anything else."
 - ✅ **Sign up first:** the Email tab (Profile page and the 👤 pop-up) starts with **Sign up**: email, name, Sign up.
@@ -1629,3 +1629,22 @@ I want the code to be for Nexellant only, not using Apple or anything else."
 - 💡 The third tab is now called **Other device** (it takes the move code from another device), so it isn't confused
   with signing in.
 - ❌ Passwords and "Forgot password?" are gone from the sign-up form.
+
+## 30. Accounts like Duolingo's: any email and your own password (December 2026)
+Owner: "Instead of making a true email, just make it random like Duolingo. No real email needed. Just your own email,
+your own new password." Asked whether to keep the Quick profile: "Yes, replace it."
+- ✅ **Sign up:** Profile page and the 👤 pop-up have **Sign up · Sign in · Other device**. Sign up asks for your name,
+  any email (even a made-up one), a password you make up (6 or more letters) and the password again. **Sign in**: the
+  email and password. The account follows you to every device.
+- ✅ **No emails at all:** Nexellant never sends anything, so no code, no SMTP and no email templates. Supabase's
+  "Confirm email" must be **off** (docs/supabase/sign-up.md); while it's on, sign-up says so in plain words.
+- ✅ **Quick profile replaced:** new people can't make one any more. Quick profiles people already have keep working,
+  and their page offers **Turn it into an account** (email and password), keeping the same friend code and friends.
+- 💡 **Change password** on the Profile page for accounts. There's no "Forgot password?": with a made-up email nothing
+  can be sent, so sign-up says "Remember your password: Nexellant can't send it to you."
+- 💡 The boxes ask phones and browsers not to fill anything in, so the password is the one you make up yourself.
+- 💡 Signing up needs the internet. Once signed in, the profile works offline as before.
+- ✅ **Photos:** uploading your own picture is unchanged. It needs the picture check (ANTHROPIC_API_KEY) and
+  SUPABASE_SERVICE_ROLE_KEY; the owner chose to keep the check and add the keys later. Until then everyone, with or
+  without an account, picks one of Nexellant's pictures.
+- ❌ Emailed sign-up codes (§29) and Quick profiles for new players.

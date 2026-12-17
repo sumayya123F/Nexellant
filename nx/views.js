@@ -3,7 +3,7 @@
 import { api as A } from './social.js';
 import * as PF from './profile.js';
 const esc = A.esc, NX = window.NX, ROOT = A.ROOT;
-let cur = null, tab = 'quick', msg = '', msgOk = false, emode = 'signup';   // emode: the Email tab signs you up, or back in
+let cur = null, tab = 'signup', msg = '', msgOk = false;   // tab: Sign up, Sign in or Other device
 
 export async function view(el, name, arg) {
   if (name === 'room' && arg && arg.startsWith('view/')) return PF.roomView(el, arg.slice(5));
@@ -40,19 +40,21 @@ function profile() { const p = P();
   if (!p) { const off = !navigator.onLine;
     return `<h1>Profile</h1><p class="lead">You're playing as a guest: every game works, and nobody can find you by name. A profile gives you a friend code so you can follow friends, join rooms and receive invites.</p>
     <div class="cols"><div class="card"><div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">${avatar(true)}<div><h2>Guest</h2><small class="muted">Your games, coins and favorites are kept on this device.</small></div></div>
-      <div class="seg" role="tablist" aria-label="How to sign in" style="width:100%;display:flex">${[['quick', 'Quick profile'], ['email', 'Email'], ['code', 'Other device']].map(([k, t]) => `<button style="flex:1" data-tab="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
-      <div style="margin-top:14px">${tab === 'quick' ? `<p class="muted" style="margin:0 0 10px">Just a name, no password. It lives on this device, and you can move it to another one later.</p>
-        <input class="f" id="vName" maxlength="20" placeholder="Your name" autocomplete="nickname" data-enter="quick"><div style="margin-top:12px"><button class="btn p" data-act="quick">Create my profile</button></div>`
-      : tab === 'email' ? emailTab(off)
+      <div class="seg" role="tablist" aria-label="How to sign in" style="width:100%;display:flex">${[['signup', 'Sign up'], ['signin', 'Sign in'], ['code', 'Other device']].map(([k, t]) => `<button style="flex:1" data-tab="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
+      <div style="margin-top:14px">${tab === 'signup' || tab === 'signin' ? accountForm(tab === 'signup', off)
       : `<p class="muted" style="margin:0 0 10px">Paste the sign-in code from your other device (Profile → Move to another device).</p><textarea class="f" id="vPaste" rows="3" placeholder="NXP-…" style="font-family:ui-monospace,monospace;font-size:12px"></textarea>
         <div style="margin-top:12px"><button class="btn p" data-act="paste">Sign in</button></div>`}${msgBox()}</div></div>
-      <div class="card" id="voiceCard"><h3>My call voice</h3><p class="muted" style="margin:0 0 12px;font-size:14px">In calls with friends you talk with push-to-talk, in a voice you choose. Calls need a profile, so the voice list appears here as soon as you create one: type a name above and tap <b>Create my profile</b>.</p>
-        <button class="btn s" data-act="voiceprof">Create a profile to choose a voice</button></div>
+      <div class="card" id="voiceCard"><h3>My call voice</h3><p class="muted" style="margin:0 0 12px;font-size:14px">In calls with friends you talk with push-to-talk, in a voice you choose. Calls need a profile, so the voice list appears here as soon as you have one: fill in <b>Sign up</b> above.</p>
+        <button class="btn s" data-act="voiceprof">Sign up to choose a voice</button></div>
       ${helpCard()}</div>` }
   return PF.html(cur.el, () => draw(true), cur.arg || '', `<div class="card"><h3>Friend code and account</h3>
     <div class="row" style="border-top:0"><div class="t"><b>Your friend code</b><small>Give it to friends so they can follow you. It isn't shown on your profile.</small></div><span style="font:800 17px ui-monospace,monospace;letter-spacing:.05em;color:var(--accent)">${esc(p.code)}</span><button class="btn s" data-act="copycode">Copy</button></div>
     <div class="row"><div class="t"><b>${p.acct ? 'Your account' : 'Move to another device'}</b><small>${p.acct ? 'Signed in as ' + esc(p.acct.email) + '. Your profile follows you to every device you sign in on.' : 'Get a sign-in code to paste on your other device.'}</small></div>${p.acct ? '' : '<button class="btn s" data-act="move">Get the code</button>'}</div>
     <div id="vMove"></div>
+    ${p.acct ? `<div class="row"><div class="t"><b>Change password</b><small>Make up a new one: 6 or more letters or numbers.</small></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="f" id="vNewPw" type="password" placeholder="New password" ${NOFILL} data-enter="newpw" style="flex:1;min-width:160px"><button class="btn s" data-act="newpw">Save password</button></div>`
+    : `<div class="row"><div class="t"><b>Turn it into an account</b><small>Add an email (it doesn't have to be real) and a password you make up. Then you can sign in on any device, and the profile is never lost.</small></div></div>
+      <div style="display:grid;gap:8px">${pwFields(true)}</div><div style="margin-top:10px"><button class="btn s p" data-act="signup" ${navigator.onLine ? '' : 'disabled'}>Make it an account</button></div>`}
     <div class="row"><div class="t"><b>Sign out</b><small>${p.acct ? 'Your profile stays on your account.' : 'Your quick profile is removed from this device. Copy its sign-in code first to keep it.'}</small></div><button class="btn s" data-act="signout">Sign out</button></div>
     ${msgBox()}</div>
   ${voiceCard(p)}
@@ -120,37 +122,31 @@ function follow(raw) { const p = P(), c = A.normCode(raw); if (!c) return say('A
   if (p.follows.some(f => f.code === c)) return say('You already follow them.'); if (p.follows.length >= 50) return say('You can follow up to 50 friends.');
   A.save({ ...p, follows: [...p.follows, { code: c, name: c, fl: 0, fr: 0 }] }); msg = 'Following! You\'ll see them here when they\'re online.'; msgOk = true;
   if (cur.arg) { history.replaceState(null, '', '#/friends'); cur.arg = '' } draw(); const i = cur.el.querySelector('#vFollow'); if (i) i.value = '' }
-// Email: sign up (or back in) with a code Nexellant emails you. No password, so no phone or browser password manager.
+// Accounts like Duolingo's: any email (even a made-up one; Nexellant never emails you) and a password you make up
 const NOFILL = 'autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true"';
-function emailTab(off) { const pe = A.emailCode.pending, dis = off ? 'disabled' : '';
-  if (pe) return `<p class="muted" style="margin:0 0 10px">We emailed a Nexellant code to <b>${A.esc(pe.email)}</b>. Type it here to ${pe.signup ? 'finish signing up' : 'sign in'}. (No email? Look in your spam folder.)</p>
-    <input class="f" id="vOtp" inputmode="numeric" maxlength="10" placeholder="Type the code" ${NOFILL} data-enter="otp" style="font-family:ui-monospace,monospace;letter-spacing:.12em;font-size:18px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn p" data-act="otp" ${dis}>${pe.signup ? 'Finish signing up' : 'Sign in'}</button><button class="btn" data-act="resend" ${dis}>Send a new code</button><button class="btn g s" data-act="newemail">Use another email</button></div>`;
-  const up = emode === 'signup';
-  return `<p class="muted" style="margin:0 0 10px">${up ? 'Sign up with your email. Nexellant sends you a code, so there\'s no password to remember.' : 'Welcome back! Nexellant emails you a code to sign in.'} Your profile is kept on your account, so it follows you to every device.${off ? ' <b>You need the internet for this.</b>' : ''}</p>
-    <div style="display:grid;gap:8px"><input class="f" id="vEmail" type="email" inputmode="email" placeholder="Email" ${NOFILL} data-enter="${up ? 'signup' : 'signin'}">${up ? '<input class="f" id="vName" maxlength="20" placeholder="Your name" autocomplete="off" data-enter="signup">' : ''}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">${up ? `<button class="btn p" data-act="signup" ${dis}>Sign up</button><button class="btn g s" data-act="emode">I already have an account</button>`
-      : `<button class="btn p" data-act="signin" ${dis}>Email me a code</button><button class="btn g s" data-act="emode">New here? Sign up</button>`}</div>` }
+const pwFields = up => `<input class="f" id="vEmail" type="email" inputmode="email" placeholder="Email" ${NOFILL} data-enter="${up ? 'signup' : 'signin'}">
+  <input class="f" id="vPw" type="password" placeholder="${up ? 'Make up a password (6 or more letters)' : 'Password'}" ${NOFILL} data-enter="${up ? 'signup' : 'signin'}">
+  ${up ? `<input class="f" id="vPw2" type="password" placeholder="Type the password again" ${NOFILL} data-enter="signup"><small class="muted">Remember your password: Nexellant can't send it to you.</small>` : ''}`;
+function accountForm(up, off) { const dis = off ? 'disabled' : '';
+  return `<p class="muted" style="margin:0 0 10px">${up ? 'Use any email, even a made-up one: Nexellant never emails you. Then make up your own password.' : 'Welcome back! Type the email and password you signed up with.'} Your profile is kept on your account, so it follows you to every device.${off ? ' <b>You need the internet for this.</b>' : ''}</p>
+    <div style="display:grid;gap:8px">${up ? '<input class="f" id="vName" maxlength="20" placeholder="Your name" autocomplete="off" data-enter="signup">' : ''}${pwFields(up)}</div>
+    <div style="margin-top:12px"><button class="btn p" data-act="${up ? 'signup' : 'signin'}" ${dis}>${up ? 'Sign up' : 'Sign in'}</button></div>` }
 async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).value || '', p = P();
   if (a === 'pfsave') { const b = cur.el.querySelector('[data-pf="save"]'); if (b) b.click(); return }
-  if (a === 'quick') { const n = A.cleanName(v('vName')), pr = A.nameProblem(n); if (pr) return say(pr);
-    A.store({ code: A.newCode(), name: n, follows: [], followers: [], rooms: [], acct: null }); A.restart(); msg = ''; draw(); return NX.note(`👋 Hi ${n}! Your friend code is ${P().code}.`) }
-  if (a === 'emode') { emode = emode === 'signup' ? 'signin' : 'signup'; msg = ''; return draw() }
-  if (a === 'newemail') { A.emailCode.clear(); msg = ''; return draw() }
-  if (a === 'signin' || a === 'signup' || a === 'resend') { const pe = A.emailCode.pending, up = a === 'resend' ? !!(pe && pe.signup) : a === 'signup', email = a === 'resend' ? (pe ? pe.email : '') : v('vEmail').trim();
-    if (!A.emailCode.okEmail(email)) return say('Type your email address.');
-    let nx = a === 'resend' && pe ? pe.nx : null; if (up && !nx) { const n = A.cleanName(v('vName')) || (p && p.name) || '', np = A.nameProblem(n); if (np) return say(np);
-      nx = A.publicData({ ...(p || { code: A.newCode(), follows: [], followers: [], rooms: [] }), name: n }) }
-    say('Sending your code…', true); const err = await A.emailCode.send(email, up, nx); if (err) return say(err);
-    msg = ''; draw(); return say(`Code sent to ${email}. It works for one hour.`, true) }
-  if (a === 'otp') { say('Checking…', true); const r = await A.emailCode.check(v('vOtp')); if (r.error) return say(r.error);
-    msg = ''; draw(); return NX.note(r.signup ? '✅ You\'re signed up! Your profile is on your Nexellant account now.' : '✅ Signed in.') }
+  if (a === 'signup' || a === 'signin') { const up = a === 'signup', email = v('vEmail').trim(), pw = v('vPw'), n = up ? (p ? p.name : A.cleanName(v('vName'))) : '';
+    if (up) { const np = A.nameProblem(n); if (np) return say(np) }
+    if (!A.account.okEmail(email)) return say(up ? 'Type an email, like yourname@mail.com. It doesn\'t have to be real.' : 'Type the email you signed up with.');
+    if (up) { const pp = A.account.pwProblem(pw); if (pp) return say(pp); if (pw !== v('vPw2')) return say('The two passwords aren\'t the same. Type them again.') } else if (!pw) return say('Type your password.');
+    say(up ? 'Making your account…' : 'Signing in…', true);
+    const r = up ? await A.account.signUp(email, pw, A.publicData({ ...(p || { code: A.newCode(), follows: [], followers: [], rooms: [] }), name: n })) : await A.account.signIn(email, pw);
+    if (r.error) return say(r.error); msg = ''; draw(); return NX.note(up ? `✅ You're signed up, ${P().name}! Your friend code is ${P().code}.` : `✅ Welcome back, ${P().name}.`) }
+  if (a === 'newpw') { const err = await A.account.newPassword(v('vNewPw')); if (err) return say(err); const i = cur.el.querySelector('#vNewPw'); if (i) i.value = ''; return say('✅ New password saved.', true) }
   if (a === 'paste') { const pr = A.readMove(v('vPaste')); if (!pr) return say('That code doesn\'t look right — copy all of it again.'); A.store({ followers: [], rooms: [], ...pr }); A.restart(); msg = ''; draw(); return NX.note(`👋 Welcome back, ${pr.name}.`) }
   if (a === 'copycode') return A.copy(p.code, 'Friend code copied.');
   if (a === 'copylink') return A.copy(ROOT + '#/friends/follow/' + p.code, 'Link copied — send it to a friend.');
   if (a === 'share') { const url = ROOT + '#/friends/follow/' + p.code; if (navigator.share) { try { await navigator.share({ title: 'Follow me on Nexellant', text: `Follow me on Nexellant: my friend code is ${p.code}.`, url }) } catch (_) {} return } return A.copy(url, 'Link copied — send it to a friend.') }
   if (a === 'follow') return follow(v('vFollow'));
-  if (a === 'voiceprof') { tab = 'quick'; draw(true); setTimeout(() => { const n = cur.el.querySelector('#vName'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus() } }, 30); return }
+  if (a === 'voiceprof') { tab = 'signup'; draw(true); setTimeout(() => { const n = cur.el.querySelector('#vName'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus() } }, 30); return }
   if (a === 'savevoice' || a === 'hearvoice') { const sel = cur.el.querySelector('#vVoice'), id = sel && sel.value; if (!id) return NX.note('Choose a voice first.', true);
     const name = id === 'own' ? 'My own voice' : (Array.isArray(VO) && (VO.find(x => x.id === id) || {}).name) || 'Voice';
     if (a === 'savevoice') { A.save({ ...P(), voice: { id, name } }); draw(true); return NX.note(`🗣️ Your call voice: ${id === 'own' ? 'your own voice' : name}.`) }
@@ -163,4 +159,4 @@ async function act(a) { const v = id => (cur.el.querySelector('#' + id) || {}).v
     cur.el.querySelector('#vMove').dataset.code = code; return }
   if (a === 'copymove') return A.copy(cur.el.querySelector('#vMove').dataset.code, 'Move code copied.');
   if (a === 'signout') { if (!confirm(p.acct ? 'Sign out? Your profile stays on your account.' : 'Sign out? Your quick profile will be removed from this device — copy its sign-in code first if you want it back.')) return;
-    if (p.acct) { const Au = await A.auth(); if (Au) await Au.signOut() } A.store(null); A.stop(); PF.reset(); tab = 'quick'; msg = ''; draw(); return NX.note('Signed out.') } }
+    if (p.acct) { const Au = await A.auth(); if (Au) await Au.signOut() } A.store(null); A.stop(); PF.reset(); tab = 'signin'; msg = ''; draw(); return NX.note('Signed out.') } }

@@ -65,9 +65,9 @@ Supabase project, change those two lines. Without a working config or connection
 Online play needs the internet. Without it, UNO and GRIDLOCK can still be played with friends nearby (same Wi-Fi or hotspot, paired with a QR code, `nx/nearby.js`) or on one device.
 
 ## Profiles, friends, calls and AI voice
-- **👤** in the site header: a **quick profile** (name + friend code like `NX-7Q4K-M2`, kept on the device; *Move to
-  another device* gives a sign-in code) or an **email account** (Supabase Auth; the profile is kept in the account's
-  user data, so it follows you to every device). Follow friends by code, see who is online and in which game, join
+- **👤** in the site header: **Sign up** with a name, any email (it doesn't have to be real) and a password you make
+  up, then **Sign in** on any device (Supabase Auth; the profile, with a friend code like `NX-7Q4K-M2`, is kept in the
+  account's user data). Older quick profiles still work and can be turned into an account. Follow friends by code, see who is online and in which game, join
   their room, and invite them to yours. Code: `nx/social.js` (loaded only when needed by `nx/nx.js`) and
   `nx/bus.js` (Realtime channels).
 - In a game room with a code (a GRIDLOCK private room) a **📨 Invite · 📞 Call** bar
@@ -126,14 +126,12 @@ the `ADS` list at the top of `nx/ads.js`.
    set, a built-in list of 22 ElevenLabs ready-made voices is shown. Optional: `ELEVENLABS_VOICES` =
    `voiceId:Name,voiceId:Name` to offer only voices you pick by hand. Each line costs ElevenLabs characters (up to 200
    per line, 12 lines a minute per person).
-2. **Email accounts:** in Supabase → Authentication → Sign In / Providers, make sure **Email** is enabled. In
-   Authentication → URL Configuration set the **Site URL** to the site's address (for example
-   `https://nexellant-game.vercel.app/`) and add it to **Redirect URLs**, so the links in the emails come back to
-   Nexellant. People sign up with a code Nexellant emails them (no password): change the two email templates as in
-   [docs/supabase/email-templates.md](docs/supabase/email-templates.md) so the email says Nexellant and shows the code. Supabase's built-in email sender only sends a few emails an hour; for more, add your own
-   SMTP in Authentication → Emails.
+2. **Accounts:** people sign up like on Duolingo: a name, any email (it doesn't have to be real) and a password they
+   make up. Nexellant never sends emails, so in Supabase → Authentication → Sign In / Providers → **Email**, keep Email
+   enabled and switch **off "Confirm email"** (see [docs/supabase/sign-up.md](docs/supabase/sign-up.md)). No SMTP and no
+   email templates are needed.
 3. Testing without the internet: add `?net=local` to any page (and `&as=name` to be a different person in each tab);
-   friends, invites, calls and email accounts then run between tabs of one browser with a stand-in for Supabase.
+   friends, invites, calls and accounts then run between tabs of one browser with a stand-in for Supabase.
 
 ## Storage on the device
 Everything is saved in the browser's `localStorage`: `nexellant-coins`, `nexellant-name`, `nexellant-theme`,
