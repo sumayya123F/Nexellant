@@ -1569,6 +1569,9 @@ need a paid AI key for it).
   the profile.
 - The picture check for uploads and camera photos still needs `ANTHROPIC_API_KEY`. Without it, players choose
   Nexellant's own pictures.
+- ✅ **Kept as is** (owner, December 2026): answers stay under the question on the profile. ❌ A private one-to-one
+  "sauce?" chat was offered and not wanted. Nexellant Helper's short note needs `SUPABASE_SERVICE_ROLE_KEY` (no AI, not
+  paid); without it there's simply no note, and people still answer.
 
 ## 25. More call voices (December 2026)
 Owner: "There was only 3 voices. I want more."
