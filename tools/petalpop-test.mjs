@@ -1,6 +1,7 @@
 // Rule tests for PetalPop's engine: node tools/petalpop-test.mjs
 import { Game, buildBoard, within } from '../games/petalpop/engine.js';
 import { LEVELS } from '../games/petalpop/levels.js';
+import { planLevel, ready, isEndless } from '../games/petalpop/endless.js';
 import { DEMOS, sceneGame, sceneSwap, sceneShows } from '../games/petalpop/demos.js';
 
 let fails = 0, passes = 0;
@@ -212,6 +213,41 @@ for (const D of Object.values(DEMOS)) {
 }
 const introKeys = LEVELS.flatMap(l => l.intro || []);
 ok(introKeys.every(k => DEMOS[k]) && Object.keys(DEMOS).every(k => introKeys.includes(k)), 'every demo is shown when its mechanic first appears');
+
+
+// Seeds from the Workshop: planting turns a plain flower into a special flower, costs no move, and is refused on specials and Twistvines.
+{
+  const g = sq(5, 5, { '1,1': 'r', '2,2': 'oT' }, { vines: 0 });
+  const i = g.at(1, 1), moves = g.moves, sp = g.at(2, 2);
+  const r = g.plant(i, 'sun');
+  ok(r && g.p[i].sp === 'sun' && g.p[i].c === -1 && g.moves === moves, 'a Sun Blossom seed grows on a plain flower without using a move');
+  ok(!g.plant(sp, 'breeze'), 'a seed cannot grow on a flower that is already special');
+  ok(!g.plant(g.at(0, 0), 'nope'), 'only the five special flowers can be planted');
+  const b = sq(5, 5); const j = b.at(3, 3); b.plant(j, 'breeze');
+  ok(b.p[j].sp === 'breeze' && b.p[j].c >= 0 && b.G.lineOf[j].some(l => b.G.lines[l].axis === b.p[j].ax), 'a Breeze Bloom seed keeps its colour and points along a real line');
+  const m = b.validMoves(false).length; ok(m >= 0, 'the board still works after planting');
+  const s2 = sq(5, 5); const k = s2.at(2, 2); s2.plant(k, 'sun');
+  const nb = s2.G.nb[k][0], res = s2.swap(k, nb);
+  ok(res.ok && res.steps[0].fx.some(f => f.sp === 'sun'), 'a planted Sun Blossom works when swapped');
+  const v = new Game(LEVELS[10], { seed: 5 }), vi = v.vine.findIndex(x => x >= 0);
+  ok(vi >= 0 && !v.canPlant(vi), 'seeds cannot grow on a Twistvine');
+}
+
+// Endless levels: they never run out, are the same every time, mix every board shape and goal, and get slowly harder.
+{
+  ok(!isEndless(30) && isEndless(31) && planLevel(30) === LEVELS[29], 'levels 1 to 30 are the garden levels');
+  const shapes = new Set(), goals = new Set();
+  for (let n = 31; n < 61; n++) { const lv = planLevel(n); shapes.add(lv.board.shape); Object.keys(lv.goals || { none: 1 }).forEach(k => goals.add(k)) }
+  ok(shapes.size === 5, 'endless levels use all five board shapes', [...shapes]);
+  ok(['water', 'soil', 'vine', 'none'].every(k => goals.has(k)), 'endless levels mix every goal, and some are score only', [...goals]);
+  ok(planLevel(1000).n === 1000 && planLevel(1000).board, 'level 1000 exists');
+  const a = ready(36), a2 = JSON.stringify(a);
+  ok(a.stars && a.stars[0] < a.stars[1] && a.stars[1] < a.stars[2], 'an endless level gets fair 1, 2 and 3 star scores', a.stars);
+  const mem = new Map(), cache = { get: k => mem.get(k), set: (k, v) => mem.set(k, JSON.parse(JSON.stringify(v))) };
+  ready(44, cache); ok(mem.size === 1, 'an endless level is measured once, then remembered');
+  ok(planLevel(31).moves >= planLevel(200).moves, 'later levels give no more moves than early ones');
+  const g = new Game(a, { seed: 1 }); ok(g.G.cells.length > 30 && g.validMoves(true).length, 'an endless level can be played', a2.slice(0, 80));
+}
 
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

@@ -109,6 +109,27 @@ body.calm .logo img,body.calm .node.cur .halo{animation:none}
 .item{background:#fff6fa;border:1px solid var(--line);border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .item img{width:52px;height:52px}.item b{font-size:22px}.item small{color:var(--muted);font-weight:600;font-size:13px}
 .workIco{width:80px;height:80px;margin:0 auto 4px;color:#5a6fb4}.workIco svg{width:100%;height:100%}
+.secH{margin:14px 0 6px;font-size:16px;text-align:left;color:#8a3b6c}
+.bag{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px}
+.bag span{display:inline-flex;align-items:center;gap:6px;background:#fff6fa;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-weight:800}
+.bag img{width:28px;height:28px}
+.recipes{display:grid;gap:10px;text-align:left}
+.recipe{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;background:#fff6fa;border:1px solid var(--line);border-radius:18px;padding:10px}
+.recipe img{width:56px;height:56px}.recipe h3{margin:0;font-size:16px}.recipe p{margin:2px 0;font-size:13px;color:var(--muted);font-weight:600}
+.recipe .cost{color:#7a4a64;font-weight:800}.recipe .have{font-size:12px;font-weight:800;color:#3d9b6a}
+.recipe .buy{display:grid;gap:6px}.recipe .buy button{min-height:36px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.recipe .buy button:disabled{opacity:.45}
+.pouch{display:flex;gap:6px;align-items:center}
+.pouch:empty{display:none}
+.pouch .seed{position:relative;width:48px;height:48px;padding:0;border-radius:16px;display:grid;place-items:center}
+.pouch .seed img{width:38px;height:38px}
+.pouch .seed b{position:absolute;right:-4px;bottom:-4px;background:#ff7eb3;color:#fff;font-size:12px;border-radius:999px;min-width:20px;padding:1px 5px;border:2px solid #fff}
+.pouch .seed.on{outline:3px solid #ffbe4d;outline-offset:2px;animation:seedPulse .9s ease-in-out infinite alternate}
+.pouch .seed:disabled{opacity:.4}
+.pouch small{font-weight:800;color:var(--muted);font-size:12px;max-width:64px;line-height:1.1}
+@keyframes seedPulse{to{transform:scale(1.08)}}
+body.calm .pouch .seed.on{animation:none}
+@media (max-width:520px){.recipe{grid-template-columns:44px 1fr}.recipe img{width:44px;height:44px}.recipe .buy{grid-column:1/-1;grid-template-columns:1fr 1fr}.pouch .seed{width:42px;height:42px}.pouch .seed img{width:32px;height:32px}}
 /* play */
 #play{position:fixed;inset:0;display:none;flex-direction:column}
 #play.show{display:flex}
@@ -220,7 +241,7 @@ body.calm .logo img,body.calm .node.cur .halo{animation:none}
   <div class="goals" id="goals"></div>
   <div id="stage"><canvas id="board" tabindex="0" aria-label="Flower board. Arrow keys move, Enter selects."></canvas></div>
   <div id="status" aria-live="polite"></div>
-  <div class="foot"><button id="hintBtn">💡 Hint</button><button id="introBtn" aria-label="Show this level's demonstration">?</button></div>
+  <div class="foot"><div class="pouch" id="pouch" aria-label="Your seeds"></div><button id="hintBtn">💡 Hint</button><button id="introBtn" aria-label="Show this level's demonstration">?</button></div>
 </section>
 
 <div class="veil" id="setCard" role="dialog" aria-modal="true" aria-labelledby="setH"><div class="card">
@@ -267,17 +288,24 @@ body.calm .logo img,body.calm .node.cur .halo{animation:none}
 
 <div class="veil" id="itemsCard" role="dialog" aria-modal="true" aria-labelledby="itemsH"><div class="card wide">
   <h2 id="itemsH">My Items</h2>
-  <p class="muted" style="margin:0 0 10px">Everything you have grown and collected in your garden so far.</p>
+  <h3 class="secH">Seeds to plant</h3>
+  <div class="itemGrid" id="seedGrid"></div>
+  <h3 class="secH">Your basket <small class="muted">(spend it in the Workshop)</small></h3>
+  <div class="itemGrid" id="bagGrid"></div>
+  <h3 class="secH">Grown so far</h3>
   <div class="itemGrid" id="itemGrid"></div>
-  <div class="btns"><button class="primary" data-close>Done</button></div>
+  <div class="btns"><button id="itemsWork">Workshop</button><button class="primary" data-close>Done</button></div>
 </div></div>
 
-<div class="veil" id="workCard" role="dialog" aria-modal="true" aria-labelledby="workH"><div class="card">
+<div class="veil" id="workCard" role="dialog" aria-modal="true" aria-labelledby="workH"><div class="card wide">
   <div class="workIco"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.2" y="8" width="3.2" height="14" rx="1.4" transform="rotate(-40 12 15)" fill="#7a5a9e"/><rect x="5" y="3" width="12" height="6.4" rx="1.6" transform="rotate(-40 11 6)" fill="currentColor"/><rect x="6" y="4" width="10" height="1.6" rx=".8" transform="rotate(-40 11 6)" fill="#ffffff66"/></svg></div>
   <h2 id="workH">Workshop</h2>
-  <p>The Workshop is coming soon.</p>
-  <p class="muted">What you'll make here hasn't been decided yet.</p>
-  <div class="btns"><button class="primary" data-close>OK</button></div>
+  <p class="muted" style="margin:0 0 6px">Make seeds from what you collect in your garden, or with coins. In a level, tap a seed, then tap a flower: it grows into that special flower. Planting costs no move (up to 3 seeds a level).</p>
+  <h3 class="secH">Your basket</h3>
+  <div class="bag" id="workBag"></div>
+  <h3 class="secH">Seeds</h3>
+  <div class="recipes" id="recipes"></div>
+  <div class="btns"><button class="primary" data-close>Done</button></div>
 </div></div>
 
 <div class="veil" id="coinCard" role="dialog" aria-modal="true" aria-labelledby="coinH"><div class="card">
@@ -290,7 +318,8 @@ body.calm .logo img,body.calm .node.cur .halo{animation:none}
 <div id="sr" class="sr" aria-live="assertive"></div>
 
 <script type="module">
-import { Game, COLORLESS } from './engine.js';
+import { Game, COLORLESS, SPECIALS } from './engine.js';
+import { planLevel, ready, readySoon, isEndless } from './endless.js';
 import { LEVELS, SHAPE_NAMES } from './levels.js';
 import { DEMOS, sceneGame, sceneSwap } from './demos.js';
 import { drawMenu, menuBloom, menuWindmill, mapLayout, drawMap, petal as scenePetal } from './scene.js';
@@ -304,12 +333,21 @@ const reducedDefault = !!(window.matchMedia && matchMedia('(prefers-reduced-moti
 const set = { music: false, sfx: true, reduced: reducedDefault, ...store.get(SKEY, {}) };
 if (!set.musicPick) set.music = false;   // music waits until the player turns it on (musicPick: they chose it themselves)
 const prog = { stars: {}, best: {}, seen: {}, stats: {}, ...store.get(PKEY, {}) };
+if (!prog.bag) {   // the basket: what you have collected and can spend in the Workshop (it starts with everything collected before it existed)
+  const S = prog.stats || {}; prog.bag = { petals: S.flowers || 0, drops: S.drops || 0, soil: S.soil || 0, vines: S.vines || 0 };
+  prog.seeds = { breeze: 1, burst: 1, sun: 0, lotus: 0, lily: 0 };   // two seeds to try, a welcome gift
+}
+if (!prog.seeds) prog.seeds = {};
 const saveSet = () => store.set(SKEY, set), saveProg = () => store.set(PKEY, prog);
 const coins = () => +(localStorage.getItem(COIN_KEY) || 0);
 const addCoins = k => { localStorage.setItem(COIN_KEY, String(coins() + k)); paintCoins() };
 const paintCoins = () => document.querySelectorAll('.coinN').forEach(e => e.textContent = coins().toLocaleString());
 addEventListener('storage', e => { if (e.key === COIN_KEY) paintCoins() });
-const reached = () => { let n = 1; for (const l of LEVELS) if (prog.stars[l.n]) n = Math.max(n, l.n + 1); return Math.min(n, LEVELS.length) };
+const reached = () => { let n = 1; for (const k in prog.stars) if (prog.stars[k]) n = Math.max(n, +k + 1); return n };   // levels never run out
+const ECACHE = {   // endless levels are measured once, then remembered here
+  get: k => store.get('petalpop-endless', {})[k],
+  set: (k, v) => { const o = store.get('petalpop-endless', {}), ks = Object.keys(o); if (ks.length > 120) ks.sort((a, b) => +a.split(':')[1] - +b.split(':')[1]).slice(0, 40).forEach(x => delete o[x]); o[k] = v; store.set('petalpop-endless', o) },
+};
 const slow = () => set.reduced ? 0.55 : 1;   // Reduced Animations: shorter effects, no drifting particles
 const wait = ms => new Promise(r => setTimeout(r, ms * slow()));
 
@@ -675,6 +713,12 @@ class BoardView {
     this.draw(now);
   }
   addFx(d, draw) { this.fx.push({ t0: performance.now(), d, draw }) }
+  async plantAnim(r) {   // a seed planted: the flower grows into its special flower
+    const old = this.at[r.i]; if (old) this.spr.delete(old.P.id);
+    const s = this.place(r.piece, r.i); s.sc = 0.15;
+    this.petalsAt(r.i, '#7fd06a', 8);
+    await this.tween(s, { sc: 1 }, 360, ease.back);
+  }
   petalsAt(i, col, n = 5) {
     if (set.reduced) return;
     const [x, y] = this.px(this.G.cells[i].x, this.G.cells[i].y);
@@ -791,7 +835,9 @@ requestAnimationFrame(loop);
 
 // ---------- the main menu and the garden map (the owner's two home screens) ----------
 const GARDENS = ['Blooming\nGarden', 'Dewdrop\nMeadow', 'Twistvine\nHollow', 'Lotus\nLake', 'Sunpetal\nHills', 'Castle\nGardens'];
-const PER = 5, PAGES = Math.ceil(LEVELS.length / PER);
+const MORE = ['Moonflower\nGlade', 'Rainbow\nFields', 'Starlight\nOrchard', 'Misty\nValley', 'Honeybee\nHeath', 'Crystal\nPond', 'Butterfly\nBend', 'Cloudberry\nCove'];   // the endless gardens
+const gardenName = p => p < GARDENS.length ? GARDENS[p] : MORE[(p - GARDENS.length) % MORE.length] + (p - GARDENS.length >= MORE.length ? ' ' + (1 + Math.floor((p - GARDENS.length) / MORE.length)) : '');
+const PER = 5, pages = () => Math.max(Math.ceil(LEVELS.length / PER), Math.floor((reached() - 1) / PER) + 2);   // up to the garden after yours
 let bloomT0 = performance.now(), mapPage = 0;
 const SC = { menu: { cv: $('menuScene'), key: '' }, map: { cv: $('mapScene'), key: '' } };
 function fitCanvas(cv) {
@@ -836,7 +882,7 @@ function nodeSVG(n, stars, state) {   // a level: a glossy flower with its numbe
     <path d="M51 130Q34 110 14 120Q30 138 51 130Z" fill="#6cc35a"/><path d="M50 124Q67 104 88 114Q72 132 50 124Z" fill="#7fd06a"/>
     ${petals}<circle cx="50" cy="46" r="23" fill="url(#ng${n})"/>
     <ellipse cx="36" cy="24" rx="13" ry="6" fill="#fff" opacity=".55" transform="rotate(-25 36 24)"/>
-    <text class="num" x="50" y="${n > 9 ? 59 : 61}" text-anchor="middle" font-size="${n > 9 ? 34 : 40}" fill="#fff" stroke="${c[2]}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${n}</text>
+    <text class="num" x="50" y="${n > 99 ? 56 : n > 9 ? 59 : 61}" text-anchor="middle" font-size="${n > 99 ? 26 : n > 9 ? 34 : 40}" fill="#fff" stroke="${c[2]}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${n}</text>
     ${st}
     ${state === 'locked' ? '<g transform="translate(78 70)"><circle r="13" fill="#fff" stroke="#b9abcc" stroke-width="2"/><rect x="-6.5" y="-2" width="13" height="10" rx="2" fill="#9a8ab2"/><path d="M-4-2v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#9a8ab2" stroke-width="2.4"/></g>' : ''}
   </svg>`;
@@ -846,8 +892,8 @@ function placeNodes() {
   const box = $('mapNodes'); box.innerHTML = '';
   const top = reached(), first = mapPage * PER + 1;
   for (let k = 0; k < PER; k++) {
-    const n = first + k; if (n > LEVELS.length) break;
-    const lv = LEVELS[n - 1], st = prog.stars[n] || 0, state = n > top ? 'locked' : n === top && !prog.stars[n] ? 'cur' : 'open';
+    const n = first + k;
+    const lv = planLevel(n), st = prog.stars[n] || 0, state = n > top ? 'locked' : n === top && !prog.stars[n] ? 'cur' : 'open';
     const b = document.createElement('button'); b.className = 'node ' + state; b.style.setProperty('--s', L.node + 'px');
     b.style.left = L.nodes[k][0] + 'px'; b.style.top = L.nodes[k][1] + 'px';
     b.innerHTML = nodeSVG(n, st, state); b.disabled = state === 'locked';
@@ -856,15 +902,15 @@ function placeNodes() {
     box.append(b);
   }
   const sg = $('mapSign'); sg.style.left = L.sign.x + 'px'; sg.style.top = L.sign.y + 'px';
-  $('signName').textContent = GARDENS[mapPage] || 'Garden';
-  const last = Math.min(LEVELS.length, first + PER - 1), shapes = [...new Set(LEVELS.slice(first - 1, last).map(l => SHAPE_NAMES[l.board.shape]))];
+  $('signName').textContent = gardenName(mapPage);
+  const last = first + PER - 1, shapes = [...new Set(Array.from({ length: PER }, (_, k) => SHAPE_NAMES[planLevel(first + k).board.shape]))];
   $('signSub').textContent = `Levels ${first}–${last}`; $('mapSign').title = shapes.join(', ') + ' boards';
-  $('pgPrev').disabled = mapPage === 0; $('pgNext').disabled = mapPage >= PAGES - 1;
-  const nx = reached(), allDone = LEVELS.every(l => prog.stars[l.n]);
-  $('tipText').textContent = allDone ? 'Every level has bloomed! Replay any level for 3 stars.' : `Complete Level ${nx} to earn 3 stars!`;
+  $('pgPrev').disabled = mapPage === 0; $('pgNext').disabled = mapPage >= pages() - 1;
+  $('tipText').textContent = `Complete Level ${reached()} to earn 3 stars!`;
+  if (reached() > LEVELS.length) readySoon(reached(), ECACHE);   // get the next new level ready while you look
 }
 function openMap(page) { mapPage = page ?? Math.floor((reached() - 1) / PER); SC.map.key = ''; show('levels') }
-function turnPage(d) { const p = Math.max(0, Math.min(PAGES - 1, mapPage + d)); if (p !== mapPage) { mapPage = p; SC.map.key = ''; sfx('tap') } }
+function turnPage(d) { const p = Math.max(0, Math.min(pages() - 1, mapPage + d)); if (p !== mapPage) { mapPage = p; SC.map.key = ''; sfx('tap') } }
 $('pgPrev').onclick = () => turnPage(-1); $('pgNext').onclick = () => turnPage(1);
 { let sx = null, sy = 0; const lv = $('levels');
   lv.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY });
@@ -873,10 +919,20 @@ $('pgPrev').onclick = () => turnPage(-1); $('pgNext').onclick = () => turnPage(1
 $('mapTip').onclick = () => { const n = reached(); mapPage = Math.floor((n - 1) / PER); SC.map.key = ''; openStart(n) };
 
 // the card before a level: board, goals and best stars
+let startAsk = 0;
 function openStart(n) {
-  const lv = LEVELS[n - 1], g = lv.goals || {}, st = prog.stars[n] || 0;
+  const lv = planLevel(n), ask = ++startAsk;
   $('startH').textContent = `Level ${n}`;
-  $('startShape').textContent = `${SHAPE_NAMES[lv.board.shape]} board · ${lv.moves} moves` + (lv.intro ? ` · New: ${lv.intro.map(k => DEMOS[k].title).join(', ')}` : '');
+  if (!lv.stars) {   // a new endless level: play it a few times in secret first, to set fair goals and stars
+    $('startShape').textContent = 'A new level is growing…'; $('startGoals').innerHTML = ''; $('startGo').disabled = true;
+    $('startStars').querySelectorAll('span').forEach(s => s.className = '');
+    openCard('startCard');
+    readySoon(n, ECACHE).then(() => { if (ask === startAsk && $('startCard').classList.contains('show')) openStart(n) });
+    return;
+  }
+  $('startGo').disabled = false;
+  const g = lv.goals || {}, st = prog.stars[n] || 0;
+  $('startShape').textContent = `${SHAPE_NAMES[lv.board.shape]} board · ${lv.moves} moves` + (lv.intro ? ` · New: ${lv.intro.map(k => DEMOS[k].title).join(', ')}` : '') + (lv.endless ? ' · Endless garden' : '');
   $('startStars').querySelectorAll('span').forEach((s, k) => s.className = k < st ? 'on' : '');
   const ul = $('startGoals'); ul.innerHTML = '';
   const add = (draw, text) => { const li = document.createElement('li'); li.append(iconCanvas(draw, 30)); li.append(text); ul.append(li) };
@@ -890,19 +946,64 @@ function openStart(n) {
 // My Items: everything grown and collected so far
 const ITEMS = [['breeze', 'Breeze Blooms', { c: 0, sp: 'breeze' }], ['burst', 'Petal Bursts', { c: 3, sp: 'burst' }], ['sun', 'Sun Blossoms', { c: -1, sp: 'sun' }], ['lotus', 'Pink Lotuses', { c: -1, sp: 'lotus' }], ['lily', 'Water Lilies', { c: -1, sp: 'lily' }],
   ['flowers', 'Flowers matched', { c: 2 }], ['drops', 'Water drops', 'drop'], ['soil', 'Soil planted', 'soil'], ['vines', 'Twistvines cleared', 'vine'], ['stars', 'Stars', 'star']];
+const SEEDS = {   // the Workshop's seeds: what each costs to make from your basket, or in coins
+  breeze: { name: 'Breeze Bloom', icon: { c: 0, sp: 'breeze' }, does: 'Match it to clear its whole line.', need: { petals: 120, drops: 5 }, coins: 40 },
+  burst: { name: 'Petal Burst', icon: { c: 3, sp: 'burst' }, does: 'Match it to clear everything two steps around.', need: { petals: 150, soil: 5 }, coins: 50 },
+  lily: { name: 'Water Lily', icon: { c: -1, sp: 'lily' }, does: 'Swap it to collect every water drop.', need: { drops: 20 }, coins: 50 },
+  lotus: { name: 'Pink Lotus', icon: { c: -1, sp: 'lotus' }, does: 'Swap it for a ripple that clears nearby flowers.', need: { drops: 10, soil: 10 }, coins: 70 },
+  sun: { name: 'Sun Blossom', icon: { c: -1, sp: 'sun' }, does: 'Swap it with a flower to clear every flower of that kind.', need: { petals: 300, vines: 2 }, coins: 90 },
+};
+const BAG = { petals: ['petals', { c: 2 }], drops: ['water drops', 'drop'], soil: ['soil', 'soil'], vines: ['Twistvines', 'vine'] };
+const PLANT_MAX = 3;
+function bagIcon(ic, size) {
+  return ic === 'drop' ? iconCanvas((x, s) => dropShape(x, 0, 0, s * 0.34), size).toDataURL() : ic === 'soil' ? iconCanvas((x, s) => soilShape(x, s * 1.1, true), size).toDataURL()
+    : ic === 'vine' ? iconCanvas((x, s) => vineShape(x, s * 0.9, 3), size).toDataURL() : ic === 'star' ? iconCanvas((x, s) => star(x, 0, 0, s * 0.4), size).toDataURL() : iconURL(ic, size);
+}
+const costText = need => Object.entries(need).map(([k, v]) => `${v} ${BAG[k][0]}`).join(' + ');
+const canMake = need => Object.entries(need).every(([k, v]) => (prog.bag[k] || 0) >= v);
+function makeSeed(sp, withCoins) {
+  const S = SEEDS[sp];
+  if (withCoins) { if (coins() < S.coins) return false; addCoins(-S.coins) }
+  else { if (!canMake(S.need)) return false; for (const [k, v] of Object.entries(S.need)) prog.bag[k] -= v }
+  prog.seeds[sp] = (prog.seeds[sp] || 0) + 1; saveProg(); sfx('made');
+  return true;
+}
+function paintWork() {
+  const b = $('workBag'); b.innerHTML = '';
+  for (const [k, [name, ic]] of Object.entries(BAG)) { const d = document.createElement('span'); d.innerHTML = `<img alt="" src="${bagIcon(ic, 28)}">${(prog.bag[k] || 0).toLocaleString()} ${name}`; b.append(d) }
+  const r = $('recipes'); r.innerHTML = '';
+  for (const [sp, S] of Object.entries(SEEDS)) {
+    const d = document.createElement('div'); d.className = 'recipe';
+    d.innerHTML = `<img alt="" src="${iconURL(S.icon, 56)}"><div><h3>${S.name} seed</h3><p>${S.does}</p><p class="cost">${costText(S.need)}</p><span class="have">You have ${prog.seeds[sp] || 0}</span></div>
+      <div class="buy"><button class="primary" data-k="make">Make</button><button data-k="coins">🪙 ${S.coins}</button></div>`;
+    const [mk, cn] = d.querySelectorAll('button');
+    mk.disabled = !canMake(S.need); cn.disabled = coins() < S.coins;
+    mk.setAttribute('aria-label', `Make a ${S.name} seed from ${costText(S.need)}`); cn.setAttribute('aria-label', `Make a ${S.name} seed for ${S.coins} coins`);
+    mk.onclick = () => { if (makeSeed(sp, false)) paintWork() }; cn.onclick = () => { if (makeSeed(sp, true)) paintWork() };
+    r.append(d);
+  }
+}
+function openWork() { paintWork(); openCard('workCard') }
 function openItems() {
+  const sg = $('seedGrid'); sg.innerHTML = '';
+  for (const [sp, S] of Object.entries(SEEDS)) { const d = document.createElement('div'); d.className = 'item'; d.innerHTML = `<img alt="" src="${iconURL(S.icon, 52)}"><b>${prog.seeds[sp] || 0}</b><small>${S.name} seeds</small>`; sg.append(d) }
+  const bg = $('bagGrid'); bg.innerHTML = '';
+  for (const [k, [name, ic]] of Object.entries(BAG)) { const d = document.createElement('div'); d.className = 'item'; d.innerHTML = `<img alt="" src="${bagIcon(ic, 52)}"><b>${(prog.bag[k] || 0).toLocaleString()}</b><small>${name[0].toUpperCase() + name.slice(1)}</small>`; bg.append(d) }
   const S = prog.stats || {}, g = $('itemGrid'); g.innerHTML = '';
   S.stars = Object.values(prog.stars).reduce((a, b) => a + b, 0);
   for (const [k, name, ic] of ITEMS) {
-    const src = ic === 'drop' ? iconCanvas((x, s) => dropShape(x, 0, 0, s * 0.34), 52).toDataURL() : ic === 'soil' ? iconCanvas((x, s) => soilShape(x, s * 1.1, true), 52).toDataURL()
-      : ic === 'vine' ? iconCanvas((x, s) => vineShape(x, s * 0.9, 3), 52).toDataURL() : ic === 'star' ? iconCanvas((x, s) => star(x, 0, 0, s * 0.4), 52).toDataURL() : iconURL(ic, 52);
+    const src = bagIcon(ic, 52);
     const d = document.createElement('div'); d.className = 'item'; d.innerHTML = `<img alt="" src="${src}"><b>${(S[k] || 0).toLocaleString()}</b><small>${name}</small>`; g.append(d);
   }
   openCard('itemsCard');
 }
 function record(res) {
   const S = prog.stats || (prog.stats = {}), add = (k, n = 1) => { if (n) S[k] = (S[k] || 0) + n };
-  for (const st of res.steps) { add('flowers', st.cleared.length); if (st.made) add(st.made.piece.sp); add('lotus', st.grow.length); add('lily', st.lily.length); add('drops', st.drops.length + st.dropsOnly.length); add('soil', st.soil.length); add('vines', st.vines.filter(v => v.gone).length) }
+  const B = prog.bag, put = (k, n) => { if (n) B[k] = (B[k] || 0) + n };
+  for (const st of res.steps) {
+    add('flowers', st.cleared.length); if (st.made) add(st.made.piece.sp); add('lotus', st.grow.length); add('lily', st.lily.length); add('drops', st.drops.length + st.dropsOnly.length); add('soil', st.soil.length); add('vines', st.vines.filter(v => v.gone).length);
+    put('petals', st.cleared.length); put('drops', st.drops.length + st.dropsOnly.length); put('soil', st.soil.length); put('vines', st.vines.filter(v => v.gone).length);
+  }
   saveProg();
 }
 
@@ -933,7 +1034,8 @@ $('helpBtn').onclick = () => { backTo = 'home'; show('help') };
 $('setHelp').onclick = () => { closeCard('setCard'); backTo = here(); show('help') };
 ['setBtn', 'setBtn2', 'mapSet'].forEach(id => $(id).onclick = () => openCard('setCard'));
 $('itemsBtn').onclick = $('mapItems').onclick = () => openItems();
-$('workBtn').onclick = () => openCard('workCard');
+$('workBtn').onclick = () => openWork();
+$('itemsWork').onclick = () => { closeCard('itemsCard'); openWork() };
 $('mapHome').onclick = () => show('home');
 document.querySelectorAll('[data-coins]').forEach(b => b.onclick = () => openCard('coinCard'));
 addEventListener('resize', () => { SC.menu.key = SC.map.key = '' });
@@ -947,7 +1049,8 @@ const HELP = [
   { icon: { c: -1, sp: 'lily' }, h: 'Water drops and the Water Lily', p: ['Some flowers carry a water drop. Clear them and the drop is collected for you.', 'Drops fill the watering can. A full can grows a Water Lily.', 'Swap a Water Lily to collect every drop on the whole board.'], demos: ['water', 'lily'] },
   { icon: { c: -1, sp: 'lotus' }, h: 'Soil and the Pink Lotus', p: ['Soil patches lie under some flowers. Clear a flower on soil to plant it.', 'Clear a flower carrying a water drop on soil and a rare Pink Lotus grows.', 'Swap the Lotus for Lotus Bloom: a ripple that clears nearby flowers and collects nearby drops.'], demos: ['soil', 'lotus'] },
   { icon: 'vine', h: 'Twistvine', p: ['Twistvine holds a space. It has three buds.', 'Each match (or special flower) right next to it opens a bud. After three nearby matches it disappears. Matches elsewhere don\'t count.', 'Flowers fall past a Twistvine.'], demos: ['vine'] },
-  { icon: 'star', h: 'Stars and coins', p: ['Each level has a goal: reach the score, and collect the drops, soil or Twistvines it asks for, within the moves you have.', 'Finishing early turns your spare moves into bonus points.', '1 star for passing, 2 and 3 stars for higher scores.', 'Your first pass earns 15 Nexellant coins, and every new star earns 5 more.', 'Every level you have reached stays open to replay.'] },
+  { icon: { c: 0, sp: 'breeze' }, h: 'Seeds and the Workshop', p: ['Everything you clear goes in your basket: petals, water drops, soil and Twistvines.', 'In the Workshop, turn your basket (or coins) into seeds: Breeze Bloom, Petal Burst, Water Lily, Pink Lotus and Sun Blossom.', 'In a level, tap a seed under the board, then tap a plain flower. It grows into that special flower. Planting costs no move, and you can plant up to 3 seeds a level.', 'Your first 3 stars on a level give you a free seed.'] },
+  { icon: 'star', h: 'Stars and coins', p: ['Each level has a goal: reach the score, and collect the drops, soil or Twistvines it asks for, within the moves you have.', 'Finishing early turns your spare moves into bonus points.', '1 star for passing, 2 and 3 stars for higher scores.', 'Your first pass earns 15 Nexellant coins, and every new star earns 5 more.', 'Every level you have reached stays open to replay.', 'Levels never run out: after Level 30, new levels keep growing, with every board shape and goal, slowly getting harder.'] },
 ];
 function paintHelp() {
   const box = $('helpList'); if (box.childElementCount) return;
@@ -975,15 +1078,47 @@ paintSet();
 const view = new BoardView($('board'), { pad: 12, maxU: 70 });
 let game = null, level = null, idleT = 0;
 const say = t => { $('status').textContent = t };
+let planting = null, plantedN = 0;
 function startLevel(n) {
-  level = LEVELS[n - 1]; game = new Game(level);
+  level = ready(n, ECACHE); game = new Game(level); planting = null; plantedN = 0;
   closeCard('endCard'); closeCard('pauseCard');
   show('play'); view.setGame(game); paintHud(); paintGoals();
   say(`${SHAPE_NAMES[level.board.shape]} board. Tap a flower, then a neighbour.`);
   $('introBtn').style.display = level.intro ? '' : 'none';
   const fresh = (level.intro || []).filter(k => !prog.seen[k]);
   if (fresh.length) openDemo(fresh, true);
-  bumpIdle();
+  paintPouch(); bumpIdle();
+}
+// the seed pouch: tap a seed, then a flower, to plant it (no move used, up to 3 a level)
+function paintPouch() {
+  const box = $('pouch'); box.innerHTML = '';
+  const have = SPECIALS.filter(sp => prog.seeds[sp] > 0);
+  if (!have.length) return;
+  const left = PLANT_MAX - plantedN;
+  for (const sp of have) {
+    const b = document.createElement('button'); b.className = 'seed' + (planting === sp ? ' on' : ''); b.dataset.sp = sp;
+    b.innerHTML = `<img alt="" src="${iconURL(SEEDS[sp].icon, 38)}"><b>${prog.seeds[sp]}</b>`;
+    b.setAttribute('aria-label', `${SEEDS[sp].name} seed, ${prog.seeds[sp]} left`); b.setAttribute('aria-pressed', String(planting === sp));
+    b.disabled = left <= 0 || !game || !!game.over;
+    b.onclick = () => pickSeed(sp);
+    box.append(b);
+  }
+  const t = document.createElement('small'); t.textContent = left > 0 ? `${left} to plant` : 'All planted'; box.append(t);
+}
+function pickSeed(sp) {
+  if (!game || game.over || view.busy || plantedN >= PLANT_MAX || !(prog.seeds[sp] > 0)) return;
+  planting = planting === sp ? null : sp; view.sel = -1; view.hint = null; sfx('tap');
+  say(planting ? `Tap a flower to plant your ${SEEDS[sp].name} seed. ${COLORLESS[sp] ? 'Then swap it to use it.' : 'Plant it where it can make a match.'}` : 'Seed put back in the pouch.');
+  paintPouch();
+}
+async function plantAt(i) {
+  const sp = planting;
+  if (!game.canPlant(i)) { say(game.vine[i] >= 0 ? 'Seeds can\'t grow on a Twistvine. Pick a flower.' : 'Pick a plain flower: this one is already special.'); sfx('back'); return }
+  const r = game.plant(i, sp); if (!r) return;
+  planting = null; plantedN++; prog.seeds[sp]--; saveProg();
+  view.busy = true; sfx('made'); await view.plantAnim(r); view.busy = false;
+  say(`A ${SEEDS[sp].name} grew! ${COLORLESS[sp] ? 'Swap it with a neighbour to use it.' : 'Match it with flowers of its colour to use it.'}`);
+  paintPouch(); bumpIdle();
 }
 function paintHud(score = game.score) {
   $('hLevel').textContent = level.n; $('hMoves').textContent = game.moves; $('movesBox').classList.toggle('low', game.moves <= 3);
@@ -1028,6 +1163,7 @@ const hooks = {
 async function tapCell(i) {
   if (view.busy || !game || game.over || i < 0) return;
   bumpIdle(); view.hint = null;
+  if (planting) { await plantAt(i); return }
   if (game.vine[i] >= 0) { say('Twistvine holds this space. Match right next to it three times.'); sfx('back'); return }
   if (view.sel < 0) { view.sel = i; sfx('tap'); return }
   if (view.sel === i) { view.sel = -1; return }
@@ -1085,16 +1221,18 @@ addEventListener('resize', () => { for (const v of views) v.resize() });
 async function finish(end) {
   await wait(350);
   const n = level.n, old = prog.stars[n] || 0;
-  let earned = 0;
+  let earned = 0, gift = null;
+  planting = null; paintPouch();
   if (end.win) {
     earned = (old ? 0 : 15) + Math.max(0, end.stars - old) * 5;   // the same rewards as Nexellant's other level games
+    if (end.stars === 3 && old < 3) { gift = SPECIALS[(n * 7 + 3) % SPECIALS.length]; prog.seeds[gift] = (prog.seeds[gift] || 0) + 1 }   // first 3 stars: a free seed
     prog.stars[n] = Math.max(old, end.stars); prog.best[n] = Math.max(prog.best[n] || 0, end.score); saveProg();
     if (earned) addCoins(earned);
   }
-  $('endH').textContent = end.win ? (n === LEVELS.length ? 'You finished PetalPop!' : 'Level complete!') : 'Out of moves';
+  $('endH').textContent = end.win ? (n === LEVELS.length ? 'All 30 gardens bloomed!' : 'Level complete!') : 'Out of moves';
   $('endLine').textContent = end.win ? `Score ${end.score.toLocaleString()}${end.bonus ? ` (including +${end.bonus.toLocaleString()} for ${end.movesLeft} moves left)` : ''}` : missing();
-  $('endCoins').textContent = end.win ? (earned ? `+${earned} 🪙 Nexellant coins` : 'Replay for more stars and coins.') : 'Try again: the board is new every time.';
-  $('endNext').style.display = end.win && n < LEVELS.length ? '' : 'none';
+  $('endCoins').textContent = end.win ? (earned ? `+${earned} 🪙 Nexellant coins` : 'Replay for more stars and coins.') + (gift ? ` · 3 stars: a free ${SEEDS[gift].name} seed! 🌱` : '') + (n === LEVELS.length ? ' New levels keep growing, forever.' : '') : 'Try again: the board is new every time.';
+  $('endNext').style.display = end.win ? '' : 'none';
   $('endRetry').textContent = end.win ? 'Replay' : 'Try again';
   const ss = $('endStars').querySelectorAll('span'); ss.forEach(s => s.className = '');
   $('endStars').setAttribute('aria-label', `${end.stars} stars`);
@@ -1104,6 +1242,7 @@ async function finish(end) {
   if (earned) { await wait(200); sfx('coin') }
   $('sr').textContent = end.win ? `Level ${n} complete with ${end.stars} stars.` : 'Out of moves.';
   if (window.NX && NX.ads) setTimeout(() => NX.ads.between(), 1800);   // a Nexellant ad now and then, between levels
+  if (end.win && isEndless(n + 1)) readySoon(n + 1, ECACHE);   // get the next new level ready
 }
 function missing() {
   const m = [];
@@ -1113,7 +1252,7 @@ function missing() {
   if (game.got.vine < game.goal.vine) m.push(`${game.goal.vine - game.got.vine} more Twistvines`);
   return 'Still needed: ' + m.join(', ') + '.';
 }
-$('endNext').onclick = () => startLevel(Math.min(LEVELS.length, level.n + 1));
+$('endNext').onclick = () => { const n = level.n + 1; if (planLevel(n).stars) startLevel(n); else { closeCard('endCard'); openStart(n) } };
 $('endRetry').onclick = () => startLevel(level.n);
 $('endLevels').onclick = () => { closeCard('endCard'); openMap(Math.floor((level.n - 1) / PER)) };
 
@@ -1159,7 +1298,7 @@ $('demoGo').onclick = () => { demoRun++; closeCard('demoCard'); if (demoIntro) {
 
 paintCoins(); paintHome();
 if (location.hash.startsWith('#level=')) startLevel(Math.max(1, Math.min(reached(), +location.hash.slice(7) || 1)));   // a direct link to a level you have reached
-window.PetalPop = { get game() { return game }, get view() { return view }, demoView, startLevel, tapCell, set, prog, LEVELS, AU };   // used by the automated tests
+window.PetalPop = { get game() { return game }, get view() { return view }, get level() { return level }, demoView, startLevel, tapCell, pickSeed, makeSeed, openStart, openMap, openWork, set, prog, LEVELS, AU, planLevel, readySoon: n => readySoon(n, ECACHE), reached };   // used by the automated tests
 </script>
 <script src="../../nx/nx.js"></script>
 </body>

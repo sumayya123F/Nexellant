@@ -3,6 +3,7 @@
 
 export const COLORLESS = { sun: 1, lotus: 1, lily: 1 };   // special flowers with no colour: they act when swapped or hit
 export const POINTS = { flower: 20, pattern: [0, 0, 60, 120, 200], drop: 40, soil: 60, vine: 150, lotus: 100, moveLeft: 60 };
+export const SPECIALS = ['breeze', 'burst', 'sun', 'lotus', 'lily'];
 const S3 = Math.sqrt(3);
 
 export class Rng {   // small seeded random numbers, so a level's soil and Twistvine sit in the same places every time
@@ -250,6 +251,15 @@ export class Game {
       if (runs.length) { out.push({ a, b, str: Math.max(...this.groups(runs).map(g => g.str)) }); if (first) return out }
     }
     return out;
+  }
+  // The Workshop's seeds: plant one on a plain flower to turn it into that special flower. It costs no move.
+  canPlant(i) { const P = this.p[i]; return !this.over && !!P && !P.sp && this.free(i) }
+  plant(i, sp) {
+    if (!this.canPlant(i) || !SPECIALS.includes(sp)) return null;
+    const old = this.p[i], lines = this.G.lineOf[i].map(l => this.G.lines[l].axis);
+    const P = { id: this.nextId++, c: COLORLESS[sp] ? -1 : old.c, sp, ax: lines.length ? lines[Math.floor(this.r() * lines.length)] : 0, drop: old.drop };
+    this.p[i] = P;
+    return { i, piece: P, old };
   }
   findMove() { return this.validMoves(true)[0] || null }
   findRunsNear(cells) { return this.findRuns().filter(r => r.cells.some(c => cells.includes(c))) }
