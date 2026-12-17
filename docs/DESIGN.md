@@ -1670,8 +1670,9 @@ and poisoned **the same as you**.
 - ✅ **Nets** from the Medium levels on, in every world: 2 in Medium, 3 in Hard, 1–3 in Endless (more as you go). None
   in Easy. Each hangs over a straight bit of corridor, never by the start, the exit, a block, a pad, a ramp or a
   bridge; one or two are on the way to the exit, the others off it.
-- 💡 **Every 9 seconds:** up high for about 4½ s, then it **shakes and creaks** for a second (its shadow on the floor
-  darkens), drops in under half a second, lies on the floor for 1½ s and is pulled up again. Each net has its own
+- ✅ **Fast** (owner: "I want the net to go fast", chose "faster everything"): **every 5.6 seconds** (was 9): up high
+  for about 2½ s, then it **shakes and creaks** for 0.8 s (its shadow on the floor darkens), snaps down in 0.22 s (was
+  0.4), lies on the floor for 1 s and is pulled up again in 0.9 s. Each net has its own
   timing, on the level's clock, so in a match everyone sees the same net at the same moment.
 - ✅ **Caught:** the net holds you for a moment ("Caught in a net! 🕸️ Back to the start."), then you're back at the
   start, facing the same way as when the level began. Your coins, key and treasure are kept.
