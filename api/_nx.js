@@ -49,8 +49,17 @@ async function svc(fn, args) {
   if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;   // the legacy key is a token; the newer secret key goes in apikey only
   const r = await fetch(SUPABASE_URL() + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args || {}) });
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null } catch (_) {}
-  if (!r.ok) throw new Error('database: ' + ((j && j.message) || r.status));
+  if (!r.ok) throw Object.assign(new Error('database: ' + ((j && j.message) || r.status)), { db: { status: r.status, code: j && j.code || '', message: String(j && (j.message || j.hint) || '') } });
   return j;
+}
+// what went wrong with the database, in plain words for the website owner (never shows the key)
+function dbWhy(e) {
+  const d = (e && e.db) || {}, m = (d.message + ' ' + d.code).toLowerCase();
+  if (!d.status) return 'The website couldn\'t reach the Supabase database.';
+  if (d.status === 401 || /invalid api key|jwt|unauthor|no api key/.test(m)) return 'Supabase refused the key. In Vercel, SUPABASE_SERVICE_ROLE_KEY must be the key under "Secret keys" (sb_secret_…) from this same Supabase project, copied in full. Then redeploy.';
+  if (/permission denied/.test(m)) return 'The key isn\'t allowed to use the profile database. Use the key under "Secret keys" (sb_secret_…), not the publishable one, and redeploy.';
+  if (d.code === 'PGRST202' || /could not find the function/.test(m)) return 'The profile database is missing a part. Run docs/supabase/profiles.sql again in Supabase → SQL Editor.';
+  return 'The database said: ' + (d.message || d.status);
 }
 const CODE_RE = /^NX-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{2}$/, KEY_RE = /^[A-Za-z0-9]{24,48}$/;
 async function who(body) { const code = String(body.code || ''), key = String(body.key || '');
@@ -86,4 +95,4 @@ function lastJson(t) { const s = String(t || ''), end = s.lastIndexOf('}');
 // "data:image/webp;base64,…" → {media_type, data}
 function dataUrl(s) { const m = /^data:(image\/(?:webp|png|jpeg));base64,([A-Za-z0-9+/]+=*)$/.exec(String(s || '')); return m ? { media_type: m[1], data: m[2] } : null }
 
-module.exports = { send, sameSite, readBody, limiter, text, svc, svcReady, who, client, aiReady, setClient, ask, outText, lastJson, dataUrl, CODE_RE };
+module.exports = { send, sameSite, readBody, limiter, text, svc, dbWhy, svcReady, who, client, aiReady, setClient, ask, outText, lastJson, dataUrl, CODE_RE };

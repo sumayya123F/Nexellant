@@ -40,7 +40,28 @@ const DEFAULT_VOICES = [
 const MAX_VOICES = 60;
 const MAX_TEXT = 200;            // characters per line
 const PER_MINUTE = 30;           // lines per person per minute (a song asks for one per lyric line)
-const SING = { female: '21m00Tcm4TlvDq8ikWAM', male: 'TxGEqnHWrfWFTfGW9XjX' };   // Rachel, Josh
+// singer voices, tried in order until one works: ElevenLabs' older voices are missing from newer accounts
+const SING = {
+  female: ['21m00Tcm4TlvDq8ikWAM', 'EXAVITQu4vr4xnSDxMaL', 'XrExE9yKIg1WjnnlVkGX', 'FGY2WhTYpPnrIDTdsKH5', 'cgSgspJ2msm6clMCkdW9', 'pFZP5JQG7iQjIQuC4Bku'],   // Rachel, Sarah, Matilda, Laura, Jessica, Lily
+  male: ['TxGEqnHWrfWFTfGW9XjX', 'TX3LPaxmHKxFdv7VOQHJ', 'nPczCjzI2devNBz1zQrb', 'bIHbv24MWmeRgasZH58o', 'cjVigY5qzO86Huf0OWal', 'IKne3meq5aSn9XLyUdCD'],     // Josh, Liam, Brian, Will, Eric, Charlie
+};
+const singOk = { female: '', male: '' };   // the singer that worked last (per server instance)
+// what went wrong, in plain words, from ElevenLabs' answer ({ detail: { status, message } })
+async function why(r) {
+  let d = {}; try { const j = await r.json(); d = (j && j.detail) || j || {} } catch (_) {}
+  if (typeof d === 'string') d = { message: d };
+  const st = String(d.status || d.code || '').toLowerCase(), msg = String(d.message || '').toLowerCase();
+  const has = w => st.includes(w) || msg.includes(w);
+  if (has('unusual_activity') || has('unusual activity') || has('free tier usage disabled'))
+    return { k: 'blocked', error: 'ElevenLabs has blocked its free plan for this website (it does that when a website, not a person, uses it). Its cheapest paid plan fixes it.' };
+  if (has('missing_permissions') || has('permission')) return { k: 'perm', error: 'The ElevenLabs key isn’t allowed to make speech. In ElevenLabs, edit the API key and turn on Text to Speech (and Voices: read).' };
+  if (has('quota') || has('credits')) return { k: 'quota', error: 'The AI voice has used up its ElevenLabs characters for now.' };
+  if (has('voice_not_found') || has('voice not found') || has('does not exist') || has('voice_id') || r.status === 404) return { k: 'voice', error: 'That voice isn’t in the ElevenLabs account.' };
+  if (has('paid_plan') || has('payment') || has('subscription') || r.status === 402) return { k: 'paid', error: 'That voice needs a paid ElevenLabs plan.' };
+  if (r.status === 401 || has('invalid_api_key') || has('api key')) return { k: 'key', error: 'The ElevenLabs key isn’t working. Check it was copied fully into Vercel, then redeploy.' };
+  if (r.status === 429) return { k: 'busy', error: 'The AI voice is busy. Try again in a moment.' };
+  return { k: 'other', error: 'The AI voice didn’t answer (ElevenLabs said ' + r.status + (st ? ', ' + st : '') + ').' };
+}
 const BAD = ['fuck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'nigg', 'fag', 'slut', 'whore', 'bastard', 'asshole', 'cock', 'penis',
   'vagina', 'porn', 'rape', 'nazi', 'hitler', 'retard', 'wank', 'twat', 'boob'];
 
@@ -125,6 +146,7 @@ async function readBody(req) {
 
 module.exports = async function handler(req, res) {
   const key = process.env.ELEVENLABS_API_KEY;
+  if (req.method === 'GET' && /[?&]test=1/.test(req.url || '')) return selfTest(req, res, key);   // open /api/voice?test=1 to see if the voice works
   if (req.method === 'GET') return send(res, 200, { ok: !!key, voices: await voices(key) });   // the list even before the key is set, so players can choose
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'Use GET or POST.' }) }
   if (!key) return send(res, 503, { error: 'The AI voice isn’t set up on this website yet.' });
@@ -147,12 +169,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({ text, model_id: 'eleven_flash_v2_5', voice_settings: { stability: 0.45, similarity_boost: 0.75 } }),
     });
   } catch (_) { return send(res, 502, { error: 'Couldn’t reach the AI voice service.' }) }
-  if (!r.ok) {
-    const msg = r.status === 401 ? 'The AI voice key isn’t working — the website owner needs to check it.'
-      : r.status === 429 ? 'The AI voice is busy — try again in a moment.'
-      : /quota/i.test(await r.text().catch(() => '')) ? 'The AI voice has used up its characters for now.' : 'The AI voice didn’t answer.';
-    return send(res, 502, { error: msg });
-  }
+  if (!r.ok) return send(res, 502, { error: (await why(r)).error });
   const audio = Buffer.from(await r.arrayBuffer());
   res.statusCode = 200; res.setHeader('Content-Type', 'audio/mpeg'); res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Length', String(audio.length)); res.end(audio);
@@ -161,19 +178,24 @@ module.exports.clean = clean;
 
 async function singLine(res, key, text, g) {
   const env = g === 'male' ? process.env.ELEVENLABS_SING_MALE : process.env.ELEVENLABS_SING_FEMALE;
-  const id = /^[A-Za-z0-9]{10,40}$/.test(env || '') ? env : SING[g];
-  let r;
-  try {
-    r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}/with-timestamps?output_format=mp3_44100_128`, {
-      method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.6, similarity_boost: 0.8, style: 0.2 } }),
-    });
-  } catch (_) { return send(res, 502, { error: 'Couldn’t reach the AI voice service.' }) }
-  if (!r.ok) return send(res, 502, { error: r.status === 401 ? 'The AI voice key isn’t working.' : r.status === 429 ? 'The AI voice is busy — try again in a moment.' : 'The AI voice didn’t answer.' });
-  let j; try { j = await r.json() } catch (_) { return send(res, 502, { error: 'The AI voice didn’t answer.' }) }
-  const al = j.alignment || j.normalized_alignment || {};
-  if (!j.audio_base64 || !Array.isArray(al.characters)) return send(res, 502, { error: 'The AI voice didn’t answer.' });
-  return send(res, 200, { audio: j.audio_base64, a: { c: al.characters, s: al.character_start_times_seconds, e: al.character_end_times_seconds } });
+  const ids = [...new Set([singOk[g], /^[A-Za-z0-9]{10,40}$/.test(env || '') ? env : '', ...SING[g]].filter(Boolean))];
+  let last = null;
+  for (const id of ids) {
+    let r;
+    try {
+      r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}/with-timestamps?output_format=mp3_44100_128`, {
+        method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: 0.6, similarity_boost: 0.8, style: 0.2 } }),
+      });
+    } catch (_) { return send(res, 502, { error: 'Couldn’t reach the AI voice service.' }) }
+    if (!r.ok) { last = await why(r); if (last.k === 'voice' || last.k === 'paid') continue; return send(res, 502, { error: last.error }) }   // that singer isn't in this account: try the next
+    let j; try { j = await r.json() } catch (_) { return send(res, 502, { error: 'The AI voice didn’t answer.' }) }
+    const al = j.alignment || j.normalized_alignment || {};
+    if (!j.audio_base64 || !Array.isArray(al.characters)) return send(res, 502, { error: 'The AI voice didn’t answer.' });
+    singOk[g] = id;
+    return send(res, 200, { audio: j.audio_base64, a: { c: al.characters, s: al.character_start_times_seconds, e: al.character_end_times_seconds } });
+  }
+  return send(res, 502, { error: last ? last.error : 'The AI voice didn’t answer.' });
 }
 
 // a walkie-talkie message (up to about 10 seconds) re-spoken in the member's chosen voice
@@ -192,8 +214,25 @@ async function speechToSpeech(req, res, key, voiceId) {
   let r;
   try { r = await fetch(`https://api.elevenlabs.io/v1/speech-to-speech/${voiceId}?output_format=mp3_44100_64`, { method: 'POST', headers: { 'xi-api-key': key, Accept: 'audio/mpeg' }, body: form }) }
   catch (_) { return send(res, 502, { error: 'Couldn’t reach the AI voice service.' }) }
-  if (!r.ok) return send(res, 502, { error: r.status === 401 ? 'The AI voice key isn’t working — the website owner needs to check it.' : r.status === 429 ? 'The AI voice is busy — try again in a moment.' : 'The AI voice didn’t answer.' });
+  if (!r.ok) return send(res, 502, { error: (await why(r)).error });
   const audio = Buffer.from(await r.arrayBuffer());
   res.statusCode = 200; res.setHeader('Content-Type', 'audio/mpeg'); res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Length', String(audio.length)); res.end(audio);
 }
+
+// /api/voice?test=1: says in plain words whether the AI voice works (one tiny line, a few characters of the account)
+async function selfTest(req, res, key) {
+  if (!key) return send(res, 200, { works: false, answer: 'There is no ElevenLabs key on this website yet. Add ELEVENLABS_API_KEY in Vercel, then redeploy.' });
+  const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0].trim() || '?');
+  if (limited(ip, Date.now())) return send(res, 429, { works: false, answer: 'Wait a minute, then try again.' });
+  let r;
+  try {
+    r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${(await voices(key))[0].id}?output_format=mp3_22050_32`, {
+      method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text: 'Hi!', model_id: 'eleven_flash_v2_5' }),
+    });
+  } catch (_) { return send(res, 200, { works: false, answer: 'The website couldn’t reach ElevenLabs.' }) }
+  if (r.ok) return send(res, 200, { works: true, answer: 'The AI voice works.' });
+  return send(res, 200, { works: false, answer: (await why(r)).error });
+}
+

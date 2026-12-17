@@ -1757,4 +1757,16 @@ Owner: chose "Option 1": check pictures on the player's own device, so uploads w
   instead, as before. `GET /api/avatar` says which: `{ ok, mode: 'claude' | 'device' }`.
 - 💡 The key can be Supabase's newer **Secret key** (under "Secret keys", named "default", starting `sb_secret_`; sent in the
   `apikey` header only) or the legacy `service_role` key. A publishable key (`sb_publishable_`) is ignored.
+- 💡 **Test page:** open `/api/avatar?test=1` on the website to see, in plain words, whether saving pictures works and,
+  if not, why (no key, Supabase refused the key, or the database setup needs running again). When saving fails, the
+  player sees the same plain reason instead of "try again in a moment".
+
+## AI voice: singers every ElevenLabs account has, and plain-words errors (December 2026)
+Owner: "For nexellant music, the voice is still the built-in voice which is not even a voice".
+- 💡 The singing voice no longer depends on two older ElevenLabs voices (Rachel, Josh) that newer accounts don't have:
+  it tries Rachel, then Sarah, Matilda, Laura, Jessica, Lily (Josh, then Liam, Brian, Will, Eric, Charlie for a man's
+  voice) and remembers the one that works. `ELEVENLABS_SING_FEMALE` / `ELEVENLABS_SING_MALE` still come first if set.
+- 💡 When ElevenLabs refuses, the player sees why in plain words next to the voice switch: the free plan blocked for
+  websites, a key without Text to Speech permission, characters used up, or a wrong key.
+- 💡 **Test page:** open `/api/voice?test=1` to see whether the AI voice works, and why not (uses a few characters).
 
