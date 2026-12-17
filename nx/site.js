@@ -20,8 +20,8 @@ const CATS = [
 ];
 // url: playable now. Without one, the game is in development and has a preview page instead.
 const GAMES = [
-  { name: 'UNO', cat: 'cards', glyph: '🃏', url: 'games/uno.html', img: { sm: 'games/art/uno/logo-sm.webp', big: 'games/art/uno/logo.webp' }, c: ['#ef4444', '#9a3412'], line: 'The classic card game: match colours and numbers, then shout UNO.',
-    about: 'Play against computer opponents (Nova, Pixel, Orbit and Echo) with 2 to 5 players and an optional turn timer. Classic rules.', facts: ['2–5 players', 'Computer opponents', 'Turn timer'] },
+  { name: 'Last Card', cat: 'cards', glyph: '🃏', url: 'games/lastcard/index.html', img: { sm: 'games/art/lastcard/logo-sm.webp', big: 'games/art/lastcard/logo.webp' }, c: ['#7c3aed', '#1e1b4b'], line: 'Our own colourful card game: match colours and numbers, and call “Last card!” before you go out.',
+    about: 'Play Classic (2 to 5 players) or Team (2 to 5 teams, up to 10 players, where friends who are out coach their team). Play against computer players, pass one device around, play nearby, or make an online room: public or private with a code. A tutorial teaches you as you play.', facts: ['Classic and Team', 'Online rooms', 'Tutorial'] },
   { name: 'Solitaire', cat: 'cards', glyph: '♠', c: ['#2f6d4f', '#0f2a20'], line: 'The patience classic: build the four suits from Ace to King.' },
   { name: 'Spider', cat: 'cards', glyph: '♣', c: ['#33415f', '#0f1529'], line: 'Spider solitaire: build runs from King to Ace in one suit to clear them.' },
   { name: 'Pyramid', cat: 'cards', glyph: '♦', c: ['#b07a2a', '#3d2410'], line: 'Pyramid solitaire: pair cards that add up to 13 and clear the pyramid.' },
@@ -45,8 +45,8 @@ const GAMES = [
     about: 'Sail your own boat across the open water. Steer, set your speed and explore.', facts: ['Open water', 'Free sailing'] },
 ];
 const catOf = g => CATS.find(c => c.id === g.cat);
-const gameBy = n => GAMES.find(g => g.name === n);
-const RENAMED = { 'Memory Match': 'Memorix', 'Tower Defense': 'Battle Tower' };
+const gameBy = n => GAMES.find(g => g.name === (RENAMED[n] || n));
+const RENAMED = { 'Memory Match': 'Memorix', 'Tower Defense': 'Battle Tower', UNO: 'Last Card' };
 
 /* ---------- preferences: theme, motion, notes (kept on the device, used by every page) ---------- */
 const isLight = () => html.classList.contains('light');
@@ -104,10 +104,10 @@ function play(n) { const g = gameBy(n); if (g && g.url) { sessionStorage.setItem
 /* ---------- the homepage ---------- */
 let cat = 'all';
 function drawHome() {
-  const uno = gameBy('UNO');
-  $('featured').innerHTML = `${art(uno)}<div class="txt"><span class="pill live">Playable now</span><h2>UNO</h2><p class="muted" style="margin:0">${esc(uno.line)} ${esc(uno.about)}</p>
-    <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn p" data-play="UNO">Play UNO</button><button class="btn" data-open="UNO">About the game</button>
-    <button class="btn g" data-fav="UNO" aria-pressed="${favs.includes('UNO')}" style="padding:0 12px">${HEART}<span class="sr">Favorite</span></button></div></div>`;
+  const lc = gameBy('Last Card');
+  $('featured').innerHTML = `${art(lc)}<div class="txt"><span class="pill live">Playable now</span><h2>Last Card</h2><p class="muted" style="margin:0">${esc(lc.line)} ${esc(lc.about)}</p>
+    <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn p" data-play="Last Card">Play Last Card</button><button class="btn" data-open="Last Card">About the game</button>
+    <button class="btn g" data-fav="Last Card" aria-pressed="${favs.includes('Last Card')}" style="padding:0 12px">${HEART}<span class="sr">Favorite</span></button></div></div>`;
   $('featured').querySelector('[data-fav]').classList.add('heartb');
   $('chips').innerHTML = [`<button class="chip" data-cat="all" aria-pressed="${cat === 'all'}">All</button>`, ...CATS.map(c => `<button class="chip" data-cat="${c.id}" aria-pressed="${cat === c.id}"><span aria-hidden="true">${c.glyph}</span>${esc(c.name)}</button>`)].join('');
   drawGrid() }
@@ -206,7 +206,7 @@ function closeAll(keepFocus) { closeSearch(); $('coinPop').classList.remove('ope
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function doSearch(q) { const n = norm(q).trim(), words = n.split(/\s+/).filter(Boolean), score = hay => { hay = norm(hay); let s = 0; for (const w of words) { if (hay.includes(w)) s += hay.startsWith(w) || hay.includes(' ' + w) ? 3 : 1; else return 0 } return s };
   let out = [];
-  if (!n) { out = [{ k: 'Popular' }, ...['UNO', 'GRIDLOCK', 'VYRO', 'PetalPop'].map(gameBy).map(g => ({ g })), { k: 'Pages' }, ...PAGES.slice(1, 5).map(p => ({ p }))] }
+  if (!n) { out = [{ k: 'Popular' }, ...['Last Card', 'GRIDLOCK', 'VYRO', 'PetalPop'].map(gameBy).map(g => ({ g })), { k: 'Pages' }, ...PAGES.slice(1, 5).map(p => ({ p }))] }
   else {
     const gs = GAMES.map(g => ({ g, s: score(g.name) * 3 + score(`${g.name} ${catOf(g).name} ${g.line}`) })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 6);
     const cs = CATS.map(c => ({ c, s: score(c.name) })).filter(x => x.s);
@@ -272,8 +272,9 @@ NX.installSheet = install;
 
 /* ---------- Update and Check for Updates ---------- */
 const NEWS = [
+  ['December 2026 · Last Card', ['UNO is now Last Card, our own card game with our own logo and cards: Classic and Team modes, online rooms (public or private), room against room, chat, a timer, coaches, How to Play and a Tutorial.']],
   ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
-  ['Earlier', ['GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined UNO.', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
+  ['Earlier', ['GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined the card game (now Last Card).', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
 let upState = 'idle', upMsg = '';
 async function myVersion() { try { const k = (await caches.keys()).filter(x => x.startsWith('nexellant-')); return k.length ? k[k.length - 1].replace('nexellant-', '') : '' } catch (e) { return '' } }
 async function drawUpdate() { const v = await myVersion();
@@ -350,7 +351,7 @@ const HELP = [
   { id: 'privacy', t: 'Privacy for guests', k: 'privacy discoverable find me name hidden guest visible online status',
     a: () => `Guests can't be found by name and don't see follow, invite or share buttons. With a profile, only people who know your friend code can see you, and in <b>Settings</b> you choose who sees when you're online.`, go: [['Settings', 'settings']] },
 ];
-const GAME_HELP = { 'UNO': 'Match the top card by colour or number, or play a wild. Shout UNO when you have one card left. Choose 2 to 5 players before you start.',
+const GAME_HELP = { 'Last Card': 'Match the top card by colour or number, or play a wild. Tap “Last card!” when you have 2 cards and are about to play one, and tap Catch! when someone forgets. Choose Classic or Team, then who you play with. How to Play and the Tutorial are on its home screen.',
   'GRIDLOCK': 'Hold ▲ (or W) to roll, ⟲ ⟳ (A / D) to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
   'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run.',
   'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
@@ -487,7 +488,7 @@ panel.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropaga
 panel.querySelector('[data-go="help"]').addEventListener('click', () => closeHelpPanel());
 function paintFab(page) { const hide = page === 'help' || page === 'room'; fab.hidden = hide; if (hide) closeHelpPanel() }
 
-/* ---------- the router: #/ home, #/game/UNO, #/settings… (the back button works everywhere) ---------- */
+/* ---------- the router: #/ home, #/game/Last Card, #/settings… (the back button works everywhere) ---------- */
 const route = { name: '' };
 function go(path) { const h = '#/' + path; if (location.hash === h) render(); else location.hash = h }
 function render() { const raw = decodeURIComponent((location.hash.match(/^#\/(.*)$/) || [, ''])[1]), [name0, ...rest] = raw.split('/'), arg = rest.join('/');

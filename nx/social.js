@@ -16,7 +16,7 @@ function newCode() { const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = crypto.ge
 function cleanName(n) { n = String(n || '').replace(/\s+/g, ' ').replace(/[^\p{L}\p{N} _'.-]/gu, '').trim().slice(0, 20); return n }
 function nameProblem(n) { if (!n) return 'Pick a name first.'; if (n.length < 2) return 'Your name needs at least 2 letters.'; if (rude(n)) return 'Please pick a friendlier name.'; return '' }
 function myPic() { return '👤' }
-const GAME = (() => { const p = location.pathname; return /gridlock/i.test(p) ? 'GRIDLOCK' : /uno/i.test(p) ? 'UNO' : '' })();
+const GAME = (() => { const p = location.pathname; return /gridlock/i.test(p) ? 'GRIDLOCK' : /lastcard|uno/i.test(p) ? 'Last Card' : '' })();
 
 /* ---------- the profile ---------- */
 function load() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!p || !CODE_RE.test(p.code)) return null;

@@ -402,3 +402,6 @@ grant execute on function nx_sync(text, text, text, text, jsonb, jsonb, text[]),
   nx_room_chat(text, text, text) to anon, authenticated;
 grant execute on function nx_svc_auth(text, text), nx_svc_set_avatar(text, text, boolean, text), nx_svc_sauce_ctx(text), nx_svc_reply(text, text),
   nx_svc_cache_get(text), nx_svc_cache_put(text, jsonb) to service_role;
+
+-- UNO is now Last Card: its game-page comments move to the new name (safe to run again)
+update nx_game_comments set game = 'Last Card' where game = 'UNO';

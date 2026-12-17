@@ -14,7 +14,7 @@ const PLAIN = /\b(sauce|source|src)\b|\b(where|who).{0,40}\b(pfp|avatar|pic|pict
 
 // Nexellant's own pictures (nx/views.js shows the same ones)
 const PICS = { person: 'person', cat: 'cat', robot: 'robot', fox: 'fox', bear: 'bear', bunny: 'bunny', owl: 'owl', alien: 'alien', monster: 'monster' };
-const GAMES = ['GRIDLOCK', 'VYRO', 'Mind Vault', 'PetalPop', 'UNO', 'Boat Simulation'];
+const GAMES = ['GRIDLOCK', 'VYRO', 'Mind Vault', 'PetalPop', 'Last Card', 'Boat Simulation'];
 function fromRecords(id) {
   const [kind, v] = String(id || '').split(':');
   if (kind === 'pic' && PICS[v]) return `That's the ${PICS[v]} picture, one of Nexellant's own pictures.`;

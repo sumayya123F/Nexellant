@@ -192,7 +192,7 @@ function paint() {
   const tops = s.discard.slice(-3);
   $('disc').innerHTML = `<div class="colorRing" style="--cc:${COLHEX[s.color] || '#fff'}"></div>` + tops.map((id, k) => cardHtml(id, '', `tabindex="-1" style="transform:rotate(${((id * 37) % 21) - 10}deg) translate(${(k - tops.length + 1) * 3}px,${(k - tops.length + 1) * 2}px)"`)).join('') + (s.pile ? `<div class="pileTag">+${s.pile.n}</div>` : '');
   $('dir').classList.toggle('ccw', s.dir < 0);
-  $('tInfo').textContent = s.target ? `Round ${s.round} · to ${s.target}` : '';
+  $('tInfo').innerHTML = (s.mode === 'team' && my ? badge(my.team) + ' ' : '') + (s.target ? `Round ${s.round} · to ${s.target}` : '');
   // what's happening
   const who = s.seats[s.turn], tl = G.deadline ? Math.max(0, Math.ceil((G.deadline - Date.now()) / 1000)) : 0;
   let st = '', sub = '';

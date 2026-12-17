@@ -11,7 +11,7 @@ export const GAMES = {
   VYRO: { icon: 'games/vyro/icon.png', url: 'games/vyro/index.html' },
   'Mind Vault': { icon: 'games/mind-vault/icon.png', url: 'games/mind-vault/index.html' },
   PetalPop: { icon: 'games/petalpop/icon.png', url: 'games/petalpop/index.html' },
-  UNO: { icon: 'games/art/uno/icon.png', url: 'games/uno.html' },
+  'Last Card': { icon: 'games/art/lastcard/icon.png', url: 'games/lastcard/index.html' },
   'Boat Simulation': { icon: 'games/art/boat-simulation/icon.png', url: 'games/boat-simulation/index.html' } };
 
 // what each game's saves say
