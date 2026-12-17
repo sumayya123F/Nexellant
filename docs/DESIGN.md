@@ -1746,8 +1746,12 @@ items = "any official ideas or special mechanics like how i really want nexellan
 ## 35. Uploading your own picture for free (December 2026)
 Owner: chose "Option 1": check pictures on the player's own device, so uploads work without the paid Anthropic key.
 - ✅ **Free check on the device:** without `ANTHROPIC_API_KEY`, Upload and Take a photo still work. The picture is checked
-  on the player's phone or computer by NSFWJS (MIT licence, with TensorFlow.js, Apache 2.0; in `vendor/nsfwjs`, about 6 MB,
-  loaded only the first time someone uploads, never stored for offline use).
+  on the player's phone or computer by NSFWJS (MIT licence, with TensorFlow.js, Apache 2.0; in `vendor/nsfwjs`: the program
+  and the MobileNetV2 model as a plain binary file, about 3 MB to download, loaded only for uploads, never stored for offline use).
+- 💡 Quicker (owner: "It's taking super duper long to check the image"): the check starts getting ready as soon as
+  Change picture is opened, while the player chooses; the program and the model download side by side; the browser keeps
+  them for a year (`vercel.json`), so later uploads skip the download. The first time says "Getting the picture check
+  ready (only the first time on this device)…".
 - 💡 Refused when it scores Porn + Hentai of 0.3 or more, or Sexy of 0.45 or more. The scores go to `api/avatar.js`, which
   checks them again with the same limits and refuses a picture sent without them.
 - ✅ Honest limits, told to the owner: it can't read words, so it won't notice an address, phone number or ID card, and it

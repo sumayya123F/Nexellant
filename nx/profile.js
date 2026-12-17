@@ -100,7 +100,7 @@ export function reset() { data = { own: null, other: {} }; state = { own: 'idle'
 export function html(el, redrawFn, id, extra) { css(); host = { el, redraw: redrawFn }; const p = A.prof;
   if (!p) return '';
   if (id && id === p.pid) id = '';
-  if (avatarOn === null) { avatarOn = false; fetch(ROOT + 'api/avatar', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { avatarOn = !!(j && j.ok); avatarMode = j && j.mode || 'claude'; redraw() }, () => {}) }
+  if (avatarOn === null) { avatarOn = false; fetch(ROOT + 'api/avatar', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { avatarOn = !!(j && j.ok); avatarMode = j && j.mode || 'claude'; if (picking && avatarOn && avatarMode === 'device') loadChecker(); redraw() }, () => {}) }
   if (id) { if (!state.other[id] || state.other[id] === 'idle') load(id); return visitor(id) }
   if (state.own === 'idle') load();
   return mine(p, extra) }
@@ -223,7 +223,7 @@ export async function click(e) { const b = e.target.closest('button'); if (!b ||
   if (d.pf === 'cancel') { editing = false; redraw(); return true }
   if (d.pf === 'save') return saveEdit();
   if (d.pf === 'allach') { allAch = !allAch; redraw(); return true }
-  if (d.pf === 'pick') { picking = !picking; editing = false; redraw(); return true }
+  if (d.pf === 'pick') { picking = !picking; editing = false; redraw(); if (picking && avatarOn && avatarMode === 'device') loadChecker(); return true }   // get the free check ready while they choose
   if (d.pf === 'retry') { refresh(location.hash.split('/')[2] || ''); return true }
   if (d.pfav) { A.save({ ...A.prof, avatar: { k: 'nx', id: d.pfav } }); localStorage.removeItem(IMG_KEY()); picking = false; if (data.own) data.own.avatar = { k: 'nx', id: d.pfav }; redraw(); NX.note('Picture saved.'); return true }
   if (d.pf === 'upload') { const f = host.el.querySelector('#pfFile'); f.onchange = () => { const file = f.files && f.files[0]; f.value = ''; if (file) fromFile(file) }; f.click(); return true }
@@ -273,11 +273,13 @@ function square(src, w, h, mirror) { const c = document.createElement('canvas'),
   let u = c.toDataURL('image/webp', .85); if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/jpeg', .85); return u }
 // The free check, on the player's own device (when the website has no paid picture check): a small open picture model
 // (NSFWJS, MIT licence, in vendor/nsfwjs) that scores how rude a picture looks. Loaded only the first time someone uploads.
-let checker = null;
-function loadChecker() {
+let checker = null, checkerReady = false;
+function loadChecker() {   // the program and the model download side by side; the model is a plain binary file (quick to read)
   if (checker) return checker;
-  const add = f => new Promise((ok, no) => { const e = document.createElement('script'); e.src = ROOT + 'vendor/nsfwjs/' + f; e.onload = ok; e.onerror = no; document.head.appendChild(e) });
-  checker = add('model.min.js').then(() => add('group1-shard1of1.min.js')).then(() => add('nsfwjs.min.js')).then(() => window.nsfwjs.load());
+  const dir = ROOT + 'vendor/nsfwjs/';
+  fetch(dir + 'model/group1-shard1of1').catch(() => {});   // start the biggest download straight away
+  checker = new Promise((ok, no) => { const e = document.createElement('script'); e.src = dir + 'nsfwjs.min.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e) })
+    .then(() => window.nsfwjs.load(dir + 'model/model.json', { size: 224 })).then(m => { checkerReady = true; return m });
   checker.catch(() => { checker = null });
   return checker;
 }
@@ -291,8 +293,10 @@ async function send(img, cam) { const p = A.prof, src = cam ? '' : ((host.el.que
   say('Checking the picture…', true);
   let dev;
   if (avatarMode === 'device') {
+    if (!checkerReady) say('Getting the picture check ready (only the first time on this device)…', true);
     try { dev = await deviceCheck(img) } catch (_) { return say('The picture check couldn\'t start. Check the internet and try again.', true) }
     if (!devOk(dev)) return say('This picture can\'t be used here. Try another one.', true);
+    say('Saving your picture…', true);
   }
   try { const r = await fetch(ROOT + 'api/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: p.code, key: p.key, img, cam, src, dev }) });
     const j = await r.json().catch(() => ({}));
