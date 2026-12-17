@@ -28,10 +28,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await ann.page.locator('.pf-game').count() >= 3, 'games played are listed');
   ok((await ann.page.textContent('body')).includes('First Exit') && await ann.page.locator('.pf-a:not(.off)').count() >= 3, 'achievements are earned from game saves');
   ok(!(await ann.page.locator('.pf-hero').textContent()).includes(ann.code), 'the friend code isn\'t in the profile header');
+  await ann.page.waitForLoadState('networkidle');   // everything has loaded, as when a person starts typing
   // edit name and bio
-  await ann.page.click('[data-pf=edit]'); await ann.page.fill('#pfBio', 'I love mazes'); await ann.page.click('[data-pf=save]'); await wait(300);
+  await ann.page.click('[data-pf=edit]'); await wait(100); await ann.page.fill('#pfBio', 'I love mazes'); await ann.page.click('[data-pf=save]'); for (let i = 0; i < 40 && (await ann.page.textContent('.pf-bio').catch(() => '')) !== 'I love mazes'; i++) await wait(100);
   const bioT = await ann.page.textContent('.pf-bio'); ok(bioT === 'I love mazes', 'bio saved: ' + bioT);
-  await ann.page.click('[data-pf=edit]'); await ann.page.fill('#pfBio', 'hey @Ben'); await ann.page.click('[data-pf=save]');
+  await ann.page.click('[data-pf=edit]'); await wait(100); await ann.page.fill('#pfBio', 'still typing'); await ann.page.evaluate(() => dispatchEvent(new Event('nx-outbox'))); await wait(200);
+  ok(await ann.page.inputValue('#pfBio') === 'still typing', 'what you are typing stays when the page refreshes by itself'); await ann.page.click('[data-pf=cancel]');
+  await ann.page.click('[data-pf=edit]'); await wait(100); await ann.page.fill('#pfBio', 'hey @Ben'); await ann.page.click('[data-pf=save]'); for (let i = 0; i < 40 && !(await ann.page.textContent('[data-pfmsg]').catch(() => '')).includes('Tagging'); i++) await wait(100);
   ok((await ann.page.textContent('[data-pfmsg]')).includes('Tagging'), 'no tagging in the bio'); await ann.page.click('[data-pf=cancel]');
   // a Nexellant picture
   await ann.page.click('[data-pf=pick]'); await ann.page.click('[data-pfav="game:GRIDLOCK"]'); await wait(300);
@@ -92,6 +95,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await ben.page.fill('#pfCm', 'where is that pic from?'); await ben.page.click('[data-pf=comment]'); await wait(1500);
   ok((await ben.page.textContent('body')).includes('Ann uploaded this picture and credits: drawn by me. Ann or a friend can answer where it comes from.'), 'sauce? on an upload: Helper leaves the answer to people');
   // no paid key: the free check on the device (NSFWJS) is used instead, and the server checks its scores again
+  await setAi({ key: 'none' }); await ann.page.route('**/vendor/nsfwjs/nsfwjs.min.js', r => r.abort()); await go(ann, '#/'); await ann.page.reload(); await go(ann, '#/profile'); await ann.page.waitForSelector('.pf-hero h1');
+  await ann.page.click('[data-pf=pick]'); await wait(300);
+  ann.page.once('filechooser', fc => fc.setFiles({ name: 'me.png', mimeType: 'image/png', buffer: png })); await ann.page.click('[data-pf=upload]');
+  for (let i = 0; i < 40 && !/couldn't download/.test(await ann.page.textContent('[data-pfmsg]')); i++) await wait(250);
+  ok(/couldn't download.*open it again/.test(await ann.page.textContent('[data-pfmsg]')), 'when the check can\'t download, the message says so and what to do');
+  await ann.page.unroute('**/vendor/nsfwjs/nsfwjs.min.js');
+  ok((await fetch(BASE + '/vendor/nsfwjs/model.min.js')).ok && (await fetch(BASE + '/vendor/nsfwjs/group1-shard1of1.min.js')).ok, 'the older checker files stay, for pages a browser saved before an update');
   await setAi({ key: 'none' }); await go(ann, '#/'); await ann.page.reload(); await go(ann, '#/profile'); await ann.page.waitForSelector('.pf-hero h1');
   await ann.page.click('[data-pf=pick]'); await wait(300);
   ok(await ann.page.locator('[data-pf=upload]').count() === 1 && /Your device checks it first/.test(await ann.page.textContent('body')) && /Never use a picture that shows your address/.test(await ann.page.textContent('body')), 'without the paid key, Upload is there with the free device check and a warning about personal details');
