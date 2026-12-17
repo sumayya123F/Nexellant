@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const D = __dirname;
 const fonts = { 'Audiowide': 'Audiowide', 'Racing Sans One': 'RacingSansOne', 'Cinzel Decorative': 'CinzelDecorative', 'Pacifico': 'Pacifico', 'Bowlby One': 'BowlbyOne', 'Lilita One': 'LilitaOne', 'Bungee': 'Bungee', 'Baloo 2': 'Baloo2', 'Luckiest Guy': 'LuckiestGuy', 'Righteous': 'Righteous', 'Fredoka': 'Fredoka600', 'Cinzel': 'Cinzel', 'Titan One': 'TitanOne', 'Chewy': 'Chewy' };
-const ff = Object.entries(fonts).map(([n, f]) => `@font-face{font-family:'${n}';src:url(data:font/woff2;base64,${fs.readFileSync(path.join(D, 'fonts', f + '.woff2')).toString('base64')}) format('woff2');${n === 'Baloo 2' ? 'font-weight:800;' : (n === 'Cinzel Decorative' || n === 'Cinzel') ? 'font-weight:900;' : n === 'Fredoka' ? 'font-weight:600;' : ''}}`).join('');
+const ff = Object.entries(fonts).filter(([n, f]) => fs.existsSync(path.join(D, 'fonts', f + '.woff2'))).map(([n, f]) => `@font-face{font-family:'${n}';src:url(data:font/woff2;base64,${fs.readFileSync(path.join(D, 'fonts', f + '.woff2')).toString('base64')}) format('woff2');${n === 'Baloo 2' ? 'font-weight:800;' : (n === 'Cinzel Decorative' || n === 'Cinzel') ? 'font-weight:900;' : n === 'Fredoka' ? 'font-weight:600;' : ''}}`).join('');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1100, height: 800 }, deviceScaleFactor: 1 });
   await p.setContent(`<html><head><style>${ff} body{margin:0;background:transparent} svg{display:block}</style></head><body><div id="box"></div><script>${fs.readFileSync(path.join(D, 'gen.js'), 'utf8')}</script></body></html>`);

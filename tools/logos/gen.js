@@ -356,4 +356,38 @@ function boatsim() {
   return out;
 }
 
-window.build = () => window.LOGOS = { gridlock: gridlock(), vyro: vyro(), mindvault: mindvault(), uno: uno(), boat: boatsim() };
+
+/* ================= Last Card: card-colour 3D letters on a small fan of our own cards ================= */
+// Last Card's own card face: a colour card with a white frame, a big white symbol and small corner symbols, and a
+// soft shine across the top (no oval)
+const LC = { r: ['#ff6b6b', '#d62839', '#8f1020'], y: ['#ffe066', '#f5a524', '#9a5b00'], g: ['#6ee7a1', '#16a34a', '#0b5d2a'], b: ['#7cc4ff', '#2563eb', '#123a8f'] };
+function lcCard(d, x, y, w, h, rot, [c1, c2, c3], label, fs = .5) {
+  const r = w * .13;
+  let s = `<g transform="rotate(${rot} ${x + w / 2} ${y + h * 1.05})">`;
+  s += `<rect x="${x + 6}" y="${y + 10}" width="${w}" height="${h}" rx="${r}" fill="#000" opacity=".32" filter="${blur(d, 6)}"/>`;
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${lin(d, [[0, c1], [1, c2]], 0, 0, .3, 1)}"/>`;
+  s += `<rect x="${x + w * .06}" y="${y + w * .06}" width="${w * .88}" height="${h - w * .12}" rx="${r * .7}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${w * .03}"/>`;
+  s += `<text x="${x + w / 2}" y="${y + h / 2 + w * fs * .36}" text-anchor="middle" font-family="Lilita One" font-size="${w * fs}" fill="#fff" stroke="${c3}" stroke-width="${w * .05}" paint-order="stroke">${label}</text>`;
+  s += `<text x="${x + w * .2}" y="${y + w * .3}" text-anchor="middle" font-family="Lilita One" font-size="${w * .17}" fill="#fff">${label}</text>`;
+  s += `<path d="M${x} ${y + h * .42}L${x + w} ${y + h * .2}V${y + r}Q${x + w} ${y} ${x + w - r} ${y}H${x + r}Q${x} ${y} ${x} ${y + r}Z" fill="#fff" opacity=".2"/>`;
+  return s + '</g>';
+}
+function lastcard() {
+  const out = {};
+  const L = (t, cs) => [...t].map((c, i) => c === ' ' ? [' ', '#fff', '#fff'] : [c, LC[cs[i % cs.length]][0], LC[cs[i % cs.length]][1]]);
+  { const d = []; const W = 1000, H = 640;
+    const w = 150, h = 220, y = 36;
+    let body = lcCard(d, 425, y, w, h, -34, LC.b, '7') + lcCard(d, 425, y, w, h, -11, LC.g, '+2', .44) + lcCard(d, 425, y, w, h, 12, LC.y, '3') + lcCard(d, 425, y, w, h, 35, LC.r, '1');
+    const o = { x: 500, font: 'Lilita One', outline: '#1b1035', deep: '#2a1450', rim: '#ffffff', rimW: .05, ls: 6, sw: .17, depth: .12 };
+    body += wBubble(d, { ...o, text: L('LAST', 'rygb'), y: 405, size: 170 });
+    body += wBubble(d, { ...o, text: L('CARD', 'gbry'), y: 562, size: 170 });
+    body += star(170, 170, 16, '#fff') + star(830, 160, 14, '#fff') + star(140, 470, 12, '#ffe066', .9) + star(870, 480, 12, '#7cc4ff', .9);
+    out.logo = svg('lastcard-logo', W, H, d, body); }
+  { const d = []; const S = 192;
+    const w = 66, h = 98, y = 36;
+    const inner = lcCard(d, 63, y, w, h, -24, LC.b, '7') + lcCard(d, 63, y, w, h, 0, LC.y, '3') + lcCard(d, 63, y, w, h, 24, LC.r, '1');
+    out.icon = svg('lastcard-icon', S, S, d, badge(d, S, '#3b2a7a', '#141033', inner)); }
+  return out;
+}
+
+window.build = () => window.LOGOS = { lastcard: lastcard(), gridlock: gridlock(), vyro: vyro(), mindvault: mindvault(), uno: uno(), boat: boatsim() };
