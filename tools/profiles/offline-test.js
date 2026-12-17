@@ -11,7 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   async function person(name) { const ctx = await browser.newContext({ serviceWorkers: 'block' }); const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(name + ': ' + e.message));
     await page.route(/supabase\.co|cdnjs/, r => r.abort());
-    await page.goto(BASE + '/index.html?net=local#/profile'); await page.fill('#vName', name); await page.click('[data-act=quick]');
+    await page.goto(BASE + '/index.html?net=local#/profile'); await page.fill('#vName', name); await page.fill('#vEmail', name.toLowerCase() + '@made.up'); await page.fill('#vPw', 'secret1'); await page.fill('#vPw2', 'secret1'); await page.click('[data-act=signup]');
     await page.waitForSelector('.pf-hero h1'); const code = await page.evaluate(() => JSON.parse(localStorage.getItem(NX.pkey)).code);
     return { name, ctx, page, code } }
   const pid = async u => { for (let i = 0; i < 40; i++) { const p = await u.page.evaluate(() => JSON.parse(localStorage.getItem(NX.pkey)).pid); if (p) return p; await wait(150) } return '' };
