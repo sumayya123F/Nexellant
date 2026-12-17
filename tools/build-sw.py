@@ -8,7 +8,7 @@ follow the website. Pass --no-help to skip that.
 """
 import hashlib, os, json, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIRS = {'.git', '.claude', 'docs', 'tools', 'node_modules', 'api', '__pycache__'}
+SKIP_DIRS = {'.git', '.claude', 'docs', 'tools', 'node_modules', 'api', '__pycache__', 'nsfwjs'}   # nsfwjs: the picture checker, loaded only to upload
 SKIP_FILES = {'sw.js', 'sitemap.xml', 'Nexellant.zip', 'README.md', 'vercel.json', 'package.json', 'package-lock.json'}
 SKIP_EXT = {'.md', '.py', '.zip', '.txt'}
 files = []

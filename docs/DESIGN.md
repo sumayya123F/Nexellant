@@ -1743,3 +1743,16 @@ items = "any official ideas or special mechanics like how i really want nexellan
 - 💡 How to Play has a "Seeds and the Workshop" section. Rules tested in `tools/petalpop-test.mjs` (plant, endless levels).
 - ❓ Are the prices right? (They are easy to change.)
 
+## 35. Uploading your own picture for free (December 2026)
+Owner: chose "Option 1": check pictures on the player's own device, so uploads work without the paid Anthropic key.
+- ✅ **Free check on the device:** without `ANTHROPIC_API_KEY`, Upload and Take a photo still work. The picture is checked
+  on the player's phone or computer by NSFWJS (MIT licence, with TensorFlow.js, Apache 2.0; in `vendor/nsfwjs`, about 6 MB,
+  loaded only the first time someone uploads, never stored for offline use).
+- 💡 Refused when it scores Porn + Hentai of 0.3 or more, or Sexy of 0.45 or more. The scores go to `api/avatar.js`, which
+  checks them again with the same limits and refuses a picture sent without them.
+- ✅ Honest limits, told to the owner: it can't read words, so it won't notice an address, phone number or ID card, and it
+  doesn't judge violence; a determined player could get round it. The upload box warns, in bold: "Never use a picture that
+  shows your address, phone number, school or full name." Friends can still block a player.
+- ✅ Saving the picture still needs `SUPABASE_SERVICE_ROLE_KEY` (free). With `ANTHROPIC_API_KEY` too, Claude's check is used
+  instead, as before. `GET /api/avatar` says which: `{ ok, mode: 'claude' | 'device' }`.
+

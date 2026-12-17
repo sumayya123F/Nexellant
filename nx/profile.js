@@ -17,7 +17,7 @@ let state = { own: 'idle', other: {} }; // idle | loading | ok | off | error
 // a "sauce?" question about the profile picture (the same plain words api/sauce.js listens for): people can answer it
 const ASKS = /\b(sauce|source|src)\b|\b(where|who).{0,40}\b(pfp|avatar|pic|picture|photo|image|drawing|art)\b/i;
 let answering = '';   // the question you're writing an answer to
-let picking = false, editing = false, allAch = false, avatarOn = null, busy = '', camStream = null;
+let picking = false, editing = false, allAch = false, avatarOn = null, busy = '', camStream = null; let avatarMode = 'claude';
 
 const PERSON = '<svg viewBox="0 0 24 24" style="width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>';
 // a picture: {k:'img', img} or {k:'nx', id: 'icon:person' | 'pic:cat' | 'game:GRIDLOCK'}
@@ -100,7 +100,7 @@ export function reset() { data = { own: null, other: {} }; state = { own: 'idle'
 export function html(el, redrawFn, id, extra) { css(); host = { el, redraw: redrawFn }; const p = A.prof;
   if (!p) return '';
   if (id && id === p.pid) id = '';
-  if (avatarOn === null) { avatarOn = false; fetch(ROOT + 'api/avatar', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { avatarOn = !!(j && j.ok); redraw() }, () => {}) }
+  if (avatarOn === null) { avatarOn = false; fetch(ROOT + 'api/avatar', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { avatarOn = !!(j && j.ok); avatarMode = j && j.mode || 'claude'; redraw() }, () => {}) }
   if (id) { if (!state.other[id] || state.other[id] === 'idle') load(id); return visitor(id) }
   if (state.own === 'idle') load();
   return mine(p, extra) }
@@ -142,7 +142,7 @@ function picker(p) { const cur = p.avatar && p.avatar.k === 'nx' ? p.avatar.id :
     <p class="muted" style="margin:4px 0 0;font-size:14px">Everyone who can see your profile sees it.</p>
     <div class="pf-grid" role="group" aria-label="Nexellant pictures">${ids.map(id => `<button data-pfav="${esc(id)}" aria-pressed="${cur === id}" title="${esc(label(id))}" aria-label="${esc(label(id))}">${avatar({ k: 'nx', id }, 40).replace('class="pf-av"', 'class="pf-av" style="border:0;background:none"')}</button>`).join('')}</div>
     <h3 style="margin:16px 0 4px">Or your own picture</h3>
-    ${avatarOn ? `<p class="muted" style="margin:0 0 8px;font-size:14px">Upload a picture or take a photo. Nexellant checks it first: pictures that aren't right for the website, or that show personal details like an address or phone number, can't be used.</p>
+    ${avatarOn ? `<p class="muted" style="margin:0 0 8px;font-size:14px">${avatarMode === 'device' ? 'Upload a picture or take a photo. Your device checks it first: rude or naked pictures can\'t be used. <b>Never use a picture that shows your address, phone number, school or full name.</b>' : 'Upload a picture or take a photo. Nexellant checks it first: pictures that aren\'t right for the website, or that show personal details like an address or phone number, can\'t be used.'}</p>
       <input class="f" id="pfSrc" maxlength="120" placeholder="Where's the picture from? (optional, e.g. the artist)"><input type="file" id="pfFile" accept="image/*" hidden>
       <div><button class="btn s" data-pf="upload">📁 Upload a picture</button><button class="btn s" data-pf="camera">📷 Take a photo</button></div>`
       : '<p class="muted" style="margin:0;font-size:14px">Uploading pictures and taking photos come on as soon as Nexellant\'s picture check is switched on. Choose one of Nexellant\'s pictures for now.</p>'}</div>` }
@@ -271,9 +271,30 @@ async function fromFile(file) { if (!/^image\//.test(file.type)) return say('Tha
 function square(src, w, h, mirror) { const c = document.createElement('canvas'), n = 256, s = Math.min(w, h); c.width = c.height = n; const x = c.getContext('2d');
   if (mirror) { x.translate(n, 0); x.scale(-1, 1) } x.drawImage(src, (w - s) / 2, (h - s) / 2, s, s, 0, 0, n, n);
   let u = c.toDataURL('image/webp', .85); if (!/^data:image\/webp/.test(u)) u = c.toDataURL('image/jpeg', .85); return u }
+// The free check, on the player's own device (when the website has no paid picture check): a small open picture model
+// (NSFWJS, MIT licence, in vendor/nsfwjs) that scores how rude a picture looks. Loaded only the first time someone uploads.
+let checker = null;
+function loadChecker() {
+  if (checker) return checker;
+  const add = f => new Promise((ok, no) => { const e = document.createElement('script'); e.src = ROOT + 'vendor/nsfwjs/' + f; e.onload = ok; e.onerror = no; document.head.appendChild(e) });
+  checker = add('model.min.js').then(() => add('group1-shard1of1.min.js')).then(() => add('nsfwjs.min.js')).then(() => window.nsfwjs.load());
+  checker.catch(() => { checker = null });
+  return checker;
+}
+async function deviceCheck(img) {
+  const m = await loadChecker(), pic = new Image(); pic.src = img; await pic.decode();
+  const out = await m.classify(pic), dev = {}; for (const o of out) dev[o.className] = Math.round(o.probability * 1e4) / 1e4;
+  return dev;
+}
+const devOk = d => (d.Porn || 0) + (d.Hentai || 0) < 0.3 && (d.Sexy || 0) < 0.45;   // the same limits as api/avatar.js
 async function send(img, cam) { const p = A.prof, src = cam ? '' : ((host.el.querySelector('#pfSrc') || {}).value || '').trim();
   say('Checking the picture…', true);
-  try { const r = await fetch(ROOT + 'api/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: p.code, key: p.key, img, cam, src }) });
+  let dev;
+  if (avatarMode === 'device') {
+    try { dev = await deviceCheck(img) } catch (_) { return say('The picture check couldn\'t start. Check the internet and try again.', true) }
+    if (!devOk(dev)) return say('This picture can\'t be used here. Try another one.', true);
+  }
+  try { const r = await fetch(ROOT + 'api/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: p.code, key: p.key, img, cam, src, dev }) });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) return say(j.error || 'The picture couldn\'t be checked just now. Try again in a moment.', true);
     try { localStorage.setItem(IMG_KEY(), img) } catch (_) {}

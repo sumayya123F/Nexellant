@@ -2,7 +2,8 @@
 // like Supabase does (/rest/v1/rpc/<function>) from a real local Postgres that has docs/supabase/profiles.sql loaded,
 // and runs api/avatar.js and api/sauce.js with a stand-in for Claude. Open pages with ?net=local to use it.
 //   PGHOST=/srv/nxpg PGPORT=5433 PGUSER=postgres PGDATABASE=nx NODE_PATH=<where pg is installed> node tools/profiles/server.mjs [port]
-// POST /__test/ai {avatar:'ok'|'no', asks:true|false, found:{what,url}|null} sets what the stand-in Claude answers next.
+// POST /__test/ai {avatar:'ok'|'no', asks:true|false, found:{what,url}|null} sets what the stand-in Claude answers next;
+//   {key:'none'} takes the Anthropic key away (pictures then use the free check on the device), {key:'on'} brings it back.
 // POST /__test/sql {q} runs SQL (tests only: e.g. to age an invite).
 import http from 'node:http';
 import fs from 'node:fs';
@@ -58,7 +59,9 @@ http.createServer(async (req, res) => {
     let m;
     if ((m = u.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/)) && req.method === 'POST') {
       const service = req.headers.authorization === 'Bearer ' + SERVICE; const [code, out] = await rpc(m[1], await body(req), service); return json(res, code, out) }
-    if (u.pathname === '/__test/ai') { if (req.method === 'GET') return json(res, 200, ai); Object.assign(ai, await body(req)); return json(res, 200, ai) }
+    if (u.pathname === '/__test/ai') { if (req.method === 'GET') return json(res, 200, ai); const b = await body(req); Object.assign(ai, b);
+      if (b.key) { await loadApi('avatar'); require(path.join(ROOT, 'api/_nx.js')).setClient(b.key === 'none' ? null : fake) }   // key:'none': no Anthropic key, the free device check
+      return json(res, 200, ai) }
     if (u.pathname === '/__test/sql') { const r = await pool.query((await body(req)).q); return json(res, 200, r.rows || []) }
     if ((m = u.pathname.match(/^\/api\/(avatar|sauce)$/))) { const h = await loadApi(m[1]); if (req.method === 'POST') req.body = await body(req); return h(req, res) }
     let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (!f.startsWith(ROOT)) return json(res, 403, {});

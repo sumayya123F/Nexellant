@@ -91,6 +91,22 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await ben.page.locator('.pf-hero .pf-av img[src^="data:image"]').count() === 1, 'friends see the uploaded picture');
   await ben.page.fill('#pfCm', 'where is that pic from?'); await ben.page.click('[data-pf=comment]'); await wait(1500);
   ok((await ben.page.textContent('body')).includes('Ann uploaded this picture and credits: drawn by me. Ann or a friend can answer where it comes from.'), 'sauce? on an upload: Helper leaves the answer to people');
+  // no paid key: the free check on the device (NSFWJS) is used instead, and the server checks its scores again
+  await setAi({ key: 'none' }); await go(ann, '#/'); await ann.page.reload(); await go(ann, '#/profile'); await ann.page.waitForSelector('.pf-hero h1');
+  await ann.page.click('[data-pf=pick]'); await wait(300);
+  ok(await ann.page.locator('[data-pf=upload]').count() === 1 && /Your device checks it first/.test(await ann.page.textContent('body')) && /Never use a picture that shows your address/.test(await ann.page.textContent('body')), 'without the paid key, Upload is there with the free device check and a warning about personal details');
+  const drawn = await ann.page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#9cf'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#fc3'; x.beginPath(); x.arc(64, 64, 40, 0, 7); x.fill(); return c.toDataURL('image/png').split(',')[1] });
+  const before = await ann.page.evaluate(() => (document.querySelector('.pf-hero .pf-av img') || {}).src || '');
+  ann.page.once('filechooser', fc => fc.setFiles({ name: 'sun.png', mimeType: 'image/png', buffer: Buffer.from(drawn, 'base64') })); await ann.page.click('[data-pf=upload]');
+  for (let i = 0; i < 60 && (await ann.page.evaluate(() => (document.querySelector('.pf-hero .pf-av img') || {}).src || '')) === before; i++) await wait(500);
+  ok((await ann.page.evaluate(() => (document.querySelector('.pf-hero .pf-av img') || {}).src || '')) !== before, 'a friendly drawing passes the device check and becomes the avatar');
+  ok(await ann.page.evaluate(() => !!window.nsfwjs), 'the free picture checker was loaded only for the upload');
+  const bad = await ann.page.evaluate(async () => { const p = JSON.parse(localStorage.getItem(NX.pkey)), img = document.querySelector('.pf-hero .pf-av img').src;
+    const post = dev => fetch('api/avatar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: p.code, key: p.key, img, cam: false, src: '', dev }) }).then(r => r.json());
+    return [await post({ Porn: 0.7, Hentai: 0.1, Sexy: 0.1, Neutral: 0.1, Drawing: 0 }), await post(undefined), await post({ Porn: 0.01, Hentai: 0, Sexy: 0.02 })] });
+  ok(!bad[0].ok && !bad[1].ok && bad[2].ok, 'the server refuses rude scores, and pictures sent without the check');
+  ok((await (await fetch(BASE + '/api/avatar')).json()).mode === 'device', 'the website says which check it uses');
+  await setAi({ key: 'on' });
   // Ann answers her friend's question from her own profile
   await go(ann, '#/'); await go(ann, '#/profile'); await ann.page.waitForSelector('[data-pf=answer]');
   ok(/Answer this/.test(await ann.page.textContent('[data-pf=answer]')), 'the owner sees "Answer this" under the question');
