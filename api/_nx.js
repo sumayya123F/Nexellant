@@ -11,7 +11,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 const SUPABASE_URL = () => String(process.env.SUPABASE_URL || 'https://pwzovfvdlqorsrejgqgm.supabase.co').replace(/\/+$/, '');
 
 function send(res, code, obj) {
-  res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
+  res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(obj));
 }
 // only Nexellant's own pages may call these
