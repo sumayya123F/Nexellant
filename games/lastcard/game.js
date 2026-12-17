@@ -23,8 +23,9 @@ const MODES = {
 /* ---------- little helpers: saved settings, name, coins, toasts ---------- */
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v } catch (e) { return d } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
-function myName() { try { return N.cleanName(localStorage.getItem('nexellant-name') || (JSON.parse(localStorage.getItem((window.NX && NX.pkey) || 'nexellant-profile')) || {}).name || '') } catch (e) { return '' } }
-const saveName = n => { try { localStorage.setItem('nexellant-name', n) } catch (e) {} };
+const testAs = (() => { try { return sessionStorage.getItem('nx-net') === 'local' && sessionStorage.getItem('nx-as') } catch (e) { return '' } })();   // tests: each tab is a different person
+function myName() { if (testAs) return N.cleanName(sessionStorage.getItem('lc-name') || testAs); try { return N.cleanName(localStorage.getItem('nexellant-name') || (JSON.parse(localStorage.getItem((window.NX && NX.pkey) || 'nexellant-profile')) || {}).name || '') } catch (e) { return '' } }
+const saveName = n => { try { if (testAs) sessionStorage.setItem('lc-name', n); else localStorage.setItem('nexellant-name', n) } catch (e) {} };
 let toastT = 0;
 function toast(t) { const el = $('toast'); el.textContent = t; el.style.opacity = '1'; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = '0', 2600) }
 const COIN_DAY = 'nexellant-lastcard-coinday', DAILY = 10;
@@ -460,7 +461,7 @@ function newRoom(kind, code, pub) {
     links: [], linkedTo: null, match: null, team: 0, lastSent: 0, gone: new Map(),
     get host() { return this.hostKey === N.ME },
     meta() { return { name: myName(), at: this.joinedAt, team: this.team } },
-    advertise() { if (this.kind !== 'online' || !this.host || !lobby || lobby === 'opening') return; const c = this.cfg;
+    advertise() { if (this.kind !== 'online' || !this.host || !this.cfg || this.joining || !lobby || lobby === 'opening') return; const c = this.cfg;
       lobby.track({ at: this.joinedAt, room: { code: this.code, name: myName(), mode: c.mode, n: humans().length + c.bots, max: E.MAX[c.mode], state: c.state, pub: this.pub, seek: !!c.seek && c.mode === 'team' && !this.linkedTo && c.state === 'wait' } }) },
   };
 }
@@ -489,14 +490,14 @@ async function nearbyRoom(role) {
   R = newRoom('nearby', null, false); if (role === 'host') R.cfg = defaultCfg();
   const ch = await N.nearby(role, { meta: R.meta(), onRoster: roomRoster, onMsg: roomMsg, onDrop: () => { toast('The connection was lost.'); leaveRoom(true) } });
   if (!ch) { R = null; return }
-  R.ch = R.gch = ch; R.nbHost = ch.role === 'host'; roomRoster(); show('room'); paintRoom();
+  R.ch = R.gch = ch; R.nbHost = ch.role === 'host'; roomRoster(); show('room'); paintRoom(); if (!R.nbHost) ch.send('need', {});
 }
 async function connectRoom() {
   toast('Connecting…');
   const ch = await N.open('r-' + R.code, { meta: R.meta(), onRoster: roomRoster, onMsg: roomMsg, onDrop: () => toast('The connection is shaky. Trying to keep going…') });
   if (!R) { if (ch) ch.leave(); return false }
   if (!ch) { toast('Couldn\'t connect. Check the internet and try again.'); R = null; return false }
-  R.ch = R.gch = ch; roomRoster(); show('room'); paintRoom(); return true;
+  R.ch = R.gch = ch; roomRoster(); show('room'); paintRoom(); ch.send('need', {}); return true;
 }
 function roomRoster() {
   if (!R || !R.ch) return;
@@ -507,15 +508,17 @@ function roomRoster() {
   R.hostKey = R.kind === 'nearby' ? (R.nbHost ? N.ME : (raw[0] || {}).key || null) : (R.roster[0] || {}).key || null;
   const now = new Set(R.roster.map(p => p.key));
   if (!R.joining) { for (const p of R.roster) if (!before.has(p.key) && p.key !== N.ME && before.size) sysChat(`${p.name} joined.`); for (const [k, n] of before) if (!now.has(k)) sysChat(`${n} left.`) }
-  if (R.host && was !== N.ME && was) { sysChat('You are the host now.'); if (!R.cfg) R.cfg = defaultCfg(); if (R.kind === 'online') { openLobby().then(() => R && R.advertise()) } }
-  if (R.host) { sendCfg(); R.advertise() }
+  if (R.host && was !== N.ME && was && !R.joining) { sysChat('You are the host now.'); if (!R.cfg) R.cfg = defaultCfg(); if (R.kind === 'online') { openLobby().then(() => R && R.advertise()) } }
+  if (R.host && !R.joining) { sendCfg(); R.advertise() }
+  else if (R.pending && R.pending.from === R.hostKey) { const p = R.pending; R.pending = null; roomMsg('cfg', p) }
   if (!R.match) watchSeats(R.roster);
   paintRoom();
 }
 function sendCfg() { if (R && R.host && R.cfg) R.ch.send('cfg', { cfg: R.cfg, links: R.links, linkedTo: R.linkedTo }) }
 function roomMsg(ev, p) {
   if (!R) return;
-  if (ev === 'cfg') { if (p.from !== R.hostKey) return; R.cfg = p.cfg; R.links = p.links || []; R.linkedTo = p.linkedTo || null; paintRoom(); return }
+  if (ev === 'need') { if (R.host) { sendCfg(); if (G && G.kind === 'room' && G.host && !R.match) commit() } return }
+  if (ev === 'cfg') { if (p.from !== R.hostKey) { R.pending = p; return } R.cfg = p.cfg; R.links = p.links || []; R.linkedTo = p.linkedTo || null; paintRoom(); return }
   if (ev === 'shuf') { if (p.from !== R.hostKey) return; const t = p.teams && p.teams[N.ME]; if (t != null) { R.team = t; R.ch.track(R.meta()) } return }
   if (ev === 'c') return gotChat(p, 'room');
   if (ev === 'go') { if (p.from !== R.hostKey) return; if (p.match) enterMatch(p.match, p.lead); return }
@@ -523,7 +526,9 @@ function roomMsg(ev, p) {
 }
 // messages about the game, on the room's channel (or the match channel in room vs room)
 function gameMsg(ev, p) {
+  if (ev === 'need') { if (G && G.kind === 'room' && G.host) commit(); return }
   if (ev === 'st') {
+    if (R.match && R.mch && p.from !== R.mhost) R.mhost = (byJoin(R.mch.roster())[0] || {}).key;
     const hostKey = R.match ? R.mhost : R.hostKey;
     if (p.from !== hostKey || !p.s) return;
     const same = G && G.kind === 'room' && G.gid === p.gid;
@@ -676,7 +681,7 @@ async function enterMatch(match, lead) {
     if (new Set(players.map(p => p.team)).size < 2) { toast('The other room didn\'t arrive. Try again.'); return backToRoom() }
     const s = E.newGame({ mode: 'team', players, target: R.cfg.target, timer: R.cfg.timer, seed: (Math.random() * 2 ** 31) | 0 });
     G = { kind: 'room', s, host: true, me: N.ME, seen: s.n, rewarded: '', lastTurnKey: '', gid: N.uid() }; openTable(); commit();
-  } else toast('Joining the match…');
+  } else { toast('Joining the match…'); ch.send('need', {}) }
 }
 
 /* ---------- chat: the table for everyone, and a private tab for your team ---------- */
