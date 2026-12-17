@@ -51,6 +51,8 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 #hud.show{display:flex}
 #hud>*{pointer-events:auto}
 .pill{background:#ffffffc8;border-radius:99px;padding:8px 14px;font-weight:900;backdrop-filter:blur(6px);font-variant-numeric:tabular-nums}
+.hudR{display:flex;gap:6px;align-items:flex-start}#runCoins,#speed,#dist{white-space:nowrap}
+@media (max-width:420px){#hud{gap:6px;padding-left:8px;padding-right:8px}#hud .pill{padding:7px 9px;font-size:13px}#hud .big{font-size:15px}}
 .big{font-size:22px;text-align:center}.big small{display:block;font-size:12px;color:var(--muted);font-weight:800}
 #surfBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);display:none;z-index:5;width:min(70vw,300px);text-align:center}
 #surfBar.show{display:block}
@@ -89,6 +91,15 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 .tabs{display:flex;gap:6px;margin:10px 0}.tabs button{flex:1;min-height:40px;background:#fff}.tabs button.sel{background:var(--ink);color:#fff}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
 .it{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:#fff;border:2px solid transparent;font-size:13px;text-align:center}
+#sTabs button{padding:6px 4px;font-size:14px}
+#sItems h4{margin:12px 0 6px;font-size:13px;color:var(--muted)}
+.sws{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sws .cw{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
+.sws .cw.on{outline:3px solid var(--sea);outline-offset:2px}
+.sws .any{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--muted);background:#fff;border-radius:12px;padding:4px 8px}
+.sws input[type=color]{width:30px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.hexin{width:78px;font:inherit;font-size:13px;border:1px solid #0002;border-radius:8px;padding:3px 6px}.hexin.bad{border-color:#e0245e}
+.it.try{border-color:var(--sun);border-style:dashed}
 .it.sel{border-color:var(--sea)}.it span{font-weight:700;color:var(--muted);font-size:12px}
 .it .sw{width:40px;height:40px}
 /* How to play */
@@ -105,7 +116,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 <div id="hud">
   <button class="pill" id="pauseBtn" aria-label="Pause">❚❚</button>
   <div class="pill big" id="dist">0 m</div>
-  <div class="pill" id="speed">0 km/h</div>
+  <div class="hudR"><div class="pill" id="runCoins" aria-label="Coins this run">🪙 0</div><div class="pill" id="speed">0 km/h</div></div>
 </div>
 <div id="surfBar"><b>🏄 Surfing — stay off the track!</b><div><i id="surfFill"></i></div></div>
 <div id="msg"></div>
@@ -129,7 +140,7 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
     </div>
     <p class="muted" id="bestLine" style="margin:10px 0 0"></p>
     <p id="errLine" style="display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffe3df;color:#8a2a1f;font-weight:700"></p>
-    <div style="margin-top:12px"><button class="studioBtn" id="studioBtn"><i id="myBall"></i><span><b>Ball Studio</b><small id="myBallLine">Colours, patterns and finishes</small></span></button></div>
+    <div style="margin-top:12px"><button class="studioBtn" id="studioBtn"><i id="myBall"></i><span><b>Ball Studio</b><small id="myBallLine">Colours, patterns, decorations and finishes</small></span></button></div>
     <div class="row" style="margin-top:10px"><button id="howBtn">📖 How to play</button><button id="setBtn">⚙ Settings</button></div>
     <p class="guest" id="guestLine" hidden>You're playing as a guest: your VYRO progress lasts until you close this tab. Make a free Nexellant profile to keep it.</p>
     <div class="adslot" id="adSlot"></div>
@@ -199,8 +210,9 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
     <h2 style="margin:10px 0 2px">Ball Studio</h2>
     <p class="muted" style="margin:0;font-size:14px">Drag the ball to turn it. It reflects the world you roll in: try each one.</p>
     <div class="wtabs" id="studioWorld"></div>
-    <div class="tabs" id="sTabs"><button data-t="fin">Finish</button><button data-t="col">Colour</button><button data-t="pat">Pattern</button></div>
-    <div class="items" id="sItems"></div>
+    <div class="tabs" id="sTabs"><button data-t="col">Colour</button><button data-t="pat">Pattern</button><button data-t="deco">Decoration</button><button data-t="fin">Finish</button></div>
+    <div id="sItems"></div>
+    <div id="sTry"></div>
     <p class="muted" id="sMsg" style="min-height:1.4em;margin:8px 0 0;font-size:14px"></p>
   </div>
 </div>
@@ -235,8 +247,8 @@ const $=id=>document.getElementById(id);
 const hasProf=()=>{try{return !!(window.NX&&NX.hasProfile&&NX.hasProfile())}catch(e){return false}};
 const store={get(k,d){try{const v=JSON.parse(sessionStorage.getItem(k)??localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
   set(k,v){try{const j=JSON.stringify(v);if(hasProf()){localStorage.setItem(k,j);sessionStorage.removeItem(k)}else sessionStorage.setItem(k,j)}catch(e){}}};
-const S=Object.assign({best:0,finish:'pearl',owned:['pearl'],runs:0,gems:0,col:'auto',pat:'none',ownCol:[],ownPat:[],world:'beach',dist:{},lv:{},lvGem:{},tut:false},store.get('vyro',{}));
-for(const k of['owned','ownCol','ownPat'])if(!Array.isArray(S[k]))S[k]=[];if(!S.owned.includes('pearl'))S.owned.unshift('pearl');
+const S=Object.assign({best:0,finish:'pearl',owned:['pearl'],runs:0,gems:0,col:'auto',col2:'#ffffff',pat:'none',deco:'none',ownCol:[],ownPat:[],ownDeco:[],world:'beach',dist:{},lv:{},lvGem:{},tut:false},store.get('vyro',{}));
+for(const k of['owned','ownCol','ownPat','ownDeco'])if(!Array.isArray(S[k]))S[k]=[];if(!S.owned.includes('pearl'))S.owned.unshift('pearl');
 for(const k of['dist','lv','lvGem'])if(!S[k]||typeof S[k]!=='object')S[k]={};
 const PREF_KEY='vyro-prefs';
 const P=Object.assign({sound:S.sound!==false,music:false,sfxVol:.8,musVol:.45,quality:S.quality||(matchMedia('(pointer:coarse)').matches?'low':'high'),touch:'stick'},(()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY))||{}}catch(e){return{}}})());
@@ -525,21 +537,34 @@ const FIN={
     m:{color:0xffb04a,roughness:.18,metalness:.55,clearcoat:1,clearcoatRoughness:.06,iridescence:.6,iridescenceIOR:1.8,iridescenceThicknessRange:[300,700]}},
   chrome:{n:'Mirror',price:300,hex:'#dfe6ee',css:'radial-gradient(circle at 35% 30%,#fff,#cfd8e2 40%,#7d8a99 75%,#e9eef3)',glow:0xe6f0ff,
     m:{color:0xe8eef4,roughness:.03,metalness:1,clearcoat:1,clearcoatRoughness:0}}};
-// colours: free ones, and special ones bought with gems
-const COLS={auto:{n:'Finish colour',gems:0},sky:{n:'Sky',hex:'#5cb8ff',gems:0},mint:{n:'Mint',hex:'#5fe0b8',gems:0},lilac:{n:'Lilac',hex:'#b79cff',gems:0},
-  sun:{n:'Sunshine',hex:'#ffd15c',gems:0},rose:{n:'Rose',hex:'#ff8fb1',gems:0},snow:{n:'Snow',hex:'#f4f7fb',gems:0},ink:{n:'Ink',hex:'#2b3a67',gems:0},leaf:{n:'Leaf',hex:'#7bd25c',gems:0},
+// colours (like GRIDLOCK): any colour is free (a swatch, the colour picker or a hex code); the special ones with their own shine cost gems
+const COLS={auto:{n:'Finish colour',gems:0},
   ruby:{n:'Ruby',hex:'#e0245e',gems:3,iri:.4},gold:{n:'Gold Leaf',hex:'#e8b64a',gems:4,metal:.85},aurora:{n:'Aurora',hex:'#4fd9c9',gems:5,iri:1,ior:2.1},
   opal:{n:'Opal',hex:'#f3f0ff',gems:6,iri:1,ior:1.9,sheen:.8},galaxy:{n:'Galaxy',hex:'#3b2a8a',gems:8,iri:.7,ior:2.2}};
-// patterns, bought with gems: painted round the sphere, never stripes
-const PATS={none:{n:'Plain',gems:0},ripple:{n:'Ripples',gems:3},marble:{n:'Marble',gems:4},stars:{n:'Starlight',gems:5},facets:{n:'Facets',gems:6},petals:{n:'Petals',gems:7}};
+const SWATCHES=[['#e63946','Red'],['#ff7f6b','Coral'],['#ff9f1c','Orange'],['#ffd23f','Sunshine'],['#a3e635','Lime'],['#2ec27e','Green'],['#7ee8c7','Mint'],
+  ['#14b8a6','Teal'],['#4cc9f0','Sky'],['#3a86ff','Blue'],['#1e3a8a','Navy'],['#8b5cf6','Purple'],['#c4a7ff','Lilac'],['#ff6fb5','Pink'],
+  ['#8b5a2b','Brown'],['#d9b98a','Sand'],['#f8f8f8','White'],['#8d99ae','Grey'],['#1b1b1f','Black']];
+const isHex=v=>/^#[0-9a-f]{6}$/i.test(v);
+{const OLD={sky:'#5cb8ff',mint:'#5fe0b8',lilac:'#b79cff',sun:'#ffd15c',rose:'#ff8fb1',snow:'#f4f7fb',ink:'#2b3a67',leaf:'#7bd25c'};   // the earlier free colours
+  if(OLD[S.col])S.col=OLD[S.col];if(!COLS[S.col]&&!isHex(S.col))S.col='auto';if(!isHex(S.col2))S.col2='#ffffff'}
+// patterns: painted round the sphere, never stripes. Some cost coins, the special ones gems
+const PATS={none:{n:'Plain',gems:0},twotone:{n:'Two-tone',price:30},dots:{n:'Polka dots',price:35},checks:{n:'Checks',price:45},swirl:{n:'Swirl',price:70},
+  ripple:{n:'Ripples',gems:3},marble:{n:'Marble',gems:4},stars:{n:'Starlight',gems:5},facets:{n:'Facets',gems:6},petals:{n:'Petals',gems:7}};
+// decorations (coins): painted on two sides of the ball, in the second colour
+const DECOS={none:{n:'None'},star:{n:'Star',price:25},heart:{n:'Heart',price:25},bolt:{n:'Lightning',price:30},flower:{n:'Flower',price:35},paw:{n:'Paw print',price:35},crown:{n:'Crown',price:50}};
+if(!PATS[S.pat])S.pat='none';if(!DECOS[S.deco])S.deco='none';
+let trying=null;   // a Ball Studio item tried on before buying: {k:'finish'|'col'|'pat'|'deco', id}
+const look=()=>{const L={finish:S.finish,col:S.col,col2:S.col2,pat:S.pat,deco:S.deco};if(trying)L[trying.k]=trying.id;return L};
 const ballMat=new THREE.MeshPhysicalMaterial(FIN.pearl.m);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(R,64,40),ballMat);ball.castShadow=true;scene.add(ball);
 const ripple=new THREE.Mesh(new THREE.SphereGeometry(R*1.02,40,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));scene.add(ripple);
 let glowCol=new THREE.Color(FIN.pearl.glow);
 const shade=(hex,k)=>{const c=new THREE.Color(hex);const h={};c.getHSL(h);c.setHSL(h.h,Math.min(1,h.s*(k>0?.75:1.05)),Math.max(0,Math.min(1,h.l+k)));return '#'+c.getHexString()};
 const patCache={};
-function patTexture(pat,hex){const key=pat+hex;if(patCache[key])return patCache[key];
-  const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d'),r=seeded(pat.length*977+parseInt(hex.slice(1),16)%9973),lt=shade(hex,.22),dk=shade(hex,-.18);
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+// the ball's paint, one picture wrapped round the sphere: the pattern, then the decorations (drawn at 1024×512, scaled for small pictures)
+function paintLook(L,W){const c=document.createElement('canvas');c.width=W;c.height=W/2;const x=c.getContext('2d');x.scale(W/1024,W/1024);
+  const pat=L.pat,hex=L.hex,c2=L.col2,r=seeded(pat.length*977+parseInt(hex.slice(1),16)%9973),lt=shade(hex,.22),dk=shade(hex,-.18);
   x.fillStyle=hex;x.fillRect(0,0,1024,512);
   if(pat==='marble'){x.lineCap='round';for(let v=0;v<26;v++){x.strokeStyle=v%3?lt:dk;x.globalAlpha=.35+r()*.4;x.lineWidth=1.5+r()*5;x.beginPath();let px=r()*1024,py=r()*512;x.moveTo(px,py);
       for(let q=0;q<40;q++){px+=12+r()*10;py+=Math.sin(q*.5+v)*14+(r()-.5)*10;x.lineTo(px%1024,py)}x.stroke()}x.globalAlpha=1}
@@ -550,19 +575,42 @@ function patTexture(pat,hex){const key=pat+hex;if(patCache[key])return patCache[
       x.fillStyle=shade(hex,(r()-.5)*.24);x.beginPath();x.moveTo(...tri[0]);x.lineTo(...tri[1]);x.lineTo(...tri[2]);x.closePath();x.fill()}}}
   if(pat==='petals'){for(let q=0;q<38;q++){const cx=r()*1024,cy=70+r()*372,s=10+r()*16;x.fillStyle=q%3?lt:'#ffffff';x.globalAlpha=.75;
       for(let p=0;p<5;p++){const a=p/5*6.283+q;x.beginPath();x.ellipse(cx+Math.cos(a)*s*.7,cy+Math.sin(a)*s*.7,s*.55,s*.3,a,0,7);x.fill()}x.globalAlpha=1;x.fillStyle=dk;x.beginPath();x.arc(cx,cy,s*.25,0,7);x.fill()}}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return patCache[key]=t}
-function lookHex(){const f=FIN[S.finish]||FIN.pearl,c=COLS[S.col];return c&&c.hex?c.hex:f.hex}
-function lookCss(){const h=lookHex(),f=FIN[S.finish]||FIN.pearl;return S.col==='auto'&&S.pat==='none'?f.css:`radial-gradient(circle at 35% 30%,#fff,${shade(h,.12)} 30%,${h} 60%,${shade(h,-.2)})`}
-function applyFinish(){const f=FIN[S.finish]||FIN.pearl,c=COLS[S.col]||COLS.auto;
+  x.fillStyle=c2;   // GRIDLOCK's patterns, in the second colour (no stripes on a VYRO ball)
+  if(pat==='twotone')x.fillRect(0,256,1024,256);
+  if(pat==='checks')for(let i=0;i<6;i++)for(let j=0;j<16;j++)if((i+j)%2)x.fillRect(j*64,i*512/6,64.5,512/6+.5);
+  if(pat==='dots')for(let i=0;i<7;i++){const y=(i+.5)*512/7,q=Math.max(.15,Math.sin(Math.PI*y/512)),n=Math.max(1,Math.round(14*q));
+    for(let k=0;k<n;k++){const px=(k+(i%2)*.5)*1024/n;for(const o of[-1024,0,1024]){x.beginPath();x.ellipse(px+o,y,25.6/q,25.6,0,0,7);x.fill()}}}
+  if(pat==='swirl')for(let k=-6;k<12;k++){const a=k*1024/6;x.beginPath();x.moveTo(a,0);x.lineTo(a+1024/12,0);x.lineTo(a+1024/12-512,512);x.lineTo(a-512,512);x.closePath();x.fill()}
+  if(L.deco&&L.deco!=='none'){const sc=Math.abs(lum(hex)-lum(c2))<.22?(lum(hex)>.5?'#1b1b1f':'#ffffff'):c2;   // always stands out
+    for(const cx of[0,512,1024]){drawDeco(x,L.deco,cx,256,72,hex,true);drawDeco(x,L.deco,cx,256,72,sc)}}
+  return c}
+function drawDeco(x,d,cx,cy,r,col,rim){
+  x.save();x.translate(cx,cy);x.fillStyle=col;x.lineJoin='round';x.lineWidth=rim?r*.26:r*.07;x.strokeStyle=rim?col:lum(col)>.55?'#00000030':'#ffffff50';
+  const poly=pts=>{x.beginPath();for(const [a,b] of pts)x.lineTo(a*r,b*r);x.closePath();x.fill();x.stroke()};
+  if(d==='star'){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(Math.cos(a)*q,Math.sin(a)*q)}x.closePath();x.fill();x.stroke()}
+  if(d==='heart'){x.beginPath();x.moveTo(0,r*.85);x.bezierCurveTo(-r*1.25,r*.05,-r*.85,-r*1.05,0,-r*.4);x.bezierCurveTo(r*.85,-r*1.05,r*1.25,r*.05,0,r*.85);x.fill();x.stroke()}
+  if(d==='bolt')poly([[.3,-1],[-.5,.12],[-.04,.12],[-.3,1],[.5,-.18],[.04,-.18]]);
+  if(d==='crown'){poly([[-.95,.55],[-.95,-.4],[-.47,.02],[0,-.7],[.47,.02],[.95,-.4],[.95,.55]]);for(const [a,b] of [[-.95,-.48],[0,-.8],[.95,-.48]]){x.beginPath();x.arc(a*r,b*r,r*.15,0,Math.PI*2);x.fill()}}
+  if(d==='flower'){for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;x.beginPath();x.arc(Math.cos(a)*r*.55,Math.sin(a)*r*.55,r*.42,0,Math.PI*2);x.fill();x.stroke()}
+    if(!rim){x.fillStyle='#ffd23f';x.beginPath();x.arc(0,0,r*.33,0,Math.PI*2);x.fill()}}
+  if(d==='paw'){x.beginPath();x.ellipse(0,r*.32,r*.47,r*.4,0,0,Math.PI*2);x.fill();x.stroke();
+    for(const [a,b] of [[-.62,-.22],[-.23,-.62],[.23,-.62],[.62,-.22]]){x.beginPath();x.ellipse(a*r,b*r,r*.17,r*.21,a*.6,0,Math.PI*2);x.fill();x.stroke()}}
+  x.restore()}
+function patTexture(L){const key=[L.pat,L.hex,L.col2,L.deco].join();if(patCache[key])return patCache[key];
+  const keys=Object.keys(patCache);if(keys.length>24)for(const k of keys)if(patCache[k]!==ballMat.map){patCache[k].dispose();delete patCache[k]}   // colours from the picker add up
+  const t=new THREE.CanvasTexture(paintLook(L,1024));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return patCache[key]=t}
+function lookHex(L=look()){const f=FIN[L.finish]||FIN.pearl,c=COLS[L.col];return isHex(L.col)?L.col:c&&c.hex?c.hex:f.hex}
+function lookCss(L=look()){const h=lookHex(L),f=FIN[L.finish]||FIN.pearl;return L.col==='auto'&&L.pat==='none'?f.css:`radial-gradient(circle at 35% 30%,#fff,${shade(h,.12)} 30%,${h} 60%,${shade(h,-.2)})`}
+function applyFinish(){const L=look(),f=FIN[L.finish]||FIN.pearl,c=COLS[L.col]||{};
   Object.assign(ballMat,{metalness:0,sheen:0,iridescence:0,iridescenceIOR:1.3,iridescenceThicknessRange:[100,400],clearcoat:1,clearcoatRoughness:.05});
   for(const k of Object.keys(f.m)){const v=f.m[k];if(ballMat[k]&&ballMat[k].isColor)ballMat[k].set(v);else ballMat[k]=v}
-  const hex=lookHex();
-  if(c.hex)ballMat.color.set(hex);
+  const hex=lookHex(L),own=!!c.hex||isHex(L.col);
+  if(own)ballMat.color.set(hex);
   if(c.iri){ballMat.iridescence=Math.max(ballMat.iridescence,c.iri);ballMat.iridescenceIOR=c.ior||1.6;ballMat.iridescenceThicknessRange=[200,700]}
   if(c.metal)ballMat.metalness=Math.max(ballMat.metalness,c.metal);if(c.sheen){ballMat.sheen=c.sheen;ballMat.sheenColor.set(0xffe6ff)}
-  if(S.pat&&S.pat!=='none'&&PATS[S.pat]){ballMat.map=patTexture(S.pat,hex);ballMat.color.set(0xffffff)}else ballMat.map=null;
-  ballMat.needsUpdate=true;glowCol.set(c.hex?hex:f.glow);ballMat.emissive.set(glowCol);ripple.material.color.set(glowCol);trail.material.color.set(glowCol);
-  const mb=$('myBall');if(mb)mb.style.background=lookCss()}
+  if(L.pat!=='none'||L.deco!=='none'){ballMat.map=patTexture({pat:L.pat,hex,col2:L.col2,deco:L.deco});ballMat.color.set(0xffffff)}else ballMat.map=null;
+  ballMat.needsUpdate=true;glowCol.set(own?hex:f.glow);ballMat.emissive.set(glowCol);ripple.material.color.set(glowCol);trail.material.color.set(glowCol);
+  const mb=$('myBall');if(mb)mb.style.background=lookCss(L)}
 // a short, soft light trail at high speed, in the ball's own colour
 const TN=36,trailPos=new Float32Array(TN*2*3),trailCol=new Float32Array(TN*2*3),trailPts=[];
 const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPos,3));trailGeo.setAttribute('color',new THREE.BufferAttribute(trailCol,3));
@@ -590,7 +638,7 @@ applyFinish();
 const st={};
 let state='menu';
 function resetRun(level){resetTrack(level);clearChunks();WAVES.length=0;ensureTrack(400);grooveClear();
-  Object.assign(st,{s:2,x:X[2],vx:0,kx:0,v:12,y:Y[2]+R,vy:0,ground:true,steer:0,bonus:0,shells:0,surf:0,surfGrace:0,surfDist:0,lift:null,dead:null,gems:0,
+  Object.assign(st,{s:2,x:X[2],vx:0,kx:0,v:12,y:Y[2]+R,vy:0,ground:true,steer:0,bonus:0,shells:0,coins:0,paid:new Set(),surf:0,surfGrace:0,surfDist:0,lift:null,dead:null,gems:0,
     nextRogue:3,emit:0,prevSteer:0,glow:0,ripT:9,shake:0,startT:T,wipe:'',time:0,falls:0,cp:null,wind:0,gliding:false});
   trailPts.length=0;ball.visible=true;
   for(const o of OBJ)o.taken=false;updateChunks(st.s)}
@@ -715,7 +763,8 @@ function step(dt){if(marks())return;
       continue}
     if(o.taken||Math.abs(o.s-st.s)>2)continue;const L=lane(o.s,o.b||0),ox=L.x+(o.u||0),dx=st.x-ox,dzz=st.s-o.s;
     if(o.k==='rock'&&st.y<L.y+o.r*1.4+R&&dx*dx+dzz*dzz<(R+o.r*.9)**2){o.taken=true;st.v*=.5;st.kx=(dx>=0?1:-1)*9;st.vx=0;st.shake=.4;burst(500,.25,.5);msg('Bonk!',700);if(o.mesh)o.mesh.scale.multiplyScalar(.85)}
-    if(o.k==='shell'&&dx*dx+dzz*dzz<1.6&&Math.abs(st.y-(L.y+.45))<1.4){o.taken=true;st.bonus+=25;st.shells++;SFX.shell();if(o.mesh)o.mesh.visible=false}
+    if(o.k==='shell'&&dx*dx+dzz*dzz<1.6&&Math.abs(st.y-(L.y+.45))<1.4){o.taken=true;st.bonus+=25;st.shells++;SFX.shell();if(o.mesh)o.mesh.visible=false;
+      const pk=o.s+','+(o.u||0)+','+(o.b||0);if(!(LV&&LV.tut)&&!st.paid.has(pk)){st.paid.add(pk);st.coins++;addCoins(1);coinHud(true)}}   // each one is a coin (once per run)
     if(o.k==='gem'&&dx*dx+dzz*dzz<2&&Math.abs(st.y-(L.y+1))<1.7){o.taken=true;if(o.mesh)o.mesh.visible=false;SFX.gem();
       if(LV&&!LV.tut){if(!S.lvGem[LV.id]){S.lvGem[LV.id]=1;S.gems=(S.gems|0)+1;st.gems++;save();msg('💎 Gem!',1100)}else msg('💎 (already found)',900)}
       else if(!LV){S.gems=(S.gems|0)+1;st.gems++;save();msg('💎 Gem!',1100)}}
@@ -747,7 +796,7 @@ function splash(why){if(st.dead)return;st.dead={t:0};st.wipe=why;st.vy=-2;burst(
   if(WK==='beach')WAVES.push({x:st.x,z:-st.s,t0:T,A:.6,c:5,lam:1.4,tb:.1,tau:1.4,carry:true});msg(WD.splash,1300)}
 // Levels: a fall puts you back at the last checkpoint you lit (the clock keeps running); with none lit, the level starts again
 function respawn(){if(st.cp==null&&LV.tut){const i=tut.i;startPractice();tut.i=i;paintTut();msg('Back to the start',1200);return}
-  if(st.cp==null){const falls=st.falls+1;startLevelRun();st.falls=falls;msg('Back to the start',1200);return}
+  if(st.cp==null){const falls=st.falls+1,paid=st.paid,cn=st.coins;startLevelRun();Object.assign(st,{falls,paid,coins:cn});coinHud();msg('Back to the start',1200);return}
   const s=st.cp,L=lane(s,0);st.falls++;WAVES.length=0;trailPts.length=0;
   Object.assign(st,{dead:null,s,x:L.x,y:L.y+R,vx:0,kx:0,vy:0,v:12,ground:true,surf:0,lift:null,steer:0,nextRogue:2.5});
   for(const o of OBJ){if(o.k==='surf'&&o.s>s){o.taken=false;if(o.mesh)o.mesh.visible=true}
@@ -867,7 +916,7 @@ function levelDone(){if(LV.tut)return tutDone();state='over';const lv=curLevel,t
   $('doneTitle').textContent=`${curLv+1}. ${lv.n} — finished!`;
   $('doneStars').innerHTML=[0,1,2].map(k=>`<span class="${k<stars?'':'no'}">★</span>`).join('');
   $('doneTime').textContent=clock(t);
-  $('doneSub').textContent=`${st.falls?st.falls+(st.falls>1?' falls':' fall'):'No falls'} · ★★★ under ${clock(st.par3)} with no falls · best ${clock(best)}`+(earned?` · +${earned} 🪙`:'')+(st.gems?' · 💎 gem found!':S.lvGem[lv.id]?'':' · 💎 a gem is hidden in this level');
+  $('doneSub').textContent=`${st.falls?st.falls+(st.falls>1?' falls':' fall'):'No falls'} · ★★★ under ${clock(st.par3)} with no falls · best ${clock(best)}`+(earned+st.coins?` · +${earned+st.coins} 🪙`:'')+(st.gems?' · 💎 gem found!':S.lvGem[lv.id]?'':' · 💎 a gem is hidden in this level');
   $('hud').classList.remove('show');showPads(false);showOv('doneOv');
   if(window.NX&&NX.ads)setTimeout(()=>NX.ads.between(),900)}
 $('levelsBtn').onclick=openLevels;$('lvBack').onclick=toMenu;
@@ -886,13 +935,14 @@ function paintWorlds(){$('worlds').innerHTML=Object.entries(WORLDS).map(([k,w])=
 $('worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){setWorld(b.dataset.w);paintMenu()}});
 
 /* ---------- flow ---------- */
+function coinHud(pop){const el=$('runCoins');el.textContent='🪙 '+st.coins;if(pop&&el.animate)el.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:240})}
 function score(){return Math.floor(st.s)+Math.floor(st.bonus)}
-function startRun(level){audioOn();resetRun(level&&level.id?level:null);state='play';setShadows();showOv(null);$('hud').classList.add('show');setVolumes();
+function startRun(level){audioOn();resetRun(level&&level.id?level:null);coinHud();state='play';setShadows();showOv(null);$('hud').classList.add('show');setVolumes();
   showPads(true);camPos.set(st.x,st.y+4,-st.s+9);camLook.set(st.x,st.y,-st.s-8);msg('Go!',800)}
 function gameOver(){state='over';const sc=score(),dist=Math.floor(st.s),prev=S.dist[WK]||0,nb=dist>prev;if(nb)S.dist[WK]=dist;if(sc>S.best)S.best=sc;S.runs++;save();
-  const earned=Math.floor((st.s+st.bonus)/150);addCoins(earned);
-  $('overWhy').textContent=WD.splash;$('overSub').textContent=`${st.wipe} after ${dist} m.`+(st.shells?` ${st.shells} ${WD.bits}.`:'')+(st.surfDist>1?` Surfed ${Math.floor(st.surfDist)} m.`:'')+(st.gems?` 💎 ${st.gems} gem${st.gems>1?'s':''}!`:'');
-  $('overScore').textContent=dist+' m';$('overBest').textContent=(nb?(prev?`New best distance! Before: ${prev} m`:'Your first distance!'):`Best in ${WD.n} World: ${prev} m`)+(earned?` · +${earned} 🪙`:'');
+  const earned=Math.floor((st.s+st.bonus-st.shells*25)/150),got=earned+st.coins;addCoins(earned);   // the pickups were paid as you rolled
+  $('overWhy').textContent=WD.splash;$('overSub').textContent=`${st.wipe} after ${dist} m.`+(st.coins?` 🪙 ${st.coins} from ${WD.bits}.`:'')+(st.surfDist>1?` Surfed ${Math.floor(st.surfDist)} m.`:'')+(st.gems?` 💎 ${st.gems} gem${st.gems>1?'s':''}!`:'');
+  $('overScore').textContent=dist+' m';$('overBest').textContent=(nb?(prev?`New best distance! Before: ${prev} m`:'Your first distance!'):`Best in ${WD.n} World: ${prev} m`)+(got?` · +${got} 🪙`:'');
   $('hud').classList.remove('show');showPads(false);showOv('overOv');
   if(window.NX&&NX.ads)setTimeout(()=>NX.ads.between(),900)}
 function pause(){if(state!=='play')return;state='pause';showOv('pauseOv');paintPause();setVolumes();showPads(false)}
@@ -904,7 +954,8 @@ function paintMenu(){paintCoins();paintWorlds();applyFinish();const best=S.dist[
   $('endlessLine').textContent=best?`Best ${best} m in ${WD.n}`:`Roll as far as you can`;
   $('levelsLine').textContent=done?`${done} done in ${WD.n} · more keep coming`:'Courses with checkpoints, and they keep coming';
   $('bestLine').textContent=`${WD.icon} ${WD.n} World: ${WD.tag}.`;
-  const f=FIN[S.finish]||FIN.pearl;$('myBallLine').textContent=`${f.n}${S.col!=='auto'?' · '+COLS[S.col].n:''}${S.pat!=='none'?' · '+PATS[S.pat].n:''}`;
+  const f=FIN[S.finish]||FIN.pearl,bits=[f.n];if(COLS[S.col]&&S.col!=='auto')bits.push(COLS[S.col].n);else if(isHex(S.col))bits.push((SWATCHES.find(w=>w[0]===S.col)||[0,'Own colour'])[1]);
+  if(S.pat!=='none')bits.push(PATS[S.pat].n);if(S.deco!=='none')bits.push(DECOS[S.deco].n);$('myBallLine').textContent=bits.join(' · ');
   $('guestLine').hidden=hasProf()}
 $('playBtn').onclick=()=>startRun();$('againBtn').onclick=()=>startRun();$('menuBtn').onclick=toMenu;
 $('quitBtn').onclick=()=>{if(LV&&LV.tut){tutSkip();return}if(LV){state='menu';$('hud').classList.remove('show');showPads(false);openLevels();return}st.wipe='You stopped';gameOver()};
@@ -922,26 +973,57 @@ function setShadows(){renderer.shadowMap.enabled=P.quality!=='low';sunL.castShad
 function resize(){const dpr=Math.min(devicePixelRatio||1,P.quality==='low'?1.25:2);renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
 
-/* ---------- Ball Studio: finishes for coins, colours and patterns (special ones for gems), a ball you can turn ---------- */
-let sTab='fin',drag=null;
-function openStudio(){state='studio';tutEnd();showOv('studioOv');st.v=0;studioQ.copy(ball.quaternion);paintStudio()}
-function closeStudio(){state='menu';showOv('startOv');paintMenu()}
-const owns=(kind,id)=>kind==='fin'?S.owned.includes(id):kind==='col'?(!COLS[id].gems||S.ownCol.includes(id)):(!PATS[id].gems||S.ownPat.includes(id));
-const using=(kind,id)=>kind==='fin'?S.finish===id:kind==='col'?S.col===id:S.pat===id;
-function swatch(kind,id){if(kind==='fin')return FIN[id].css;if(kind==='col'){const c=COLS[id];return c.hex?`radial-gradient(circle at 35% 30%,#fff,${shade(c.hex,.12)} 30%,${c.hex} 62%,${shade(c.hex,-.22)})`:(FIN[S.finish]||FIN.pearl).css}
-  if(id==='none')return `radial-gradient(circle at 35% 30%,#fff,${lookHex()} 55%,${shade(lookHex(),-.2)})`;return `url(${patTexture(id,lookHex()).image.toDataURL()}) center/180% 100%`}
+/* ---------- Ball Studio (like GRIDLOCK's): colours are free; patterns, decorations and finishes cost coins; special colours and patterns cost gems.
+   Tap one you don't have to try it on first. A ball you can turn. ---------- */
+let sTab='col',drag=null;
+const KIND={col:'col',pat:'pat',deco:'deco',fin:'finish'},LIST={col:COLS,pat:PATS,deco:DECOS,fin:FIN},OWN={finish:'owned',col:'ownCol',pat:'ownPat',deco:'ownDeco'};
+const tabOf=k=>Object.keys(KIND).find(t=>KIND[t]===k);
+const cost=(t,id)=>{const it=LIST[t][id];return it.gems?{n:it.gems,c:'💎'}:it.price?{n:it.price,c:'🪙'}:null};
+const owns=(t,id)=>!cost(t,id)||S[OWN[KIND[t]]].includes(id);
+function openStudio(){state='studio';tutEnd();trying=null;showOv('studioOv');st.v=0;studioQ.copy(ball.quaternion);paintStudio()}
+function closeStudio(){trying=null;applyFinish();state='menu';showOv('startOv');paintMenu()}   // anything only tried on comes off
+const swBg=h=>`radial-gradient(circle at 35% 30%,#fff,${shade(h,.12)} 30%,${h} 62%,${shade(h,-.22)})`;
+function swatch(t,id){if(t==='fin')return FIN[id].css;if(t==='col')return swBg(COLS[id].hex);
+  const L=Object.assign(look(),{[KIND[t]]:id});if(L.pat==='none'&&L.deco==='none')return swBg(lookHex(L));
+  return `url(${paintLook({pat:L.pat,hex:lookHex(L),col2:L.col2,deco:L.deco},256).toDataURL()}) center/180% 100%`}
+function colRow(k){const v=isHex(S[k])?S[k]:'';
+  return `<div class="sws">${k==='col'?`<button class="cw${S.col==='auto'?' on':''}" data-c="col" data-cv="auto" title="The finish's own colour" aria-label="The finish's own colour" style="background:${(FIN[S.finish]||FIN.pearl).css}"></button>`:''}`
+    +SWATCHES.map(([h,n])=>`<button class="cw${S[k]===h?' on':''}" data-c="${k}" data-cv="${h}" title="${n}" aria-label="${n}" style="background:${h}"></button>`).join('')
+    +`<label class="any" title="Pick any colour">Any colour <input type="color" data-c="${k}" value="${v||lookHex()}"></label>`
+    +`<label class="any" title="Type a colour code, like #3fa9ff">Hex <input class="hexin" data-hex="${k}" value="${v}" placeholder="#3fa9ff" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code (hex), like #3fa9ff"></label></div>`}
 function paintStudio(){paintCoins();paintWorldTabs('studioWorld',w=>{setWorld(w);st.v=0;paintStudio()});
   for(const b of $('sTabs').children)b.classList.toggle('sel',b.dataset.t===sTab);
-  const L=sTab==='fin'?FIN:sTab==='col'?COLS:PATS;
-  $('sItems').innerHTML=Object.entries(L).map(([id,it])=>{const own=owns(sTab,id),on=using(sTab,id),price=sTab==='fin'?(it.price?'🪙 '+it.price:'Free'):(it.gems?'💎 '+it.gems:'Free');
-    return `<button class="it${on?' sel':''}" data-id="${id}"><i class="sw" style="background:${swatch(sTab,id)}"></i>${it.n}<span>${on?'Using':own?'Owned':price}</span></button>`}).join('')}
+  const item=(t,id)=>{const it=LIST[t][id],k=KIND[t],tr=!!trying&&trying.k===k&&trying.id===id,on=!trying&&S[k]===id,c=cost(t,id),own=owns(t,id);
+    return `<button class="it${on?' sel':''}${tr?' try':''}" data-t="${t}" data-id="${id}"><i class="sw" style="background:${swatch(t,id)}"></i>${it.n}<span>${on?'Using':tr?'Trying on':own?(c?'Owned':'Free'):c.c+' '+c.n}</span></button>`};
+  const grid=(t,ids)=>`<div class="items">${ids.map(id=>item(t,id)).join('')}</div>`;
+  $('sItems').innerHTML=sTab==='col'
+    ?`<h4>Ball colour · free</h4>${colRow('col')}<h4>Special colours · 💎 gems</h4>${grid('col',Object.keys(COLS).filter(k=>COLS[k].gems))}<h4>Second colour · free · used by patterns and decorations</h4>${colRow('col2')}`
+    :grid(sTab,Object.keys(LIST[sTab]));
+  paintTry()}
+function paintTry(){const el=$('sTry');
+  if(!trying){el.innerHTML='<p class="muted" style="margin:8px 0 0;font-size:13px">Colours are free. Patterns, decorations and finishes cost 🪙 coins; special colours and patterns cost 💎 gems. Tap one to try it on first.</p>';return}
+  const t=tabOf(trying.k),c=cost(t,trying.id),gem=c.c==='💎',need=c.n-(gem?(S.gems|0):coins());
+  el.innerHTML=`<p style="margin:8px 0 6px">Trying on <b>${LIST[t][trying.id].n}</b> · ${c.c} ${c.n}</p>`
+    +(need>0?`<p class="muted" style="margin:0 0 6px;font-size:13px">${gem?`You need ${need} more 💎. Find gems on the tracks: one hidden in every level, and more in Endless.`:`You need ${need} more coins. Every shell, snow crystal and star you roll over is a coin, and runs and levels pay more.`}</p>`:'')
+    +`<div class="row" style="gap:8px;margin:0"><button class="go" id="buyBtn"${need>0?' disabled':''}>Buy and wear</button><button id="offBtn">Take it off</button></div>`}
+function buyTry(){if(!trying)return;const t=tabOf(trying.k),c=cost(t,trying.id),gem=c.c==='💎';if((gem?(S.gems|0):coins())<c.n)return;
+  if(gem)S.gems-=c.n;else setCoins(coins()-c.n);S[OWN[trying.k]].push(trying.id);S[trying.k]=trying.id;
+  $('sMsg').textContent=`${LIST[t][trying.id].n} is yours!`;trying=null;save();SFX.gem();applyFinish();paintStudio()}
 $('sTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){sTab=b.dataset.t;$('sMsg').textContent='';paintStudio()}});
-$('sItems').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id,kind=sTab;
-  if(!owns(kind,id)){if(kind==='fin'){const p=FIN[id].price;if(coins()<p){$('sMsg').textContent=`You need ${p-coins()} more coins. Earn them in Endless runs and levels.`;shake(b);return}setCoins(coins()-p);S.owned.push(id)}
-    else{const p=(kind==='col'?COLS:PATS)[id].gems;if((S.gems|0)<p){$('sMsg').textContent=`You need ${p-(S.gems|0)} more 💎. Find gems on the tracks: one hidden in every level, and more in Endless.`;shake(b);return}
-      S.gems-=p;(kind==='col'?S.ownCol:S.ownPat).push(id)}
-    SFX.gem();$('sMsg').textContent=`${(kind==='fin'?FIN:kind==='col'?COLS:PATS)[id].n} is yours!`}else $('sMsg').textContent='';
-  if(kind==='fin')S.finish=id;else if(kind==='col')S.col=id;else S.pat=id;save();applyFinish();paintStudio()});
+$('sItems').addEventListener('click',e=>{const sw=e.target.closest('[data-cv]');if(sw){S[sw.dataset.c]=sw.dataset.cv;save();applyFinish();paintStudio();return}
+  const b=e.target.closest('[data-id]');if(!b)return;const t=b.dataset.t,id=b.dataset.id,k=KIND[t];$('sMsg').textContent='';
+  if(owns(t,id)){S[k]=id;trying=null;save()}else trying=trying&&trying.k===k&&trying.id===id?null:{k,id};
+  applyFinish();paintStudio()});
+$('sTry').addEventListener('click',e=>{if(e.target.id==='buyBtn')buyTry();if(e.target.id==='offBtn'){trying=null;applyFinish();paintStudio()}});
+// any colour: the picker, or a code typed by hand (#3fa9ff, 3fa9ff or the short #3af)
+const parseHex=v=>{let h=String(v).trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(h))h=h.split('').map(c=>c+c).join('');return/^[0-9a-f]{6}$/.test(h)?'#'+h:null};
+$('sItems').addEventListener('input',e=>{const t=e.target;let h=null,k=null;
+  if(t.type==='color'){h=t.value.toLowerCase();k=t.dataset.c}else if(t.dataset.hex){h=parseHex(t.value);k=t.dataset.hex;t.classList.toggle('bad',!h&&t.value.length>=4)}
+  if(k&&h&&isHex(h)){S[k]=h;save();applyFinish()}});
+// after a colour change only the marks move (redrawing here would swallow the click that ended the typing)
+function markColours(){for(const sw of $('sItems').querySelectorAll('[data-cv]'))sw.classList.toggle('on',S[sw.dataset.c]===sw.dataset.cv);
+  for(const i of $('sItems').querySelectorAll('input[type=color]'))if(isHex(S[i.dataset.c]))i.value=S[i.dataset.c]}
+$('sItems').addEventListener('change',e=>{if(e.target.type==='color'||e.target.dataset.hex)markColours()});
 const shake=b=>b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:250});
 $('studioBtn').onclick=()=>{audioOn();openStudio()};$('studioBack').onclick=closeStudio;
 cv.addEventListener('pointerdown',e=>{if(state!=='studio')return;drag={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(x){}});
@@ -973,7 +1055,7 @@ const HOW=[
     +`<path d="M150 70 h60 M170 56 h60 M160 84 h50" stroke="#ffd66e" stroke-width="4" stroke-linecap="round"/><text x="236" y="62" font-size="13" font-weight="900" fill="#b88a00">tailwind »</text><path d="M280 120 h50 M290 136 h40" stroke="#ff6b5a" stroke-width="4" stroke-linecap="round"/><text x="282" y="160" font-size="13" font-weight="900" fill="#ff5f5f">⚠ crosswind →</text>`),
     h:`<p>You roll over <b>floating islands</b>; below is only cloud.</p><p><b>Golden streaks</b> flowing forward are a <b>tailwind</b>: it pushes you on. <b>Coral streaks</b> and a ⚠ sign mean a <b>crosswind</b>: it pushes you sideways in gusts, so steer against it.</p>`},
   {t:'Coins, gems and your ball',art:svg(['#fff3e0','#ffe0ec'],`<circle cx="120" cy="95" r="44" fill="url(#bl)"/><polygon points="250,60 270,85 250,130 230,85" fill="#7fe6ff" stroke="#3a8cff" stroke-width="2"/><circle cx="320" cy="95" r="22" fill="#ffd15c" stroke="#e0a42a" stroke-width="4"/>`),
-    h:`<p>Runs and levels earn <b>🪙 coins</b> (one wallet for all of Nexellant). Every level hides one <b>💎 gem</b>, and Endless has more.</p><p>In the <b>Ball Studio</b>, buy finishes with coins and special colours and patterns with gems. They only change how your ball looks.</p>`}];
+    h:`<p>Every <b>shell, snow crystal and star</b> you roll over is <b>1 🪙 coin</b>, and runs and levels pay more (one wallet for all of Nexellant). Every level hides one <b>💎 gem</b>, and Endless has more.</p><p>In the <b>Ball Studio</b>, colours are free: pick one, or any colour you like. Patterns, decorations and finishes cost coins; special colours and patterns cost gems. Try things on before you buy. They only change how your ball looks.</p>`}];
 let howI=0;
 function openHow(i){howI=i||0;state=state==='play'?state:'menu';showOv('howOv');paintHow()}
 function paintHow(){const p=HOW[howI];$('howStep').textContent=`${howI+1} / ${HOW.length}`;$('howArt').innerHTML=p.art;$('howTitle').textContent=p.t;$('howText').innerHTML=p.h;
@@ -1020,7 +1102,7 @@ if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),k=>{a
 window.__vyro={   // for automated tests
   playLevel,levelOf,setWorld,openStudio,closeStudio,startPractice,openHow,get WK(){return WK},get LV(){return LV},get gen(){return gen},HAND,S,P,tut,stick,
   sim(n,ai){const h=1/120;for(let i=0;i<n&&state==='play';i++){T+=h;if(ai)ai();step(h);if(i%30===0)updateChunks(st.s)}},st,get T(){return T},get state(){return state},
-  WAVES,startRun,keys,trackAt,startSurf,lane,get SP(){return SP},get FAST(){return FAST},get OBJ(){return OBJ},get ball(){return ball}};
+  WAVES,startRun,keys,trackAt,startSurf,lane,get SP(){return SP},get FAST(){return FAST},get OBJ(){return OBJ},get ball(){return ball},PATS,DECOS,COLS,SWATCHES,look,paintStudio,get trying(){return trying},get ballMat(){return ballMat}};
 </script>
 </body>
 </html>

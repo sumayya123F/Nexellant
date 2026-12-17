@@ -1298,9 +1298,23 @@ tracks, characters or look.
 - **Modes**: Endless shows your current and best distance for each world. Levels shows which levels you've finished,
   with a world picker.
 - **Ball Studio**: a glossy ball (no stripes) that reflects the world it's in. Turn it by dragging.
-  - Finishes for coins: Pearl, Gloss, Sea Glass 60, Coral 120, Sunset 200, Mirror 300.
-  - Colours: 8 free, plus Ruby 3, Gold 4, Aurora 5, Opal 6 and Galaxy 8 gems.
-  - Patterns for gems: Ripple 3, Marble 4, Stars 5, Facets 6, Petals 7.
+  - ✅ **Like GRIDLOCK** (owner: "i want it to be like gridlock where you can choose your own color and styles"). Tabs:
+    **Colour · Pattern · Decoration · Finish**, and anything you don't have yet can be **tried on first** (Buy and
+    wear / Take it off; leaving the studio takes off what you only tried).
+  - Colours, free: the finish's own colour, GRIDLOCK's 19 swatches (brown included), **Any colour** (the picker) and
+    **Hex** (#3fa9ff, 3fa9ff or #3af), plus a **second colour** that patterns and decorations use. Saves with the
+    earlier free colours (Sky, Mint…) keep the same colour as a code.
+  - Special colours for gems, as before: Ruby 3, Gold Leaf 4, Aurora 5, Opal 6, Galaxy 8.
+  - Patterns: 💡 GRIDLOCK's that aren't stripes, for coins: Two-tone 30, Polka dots 35, Checks 45, Swirl 70; and the
+    gem ones as before: Ripples 3, Marble 4, Starlight 5, Facets 6, Petals 7. (Belt, Stripes, Beach ball and Zigzag stay
+    GRIDLOCK-only, because of VYRO's ✅ no-striped-ball rule.)
+  - Decorations for coins: Star 25, Heart 25, Lightning 30, Flower 35, Paw print 35, Crown 50 (💡 no Number 8: it would
+    look like a pool ball), painted on two sides in the second colour, with a rim so they always stand out.
+  - Finishes for coins, as before: Pearl, Gloss, Sea Glass 60, Coral 120, Sunset 200, Mirror 300.
+- ✅ **Pickups are coins** (owner: "the things you collect, treat them as coins excluding the gem"): every shell
+  (Beach), snow crystal (Mountain) and star (Sky) is **1 coin**, paid as you roll over it and counted in a 🪙 box at the
+  top. 💡 Once per run: one that comes back after a fall doesn't pay again, and the practice run pays nothing. Distance
+  coins in Endless no longer count the pickups' score bonus (they are paid as coins instead). Gems stay gems.
 - **How to Play** button on the home screen: 8 illustrated pages, skippable, and you can open it again any time.
   **Try it** starts a guided practice run (steer, speed up, slow down, a checkpoint, a rock, a jump, the finish).
   It also opens by itself the first time.
