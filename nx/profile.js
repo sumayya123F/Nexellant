@@ -100,7 +100,7 @@ export function reset() { data = { own: null, other: {} }; state = { own: 'idle'
 export function html(el, redrawFn, id, extra) { css(); host = { el, redraw: redrawFn }; const p = A.prof;
   if (!p) return '';
   if (id && id === p.pid) id = '';
-  if (avatarOn === null) { avatarOn = false; fetch(ROOT + 'api/avatar', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { avatarOn = !!(j && j.ok); avatarMode = j && j.mode || 'claude'; if (picking && avatarOn && avatarMode === 'device') loadChecker(); redraw() }, () => {}) }
+  if (avatarOn === null) { avatarOn = false; fetch(ROOT + 'api/avatar', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { avatarOn = !!(j && j.ok); avatarMode = j && j.mode || 'claude'; if (picking) { if (avatarOn && avatarMode === 'device') loadChecker(); redraw() } }, () => {}) }   // it only shows in the picture chooser: no redraw (and no lost click) otherwise
   if (id) { if (!state.other[id] || state.other[id] === 'idle') load(id); return visitor(id) }
   if (state.own === 'idle') load();
   return mine(p, extra) }
@@ -278,15 +278,26 @@ function loadChecker() {   // the program and the model download side by side; t
   if (checker) return checker;
   const dir = ROOT + 'vendor/nsfwjs/';
   fetch(dir + 'model/group1-shard1of1').catch(() => {});   // start the biggest download straight away
-  checker = new Promise((ok, no) => { const e = document.createElement('script'); e.src = dir + 'nsfwjs.min.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e) })
-    .then(() => window.nsfwjs.load(dir + 'model/model.json', { size: 224 })).then(m => { checkerReady = true; return m });
+  const step = (what, p) => p.catch(e => { throw Object.assign(new Error(what), { cause: e }) });   // which part went wrong, for the message
+  checker = step('program', new Promise((ok, no) => { const e = document.createElement('script'); e.src = dir + 'nsfwjs.min.js'; e.onload = ok; e.onerror = no; document.head.appendChild(e) }))
+    .then(() => step('model', fetch(dir + 'model/model.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('status ' + r.status) })))
+    .then(() => step('start', window.nsfwjs.load(dir + 'model/model.json', { size: 224 }))).then(m => { checkerReady = true; return m });
   checker.catch(() => { checker = null });
   return checker;
 }
 async function deviceCheck(img) {
-  const m = await loadChecker(), pic = new Image(); pic.src = img; await pic.decode();
-  const out = await m.classify(pic), dev = {}; for (const o of out) dev[o.className] = Math.round(o.probability * 1e4) / 1e4;
+  let m; try { m = await loadChecker() } catch (e) { if (!netFail(e)) throw e; m = await loadChecker() }   // a download hiccup: one more try
+  const pic = new Image(); pic.src = img; await pic.decode();
+  let out; try { out = await m.classify(pic) } catch (e) { throw Object.assign(new Error('run'), { cause: e }) }
+  const dev = {}; for (const o of out) dev[o.className] = Math.round(o.probability * 1e4) / 1e4;
   return dev;
+}
+const netFail = e => !!e && (e.message === 'program' || e.message === 'model' || (e.message === 'start' && /request|fetch|network|status code|load failed/i.test(String(e.cause && e.cause.message || e.cause))));
+function checkWhy(e) {   // plain words for each part that can go wrong
+  const m = e && e.message;
+  if (netFail(e)) return 'The picture check couldn\'t download. Check the internet, then close this page, open it again and try once more.';
+  if (m === 'start' || m === 'run') return 'Your browser couldn\'t run the picture check. Try updating your browser, or try another browser.';
+  return 'That picture couldn\'t be read. Try another one.';
 }
 const devOk = d => (d.Porn || 0) + (d.Hentai || 0) < 0.3 && (d.Sexy || 0) < 0.45;   // the same limits as api/avatar.js
 async function send(img, cam) { const p = A.prof, src = cam ? '' : ((host.el.querySelector('#pfSrc') || {}).value || '').trim();
@@ -294,7 +305,7 @@ async function send(img, cam) { const p = A.prof, src = cam ? '' : ((host.el.que
   let dev;
   if (avatarMode === 'device') {
     if (!checkerReady) say('Getting the picture check ready (only the first time on this device)…', true);
-    try { dev = await deviceCheck(img) } catch (_) { return say('The picture check couldn\'t start. Check the internet and try again.', true) }
+    try { dev = await deviceCheck(img) } catch (e) { return say(checkWhy(e), true) }
     if (!devOk(dev)) return say('This picture can\'t be used here. Try another one.', true);
     say('Saving your picture…', true);
   }

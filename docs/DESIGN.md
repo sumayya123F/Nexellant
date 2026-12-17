@@ -1752,6 +1752,11 @@ Owner: chose "Option 1": check pictures on the player's own device, so uploads w
   Change picture is opened, while the player chooses; the program and the model download side by side; the browser keeps
   them for a year (`vercel.json`), so later uploads skip the download. The first time says "Getting the picture check
   ready (only the first time on this device)…".
+- 💡 Owner saw "The picture check couldn't start" after that update: a browser can run the page it saved earlier (slow
+  internet, or a page left open), and that older page asked for checker files the update had removed. The older files are
+  back in `vendor/nsfwjs` and stay: never remove a file that a saved page may still ask for. The message now says which
+  part failed (download, or the browser couldn't run it) and what to do, and a failed download is tried once more.
+- 💡 The picture-check status only redraws the profile while the picture chooser is open (no needless redraw).
 - 💡 Refused when it scores Porn + Hentai of 0.3 or more, or Sexy of 0.45 or more. The scores go to `api/avatar.js`, which
   checks them again with the same limits and refuses a picture sent without them.
 - ✅ Honest limits, told to the owner: it can't read words, so it won't notice an address, phone number or ID card, and it
