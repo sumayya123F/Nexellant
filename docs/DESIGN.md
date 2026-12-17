@@ -1697,7 +1697,7 @@ pads with this." Asked and answered: it replaces **both the pad and its tall blo
 stair so you can climb, but on the other side you cannot go back cause it is so tall and straight"; and how far you fly
 should be **realistic** (faster = further).
 - ✅ **Every bounce pad and tall block is now one jump ramp**, in the same places (all Medium levels and the Endless
-  levels that had them). No bounce pads anywhere any more. ❌ §16's bounce pads.
+  levels that had them). No bounce pads anywhere any more (❌ the flat bounce pads of §5).
 - ✅ **A slide:** a smooth bright-orange slope with no steps, running from the old pad cell's edge up over the old tall
   block's cell, with a white lip at the top. Height 1.8, 2.2 or 2.6 m (the level's old pad size, a bit taller).
 - ✅ **Realistic flight:** you leave the end rising as fast as the slope was lifting you, then fall. Faster = further
