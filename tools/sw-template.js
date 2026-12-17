@@ -23,6 +23,7 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url), same = url.origin === location.origin;
   if (same && url.pathname.startsWith('/api/')) return;                          // live services: never from the cache
+  if (same && url.pathname.includes('/vendor/nsfwjs/')) return;                // the picture checker: big, only for uploads
   if (!same && !CDN.includes(url.href)) return;                                  // Supabase, calls…: straight through
   e.respondWith((async () => {
     const cache = await caches.open(VERSION);

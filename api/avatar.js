@@ -1,7 +1,7 @@
-// Profile pictures: an uploaded picture or a camera photo becomes your avatar only after Claude has checked it.
-//   GET  /api/avatar → { ok }   (false until ANTHROPIC_API_KEY and SUPABASE_SERVICE_ROLE_KEY are set; the profile page then
-//                                hides Upload and Camera, and Nexellant's own pictures still work)
-//   POST /api/avatar { code, key, img: "data:image/webp;base64,…" (a small square picture), cam: true|false, src: "credit" }
+// Profile pictures: an uploaded picture or a camera photo becomes your avatar only after it has been checked (by Claude, or for free on the device).
+//   GET  /api/avatar → { ok, mode }   (ok is false until SUPABASE_SERVICE_ROLE_KEY is set; the profile page then hides Upload
+//        and Camera, and the website's own pictures still work. mode: 'claude' with ANTHROPIC_API_KEY, else 'device', the free check)
+//   POST /api/avatar { code, key, img: "data:image/webp;base64,…" (a small square picture), cam: true|false, src: "credit", dev: { Porn, Hentai, Sexy } (the device check's scores) }
 //        → { ok: true }  or  { ok: false, error }   (error is a friendly sentence for the player)
 // Refused: anything unsuitable for a games website children use, and pictures that show personal details.
 // Photos of people are allowed. Nothing is kept unless the picture is accepted.
@@ -31,9 +31,20 @@ async function check(c, img) {
   return j.ok ? { ok: true } : { ok: false, reason: nx.text(j.reason, 200) || 'This picture can\'t be used on Nexellant. Try another one.' };
 }
 
+// Without the paid Anthropic key, the free check that runs on the player's own device (vendor/nsfwjs, nx/profile.js)
+// is used instead: it sends its scores, and they are checked again here with the same limits.
+const DEVICE = { bad: 0.3, sexy: 0.45 };   // Porn + Hentai, and Sexy: anything above these is refused
+function deviceOk(d) {
+  if (!d || typeof d !== 'object') return false;
+  const n = k => { const v = Number(d[k]); return Number.isFinite(v) && v >= 0 && v <= 1 ? v : NaN };
+  const porn = n('Porn'), hentai = n('Hentai'), sexy = n('Sexy');
+  if ([porn, hentai, sexy].some(Number.isNaN)) return false;
+  return porn + hentai < DEVICE.bad && sexy < DEVICE.sexy;
+}
+
 module.exports = async function handler(req, res) {
-  const on = nx.aiReady() && nx.svcReady();
-  if (req.method === 'GET') return nx.send(res, 200, { ok: on });
+  const mode = !nx.svcReady() ? '' : nx.aiReady() ? 'claude' : 'device', on = !!mode;
+  if (req.method === 'GET') return nx.send(res, 200, { ok: on, mode });
   if (req.method !== 'POST') return nx.send(res, 405, { ok: false, error: 'Use POST.' });
   if (!nx.sameSite(req)) return nx.send(res, 403, { ok: false, error: 'Only Nexellant can use this.' });
   if (!on) return nx.send(res, 503, { ok: false, error: 'Uploading pictures isn\'t switched on yet. Choose one of Nexellant\'s pictures for now.' });
@@ -43,8 +54,8 @@ module.exports = async function handler(req, res) {
   if (!img || raw.length > MAX_IMG) return nx.send(res, 400, { ok: false, error: 'That picture couldn\'t be read. Try another one.' });
   try {
     const code = await nx.who(body); if (!code) return nx.send(res, 403, { ok: false, error: 'Your profile couldn\'t be checked. Sign in again.' });
-    const v = await check(nx.client(), img);
-    if (!v.ok) return nx.send(res, 200, { ok: false, error: v.reason });
+    if (mode === 'device') { if (!deviceOk(body.dev)) return nx.send(res, 200, { ok: false, error: 'This picture can\'t be used here. Try another one.' }) }
+    else { const v = await check(nx.client(), img); if (!v.ok) return nx.send(res, 200, { ok: false, error: v.reason }) }
     await nx.svc('nx_svc_set_avatar', { p_code: code, p_img: raw, p_cam: !!body.cam, p_src: body.cam ? '' : nx.text(body.src, 200) });
     return nx.send(res, 200, { ok: true });
   } catch (e) {
