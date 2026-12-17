@@ -95,6 +95,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await setAi({ key: 'none' }); await go(ann, '#/'); await ann.page.reload(); await go(ann, '#/profile'); await ann.page.waitForSelector('.pf-hero h1');
   await ann.page.click('[data-pf=pick]'); await wait(300);
   ok(await ann.page.locator('[data-pf=upload]').count() === 1 && /Your device checks it first/.test(await ann.page.textContent('body')) && /Never use a picture that shows your address/.test(await ann.page.textContent('body')), 'without the paid key, Upload is there with the free device check and a warning about personal details');
+  for (let i = 0; i < 40 && !(await ann.page.evaluate(() => !!window.nsfwjs)); i++) await wait(250);
+  ok(await ann.page.evaluate(() => !!window.nsfwjs), 'opening the picture picker gets the free check ready before a picture is chosen');
   const drawn = await ann.page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#9cf'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#fc3'; x.beginPath(); x.arc(64, 64, 40, 0, 7); x.fill(); return c.toDataURL('image/png').split(',')[1] });
   const before = await ann.page.evaluate(() => (document.querySelector('.pf-hero .pf-av img') || {}).src || '');
   ann.page.once('filechooser', fc => fc.setFiles({ name: 'sun.png', mimeType: 'image/png', buffer: Buffer.from(drawn, 'base64') })); await ann.page.click('[data-pf=upload]');
