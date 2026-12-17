@@ -1755,4 +1755,6 @@ Owner: chose "Option 1": check pictures on the player's own device, so uploads w
   shows your address, phone number, school or full name." Friends can still block a player.
 - ✅ Saving the picture still needs `SUPABASE_SERVICE_ROLE_KEY` (free). With `ANTHROPIC_API_KEY` too, Claude's check is used
   instead, as before. `GET /api/avatar` says which: `{ ok, mode: 'claude' | 'device' }`.
+- 💡 The key can be Supabase's newer **Secret key** (under "Secret keys", named "default", starting `sb_secret_`; sent in the
+  `apikey` header only) or the legacy `service_role` key. A publishable key (`sb_publishable_`) is ignored.
 

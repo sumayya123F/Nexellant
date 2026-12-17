@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { Pool } = require(require.resolve('pg', { paths: (process.env.NODE_PATH || '').split(':').filter(Boolean) }));
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const PORT = +process.argv[2] || 8770, SERVICE = 'test-service-key';
+const PORT = +process.argv[2] || 8770, SERVICE = 'sb_secret_test-service-key';
 const pool = new Pool();
 
 // which functions the browser may call (the same as the grants in profiles.sql); nx_svc_* need the service key
@@ -58,7 +58,7 @@ http.createServer(async (req, res) => {
   try {
     let m;
     if ((m = u.pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/)) && req.method === 'POST') {
-      const service = req.headers.authorization === 'Bearer ' + SERVICE; const [code, out] = await rpc(m[1], await body(req), service); return json(res, code, out) }
+      const service = req.headers.authorization === 'Bearer ' + SERVICE || req.headers.apikey === SERVICE; const [code, out] = await rpc(m[1], await body(req), service); return json(res, code, out) }
     if (u.pathname === '/__test/ai') { if (req.method === 'GET') return json(res, 200, ai); const b = await body(req); Object.assign(ai, b);
       if (b.key) { await loadApi('avatar'); require(path.join(ROOT, 'api/_nx.js')).setClient(b.key === 'none' ? null : fake) }   // key:'none': no Anthropic key, the free device check
       return json(res, 200, ai) }

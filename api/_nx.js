@@ -1,7 +1,8 @@
 // Shared by api/avatar.js and api/sauce.js (files starting with _ aren't web addresses on Vercel).
 // They need two Vercel environment variables (Vercel → the project → Settings → Environment Variables):
 //   ANTHROPIC_API_KEY          Claude, which checks profile pictures (people answer "sauce?" questions, not the AI)
-//   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API keys → the secret "service_role" key. It lets these
+//   SUPABASE_SERVICE_ROLE_KEY  Supabase → Project Settings → API Keys → under "Secret keys", the key named "default"
+//                              (sb_secret_…), or the legacy "service_role" key. It lets these
 //                              functions save a checked picture and the Helper's answers; it never reaches the browser.
 // Optional: SUPABASE_URL (the project address; the one in games/realtime-config.js is used without it),
 //           HELP_MODEL / HELP_FAMILY (the same model choice as the Help Assistant, see api/help.js).
@@ -38,11 +39,15 @@ function limiter(n, windowMs) { const hits = new Map();
 const text = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /* ---------- the profile database, as Nexellant's server ---------- */
-const svcReady = () => !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Either kind of Supabase secret key works: the newer "Secret key" (sb_secret_…, often named "default") or the legacy
+// service_role key (a long key starting eyJ). A publishable key (sb_publishable_…) can't do this job, so it counts as not set.
+const svcKey = () => { const k = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(); return k && !k.startsWith('sb_publishable_') ? k : '' };
+const svcReady = () => !!svcKey();
 async function svc(fn, args) {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY; if (!key) throw new Error('The profile database key isn\'t set.');
-  const r = await fetch(SUPABASE_URL() + '/rest/v1/rpc/' + fn, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key }, body: JSON.stringify(args || {}) });
+  const key = svcKey(); if (!key) throw new Error('The profile database key isn\'t set.');
+  const headers = { 'Content-Type': 'application/json', apikey: key };
+  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;   // the legacy key is a token; the newer secret key goes in apikey only
+  const r = await fetch(SUPABASE_URL() + '/rest/v1/rpc/' + fn, { method: 'POST', headers, body: JSON.stringify(args || {}) });
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null } catch (_) {}
   if (!r.ok) throw new Error('database: ' + ((j && j.message) || r.status));
   return j;
