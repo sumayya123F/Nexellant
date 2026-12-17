@@ -1661,3 +1661,32 @@ Owner: "In the mirror maze levels, I want all the walls to be mirrors and clear 
 - Ordinary levels are unchanged. Which levels are halls of mirrors is unchanged.
 - Checked: frames per second on a mirror level stay about the same as before. Tests: mirror 28, offline 51 (the race
   check now waits for the slower test browser's clock), phone roll 23, AI key 16.
+
+## 32. GRIDLOCK: nets and venomous mushrooms (December 2026)
+Owner: "Add obstacles. I want a few nets that go up and down so they can trap you when you are under. Also the
+mushrooms, make them venemous." Asked and answered: a net that comes down on you sends you **back to the start**;
+venom makes you **slow and wobbly** for about 5 seconds; mushrooms **only in the forest**; computer balls are caught
+and poisoned **the same as you**.
+- ✅ **Nets** from the Medium levels on, in every world: 2 in Medium, 3 in Hard, 1–3 in Endless (more as you go). None
+  in Easy. Each hangs over a straight bit of corridor, never by the start, the exit, a block, a pad, a ramp or a
+  bridge; one or two are on the way to the exit, the others off it.
+- 💡 **Every 9 seconds:** up high for about 4½ s, then it **shakes and creaks** for a second (its shadow on the floor
+  darkens), drops in under half a second, lies on the floor for 1½ s and is pulled up again. Each net has its own
+  timing, on the level's clock, so in a match everyone sees the same net at the same moment.
+- ✅ **Caught:** the net holds you for a moment ("Caught in a net! 🕸️ Back to the start."), then you're back at the
+  start, facing the same way as when the level began. Your coins, key and treasure are kept.
+- 💡 A net lying on the floor **blocks the way** until it's pulled up. Indoors (room worlds) it hangs lower, under the
+  ceiling. On the map nets are criss-cross squares, filled in while they're down.
+- ✅ **Venomous mushrooms** only in the pine forest (Medium 3 "Pine Trail": 7; forest Endless levels: 8). Purple caps with
+  glowing lime spots, a big one and a small one together, growing against a wall so there's always room to roll
+  around. Never in a dead end. On the map: purple dots.
+- ✅ **Poisoned** (one touch): about 5 seconds of top speed cut to less than half, the way you roll wobbles a little,
+  the view sways and tilts and the screen edges turn green; then it wears off. Touching it again once you've moved
+  away poisons you again. In split screen the green edge is left out (two views), the sway is kept.
+- ✅ **Computer balls**: caught nets send them back to where they first came into the maze (a racer keeps its key);
+  mushrooms poison them (they glow green and slow down). They try to avoid both: they stop short of a net and go only
+  when it will stay up all the way under (careful Luma waits longest, racing Nova takes the most chances), and they
+  steer around mushrooms.
+- 💡 The first time you come near a net or a mushroom in a level, a hint says what it does. How to Play has 🕸️ Nets and
+  🍄 Venomous mushrooms.
+- Tests: tools/gridlock/hazard-test.js (28 checks).

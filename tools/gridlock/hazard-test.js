@@ -35,7 +35,7 @@ let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+m)};
   await p.screenshot({path:D+'hz-start.png'});
   const setCy=cy=>p.evaluate(([cy,ph])=>gridlock.__setT(((cy-ph)%9+9)%9+90),[cy,n.ph]);
   // look at it from two cells away while it's up
-  const back=alongZ?{x:n.x,z:n.z+8,yaw:0}:{x:n.x+8,z:n.z,yaw:Math.PI/2};
+  const back=alongZ?{x:n.x,z:n.z+9.4,yaw:0}:{x:n.x+9.4,z:n.z,yaw:Math.PI/2};
   await setCy(4.9);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw,lookPitch:.15,lookYaw:0}),back);await p.waitForTimeout(400);
   await p.screenshot({path:D+'hz-net-up.png'});
   await setCy(5.3);await p.evaluate(n=>gridlock.__set({x:n.x,z:n.z,y:0,vy:0,air:false,speed:0,lookPitch:.6}),n);
@@ -44,7 +44,7 @@ let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+m)};
   t(/caught in a net/i.test(await p.innerText('#hint')),'hint: caught in a net');
   t(await until(()=>{const h=gridlock.__hazards(),s=gridlock.state;return !h.trapped&&Math.hypot(s.x-h.start.x,s.z-h.start.z)<.5},null,8000),'then the ball is back at the start');
   // a net on the floor blocks the way
-  const from=alongZ?{x:n.x,z:n.z+6.5,yaw:0}:{x:n.x+6.5,z:n.z,yaw:Math.PI/2};
+  const from=alongZ?{x:n.x,z:n.z+4.7,yaw:0}:{x:n.x+4.7,z:n.z,yaw:Math.PI/2};
   await setCy(6.2);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw,lookPitch:0}),from);
   await p.keyboard.down('ArrowUp');await p.waitForTimeout(1300);
   let s=await S();await p.keyboard.up('ArrowUp');
@@ -53,7 +53,7 @@ let ok=0,bad=0;const t=(c,m)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+m)};
   // and while it's up high you can roll right under it
   await setCy(.2);await p.evaluate(b=>gridlock.__set({x:b.x,z:b.z,y:0,vy:0,air:false,speed:0,yaw:b.yaw}),from);
   await p.keyboard.down('ArrowUp');const passed=await until(([n,z])=>{const s=gridlock.state;return(z?s.z-n.z:s.x-n.x)<-n.hw-.5},[n,alongZ],8000);await p.keyboard.up('ArrowUp');
-  h=await H();t(passed&&!h.trapped,'while it is up you roll under it and out the other side');
+  h=await H();s=await S();t(passed&&!h.trapped,`while it is up you roll under it and out the other side (${gapTo(s).toFixed(2)}, t ${h.t.toFixed(1)})`);
 
   // a computer ball is caught too, and goes back to where it started
   const aiN=(await S()).ai.length;
