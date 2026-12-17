@@ -38,6 +38,7 @@ body.light .soon{background:#00000008}
 /* the game */
 #stage{position:fixed;inset:0;display:none;z-index:5;background:#000}
 #stage.show{display:block}
+#poisonFx{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(150,255,70,.08) 30%,rgba(90,210,30,.5) 100%)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;
   padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;pointer-events:none}
@@ -282,6 +283,7 @@ body.light .stag{background:#fff9;color:#3a2418}
 </div>
 
 <div id="stage">
+  <div id="poisonFx" aria-hidden="true"></div>
   <div id="splitLine"></div>
   <div class="hud">
     <button id="pauseBtn" aria-label="Pause"><span class="bars"></span></button>
@@ -332,9 +334,11 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it. Racing computer balls need a key too: they grab one first, but the key stays there for you.</p>
   <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. There every wall is a mirror or clear glass. Mirrors show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
+  <h4>🕸️ Nets</h4><p>From the Medium levels on, nets hang over some corridors and go up and down. Before a net drops it shakes and creaks, and its shadow on the floor gets darker. Roll under it only while it's pulled up high. If it comes down on you, you go back to the start! A net lying on the floor blocks the way until it's pulled up again. On the map, nets are criss-cross squares.</p>
+  <h4>🍄 Venomous mushrooms</h4><p>In the pine forest, purple mushrooms with glowing green spots grow against the walls. Roll around them! One touch and you're poisoned for about 5 seconds: you roll slowly, your way wobbles and everything looks green and swaying. Then it wears off. On the map they are purple dots.</p>
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
   <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
-  <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. You can turn them off in the pause menu.</p>
+  <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. Nets and mushrooms catch them too, so they wait for nets and roll around mushrooms. You can turn them off in the pause menu.</p>
   <h4>👥 Multiplayer</h4><p>Together (up to 8 players), Race (up to 8) or Team Challenge (up to 4). Join whoever is online, or make a private room with a code. Other players are glossy balls without an antenna.</p>
   <p><b>📶 Nearby, no internet:</b> phones and computers on the same Wi-Fi, or on one phone’s hotspot, can play together. One player taps <b>Host nearby</b>; each friend taps <b>Join nearby</b> and scans the host’s code with the camera, then the host scans theirs.</p>
   <p><b>🎮 Split screen, one device:</b> two players share the screen in Together or Race, each with their own half. Player 1 uses <b>W A S D</b> and <b>Space</b> to jump; Player 2 uses the <b>arrow keys</b> and <b>Enter</b>. On a touch screen each player gets their own buttons on their half: turn a phone sideways so each of you has a side.</p>
@@ -456,6 +460,9 @@ const SFX={
   buy(){SFX.coin();[NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,.12+i*.08,.5,.08))},
   key(){[NT.A5,NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,i*.07,.7,.08));hiss(.05,.5,.035,{f:3000,to:9000,q:.7});tone(NT.D5,.28,.8,.05,{type:'triangle',attack:.05})},
   locked(){tone(NT.D4,0,.2,.08,{type:'triangle'});hiss(0,.05,.06,{f:700,q:3});tone(NT.A4,.16,.3,.06,{type:'triangle'});bell(NT.A5,.16,.25,.03)},
+  net(){if(!gap('net',300))return;hiss(0,.4,.08,{f:2400,to:300,q:.8});tone(110,.32,.35,.16,{to:48});hiss(.32,.2,.06,{type:'lowpass',f:500})},     // a whoosh, then the thump of the weights
+  creak(){if(!gap('creak',900))return;tone(150,0,.45,.035,{type:'sawtooth',to:118});tone(212,.18,.35,.02,{type:'sawtooth',to:190})},
+  poison(){if(!gap('poison',400))return;tone(620,0,.55,.08,{type:'triangle',to:190,slide:.5});tone(660,.04,.5,.04,{to:240,slide:.45});[0,.12,.24].forEach(t=>tone(300+t*400,t+.3,.09,.035,{to:520}))},
   warn(){if(!gap('warn',800))return;tone(NT.A4,0,.16,.07,{type:'triangle'});tone(NT.E4,.14,.26,.07,{type:'triangle'})}};
 const thud=v=>SFX.land(v);
 /* ---------- music: GRIDLOCK's own calm theme, made as it plays (never the same twice, never loud) ----------
@@ -1051,11 +1058,11 @@ function buildWorld(lv){
   const ld=W.room?new THREE.Vector3(.12,1,.18).normalize():new THREE.Vector3(W.sunDir[0],Math.max(W.sunDir[1],.6),W.sunDir[2]).normalize();
   lights.sun.position.copy(ld).multiplyScalar(span*1.4);lights.sun.target.position.set(0,0,0);
   Object.assign(lights.sun.shadow.camera,{left:-span*.8,right:span*.8,top:span*.8,bottom:-span*.8,near:1,far:span*3});lights.sun.shadow.camera.updateProjectionMatrix();
-  const tr=buildTreasure(lv,g,cellCenter,solids,(f,r,c)=>!(f?uwall(r,c):wall(r,c)));
+  const tr=buildTreasure(lv,g,cellCenter,solids,(f,r,c)=>!(f?uwall(r,c):wall(r,c))),hz=buildHazards(lv,g,cellCenter,solids);
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
   world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,under,X,Z,ax,az,ox,oz,
-    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,locked:!!tr.key,t:0,glass,glassMat,mirrors,me,mirror:!!MI};
+    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,hz,locked:!!tr.key,t:0,glass,glassMat,mirrors,me,mirror:!!MI};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
@@ -1100,10 +1107,16 @@ function drawMap(cv,radius){
       if(d.on&&!d.on()){x.setLineDash([.8,.6]);x.strokeStyle='#ff4fd8';x.lineWidth=.3;x.strokeRect(d.x0+o+.3,d.z0,d.x1-d.x0-.6,d.z1-d.z0);x.setLineDash([])}
       else{x.fillStyle=d.mv?(L?'#5fbf9fd0':'#4ff0c0b0'):(L?'#f0a060d0':'#ffb45ac0');x.fillRect(d.x0+o+.3,d.z0,d.x1-d.x0-.6,d.z1-d.z0)}}
     for(const sw of world.switches)if(seenAt(sw.x,sw.z)){x.fillStyle=sw.on?'#5fd39a':sw.team?'#ffc94a':'#ff4fd8';x.beginPath();x.arc(sw.x,sw.z,1.2,0,Math.PI*2);x.fill()}
+    // nets: a criss-cross square, filled in while it's down
+    for(const n of world.hz.nets)if(seenAt(n.x,n.z)){const h=n.hw,dn=n.h<1.5;x.strokeStyle=L?'#8a6a3a':'#f3e6c6';x.lineWidth=.3;
+      if(dn){x.fillStyle=L?'#8a6a3a99':'#f3e6c699';x.fillRect(n.x-h,n.z-h,2*h,2*h)}x.strokeRect(n.x-h,n.z-h,2*h,2*h);x.beginPath();
+      for(const k of [-.5,0,.5]){x.moveTo(n.x-h,n.z+k*2*h-h);x.lineTo(n.x+h,n.z+k*2*h+h);x.moveTo(n.x+h,n.z+k*2*h-h);x.lineTo(n.x-h,n.z+k*2*h+h)}x.save();x.clip(new Path2D(`M${n.x-h} ${n.z-h}h${2*h}v${2*h}h${-2*h}z`));x.stroke();x.restore()}
     for(const door of world.doors)if(!door.open&&door.what==='way')for(const [x0,z0,x1,z1] of door.bar)if(seenAt((x0+x1)/2,(z0+z1)/2)){x.strokeStyle='#ff4fd8';x.lineWidth=.6;x.beginPath();x.moveTo(x0,z0);x.lineTo(x1,z1);x.stroke()}
   }
   if((world.exit.y<-1)===U&&exitSeen()){x.strokeStyle='#ffc94a';x.lineWidth=.55;x.beginPath();x.arc(world.exit.x,world.exit.z,1.3,0,Math.PI*2);x.stroke();
     x.fillStyle='#ffe9a855';x.fill()}
+  // venomous mushrooms: a purple dot with a lime middle
+  for(const s of world.hz.shrooms)if((s.f?1:0)===(U?1:0)&&seenAt(s.x,s.z)){x.fillStyle='#a040e8';x.beginPath();x.arc(s.x,s.z,.75,0,Math.PI*2);x.fill();x.fillStyle='#c8ff4a';x.beginPath();x.arc(s.x,s.z,.3,0,Math.PI*2);x.fill()}
   // treasure: chests (gold, dim once opened), coin spots and the gem
   const tr=world.tr,here=f=>(f?1:0)===(U?1:0);
   if(tr){for(const ch of tr.chests)if(here(ch.f)&&seenAt(ch.x,ch.z)){x.fillStyle=ch.open?(L?'#c9a77a':'#6a5a3a'):'#ffc94a';x.fillRect(ch.x-1,ch.z-1,2,2)}
@@ -1173,7 +1186,7 @@ function startLevel(i,inMatch){
   endSplit();
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
   levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
-  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false});
+  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false,poison:0,trapT:0,inShroom:false});
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
@@ -1272,7 +1285,7 @@ function simulate(B,inp,dt){
   if(!B.air&&B.y<.3&&B.y>-.3)for(const sw of world.switches)if(!sw.on&&Math.hypot(B.x-sw.x,B.z-sw.z)<1.6)pressSwitch(sw,B);
   return bump}
 function step(dt){
-  moveBridges(dt);const K=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show')?{}:keys;
+  moveBridges(dt);stepHazards(dt);const K=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show')?{}:keys;
   if(SP.on){splitStep(dt,K);return}
   rollMe(dt,K);
   if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();
@@ -1282,7 +1295,10 @@ function rollMe(dt,K){         // your ball, from the keys or buttons held
   if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
   // ⟲ ⟳ (and A / D) turn only while held: a tap turns a little, a long hold all the way round (owner, December 2026)
   const turn=lt&&!rt?1:rt&&!lt?-1:0;
-  ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn},dt);if(bump&&!ball.onGlass)thud(bump);
+  if(ball.trapT>0)return;                          // under a net: stuck until it sends you back
+  // poisoned by a mushroom: slower, and the way you roll wanders a little
+  const pk=poisonK(ball);if(pk&&Math.abs(ball.speed)>.3)ball.yaw+=Math.sin(world.t*2.7)*.65*pk*dt;
+  ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn,cap:pk?VMAX*(1-.55*pk):null},dt);if(bump&&!ball.onGlass)thud(bump);
   if(ball.onGlass&&!ball.wasGlass&&Math.abs(ball.speed)+(bump||0)>.6)SFX.tink();ball.wasGlass=ball.onGlass;rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
@@ -1360,7 +1376,25 @@ function layout(lv){if(LAYOUT[lv.id])return LAYOUT[lv.id];
   // the key (levels with a locked gate): the deepest dead end nobody else uses, on the ground floor when the gate is underground
   let key=null;if(keyLevel(lv)){const used=new Set([...taken,...spots,...team]);
     key=[...dead,...quiet].find(k=>!used.has(k)&&(!U||k<N)&&ds[k]>=4&&far(k,[...taken,...spots],2))??cells.filter(k=>!used.has(k)&&ds[k]>=3).sort((a,b)=>deep(b)-deep(a))[0]??null}
-  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc),key:key==null?null:rc(key)};
+  // nets (owner: "a few nets that go up and down so they can trap you when you are under"): from Medium up, each over a
+  // straight bit of corridor, never by the start, the exit, a block, a pad, a ramp or a bridge. One or two on the way to the exit.
+  const used=new Set([...taken,...spots,...team,...(key==null?[]:[key])]);
+  const busy=(k,d)=>{const [f,r,c]=rc(k),g=grid(f);for(let dr=-d;dr<=d;dr++)for(let dc=-d;dc<=d;dc++){const ch=(g[r+dr]||'')[c+dc];if(ch&&'hbBPSE'.includes(ch))return true}
+    return(lv.bridges||[]).some(j=>Math.abs(c-j.c)<=1&&r>=j.r0-3&&r<=j.r1+3)||(lv.ramps||[]).some(j=>r>=j.r0-d&&r<=j.r1+d&&c>=j.c0-d&&c<=j.c1+d)};
+  const straight=k=>{const n=nb(k);if(n.length!==2)return false;const [,r1,c1]=rc(n[0]),[,r2,c2]=rc(n[1]);return r1===r2||c1===c2};
+  const nN={Medium:2,Hard:3}[lv.difficulty]??(lv.difficulty==='Endless'?Math.min(3,1+Math.floor((lv.seed||1)/4)):0),nets=[];
+  const nc=cells.filter(k=>k<N&&!used.has(k)&&ds[k]>=4&&straight(k)&&!busy(k,2)).sort((a,b)=>route.has(b)-route.has(a)||hash(a)-hash(b));
+  let onWay=0;for(const k of nc)if(nets.length<nN&&(!route.has(k)||onWay<Math.max(1,nN-1))&&far(k,[...nets,s,e],4)){nets.push(k);onWay+=route.has(k)}
+  for(const k of nc)if(nets.length<nN&&!nets.includes(k)&&far(k,[...nets,s,e],3))nets.push(k);
+  // venomous mushrooms (owner: "make them venemous"; only in the pine forest): each grows against a wall of its cell, so
+  // there's always room to roll round it. Some on the way to the exit, some off it; never in a dead end.
+  const shrooms=[],wallsOf=k=>{const [f,r,c]=rc(k);return[[-1,0],[1,0],[0,-1],[0,1]].filter(([dr,dc])=>!open(f,r+dr,c+dc))};
+  if(lv.world==='forest'){const want={Easy:5,Medium:7,Hard:8}[lv.difficulty]||8,no=new Set([...used,...nets]);
+    const sc=cells.filter(k=>!no.has(k)&&ds[k]>=3&&wallsOf(k).length&&wallsOf(k).length<3&&!busy(k,1)).sort((a,b)=>hash('m'+a)-hash('m'+b));
+    const lists=[sc.filter(k=>route.has(k)),sc.filter(k=>!route.has(k))];
+    for(let i=0;shrooms.length<want&&i<sc.length*2;i++){const L=lists[i%2],k=L.find(k=>!shrooms.includes(k)&&far(k,[...shrooms,...nets,s,e],2));if(k!=null)shrooms.push(k)}}
+  const out={gem:rc(gem),chests:chests.map(rc),spots:spots.map(k=>rc(k).concat(0)),team:team.map(rc),key:key==null?null:rc(key),
+    nets:nets.map(rc),shrooms:shrooms.map(k=>{const w=wallsOf(k);return rc(k).concat(w[Math.floor(hash('w'+k)*w.length)])})};
   for(const j of lv.bridges||[]){const r=j.span?j.r0+2:Math.round((j.r0+j.r1)/2);out.spots.push([0,r,j.c,1])}     // over a bridge (not on a moving part)
   return LAYOUT[lv.id]=out}
 // a locked gate: Hard levels whose exit is underground, and every third Endless level. The key is somewhere in the maze.
@@ -1429,6 +1463,89 @@ function buildTreasure(lv,g,cellCenter,solids,open){
   let key=null;if(L.key){const [kf,kr,kc]=L.key,kp=cellCenter(kr,kc,y0(kf)),km=keyMesh();km.position.set(kp.x,kp.y+1.05,kp.z);g.add(km);
     const kg=glowDisc(0xffc94a,2.6,.7);kg.position.set(kp.x,kp.y+.02,kp.z);g.add(kg);key={f:kf,x:kp.x,z:kp.z,y:kp.y,mesh:km,glow:kg,got:0}}
   return{chests,gem,spots,key}}
+/* ---------- nets and venomous mushrooms (owner, December 2026) ---------- */
+// A net hangs high over a corridor. Every 9 seconds it shakes, drops, lies on the floor for a moment and is pulled up again.
+// Under it when it drops: back to the start. It runs on the level's own clock, so in a match everyone sees the same net.
+const NETP=9;
+const netPhase=(n,t)=>((t+n.ph)%NETP+NETP)%NETP;
+function netH(c,up){const e=k=>k*k*(3-2*k);return c<5.6?up:c<6?up-(up-.04)*((c-5.6)/.4)**2:c<7.6?.04:.04+(up-.04)*e((c-7.6)/1.4)}
+const netShakes=c=>c>=4.4&&c<5.6;
+let netTex=null;
+function netTexture(){if(netTex)return netTex;const S=128,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');
+  x.strokeStyle='#f3e6c6';x.lineWidth=4;x.lineCap='round';
+  for(let i=-S;i<=S;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i+S,S);x.stroke();x.beginPath();x.moveTo(i,S);x.lineTo(i+S,0);x.stroke()}
+  x.fillStyle='#d9bf8c';for(let i=0;i<=S;i+=16)for(let j=0;j<=S;j+=16)if((i+j)%32===0){x.beginPath();x.arc(i,j,3.4,0,Math.PI*2);x.fill()}
+  netTex=new THREE.CanvasTexture(cv);netTex.wrapS=netTex.wrapT=THREE.RepeatWrapping;netTex.repeat.set(3,1.5);netTex.colorSpace=THREE.SRGBColorSpace;netTex.anisotropy=4;netTex.userData.shared=true;return netTex}
+function buildHazards(lv,g,cellCenter,solids){
+  const L=layout(lv),W=WORLDS[lv.world]||WORLDS.meadow,nets=[],shrooms=[],CH=1.75;
+  const up=W.room?Math.max(2.5,Math.min(4.3,(W.ceilH||4.8)-CH-.15)):4.3;     // indoors it stays under the ceiling
+  if(L.nets.length){
+    const netMat=new THREE.MeshStandardMaterial({map:netTexture(),alphaTest:.4,side:THREE.DoubleSide,roughness:.9,color:0xfff4dc}),
+      ropeM=new THREE.MeshStandardMaterial({color:0x7a5532,roughness:.85}),weightM=new THREE.MeshStandardMaterial({color:0x3a3f4a,metalness:.5,roughness:.45});
+    L.nets.forEach(([f,r,c],i)=>{const p=cellCenter(r,c),hw=CW/2-.06;
+      const bg=new THREE.BoxGeometry(hw*2,CH,hw*2),ix=bg.index.array,keep=[];      // a cage with no floor: four sides and a top
+      for(const gr of bg.groups)if(gr.materialIndex!==3)for(let k=gr.start;k<gr.start+gr.count;k++)keep.push(ix[k]);bg.setIndex(keep);bg.clearGroups();
+      const grp=new THREE.Group(),cage=own(new THREE.Mesh(bg,netMat));cage.position.y=CH/2;cage.castShadow=true;grp.add(cage);
+      for(const [w,d,x,z] of [[hw*2,.12,0,-hw],[hw*2,.12,0,hw],[.12,hw*2,-hw,0],[.12,hw*2,hw,0]]){     // the weighted rope along the bottom, and a frame on top
+        for(const y of [.06,CH]){const b=own(new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),ropeM));b.position.set(x,y,z);grp.add(b)}}
+      for(const [x,z] of [[-hw,-hw],[hw,-hw],[-hw,hw],[hw,hw]]){const s=own(new THREE.Mesh(new THREE.SphereGeometry(.17,12,8),weightM));s.position.set(x,.08,z);s.castShadow=true;grp.add(s)}
+      const rope=own(new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,6),ropeM));rope.position.y=CH+.5;grp.add(rope);
+      grp.position.set(p.x,up,p.z);g.add(grp);
+      // its shadow on the floor: darker as it comes down, and it pulses while the net shakes
+      const sh=own(new THREE.Mesh(new THREE.PlaneGeometry(hw*2.3,hw*2.3),new THREE.MeshBasicMaterial({map:glowTexture(),color:0x000000,transparent:true,opacity:.15,depthWrite:false})));
+      sh.rotation.x=-Math.PI/2;sh.position.set(p.x,.025,p.z);g.add(sh);
+      const n={i,r,c,k:r*lv.map[0].length+c,x:p.x,z:p.z,hw,up,ph:i*3.1+(lv.id.length%3)*.7,h:up,cy:0,grp,rope,sh};nets.push(n);
+      solids.push({x0:p.x-hw,x1:p.x+hw,z0:p.z-hw,z1:p.z+hw,bot:0,top:CH+.1,net:n,on:()=>n.h<1.5})})}     // a net on the floor blocks the way
+  if(L.shrooms.length){
+    const capM=new THREE.MeshStandardMaterial({color:0x8e2fd0,emissive:0x5c14a8,emissiveIntensity:.4,roughness:.32}),stemM=new THREE.MeshStandardMaterial({color:0xf1e8d4,roughness:.7}),
+      spotM=new THREE.MeshStandardMaterial({color:0xc8ff4a,emissive:0x9dff2a,emissiveIntensity:1.1,roughness:.4});
+    const one=(s,seed)=>{const m=new THREE.Group(),stem=own(new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.18*s,.52*s,10),stemM));stem.position.y=.26*s;
+      const cap=own(new THREE.Mesh(new THREE.SphereGeometry(.42*s,20,10,0,Math.PI*2,0,Math.PI/2),capM));cap.scale.y=.78;cap.position.y=.46*s;cap.castShadow=true;m.add(stem,cap);
+      for(let k=0;k<7;k++){const a=k*2.4+seed,el=k?.45+.55*((k*.37+seed)%1):0,R=.42*s;
+        const d=own(new THREE.Mesh(new THREE.SphereGeometry(.055*s,8,6),spotM));d.position.set(Math.sin(el)*Math.cos(a)*R,.46*s+Math.cos(el)*R*.78,Math.sin(el)*Math.sin(a)*R);m.add(d)}
+      return m};
+    L.shrooms.forEach(([f,r,c,dr,dc],i)=>{const y=f?-UD:0,p=cellCenter(r,c,y);p.x+=dc;p.z+=dr;
+      const grp=new THREE.Group();grp.position.copy(p);const big=one(1.25,i*.61),small=one(.68,i*.61+.3);
+      small.position.set(dr?.62:dc*.28,0,dc?.62:dr*.28);small.rotation.z=.18;big.rotation.y=i;grp.add(big,small);
+      const glow=own(new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),new THREE.MeshBasicMaterial({map:glowTexture(),color:0x9dff2a,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending})));
+      glow.rotation.x=-Math.PI/2;glow.position.y=.03;grp.add(glow);g.add(grp);
+      shrooms.push({i,f,r,c,x:p.x,z:p.z,y,grp,glow});
+      solids.push({x0:p.x-.32,x1:p.x+.32,z0:p.z-.32,z1:p.z+.32,bot:y,top:y+.85})})}
+  return{nets,shrooms,netAt:new Map(nets.map(n=>[n.k,n]))}}
+// how poisoned a ball is right now: 0 (fine) … 1. It comes on quickly and wears off gently.
+const POISON=5;
+const poisonK=B=>{const r=(B.poison||0)-world.t;return r<=0?0:Math.max(0,Math.min(1,r/.9,(POISON-r)/.35))};
+// once a frame: the nets move, and every ball checks for nets and mushrooms (your ball here; the computer balls on the leader)
+function stepHazards(dt){const hz=world.hz;if(!hz.nets.length&&!hz.shrooms.length)return;
+  for(const n of hz.nets){n.cy=netPhase(n,world.t);n.h=netH(n.cy,n.up);if(state==='play'&&netShakes(n.cy)&&ball.y>-1&&Math.hypot(n.x-ball.x,n.z-ball.z)<12)SFX.creak()}
+  const who=SP.on?[pl(0),pl(1)]:[ball];if(!mp.match||isLeader())for(const a of ais)if(a.live)who.push(a);
+  for(const B of who){
+    if(B.trapT>0){B.trapT-=dt;B.speed=0;B.kx=B.kz=0;if(B.trapT<=0)sendHome(B);continue}
+    for(const n of hz.nets)if(n.cy>=5.6&&n.cy<6.1&&n.h<B.y+2*BR&&B.y>-.5&&Math.abs(B.x-n.x)<n.hw&&Math.abs(B.z-n.z)<n.hw){caught(B,n);break}
+    if(B.trapT>0)continue;
+    let touch=false;for(const s of hz.shrooms)if(Math.abs(B.y-s.y)<.9&&Math.hypot(B.x-s.x,B.z-s.z)<BR+.5){touch=true;if(!B.inShroom)poisoned(B)}
+    B.inShroom=touch}
+  // the first time you come near one in a level, a word about it
+  if(state==='play'){const H=world.hz,P=SP.on?[pl(0),pl(1)]:[ball];
+    if(!H.toldNet&&hz.nets.some(n=>P.some(b=>b.y>-1&&Math.hypot(n.x-b.x,n.z-b.z)<11))){H.toldNet=true;showHint('🕸️ A net! It goes up and down. Wait until it\'s pulled up high, then roll under it quickly. If it drops on you, you go back to the start.')}
+    else if(!H.toldShroom&&hz.shrooms.some(s=>P.some(b=>Math.abs(s.y-b.y)<1.5&&Math.hypot(s.x-b.x,s.z-b.z)<9))){H.toldShroom=true;showHint('🍄 Purple mushrooms are venomous! Roll around them. Touch one and you\'re poisoned: slow and wobbly for a few seconds.')}}}
+const who_=B=>SP.on?SP.names[B===ball?SP.act:1-SP.act]:null;
+function caught(B,n){B.trapT=.9;B.speed=0;B.kx=B.kz=0;B.vy=Math.min(B.vy||0,0);
+  near(B,()=>SFX.net());
+  if(B.name&&ais.includes(B)){if(state==='play'&&Math.hypot(B.x-ball.x,B.z-ball.z)<16)showHint(`${B.name} got caught in a net! 🕸️ Back it goes.`);return}
+  if(state==='play')showHint(SP.on?`${who_(B)} got caught in a net! 🕸️ Back to the start.`:'Caught in a net! 🕸️ Back to the start.')}
+function sendHome(B){
+  if(B.name&&ais.includes(B)){const hk=B.hasKey;if(B.home!=null)placeAI(B,B.home);B.hasKey=hk;if(hk&&B.keyM)B.keyM.visible=true;B.timer=.8;B.poison=0;return}
+  Object.assign(B,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,speed:0,turnV:0,kx:0,kz:0,peak:null,yaw:world.startYaw,lookYaw:0,lookPitch:0,poison:0,inShroom:false})}
+function poisoned(B){B.poison=world.t+POISON;near(B,()=>SFX.poison());
+  if(B.name&&ais.includes(B))return;
+  if(state==='play')showHint(SP.on?`${who_(B)} touched a venomous mushroom! 🍄 Slow and wobbly for a few seconds.`:'Ouch, a venomous mushroom! 🍄 You\'re poisoned: slow and wobbly for a few seconds.')}
+// how they look this frame
+function drawHazards(t){const hz=world.hz;
+  for(const n of hz.nets){const sh=netShakes(n.cy)?Math.sin(t*.045+n.i)*.07*(n.cy-4.4)/1.2:0,top=Math.max(n.up+6,WH+8);
+    n.grp.position.set(n.x+sh,n.h,n.z+sh*.6);const len=Math.max(.1,top-n.h-1.75);n.rope.scale.y=len;n.rope.position.y=1.75+len/2;
+    const down=1-n.h/n.up;n.sh.material.opacity=.12+.5*down+(netShakes(n.cy)?.12+.1*Math.sin(t*.02):0)}
+  for(const s of hz.shrooms)s.glow.material.opacity=.26+.14*Math.sin(t*.003+s.i)}
 function checkTreasure(){
   const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
   for(const ch of tr.chests)if(!ch.open&&(ch.f?1:0)===fl&&Math.abs(ball.y-ch.y)<1.2&&Math.hypot(ball.x-ch.x,ball.z-ch.z)<1.95){
@@ -1606,7 +1723,7 @@ function makeAI(name){
   const foot=own(new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.06,12),tube.material.clone()));
   ant.add(tube,tip,halo,foot);grp.add(ant);grp.visible=false;world.group.add(grp);
   Object.assign(a,{grp,body,ant,tipMat,halo});return a}
-function placeAI(a,n){const p=nav.pos(n);if(a.keyM)a.keyM.visible=false;Object.assign(a,{hasKey:false,x:p.x,z:p.z,y:p.f?-UD:0,vy:0,air:false,speed:0,turnV:0,kx:0,kz:0,path:null,wait:false,live:true,scale:1,gone:0,timer:.3+Math.random()});
+function placeAI(a,n){const p=nav.pos(n);if(a.home==null)a.home=n;      // home: where a net sends it back toif(a.keyM)a.keyM.visible=false;Object.assign(a,{hasKey:false,x:p.x,z:p.z,y:p.f?-UD:0,vy:0,air:false,speed:0,turnV:0,kx:0,kz:0,path:null,wait:false,live:true,scale:1,gone:0,timer:.3+Math.random()});
   a.yaw=Math.random()*Math.PI*2;a.grp.visible=true}
 function spawnAI(){
   clearAI();if(!settings.ai)return;const lv=LEVELS[levelIdx],names=AI_LEVELS[lv.id]||lv.ai||[];if(!names.length)return;
@@ -1640,7 +1757,7 @@ function pickGoal(a){
 // steering: turn towards the next waypoint, slow down for corners, jump low blocks, wait for moving bridges
 const wrapA=v=>((v+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 function thinkAI(a,dt){
-  const inp={fwd:false,back:false,turn:0,cap:VMAX*a.spd},now=performance.now();
+  const vmax=VMAX*a.spd*(1-.55*poisonK(a)),inp={fwd:false,back:false,turn:0,cap:vmax},now=performance.now();
   const face=(x,z)=>{const d=wrapA(Math.atan2(-(x-a.x),-(z-a.z))-a.yaw);inp.turn=Math.max(-1,Math.min(1,d*2.2));return d};
   if(a.backT>0){a.backT-=dt;inp.back=true;inp.turn=a.backTurn;return inp}
   if(a.timer>0){a.timer=Math.max(0,a.timer-dt);if(a.lead&&a.mode==='follow')face(a.lead.x,a.lead.z);return inp}
@@ -1664,15 +1781,28 @@ function thinkAI(a,dt){
     if(d>1.1)face(prevW.x,prevW.z),inp.fwd=true,inp.cap=Math.min(inp.cap,1.5+d*.8);
     else{const dd=face(t.x,t.z);if(a.speed>.3)inp.back=true;
       // will it still be in line all the way across? (time to reach the moving part, and to leave it)
-      const v=VMAX*a.spd,est=d=>d/v+v/(2*ACC),mv=t.mv,d1=Math.min(Math.abs(a.z-mv.z0),Math.abs(a.z-mv.z1)),d2=Math.max(Math.abs(a.z-mv.z0),Math.abs(a.z-mv.z1));
+      const v=vmax,est=d=>d/v+v/(2*ACC),mv=t.mv,d1=Math.min(Math.abs(a.z-mv.z0),Math.abs(a.z-mv.z1)),d2=Math.max(Math.abs(a.z-mv.z0),Math.abs(a.z-mv.z1));
       const s=world.t+mv.ph,t1=s+est(d1)-.3,t2=s+est(d2)+.5;if(Math.floor(t1/10)===Math.floor(t2/10)&&t1%10<5&&t2%10<5&&Math.abs(dd)<.12)a.go=true}
     return inp}
   const dist=Math.hypot(t.x-a.x,t.z-a.z),fl=floorOf(a);
+  // a net ahead: stop short of it and go only when it will stay up all the way under (Nova, racing, takes more chances)
+  const nt=t.f===0&&!t.deck&&world.hz.netAt.get(t.id);
+  if(nt&&!(Math.abs(a.x-nt.x)<nt.hw+BR&&Math.abs(a.z-nt.z)<nt.hw+BR)){const dn=Math.hypot(nt.x-a.x,nt.z-a.z),stop=nt.hw+BR+.7;
+    if(dn<stop+4.5){const v=Math.max(1.5,vmax*.85),T=(dn+nt.hw+BR)/v+v/(2*ACC),m={competitive:.1,curious:.3,careful:1.2}[a.kind]??.6;
+      const q=(nt.cy-8.3+NETP)%NETP;                                // the net is safely up from 8.3 s round to 5.6 s (6.3 s)
+      if(q+T+m>6.3){a.netWait=true;face(nt.x,nt.z);const c=(dn-stop)*1.4;if(c>.3){inp.fwd=true;inp.cap=Math.min(inp.cap,c)}else if(a.speed>.2)inp.back=true;return inp}
+      a.netWait=false}}
   let turnAt=0;if(nx){const a1=Math.atan2(t.x-(prevW?prevW.x:a.x),t.z-(prevW?prevW.z:a.z)),a2=Math.atan2(nx.x-t.x,nx.z-t.z);turnAt=Math.abs(wrapA(a2-a1))}
   const reach=turnAt<.3&&nx?2.2:1.3;
   if(dist<reach&&(t.ramp||t.deck||t.f===fl)){a.visits.set(t.id,(a.visits.get(t.id)||0)+1);a.wp++;a.go=false;
     if(a.wp>=W.length){a.path=null;if(a.mode==='follow')a.replanT=0;else if(a.mode!=='race'&&a.mode!=='key')a.timer=a.kind==='explorer'?.2:.4+Math.random()*1.5}return inp}
-  const d=face(t.x,t.z);inp.fwd=true;
+  // a venomous mushroom near the way ahead: aim to roll past it on the other side
+  let tx=t.x,tz=t.z;
+  if(world.hz.shrooms.length&&dist>.1){const ux=(t.x-a.x)/dist,uz=(t.z-a.z)/dist,clear=BR+.5+(a.kind==='competitive'?.12:.35);
+    for(const s of world.hz.shrooms){if(Math.abs(s.y-a.y)>1.2)continue;const sx=s.x-a.x,sz=s.z-a.z,al=sx*ux+sz*uz,lat=sx*uz-sz*ux;
+      if(al>-.4&&al<Math.min(dist+1.5,5.5)&&Math.abs(lat)<clear){const want=lat-Math.sign(lat||1)*clear,k=Math.max(al,1.6);
+        tx=a.x+ux*k+uz*want;tz=a.z+uz*k-ux*want;inp.cap=Math.min(inp.cap,4);a.dodge=(a.dodge||0)+1;break}}}
+  const d=face(tx,tz);inp.fwd=true;
   if(Math.abs(d)>1.1)inp.cap=Math.min(inp.cap,1.2);else if(Math.abs(d)>.5)inp.cap=Math.min(inp.cap,3);
   if(turnAt>.6&&dist<5)inp.cap=Math.min(inp.cap,2.6+dist*.55);
   if(!t.mv&&!a.go&&(t.deck||(prevW&&prevW.deck&&dist>2)))inp.cap=Math.min(inp.cap,a.kind==='careful'?3.5:5.5);
@@ -1688,8 +1818,9 @@ function stepAI(dt){
           if(d<2.2){const ok=nav.adj[n].map(e=>e.to).flatMap(m=>nav.adj[m].map(e=>e.to)).filter(m=>m!==n&&!nav.adj[n].some(e=>e.to===m));if(ok.length)n=ok[0]}
           placeAI(a,n);a.yaw=world.startYaw;a.mode='';a.timer=0;a.since=0}}continue}
     if(a.gone){a.gone-=dt;if(a.gone<=0&&a.kind==='competitive'){a.mode='waiting';a.gone=0}continue}
-    if(!a.live)continue;
-    const inp=thinkAI(a,dt),sp=a.speed;simulate(a,inp,dt);a.accel=(a.speed-sp)/Math.max(dt,1e-3);
+    if(!a.live||a.trapT>0)continue;
+    const inp=thinkAI(a,dt),sp=a.speed,pk=poisonK(a);if(pk&&a.speed>.3)a.yaw+=Math.sin(world.t*2.7+a.name.length)*.65*pk*dt;
+    simulate(a,inp,dt);a.accel=(a.speed-sp)/Math.max(dt,1e-3);
     if(a.landed>1.6){a.path=null;a.timer=.3}                           // fell off something: think again
     // stuck against something? back up a little and find another way
     a.stuckT+=dt;if(a.stuckT>1.3){const mv=Math.hypot(a.x-a.lastP[0],a.z-a.lastP[1]);
@@ -1734,8 +1865,10 @@ function drawAI(t){
     a.sway[0]+=(Math.max(-.35,Math.min(.35,(a.accel||0)*.05))-a.sway[0])*.12;
     const wob=sq>0?Math.sin(t*.04)*.25*sq:0;a.ant.rotation.set(a.sway[0]*Math.cos(a.yaw)+wob,0,-a.sway[0]*Math.sin(a.yaw)+wob*.6);
     if(a.keyM&&a.keyM.visible){a.keyM.rotation.y=t*.002;a.keyM.position.y=BR+.95+Math.sin(t*.004)*.06}
-    const p=.5+.5*Math.sin(t*.003+a.name.length);a.tipMat.emissiveIntensity=1.1+.9*p;a.halo.material.opacity=.1+.14*p}}
+    const p=.5+.5*Math.sin(t*.003+a.name.length);a.tipMat.emissiveIntensity=1.1+.9*p;a.halo.material.opacity=.1+.14*p;
+    const pk=poisonK(a),bm=a.body.material;if(pk||bm.emissiveIntensity){bm.emissive.setHex(0x7dff3a);bm.emissiveIntensity=pk*(.45+.15*Math.sin(t*.008))}}}
 function render(t){
+  const pf=$('poisonFx'),pv=SP.on||state!=='play'?0:poisonK(ball);if(pf._v!==pv){pf._v=pv;pf.style.opacity=pv.toFixed(3)}
   if(SP.on&&SP.view){renderSplit(t);return}
   placeCam(t);animWorld(t);mirrorPass();renderer.render(scene,camera)}
 // the camera at your ball (or flying up over the maze when the level is done), and what follows the camera
@@ -1749,8 +1882,9 @@ function placeCam(t){
     else{const H=world.W.room?(world.W.ceilH||4.8)-.8:world.span*.3+4,D=world.span*(world.W.room?.4:.8),fx=-Math.sin(ball.yaw),fz=-Math.cos(ball.yaw);
     camera.position.set(ball.x+(Math.sin(a)*D-ball.x)*e,ball.y+BR+(H-BR-ball.y)*e,ball.z+(Math.cos(a)*D-ball.z)*e);
     camera.lookAt(ball.x+fx*5+(-ball.x-fx*5)*e,(ball.y+BR)*(1-e),ball.z+fz*5+(-ball.z-fz*5)*e)}
-  }else{camera.position.set(ball.x,ball.y+BR,ball.z);camera.rotation.set(ball.lookPitch,ball.yaw+ball.lookYaw,0)}
-  const sp=Math.abs(ball.speed)/VMAX;camera.fov=72+sp*6;camera.updateProjectionMatrix();
+  }else{const pk=state==='play'?poisonK(ball):0;      // poisoned: the view sways and tilts
+    camera.position.set(ball.x,ball.y+BR,ball.z);camera.rotation.set(ball.lookPitch+pk*.06*Math.sin(t*.0027),ball.yaw+ball.lookYaw+pk*.07*Math.sin(t*.0019),pk*.13*Math.sin(t*.0034))}
+  const sp=Math.abs(ball.speed)/VMAX,pk=state==='play'?poisonK(ball):0;camera.fov=72+sp*6+pk*4*Math.sin(t*.0023);camera.updateProjectionMatrix();
   const S=world.scenery;S.sky.position.copy(camera.position);
   // underground: the daylight fades and a lantern lights the way
   const deep=world.under?Math.min(1,Math.max(0,-(camera.position.y-BR)/2.2)):0,d0=(SP.on?SP.dk[SP.act]:world.dark)||0;world.dark=d0+(deep-d0)*.08;if(SP.on)SP.dk[SP.act]=world.dark;
@@ -1768,7 +1902,7 @@ function animWorld(t){const S=world.scenery;
   for(const sw of world.switches){const p=.5+.5*Math.sin(t*.005+sw.i*1.7);sw.mat.emissiveIntensity=sw.on?.7:.6+.8*p;
     sw.beam.material.opacity=sw.on?Math.max(0,.22*(1-(t-sw.at)/2500)):.1+.14*p;sw.beam.visible=sw.beam.material.opacity>.005}
   if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
-  drawAI(t);drawTreasure(t);
+  drawAI(t);drawTreasure(t);drawHazards(t);
   world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const shut=world.sealed||world.locked,sl=shut?.15:1;mats.gate.color.set(shut?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
   if(world.glassMat)world.glassMat.emissiveIntensity=.22+.12*Math.sin(t*.0021)}
 function loop(now){
@@ -1867,7 +2001,12 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   __cellCenter(r,c){return{x:world.X(c)+world.ax.w[c]/2,z:world.Z(r)+world.az.w[r]/2}},
   __place(r,c,yaw,y=0){Object.assign(ball,this.__cellCenter(r,c),{y,vy:0,air:false,speed:0,yaw})},
   __set(o){Object.assign(ball,o)},__treasure(){const tr=world.tr;return{chests:tr.chests.map(c=>({x:c.x,z:c.z,y:c.y,open:c.open,rot:c.grp.rotation.y})),gem:{x:tr.gem.x,z:tr.gem.z,y:tr.gem.y,found:tr.gem.found},spots:tr.spots.map(q=>({x:q.x,z:q.z,y:q.y,ready:q.ready,got:!!q.got,deck:q.deck}))}},
-  __ai(i,o){Object.assign(ais[i],o);if(o.live)ais[i].grp.visible=true}};   // for automated checks only
+  __ai(i,o){Object.assign(ais[i],o);if(o.live)ais[i].grp.visible=true},
+  __hazards(){const hz=world&&world.hz;return hz?{nets:hz.nets.map(n=>({x:n.x,z:n.z,r:n.r,c:n.c,h:n.h,cy:n.cy,hw:n.hw,ph:n.ph,up:n.up})),
+    cells:hz.nets.map(n=>[n.r,n.c]),shrooms:hz.shrooms.map(s=>({x:s.x,z:s.z,y:s.y,f:s.f,r:s.r,c:s.c})),t:world.t,start:{x:world.start.x,z:world.start.z},map:world.map,poison:poisonK(ball),trapped:ball.trapT||0,
+    ai:ais.map(a=>({poison:poisonK(a),trapped:a.trapT||0,home:a.home,wait:!!a.netWait,dodge:a.dodge||0}))}:null},
+  __setT(t){world.t=t},
+  __lay(i){ensureLv(i);const lv=LEVELS[i],L=layout(lv);return{id:lv.id,world:lv.world,difficulty:lv.difficulty,nets:L.nets,shrooms:L.shrooms}}};   // for automated checks only
 function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}
 
 /* ---------- your ball: colours are free; patterns, decorations and finishes are bought with coins ---------- */
