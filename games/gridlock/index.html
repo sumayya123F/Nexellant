@@ -329,11 +329,12 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h3>How to play GRIDLOCK</h3>
   <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing exit gate and roll into it. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
   <h4>⌨️ Keyboard</h4><ul><li><b>W</b> or <b>↑</b> roll forward (hold longer to go faster) · <b>S</b> or <b>↓</b> roll back</li><li><b>A D</b> or <b>← →</b> turn</li>
-    <li><b>Space</b> jump, in levels with blocks · bounce pads launch you over tall blocks</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
+    <li><b>Space</b> jump, in levels with blocks · roll up orange jump ramps and fly off the end: the faster you roll, the further you fly</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
   <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Hold ⟲ ⟳ to turn: the longer you hold, the further you turn, all the way round if you like. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it. Racing computer balls need a key too: they grab one first, but the key stays there for you.</p>
   <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. There every wall is a mirror or clear glass. Mirrors show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
+  <h4>🛝 Jump ramps</h4><p>From the Medium levels on, orange ramps slope up like a slide. Roll up and fly off the end: the faster you roll, the further you fly. Roll up slowly and you just drop off the end. The other side is tall and straight, so you can't climb it from there: once you're over, there's no way back.</p>
   <h4>🕸️ Nets</h4><p>From the Medium levels on, nets hang over some corridors and go up and down. Before a net drops it shakes and creaks, and its shadow on the floor gets darker. Roll under it only while it's pulled up high. If it comes down on you, you go back to the start! A net lying on the floor blocks the way until it's pulled up again. On the map, nets are criss-cross squares.</p>
   <h4>🍄 Venomous mushrooms</h4><p>In the pine forest, purple mushrooms with glowing green spots grow against the walls. Roll around them! One touch and you're poisoned for about 5 seconds: you roll slowly, your way wobbles and everything looks green and swaying. Then it wears off. On the map they are purple dots.</p>
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
@@ -877,17 +878,14 @@ function buildWorld(lv){
   const g=new THREE.Group(),rects=[],urects=[],cellCenter=(r,c,y=0)=>new THREE.Vector3(X(c)+ax.w[c]/2,y,Z(r)+az.w[r]/2);
   const area=(r0,c0,r1,c1)=>({x0:X(c0),x1:X(c1)+ax.w[c1],z0:Z(r0),z1:Z(r1)+az.w[r1]});
   const wallTop=lv.bridges?WH:99;            // in the Hard levels you only rise above the walls on ramps and bridges
-  let start=null,exit=null,exitMap=map;const blocks=[],pads=[],tall=(PADS[lv.pad]||PADS.small).h;
+  let start=null,exit=null,exitMap=map;const blocks=[],pads=[],jumps=[],tall=(PADS[lv.pad]||PADS.small).h+.6;      // (no bounce pads any more: jump ramps instead)
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=map[r][c],x0=X(c),z0=Z(r),cw=ax.w[c],cd=az.w[r];
     if(ch==='b')blocks.push({x0:x0+.05,x1:x0+cw-.05,z0:z0+.05,z1:z0+cd-.05,top:.6,kind:'b'});
-    if(ch==='B')blocks.push({x0:x0+.05,x1:x0+cw-.05,z0:z0+.05,z1:z0+cd-.05,top:tall,kind:'B'});
+    if(ch==='B'){     // a jump ramp (owner's drawing): a slope up from the P cell's side, ending in a tall straight drop
+      const P=[[2,0,'n'],[-2,0,'s'],[0,2,'w'],[0,-2,'e']].find(([dr,dc])=>(map[r+dr]||'')[c+dc]==='P');
+      if(P)jumps.push({r,c,r0:Math.min(r,r+P[0]/2),r1:Math.max(r,r+P[0]/2),c0:Math.min(c,c+P[1]/2),c1:Math.max(c,c+P[1]/2),up:P[2]})}
     if(ch==='h'){const ns=!wall(r-1,c)&&!wall(r+1,c);          // a bar across the corridor
       blocks.push(ns?{x0,x1:x0+cw,z0:z0+cd/2-.35,z1:z0+cd/2+.35,top:.5,kind:'h'}:{x0:x0+cw/2-.35,x1:x0+cw/2+.35,z0,z1:z0+cd,top:.5,kind:'h'})}
-    if(ch==='P'){const p={x0,x1:x0+cw,z0,z1:z0+cd,x:x0+cw/2,z:z0+cd/2};
-      // the bounce reaches right up to its tall block, so a short landing bounces you again: never stuck in between
-      if(map[r-2]&&map[r-2][c]==='B')p.z0=Z(r-1);if(map[r+2]&&map[r+2][c]==='B')p.z1=Z(r+1)+az.w[r+1];
-      if(map[r][c-2]==='B')p.x0=X(c-1);if(map[r][c+2]==='B')p.x1=X(c+1)+ax.w[c+1];
-      pads.push(p)}
     if(ch==='#')rects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c,bot:0,top:wallTop});
     if(ch==='S')start=cellCenter(r,c);if(ch==='E')exit=cellCenter(r,c)}
   // the floor below: tunnels with walls of their own (only the walls next to a tunnel are built)
@@ -937,6 +935,13 @@ function buildWorld(lv){
     if(door){for(const z of [q.z0,q.z1-.15])solids.push({x0:q.x0,x1:q.x1,z0:z,z1:z+.15,bot:BH-1.6,top:BH+1.8,on:()=>!door.open});   // closed until its switch is pressed
       door.bar=[[q.x0,q.z0+.05,q.x1,q.z0+.05],[q.x0,q.z1-.05,q.x1,q.z1-.05]];door.barY=BH;door.barH=1.6}
     bridges.push(b)}
+  // jump ramps (owner, December 2026: "replace the bounce pads with this", a drawing of a slope you roll up and fly off):
+  // the slope runs over the gap and the B cell; its high end is a tall straight side nobody can climb, so there's no way back
+  for(const j of jumps){const q=area(j.r0,j.c0,j.r1,j.c1),zAxis=j.up==='n'||j.up==='s';
+    const d=Object.assign(q,{lo:0,hi:tall,bot:0,jump:true,r:j.r,c:j.c,axis:zAxis?'z':'x',a0:{n:q.z1,s:q.z0,w:q.x1,e:q.x0}[j.up],a1:{n:q.z0,s:q.z1,w:q.x0,e:q.x1}[j.up],
+      at(x,z){const v=this.axis==='z'?z:x;return this.hi*Math.min(1,Math.max(0,(v-this.a0)/(this.a1-this.a0)))}});
+    d.ux=zAxis?0:Math.sign(d.a1-d.a0);d.uz=zAxis?Math.sign(d.a1-d.a0):0;d.slope=tall/Math.abs(d.a1-d.a0);
+    ramps.push(d);solids.push({x0:q.x0,x1:q.x1,z0:q.z0,z1:q.z1,bot:0,top:tall,ramp:d})}
   // floors: the ground has holes where the ways down are; underneath, the tunnels' ceiling and floor
   const PW=ax.len+PM*2,PD=az.len+PM*2;
   const shape=(hs,inset=0)=>{const sh=new THREE.Shape(),w=PW/2-inset,d=PD/2-inset;sh.moveTo(-w,-d);sh.lineTo(w,-d);sh.lineTo(w,d);sh.lineTo(-w,d);sh.closePath();
@@ -1003,7 +1008,9 @@ function buildWorld(lv){
   const rl=[],RL=(a,b,c,d,e,f)=>rl.push(a,b,c,d,e,f);
   for(const d of ramps){const wg=new THREE.BoxGeometry(1,1,1),p=wg.attributes.position;
     for(let i=0;i<p.count;i++){const x=d.x0+(p.getX(i)+.5)*(d.x1-d.x0),z=d.z0+(p.getZ(i)+.5)*(d.z1-d.z0);p.setXYZ(i,x,p.getY(i)>0?d.at(x,z):d.bot,z)}
-    wg.computeVertexNormals();const rm=new THREE.Mesh(wg,mats.ramp);rm.castShadow=rm.receiveShadow=true;g.add(rm);
+    wg.computeVertexNormals();const rm=new THREE.Mesh(wg,d.jump?new THREE.MeshStandardMaterial({color:0xffa53a,roughness:.4,emissive:0x6a2c00,emissiveIntensity:.3}):mats.ramp);rm.castShadow=rm.receiveShadow=true;g.add(rm);if(d.jump)rm.userData.own=true;      // a jump ramp: bright orange, like a slide
+    if(d.jump){const zA=d.axis==='z',lip=own(new THREE.Mesh(new THREE.BoxGeometry(zA?d.x1-d.x0:.14,.08,zA?.14:d.z1-d.z0),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.35})));
+      lip.position.set(zA?(d.x0+d.x1)/2:d.a1-d.ux*.07,d.hi+.04,zA?d.a1-d.uz*.07:(d.z0+d.z1)/2);g.add(lip)}
     const len=Math.abs(d.a1-d.a0),n=Math.round(len/1.1),zA=d.axis==='z';
     for(let k=0;k<=n;k++){const v=d.a0+(d.a1-d.a0)*k/n;if(zA)RL(d.x0+.1,d.at(0,v)+.02,v,d.x1-.1,d.at(0,v)+.02,v);else RL(v,d.at(v,0)+.02,d.z0+.1,v,d.at(v,0)+.02,d.z1-.1)}
     const A=zA?[[d.x0+.06,d.z0,d.x0+.06,d.z1],[d.x1-.06,d.z0,d.x1-.06,d.z1]]:[[d.x0,d.z0+.06,d.x1,d.z0+.06],[d.x0,d.z1-.06,d.x1,d.z1-.06]];
@@ -1095,7 +1102,8 @@ function drawMap(cv,radius){
     x.strokeStyle=L?'#7a8aa8':'#e8f2ff';x.lineWidth=.35;x.beginPath();const hx=m.n.x?0:m.len/2,hz=m.n.z?0:m.len/2;x.moveTo(m.c.x-hx,m.c.z-hz);x.lineTo(m.c.x+hx,m.c.z+hz);x.stroke()}
   // ramps: chevrons pointing the way up
   for(const d of world.ramps){if(U&&d.lo>=0)continue;if(!seenAt((d.x0+d.x1)/2,(d.z0+d.z1)/2)&&!seenAt(d.x0+.5,d.z0+.5)&&!seenAt(d.x1-.5,d.z1-.5))continue;
-    x.fillStyle=d.lo<0?(L?'#5aa878':'#2f8f6a'):(L?'#c9b8a4':'#5a6f99');x.fillRect(d.x0,d.z0,d.x1-d.x0,d.z1-d.z0);
+    x.fillStyle=d.jump?(L?'#f0a040':'#ff9a2a'):d.lo<0?(L?'#5aa878':'#2f8f6a'):(L?'#c9b8a4':'#5a6f99');x.fillRect(d.x0,d.z0,d.x1-d.x0,d.z1-d.z0);
+    if(d.jump){x.strokeStyle=L?'#7a3a10':'#fff2d8';x.lineWidth=.6;x.beginPath();if(d.axis==='z'){x.moveTo(d.x0,d.a1);x.lineTo(d.x1,d.a1)}else{x.moveTo(d.a1,d.z0);x.lineTo(d.a1,d.z1)}x.stroke()}   // the tall straight end
     x.strokeStyle=L?'#ffffff':'#e8f4ff';x.lineWidth=.35;const zA=d.axis==='z',dir=Math.sign(d.a1-d.a0),cx=(d.x0+d.x1)/2,cz=(d.z0+d.z1)/2,len=Math.abs(d.a1-d.a0);
     for(let i=-1;i<=1;i++){const v=(zA?cz:cx)+i*len/4;x.beginPath();
       if(zA){x.moveTo(cx-1.1,v-dir*.7);x.lineTo(cx,v+dir*.5);x.lineTo(cx+1.1,v-dir*.7)}else{x.moveTo(v-dir*.7,cz-1.1);x.lineTo(v+dir*.5,cz);x.lineTo(v-dir*.7,cz+1.1)}x.stroke()}}
@@ -1196,7 +1204,7 @@ function startLevel(i,inMatch){
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
   $('mpBar').style.display='none';$('chatBtn').style.display='none';$('mpDone').classList.remove('show');$('chatLog').innerHTML='';if(inMatch)setupMatch();
 }
-const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Tall blocks? Roll onto the pad in front — it bounces you up.',
+const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Orange ramps: roll up fast and fly off the end! Its tall straight side can\'t be climbed, so there\'s no way back.',
   'hard-1':'New: bridges! Roll up a ramp to cross high above the walls. Some bridges have no rails, so mind the edge.',
   'hard-2':'Some ways lead underground. Roll down a ramp into the tunnels — the exit might be down there.',
   'hard-3':'A bridge you need isn\'t there yet. Find a glowing switch and roll over it.',
@@ -1260,6 +1268,8 @@ function simulate(B,inp,dt){
   else{const s=Math.sign(B.speed);B.speed-=s*FRICTION*dt;if(Math.sign(B.speed)!==s)B.speed=0}
   // turning eases in and out so it never jerks
   const tv=(inp.turn||0)*TURN;B.turnV+=(tv-B.turnV)*Math.min(1,dt*12);B.yaw+=B.turnV*dt;
+  // on a jump ramp the slope slows you on the way up (a little: holding ▲ still gets you up)
+  if(B.jr&&!B.air){const d=B.jr;B.speed-=GRAV*.3*d.slope/Math.hypot(1,d.slope)*(-Math.sin(B.yaw)*d.ux-Math.cos(B.yaw)*d.uz)*dt}
   // move in small steps against the walls
   let bump=0;const x0=B.x,z0=B.z;
   if(B.speed){const dist=B.speed*dt,n=Math.max(1,Math.ceil(Math.abs(dist)/.2)),fx=-Math.sin(B.yaw),fz=-Math.cos(B.yaw);let moved_=0;
@@ -1272,15 +1282,16 @@ function simulate(B,inp,dt){
     for(let k=0;k<n;k++){const [x,z]=collide(B,B.x+B.kx*dt/n,B.z+B.kz*dt/n);B.x=x;B.z=z}
     const f=Math.exp(-dt*5);B.kx*=f;B.kz*=f;if(Math.hypot(B.kx,B.kz)<.05)B.kx=B.kz=0}
   B.roll=(B.roll||0)+Math.hypot(B.x-x0,B.z-z0)*(B.speed<0?-1:1);
-  // up and down: jumping, pads, landing on blocks and rolling off them
+  // up and down: jumping, jump ramps, landing on blocks and rolling off them
   let gh=groundAt(B,B.x,B.z);const now=performance.now();
+  // off the end of a jump ramp: you fly on, rising as fast as the slope was lifting you, so the faster you roll, the further you fly
+  if(!B.air&&B.jr&&B.y-gh>=.35){const d=B.jr;B.vy=Math.max(0,B.speed*(-Math.sin(B.yaw)*d.ux-Math.cos(B.yaw)*d.uz)*d.slope);B.air=true;B.peak=B.y;if(B.vy>1.5)near(B,()=>SFX.pad())}
   if(!B.air&&(B.y<gh||B.y-gh<.35))B.y=gh;            // stick to ramps (up and down) instead of flying off them
   if(!B.air&&B.jumpAt&&now-B.jumpAt<150){B.vy=JUMP;B.air=true;B.jumpAt=0;near(B,()=>SFX.jump())}
-  if(!B.air&&B.y<.05)for(const p of world.pads)if(B.x>p.x0&&B.x<p.x1&&B.z>p.z0&&B.z<p.z1){
-    B.vy=world.padV;B.air=true;if(B.speed>=0)B.speed=Math.max(B.speed,VMAX);near(B,()=>SFX.pad());break}
   B.landed=0;
   if(B.air||B.y>gh){B.vy-=GRAV*dt;B.y+=B.vy*dt;B.air=true;B.peak=Math.max(B.peak==null?B.y:B.peak,B.y);
     if(B.y<=gh){if(B.vy<-7)near(B,()=>thud(Math.min(6,-B.vy*.4)));B.landed=(B.peak||gh)-gh;B.peak=null;B.y=gh;B.vy=0;B.air=false}}
+  B.jr=B.air?null:world.ramps.find(d=>d.jump&&inside(d,B.x,B.z))||null;
   // switches: roll over one to press it
   if(!B.air&&B.y<.3&&B.y>-.3)for(const sw of world.switches)if(!sw.on&&Math.hypot(B.x-sw.x,B.z-sw.z)<1.6)pressSwitch(sw,B);
   return bump}
@@ -1575,7 +1586,7 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
 
 /* ---------- Endless: after Hard 5 the levels never run out ---------- */
 // every endless level is made from its number, so endless level 7 is the same maze for everybody, every time.
-// The same kind of maze as Easy and Medium (mirror-symmetric, see tools/gridlock/levels.py), with hurdles, low blocks and bounce pads.
+// The same kind of maze as Easy and Medium (mirror-symmetric, see tools/gridlock/levels.py), with hurdles, low blocks and jump ramps.
 const endlessNext=()=>{let n=1;while(progress.done.includes('endless-'+n))n++;return n};
 function ensureLv(i){while(LEVELS.length&&LEVELS.length<=i)LEVELS.push(endlessLevel(LEVELS.length-BASE+1))}
 const seeded=str=>{let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);let a=h>>>0;
@@ -1638,7 +1649,7 @@ function endlessLevel(n){
 /* ---------- computer balls: same rules as you, an antenna instead of a name ---------- */
 // a computer ball's colour tells you its personality (owner: yellow is the curious one)
 const KINDS={competitive:{col:0xff5d5d,word:'Red',label:'Competitive',about:'races you to the gate'},
-  curious:{col:0xffd166,word:'Yellow',label:'Curious',about:'pokes at switches, bridges and pads, and rolls over to say hi'},
+  curious:{col:0xffd166,word:'Yellow',label:'Curious',about:'pokes at switches, bridges and ramps, and rolls over to say hi'},
   explorer:{col:0x4cc9f0,word:'Blue',label:'Explorer',about:'rolls off down the ways nobody has tried yet'},
   friendly:{col:0x06d6a0,word:'Green',label:'Friendly',about:'likes to follow you around for a while'},
   careful:{col:0xc77dff,word:'Purple',label:'Careful',about:'keeps away from risky bridges, and from you'}};
@@ -1671,7 +1682,7 @@ function buildNav(lv){
   const adj=Array.from({length:F*N},()=>[]),pit=new Map(),rampCell=new Set(),X=world.X,Z=world.Z;
   (lv.ramps||[]).forEach((j,k)=>{for(let r=j.r0;r<=j.r1;r++)for(let c=j.c0;c<=j.c1;c++){rampCell.add(r*C+c);if(j.lo<0)pit.set(r*C+c,world.ramps[k])}});
   for(let f=0;f<F;f++)for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(open(f,r,c))for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=r+dr,cc=c+dc;if(!open(f,rr,cc))continue;
-    const t=grid(f)[rr][cc];if(t==='B'&&!(map[r-dr]&&map[r-dr][c-dc]==='P'))continue;     // a tall block: only from its bounce pad
+    const t=grid(f)[rr][cc];if(t==='B'&&!(map[r-dr]&&map[r-dr][c-dc]==='P'))continue;     // the top of a jump ramp: only up its slope
     const e={to:id(f,rr,cc),w:t==='h'||t==='b'?1.6:1};
     const pa=pit.get(r*C+c),pb=pit.get(rr*C+cc);if(f===0&&pa!==pb&&(pa||pb)&&(pa||pb).door)e.door=(pa||pb).door;   // the gate at the top of a way down
     adj[id(f,r,c)].push(e)}
@@ -1747,7 +1758,7 @@ function pickGoal(a){
     const near_=Math.hypot(ball.x-a.x,ball.z-a.z)<16&&Math.abs(ball.y-a.y)<1.5;
     if(near_&&Math.random()<.35&&performance.now()-(a.metAt||0)>15000){mode='visit';goal=navFrom(ball)[0]?.[0]}
     else{const pts=[];for(const sw of world.switches)if(sw.on||clock>45)pts.push(nav.id(0,sw.r,sw.c));     // you get the first go at a switch puzzlefor(const e of nav.adj.flat())if(e.bridge)pts.push(e.to);
-      for(const p of world.pads){const [r,c]=cellOf(p.x,p.z);pts.push(nav.id(0,r,c))}for(const b of world.blocks){const [r,c]=cellOf((b.x0+b.x1)/2,(b.z0+b.z1)/2);if(r%2&&c%2)pts.push(nav.id(0,r,c))}
+      for(const d of world.ramps)if(d.jump)pts.push(nav.id(0,d.r,d.c));for(const b of world.blocks){const [r,c]=cellOf((b.x0+b.x1)/2,(b.z0+b.z1)/2);if(r%2&&c%2)pts.push(nav.id(0,r,c))}
       const ok=pts.filter(n=>isFinite(D.dist[n])&&D.dist[n]>=4&&(a.visits.get(n)||0)<2);if(ok.length&&Math.random()<.7){goal=ok[Math.floor(Math.random()*ok.length)];mode='look'}}}
   else if(a.kind==='friendly'&&performance.now()>(a.restUntil||0)){
     const others=ais.filter(o=>o!==a&&o.live),lead=Math.random()<.7||!others.length?ball:others[Math.floor(Math.random()*others.length)];
@@ -2007,6 +2018,7 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
     cells:hz.nets.map(n=>[n.r,n.c]),shrooms:hz.shrooms.map(s=>({x:s.x,z:s.z,y:s.y,f:s.f,r:s.r,c:s.c})),t:world.t,start:{x:world.start.x,z:world.start.z},map:world.map,poison:poisonK(ball),trapped:ball.trapT||0,
     ai:ais.map(a=>({name:a.name,poison:poisonK(a),trapped:a.trapT||0,home:a.home,wait:!!a.netWait,dodge:a.dodge||0,caught:a.nets||0,stuck:a.stuck||0}))}:null},
   __setT(t){world.t=t},
+  __ramps(){return world?{pads:world.pads.length,tall:world.blocks.filter(b=>b.kind==='B').length,jumps:world.ramps.filter(d=>d.jump).map(d=>({r:d.r,c:d.c,x0:d.x0,x1:d.x1,z0:d.z0,z1:d.z1,hi:d.hi,ux:d.ux,uz:d.uz,a0:d.a0,a1:d.a1})),Bs:world.map.reduce((n,row)=>n+[...row].filter(ch=>ch==='B').length,0)}:null},
   __lay(i){ensureLv(i);const lv=LEVELS[i],L=layout(lv);return{id:lv.id,world:lv.world,difficulty:lv.difficulty,nets:L.nets,shrooms:L.shrooms}}};   // for automated checks only
 function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}
 
