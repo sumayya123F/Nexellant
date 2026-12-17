@@ -1690,3 +1690,21 @@ and poisoned **the same as you**.
 - 💡 The first time you come near a net or a mushroom in a level, a hint says what it does. How to Play has 🕸️ Nets and
   🍄 Venomous mushrooms.
 - Tests: tools/gridlock/hazard-test.js (28 checks).
+
+## 33. GRIDLOCK: jump ramps instead of bounce pads (December 2026)
+Owner, with a drawing of a slope ("go up") and a dashed arc down to the ball ("you"): "I want to replace the bounce
+pads with this." Asked and answered: it replaces **both the pad and its tall block**: "a slide-shape thing with no
+stair so you can climb, but on the other side you cannot go back cause it is so tall and straight"; and how far you fly
+should be **realistic** (faster = further).
+- ✅ **Every bounce pad and tall block is now one jump ramp**, in the same places (all Medium levels and the Endless
+  levels that had them). No bounce pads anywhere any more. ❌ §16's bounce pads.
+- ✅ **A slide:** a smooth bright-orange slope with no steps, running from the old pad cell's edge up over the old tall
+  block's cell, with a white lip at the top. Height 1.8, 2.2 or 2.6 m (the level's old pad size, a bit taller).
+- ✅ **Realistic flight:** you leave the end rising as fast as the slope was lifting you, then fall. Faster = further
+  (tested: about 3.5 m at full speed, about 2.4 m from a slow start). Roll up very slowly and you just drop off the
+  end. You always get past. 💡 The slope slows you a little on the way up; holding ▲ still gets you up.
+- ✅ **No way back:** the far end is tall and straight; you can't roll or jump up it.
+- 💡 Where the top of a ramp opens to the side, you can roll off that side too (as you could off the old tall block).
+- 💡 On the map: an orange strip with chevrons up the slope and a line at the tall end. How to Play has 🛝 Jump ramps;
+  the Medium 1 hint explains them. Computer balls use them the same way (curious Pixel likes to visit them).
+- Tests: tools/gridlock/ramp-test.js (13 checks).

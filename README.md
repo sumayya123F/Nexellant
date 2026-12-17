@@ -19,7 +19,7 @@ The Nexellant logo intro appears first, followed by the Home Screen.
   - hold to roll faster, A/D or ←/→ to turn, drag or Z/X/B to look around; walls stop you gently or let you slide;
   - a small map that turns with you and an expanded map (M or tap) showing only what you've seen;
   - 5 Easy, 5 Medium and 5 Hard levels that unlock in order, with best times;
-  - jump (Space or ⤒) over low blocks; flat bounce pads launch you over tall ones;
+  - jump (Space or ⤒) over low blocks; orange jump ramps you roll up and fly off (no way back over their tall straight end);
   - Hard: ramps up to see-through bridges over the walls (permanent, built by a glowing switch, or moving) and ramps
     down into lamp-lit tunnels, where the exit can be; the map shows the floor you're on;
   - computer balls with glowing antennas whose colour shows their personality (red Nova races you, yellow Pixel is
