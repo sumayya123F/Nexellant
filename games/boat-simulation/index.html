@@ -96,6 +96,28 @@ kbd{font:600 11px var(--font-sans);background:var(--surface-sunken);border:1px s
 .ptag{position:absolute;left:0;top:0;background:#1a6fe0;color:#fff;font:600 12px/16px var(--font-sans);padding:3px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;will-change:transform}
 #roomchip{top:70px;bottom:auto;left:max(16px,env(safe-area-inset-left))}
 .mp-status{font:500 13px/18px var(--font-sans);color:var(--ink-muted);margin:0;min-height:18px}
+/* touch controls: a joystick on the left, big buttons on the right */
+#touch{position:absolute;inset:0;pointer-events:none}
+#touch>*{pointer-events:auto}
+.joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:var(--glass);box-shadow:var(--shadow-control);touch-action:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.joy::after{content:'';position:absolute;inset:38px;border-radius:50%;border:2px dashed var(--hairline)}
+.knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--deep);box-shadow:0 4px 12px rgba(5,30,55,.35);will-change:transform}
+.tbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,62px);gap:8px;direction:rtl}
+.tb{direction:ltr;width:62px;height:62px;border-radius:18px;border:0;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--ink);box-shadow:var(--shadow-control);font:600 11px/13px var(--font-sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;cursor:pointer}
+.tb b{font-size:22px;line-height:24px;font-weight:400}
+.tb.on,.tb[aria-pressed="true"]{background:var(--turquoise);color:var(--on-turquoise)}
+.tb.big{background:var(--deep);color:var(--on-deep)}
+body.touch .map{left:auto;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));bottom:auto;width:150px;height:150px}
+body.touch .map .ctrls{top:6px;right:6px}
+body.touch .map .ctrls button{width:32px;height:32px}
+body.touch .map .chip{display:none}
+body.touch .gauge{right:auto;left:max(70px,calc(env(safe-area-inset-left) + 70px));top:max(12px,env(safe-area-inset-top));bottom:auto;min-width:0;padding:6px 12px}
+body.touch .gauge .num{font-size:22px;line-height:26px}
+body.touch .mute{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left))}
+body.touch .pill.hint{display:none}
+body.touch .pill{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 160px);max-width:calc(100vw - 32px);text-align:center}
+body.touch #roomchip{top:max(64px,calc(env(safe-area-inset-top) + 64px));left:max(12px,env(safe-area-inset-left))}
+@media (max-height:500px){.joy{width:124px;height:124px}.joy::after{inset:30px}.knob{width:54px;height:54px;margin:-27px 0 0 -27px}.tbtns{grid-template-columns:repeat(4,54px)}.tb{width:54px;height:54px;border-radius:15px}.tb b{font-size:19px;line-height:20px}body.touch .pill{bottom:auto;top:max(12px,env(safe-area-inset-top))}body.touch .map{width:120px;height:120px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:520px){.map{width:160px;height:160px}.spots{grid-template-columns:1fr 1fr}}
 </style>
@@ -122,7 +144,7 @@ kbd{font:600 11px var(--font-sans);background:var(--surface-sunken);border:1px s
       <p class="mp-status" id="mp-status"></p>
     </div>
     <button class="btn play" id="play">Play</button>
-    <p class="keys" id="kbnote" hidden>On an iPad, connect a keyboard to drive.</p>
+    <p class="keys" id="kbnote" hidden>On a phone or tablet: the joystick steers, the buttons brake, drop the anchor, dive, change the camera and open the map.</p>
     <p class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>Space</kbd> brake · <kbd>X</kbd> anchor · <kbd>Q</kbd>/<kbd>E</kbd> dive or surface · <kbd>C</kbd> camera · <kbd>M</kbd> map · <kbd>Tab</kbd> customize · <kbd>P</kbd> pause</p>
   </div>
 </div>
@@ -147,6 +169,19 @@ kbd{font:600 11px var(--font-sans);background:var(--surface-sunken);border:1px s
   <div class="chip" id="roomchip" hidden></div>
   <div id="tags"></div>
   <div class="pill hint" id="hint">Tab customize · M map · C camera · V side view · X anchor · P pause · Q/E dive and surface (submarine)</div>
+  <div id="touch" hidden>
+    <div class="joy" id="joy" role="application" aria-label="Steering joystick: push up to go, down to reverse, left and right to turn"><div class="knob" id="knob"></div></div>
+    <div class="tbtns">
+      <button class="tb" id="t-brake" aria-label="Brake (hold)"><b>✋</b>Brake</button>
+      <button class="tb" id="t-anchor" aria-label="Anchor" aria-pressed="false"><b>⚓</b>Anchor</button>
+      <button class="tb" id="t-cam" aria-label="Change camera"><b>🎥</b>Camera</button>
+      <button class="tb" id="t-dive" aria-label="Dive (hold)" hidden><b>⬇</b>Dive</button>
+      <button class="tb" id="t-up" aria-label="Surface (hold)" hidden><b>⬆</b>Up</button>
+      <button class="tb" id="t-map" aria-label="Map"><b>🗺</b>Map</button>
+      <button class="tb" id="t-menu" aria-label="Customize"><b>⚙</b>Menu</button>
+      <button class="tb" id="t-pause" aria-label="Pause" aria-pressed="false"><b>⏸</b>Pause</button>
+    </div>
+  </div>
   <div class="panel" id="panel" hidden>
     <h2>Customize</h2>
     <div class="seg" id="p-tabs" role="group" aria-label="Panel tab"></div>
@@ -208,7 +243,7 @@ const redraws = [];
 const reg = f => { redraws.push(f); return f; };
 const refreshUI = () => redraws.forEach(f=>f());
 
-function setStyle(v){S.style=v; if(v==='sub'&&S.color==='#22c3bb')S.color='#f2c230'; if(v!=='sub'&&S.spot==='sub')S.spot='open'; rebuildBoat(); if(mode==='start')spawn(); refreshUI();}
+function setStyle(v){S.style=v;if(typeof touchUI==='function')touchUI(); if(v==='sub'&&S.color==='#22c3bb')S.color='#f2c230'; if(v!=='sub'&&S.spot==='sub')S.spot='open'; rebuildBoat(); if(mode==='start')spawn(); refreshUI();}
 function setColor(v){S.color=v; rebuildBoat(); refreshUI();}
 function setBg(v){if(netLocked())return;S.bg=v; applyAtmosphere(); refreshUI(); netCfg();}
 function setWeather(v){if(netLocked())return;S.weather=v; applyAtmosphere(); refreshUI(); netCfg();}
@@ -751,23 +786,54 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'&&e.key!=='Tab'&&e.key!=='Escape')return;
   const k=e.key.toLowerCase(); keys[k]=true;
   if(mode!=='play')return;
-  if(k==='tab'){e.preventDefault();panelOpen=!panelOpen;$('panel').hidden=!panelOpen;}
+  if(k==='tab'){e.preventDefault();togglePanel();}
   else if(k===' '){e.preventDefault();}
-  else if(k==='x'){B.anchor=!B.anchor;flash(B.anchor?'Anchor down':'Anchor up');}
-  else if(k==='c'){camMode=CAMORDER[(CAMORDER.indexOf(camMode)+1)%CAMORDER.length];flash('Camera: '+CAMS[camMode]);}
+  else if(k==='x'){toggleAnchor();}
+  else if(k==='c'){nextCam();}
   else if(k==='v'){if(camMode===4)sideSign*=-1;else camMode=4;flash('Camera: Side ('+(sideSign>0?'right':'left')+')');}
-  else if(k==='m'){mapOpen=!mapOpen;$('fullmap').hidden=!mapOpen;if(mapOpen)drawMap($('full-c'),8,true);}
-  else if(k==='p'){paused=!paused;flash(paused?'Paused':'Resumed',paused);}
-  else if(k==='escape'&&mapOpen){mapOpen=false;$('fullmap').hidden=true;}
+  else if(k==='m'){toggleMap();}
+  else if(k==='p'){togglePause();}
+  else if(k==='escape'&&mapOpen){toggleMap();}
 });
+function togglePanel(){panelOpen=!panelOpen;$('panel').hidden=!panelOpen;}
+function toggleAnchor(){B.anchor=!B.anchor;flash(B.anchor?'Anchor down':'Anchor up');$('t-anchor').setAttribute('aria-pressed',String(B.anchor));}
+function nextCam(){camMode=CAMORDER[(CAMORDER.indexOf(camMode)+1)%CAMORDER.length];flash('Camera: '+CAMS[camMode]+(camMode===3?' · drag to look around':''));}
+function toggleMap(){mapOpen=!mapOpen;$('fullmap').hidden=!mapOpen;if(mapOpen)drawMap($('full-c'),8,true);}
+function togglePause(){paused=!paused;flash(paused?'Paused':'Resumed',paused);$('t-pause').setAttribute('aria-pressed',String(paused));}
+/* touch: joystick (up = go, down = reverse, sideways = turn) and hold-or-tap buttons */
+const TOUCH={x:0,y:0,brake:false,dive:0};
+let isTouch=/[?&]touch=1/.test(location.search)||matchMedia('(pointer:coarse)').matches;
+function useTouch(on){isTouch=on;document.body.classList.toggle('touch',on);$('touch').hidden=!on;}
+addEventListener('touchstart',()=>{if(!isTouch)useTouch(true);},{passive:true,capture:true});
+{
+  const joy=$('joy'),knob=$('knob');let jid=null;
+  const move=e=>{const r=joy.getBoundingClientRect(),R=r.width/2,dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R),d=Math.hypot(dx,dy),k=d>R*.8?R*.8/d:1;
+    TOUCH.x=cl(dx*k/(R*.8),-1,1);TOUCH.y=cl(dy*k/(R*.8),-1,1);knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;};
+  const end=e=>{if(e.pointerId!==jid)return;jid=null;TOUCH.x=TOUCH.y=0;knob.style.transform='';};
+  joy.addEventListener('pointerdown',e=>{e.preventDefault();jid=e.pointerId;try{joy.setPointerCapture(jid);}catch(x){}move(e);});
+  joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)move(e);});
+  joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+  const hold=(id,on,off)=>{const b=$(id);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(x){}b.classList.add('on');on();});
+    const up=()=>{b.classList.remove('on');off();};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);};
+  hold('t-brake',()=>TOUCH.brake=true,()=>TOUCH.brake=false);
+  hold('t-dive',()=>TOUCH.dive=1,()=>TOUCH.dive=0);
+  hold('t-up',()=>TOUCH.dive=-1,()=>TOUCH.dive=0);
+  $('t-anchor').onclick=toggleAnchor;$('t-cam').onclick=nextCam;$('t-map').onclick=toggleMap;$('t-menu').onclick=togglePanel;$('t-pause').onclick=togglePause;
+  for(const b of document.querySelectorAll('.tb'))b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function touchUI(){$('t-dive').hidden=$('t-up').hidden=S.style!=='sub';}
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-canvas.addEventListener('pointerdown',e=>{dragging=true;});
-addEventListener('pointerup',()=>dragging=false);
-addEventListener('pointermove',e=>{if(dragging&&mode==='play'&&camMode===3){camYaw-=e.movementX*.006;camPitch=Math.min(1.4,Math.max(0.05,camPitch+e.movementY*.005));}});
+let dragX=0,dragY=0,dragId=null;
+canvas.addEventListener('pointerdown',e=>{dragging=true;dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY;});
+addEventListener('pointerup',e=>{if(e.pointerId===dragId)dragging=false;});
+addEventListener('pointercancel',e=>{if(e.pointerId===dragId)dragging=false;});
+addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==dragId)return;const mx=e.clientX-dragX,my=e.clientY-dragY;dragX=e.clientX;dragY=e.clientY;
+  if(mode==='play'&&camMode===3){camYaw-=mx*.006;camPitch=Math.min(1.4,Math.max(0.05,camPitch+my*.005));}});
 let flashT=0;
 function flash(t,keep){const s=$('status');s.textContent=t;s.hidden=false;clearTimeout(flashT);if(!keep)flashT=setTimeout(()=>s.hidden=true,1600);}
 
-$('play').onclick=()=>{initAudio();if(NET.on)spawn();mode='play';camMode=0;$('start').hidden=true;$('hud').hidden=false;paused=false;setTimeout(()=>$('hint').classList.add('gone'),8000);};
+$('play').onclick=()=>{initAudio();if(NET.on)spawn();mode='play';useTouch(isTouch);touchUI();camMode=0;$('start').hidden=true;$('hud').hidden=false;paused=false;setTimeout(()=>$('hint').classList.add('gone'),8000);};
 $('p-back').onclick=()=>{nsend({t:'away'});mode='start';panelOpen=false;$('panel').hidden=true;$('hud').hidden=true;$('start').hidden=false;};
 $('b-north').onclick=()=>{headingUp=false;};
 $('b-locate').onclick=()=>{headingUp=true;};
@@ -918,13 +984,14 @@ function tick(){
   {const base=0.25+S.wave*1.6;const target=S.weather==='storm'?base*1.8:S.weather==='rain'?Math.max(1.6,base*2.0):base;waveAmp+=(target-waveAmp)*Math.min(dt*1.2,1);}
   /* drive */
   if(mode==='play'&&!paused){
-    const stalled=stall>0;if(stalled)stall-=dt;const up=!stalled&&(keys['w']||keys['arrowup']),dn=!stalled&&(keys['s']||keys['arrowdown']),lf=keys['a']||keys['arrowleft'],rt=keys['d']||keys['arrowright'];
-    if(S.style==='sub'){const dv=((keys['q']?1:0)-(keys['e']?1:0)),lim=Math.max(0,seabedAt(B.x,B.z)-1.8);B.d=Math.max(0,Math.min(lim,B.d+dv*6*dt));B.dvs+=(dv-B.dvs)*Math.min(dt*4,1);}else{B.d=0;B.dvs=0;}
-    if(keys[' ']){B.v-=Math.sign(B.v)*Math.min(Math.abs(B.v),dt*16);}
+    const stalled=stall>0;if(stalled)stall-=dt;const up=!stalled&&(keys['w']||keys['arrowup']||TOUCH.y<-.3),dn=!stalled&&(keys['s']||keys['arrowdown']||TOUCH.y>.3),lf=keys['a']||keys['arrowleft'],rt=keys['d']||keys['arrowright'];
+    const steerIn=(rt?1:0)-(lf?1:0)||(Math.abs(TOUCH.x)>.12?TOUCH.x:0);
+    if(S.style==='sub'){const dv=cl((keys['q']?1:0)-(keys['e']?1:0)+TOUCH.dive,-1,1),lim=Math.max(0,seabedAt(B.x,B.z)-1.8);B.d=Math.max(0,Math.min(lim,B.d+dv*6*dt));B.dvs+=(dv-B.dvs)*Math.min(dt*4,1);}else{B.d=0;B.dvs=0;}
+    if(keys[' ']||TOUCH.brake){B.v-=Math.sign(B.v)*Math.min(Math.abs(B.v),dt*16);}
     else if(B.anchor){B.v-=Math.sign(B.v)*Math.min(Math.abs(B.v),dt*20);}
     else{ if(up)B.v+=bs.acc*dt; else if(dn)B.v-=bs.acc*dt*1.2; else B.v-=Math.sign(B.v)*Math.min(Math.abs(B.v),dt*1.5); }
     B.v=Math.max(-bs.max*.35,Math.min(bs.max,B.v));
-    const steer=((rt?1:0)-(lf?1:0))*bs.turn*Math.min(1,Math.abs(B.v)/4+.15)*(B.v<0?-1:1);
+    const steer=steerIn*bs.turn*Math.min(1,Math.abs(B.v)/4+.15)*(B.v<0?-1:1);
     if(!B.anchor||Math.abs(B.v)>.1)B.h+=steer*dt;
     B.x+=Math.sin(B.h)*B.v*dt; B.z-=Math.cos(B.h)*B.v*dt;
     /* whirlpools pull the boat in, spin it, and drag it down */
@@ -951,7 +1018,7 @@ function tick(){
         if(bd<SH&&toward)B.v*=Math.exp(-(1-(Math.max(bd,ST)-ST)/(SH-ST))*2.6*dt);
         if(bd<ST){
           B.x+=nx*(ST-bd);B.z+=nz*(ST-bd);
-          if(toward){B.v=0;if(!stuck){stuck=true;flash('Stuck in the sand · press S to reverse');}}
+          if(toward){B.v=0;if(!stuck){stuck=true;flash('Stuck in the sand · reverse to get free');}}
         }else if(bd>ST+3)stuck=false;
       }else stuck=false;}
   }
