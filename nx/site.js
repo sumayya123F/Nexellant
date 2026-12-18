@@ -272,6 +272,7 @@ NX.installSheet = install;
 
 /* ---------- Update and Check for Updates ---------- */
 const NEWS = [
+  ['December 2026 · Playing together', ['VYRO: 👥 Play together. Level race, Endless race or Together, online, nearby with no internet, or split screen for two. The others roll as see-through balls with their names.', 'GRIDLOCK: a room’s host can pick any Endless level (1 to 999) in multiplayer.']],
   ['December 2026 · Last Card', ['UNO is now Last Card, our own card game with our own logo and cards: Classic and Team modes, online rooms (public or private), room against room, chat, a timer, coaches, How to Play and a Tutorial.']],
   ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],
   ['Earlier', ['GRIDLOCK, VYRO, Mind Vault and Boat Simulation joined the card game (now Last Card).', 'Profiles, friends, invites and calls in game rooms.', 'Nexellant works offline and installs like an app.']] ];
@@ -353,7 +354,7 @@ const HELP = [
 ];
 const GAME_HELP = { 'Last Card': 'Match the top card by colour or number, or play a wild. Tap “Last card!” when you have 2 cards and are about to play one, and tap Catch! when someone forgets. Choose Classic or Team, then who you play with. How to Play and the Tutorial are on its home screen.',
   'GRIDLOCK': 'Hold ▲ (or W) to roll, ⟲ ⟳ (A / D) to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
-  'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run.',
+  'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run. 👥 Play together has Level race, Endless race and Together: online, nearby or split screen for two.',
   'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
   'Mind Vault': 'Read each challenge, type your answer and open the lock. Hints help but lower your points.',
   'Boat Simulation': 'Steer with the arrow keys or WASD and explore the water.' };

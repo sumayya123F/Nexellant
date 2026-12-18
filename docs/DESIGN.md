@@ -1832,7 +1832,7 @@ Owner: "For nexellant music, the voice is still the built-in voice which is not 
   websites, a key without Text to Speech permission, characters used up, or a wrong key.
 - 💡 **Test page:** open `/api/voice?test=1` to see whether the AI voice works, and why not (uses a few characters).
 
-## 36. GRIDLOCK: Endless levels in multiplayer (December 2026)
+## 36. GRIDLOCK Endless levels in multiplayer, and VYRO played together (December 2026)
 Owner: "I want to be able to choose the endless levels in multiplayer gridlock".
 - ✅ A room's host (online or 📶 nearby) and 🎮 split screen can pick **Endless** in the maze list, then any number from
   **1 to 999** (a number box with − and +). It starts at the next endless level you haven't finished, and shows the
@@ -1841,3 +1841,39 @@ Owner: "I want to be able to choose the endless levels in multiplayer gridlock".
   without making 1 to 39 first. The single-player Endless list is unchanged.
 - 💡 Public lobbies still pick a random maze from the 15 levels.
 - Tested in `tools/gridlock/endless-mp-test.js`.
+
+### VYRO: Play together
+Owner: "Add multiplayer to vyro". Owner's choices: all three modes (the host chooses), all three ways to play, ghost balls,
+and this goes into PR #41 (not merged until reviewed).
+- ✅ **Modes:** 🏁 **Level race** (the same level for everyone; first through the finish wins, the others then have
+  45 seconds for places), ♾️ **Endless race** (the same endless track for everyone, no checkpoints; a fall ends your run;
+  farthest wins), 🤝 **Together** (no winner; everyone tries to get through the finish; a checkpoint lit by anyone counts
+  for everyone, so a fall brings you back at the farthest checkpoint anyone has lit).
+- ✅ **Ways to play:** online (▶ Play joins a public lobby, or Create a room with a 4-letter code, like GRIDLOCK and
+  Last Card), 📶 Nearby with no internet (`nx/nearby.js`, the host's device is the room), and 🎮 split screen for two
+  (wide screens left and right, tall screens top and bottom).
+- ✅ **Other balls are ghosts:** each player's own Ball Studio ball, see-through, with a name tag in their colour. Balls
+  roll through each other; nobody can knock anyone off. Players start side by side.
+- ✅ **Race line** (owner, in a race: "I can't see where the other players are. Fix it"): the ghosts only show where the
+  camera looks, so a ball behind you or far ahead was invisible. A line under the top bar has a dot for every ball (finish
+  🏁 at the right; in an Endless race the leader), labelled You / "Ana · 149 m ahead" / "Ben · 150 m behind", ✓ through the
+  finish, ✗ fallen in Endless. Not in split screen (both balls are on screen). Tested in `tools/vyro-raceline-test.js`.
+- 💡 Everyone runs their own ball on their own copy of the track; only positions (8 times a second) and events
+  (checkpoint, finish, fall, the end) are sent. The track is made from the level's number, or the race's seed, so it is
+  the same on every device. Endless runs on your own stay random.
+- 💡 **Rooms:** the host chooses the world and the level (any level 1 to 99, unlocked or not) and presses Start once
+  everyone is Ready; others see the choice. A public lobby starts by itself when everyone is Ready, or 20 seconds after
+  2 are Ready, on a random world and one of its hand-made levels. 2 to 8 players. A 3-2-1 countdown starts every match;
+  late arrivals wait for the next one. The host's device decides the end, so everyone sees the same results.
+- 💡 **Pause** doesn't stop a match (it says so). The pause menu has Leave match, and in Together the room's host
+  (and split screen) can End match. After a fall in an Endless race you watch the ball still rolling farthest.
+- 💡 **Chat** (as GRIDLOCK): typed messages up to 140 characters, quick phrases (Hi!, Good luck!, Follow me, Wait for me,
+  Nice jump!, Thanks!, Good game!), the word filter, a 1.5-second gap, Mute per player, Chat on/off. 💬 or T in a match.
+- 💡 **Coins:** Level race and Endless race 30 / 20 / 10 by place, Together 10 for getting through, for up to 10 matches a
+  day (`vyro-mp`); shells, snow crystals and stars still pay 1 coin each. No level stars or unlocking from a match.
+  Split screen pays this device 30 for a race, 10 when both get through Together; ended early, nothing.
+- 💡 **Split screen:** Player 1 has W A S D and their own ball; Player 2 the arrow keys and picks a colour. On touch
+  screens each player gets ◀ ▶ on their own half (the speed looks after itself). A Level race ends at the first finish,
+  Together when both are through, an Endless race when both have fallen. Shells, rocks and boards are shared.
+- Tested in `tools/vyro-mp-test.js` (rooms, public lobby, all three modes, chat, split screen, nearby, a phone).
+
