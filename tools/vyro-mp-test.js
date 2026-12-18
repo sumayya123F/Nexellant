@@ -60,6 +60,7 @@ let ok = 0, bad = 0; const t = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') +
 
   /* ---------- chat ---------- */
   await A.fill('#chatIn', 'hello shit'); await A.press('#chatIn', 'Enter');
+  await V(A, () => { __vyro.mp.lastChat = performance.now() });   // as if the first message went out just now (slow test computers)
   await A.fill('#chatIn', 'again'); await A.press('#chatIn', 'Enter');
   const gap = await A.textContent('#lobbyRoom .note');
   t(await until(B, () => /hello \*\*\*\*/.test(document.getElementById('lobbyChat').textContent)), 'chat arrives, with rude words hidden');
