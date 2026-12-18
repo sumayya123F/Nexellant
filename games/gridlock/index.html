@@ -339,7 +339,7 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h4>🕸️ Nets</h4><p>From the Medium levels on, nets hang over some corridors and go up and down. Before a net drops it shakes and creaks, and its shadow on the floor gets darker. Roll under it only while it's pulled up high. If it comes down on you, you go back to the start! A net lying on the floor blocks the way until it's pulled up again. On the map, nets are criss-cross squares.</p>
   <h4>🍄 Venomous mushrooms</h4><p>In the pine forest, purple mushrooms with glowing green spots grow against the walls. Roll around them! One touch and you're poisoned for about 5 seconds: you roll slowly, your way wobbles and everything looks green and swaying. Then it wears off. On the map they are purple dots.</p>
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
-  <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
+  <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Special colours and patterns cost 💎 gems, which you find in VYRO. Decorations only change how your ball looks. It's the <b>same ball as in VYRO</b>: change it in either game and it changes in both.</p>
   <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. Nets and mushrooms catch them too, so they wait for nets and roll around mushrooms. You can turn them off in the pause menu.</p>
   <h4>👥 Multiplayer</h4><p>Together (up to 8 players), Race (up to 8) or Team Challenge (up to 4). Join whoever is online, or make a private room with a code. In a room the host picks the maze: one of the 15 levels or any Endless level (1 to 999). Other players are glossy balls without an antenna.</p>
   <p><b>📶 Nearby, no internet:</b> phones and computers on the same Wi-Fi, or on one phone’s hotspot, can play together. One player taps <b>Host nearby</b>; each friend taps <b>Join nearby</b> and scans the host’s code with the camera, then the host scans theirs.</p>
@@ -372,6 +372,7 @@ body.light .stag{background:#fff9;color:#3a2418}
 <script src="../realtime-config.js"></script>
 <script type="module">
 import * as THREE from './vendor/three.min.js';
+import * as BALL from '../ball.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
@@ -2029,22 +2030,11 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
 function cellOf(x,z){const f=(a,o,v)=>{let s=o;for(let i=0;i<a.p.length;i++){if(v<o+a.p[i]-a.p[0]+a.w[i])return i}return a.p.length-1};return[f(world.az,world.oz,z),f(world.ax,world.ox,x)]}
 
 /* ---------- your ball: colours are free; patterns, decorations and finishes are bought with coins ---------- */
-const LOOK_KEY='gridlock-ball';
-const SWATCHES=[['#e63946','Red'],['#ff7f6b','Coral'],['#ff9f1c','Orange'],['#ffd23f','Sunshine'],['#a3e635','Lime'],['#2ec27e','Green'],['#7ee8c7','Mint'],
-  ['#14b8a6','Teal'],['#4cc9f0','Sky'],['#3a86ff','Blue'],['#1e3a8a','Navy'],['#8b5cf6','Purple'],['#c4a7ff','Lilac'],['#ff6fb5','Pink'],
-  ['#8b5a2b','Brown'],['#d9b98a','Sand'],['#f8f8f8','White'],['#8d99ae','Grey'],['#1b1b1f','Black']];
-const SHOP={pat:[['plain','Plain',0],['stripe','Belt',20],['stripes','Stripes',30],['twotone','Two-tone',30],['dots','Polka dots',35],['beach','Beach ball',40],
-    ['checks','Checks',45],['zigzag','Zigzag',50],['stars','Stars',60],['swirl','Swirl',70],['marble','Marble',90],['galaxy','Galaxy',120]],
-  deco:[['none','None',0],['star','Star',25],['heart','Heart',25],['bolt','Lightning',30],['flower','Flower',35],['paw','Paw print',35],['eight','Number 8',40],['crown','Crown',50]],
-  fin:[['gloss','Glossy',0],['pearl','Pearl',60],['metal','Metallic',80],['glitter','Glitter',100]]};
-const ITEMS={};for(const k in SHOP)for(const [id,name,price] of SHOP[k])ITEMS[id]={id,kind:k,name,price};
-const LOOK0={col:'#3a86ff',col2:'#ffffff',pat:'plain',deco:'none',fin:'gloss',owned:[]};
-let look=Object.assign({},LOOK0,store.get(LOOK_KEY,{}));
-if(!Array.isArray(look.owned))look.owned=[];look.owned=look.owned.filter(id=>ITEMS[id]);
-const owns=id=>!!ITEMS[id]&&(ITEMS[id].price===0||look.owned.includes(id));
-for(const k of ['col','col2'])if(!/^#[0-9a-f]{6}$/i.test(look[k]))look[k]=LOOK0[k];
-for(const k of ['pat','deco','fin'])if(!ITEMS[look[k]]||ITEMS[look[k]].kind!==k||!owns(look[k]))look[k]=LOOK0[k];
-const saveLook=()=>store.set(LOOK_KEY,look);
+// one ball for GRIDLOCK and VYRO (games/ball.js): change it in either game's Ball Studio
+const {SWATCHES,SHOP,ITEMS,LOOK0}=BALL;
+let look=BALL.loadLook();
+const owns=id=>!!ITEMS[id]&&BALL.owns(look,ITEMS[id].kind,id);
+const saveLook=()=>BALL.saveLook(look);
 
 // colours as plain numbers (sRGB, 0–1), for contrast and shades
 const rgbOf=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -2059,80 +2049,20 @@ function shadeApart(col,taken){const close=h=>{const a=rgbOf(col),b=rgbOf(h);ret
   for(let i=1;i<=10;i++){const d=(i%2?1:-1)*Math.ceil(i/2)*.08;const l=Math.min(.9,Math.max(.12,hsl[2]+(hsl[2]>.6?-d:d)));col=hexOf(fromHSL([hsl[0],hsl[1],l]));if(!taken.some(close))return col}
   return base}
 
-// the ball's paint: one picture wrapped round the sphere (left–right is around it, top–bottom is pole to pole)
-function paintBall(L,W=1024){
-  const H=W/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),c1=L.col,c2=L.col2,u=W/1024;
-  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const lat=y=>Math.max(.15,Math.sin(Math.PI*y/H));        // rows near the poles are squeezed: draw things wider there so they look round
-  const wrap=(px,fn)=>{for(const o of [-W,0,W])fn(px+o)};
-  const starPath=(cx,cy,r,sx=1,rot=0)=>{x.beginPath();for(let i=0;i<10;i++){const a=rot-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*q*sx,cy+Math.sin(a)*q)}x.closePath()};
-  x.fillStyle=c1;x.fillRect(0,0,W,H);x.fillStyle=c2;x.strokeStyle=c2;
-  switch(L.pat){
-    case 'stripe':x.fillRect(0,H*.43,W,H*.14);break;
-    case 'stripes':for(let i=1;i<9;i+=2)x.fillRect(0,i*H/9,W,H/9);break;
-    case 'twotone':x.fillRect(0,H/2,W,H/2);break;
-    case 'beach':for(let i=1;i<8;i+=2)x.fillRect(i*W/8,0,W/8,H);x.fillStyle='#ffffff';x.fillRect(0,0,W,H*.07);x.fillRect(0,H*.93,W,H*.07);break;
-    case 'checks':for(let r=0;r<6;r++)for(let c=0;c<16;c++)if((r+c)%2)x.fillRect(c*W/16,r*H/6,W/16+.5,H/6+.5);break;
-    case 'dots':case 'stars':{const rows=7,R=H*(L.pat==='dots'?.05:.06);
-      for(let r=0;r<rows;r++){const y=(r+.5)*H/rows,s=lat(y),n=Math.max(1,Math.round(14*s));
-        for(let k=0;k<n;k++){const px=(k+(r%2)*.5)*W/n;wrap(px,X=>{if(L.pat==='dots'){x.beginPath();x.ellipse(X,y,R/s,R,0,0,Math.PI*2);x.fill()}
-          else{starPath(X,y,R,1/s,(r*7+k)*.37);x.fill()}})}}break}
-    case 'zigzag':{x.lineJoin='miter';const zz=(y,a,w)=>{x.lineWidth=w;x.beginPath();for(let i=0;i<=32;i++)x.lineTo(i*W/32,y+(i%2?a:-a));x.stroke()};
-      zz(H/2,H*.06,H*.07);zz(H*.27,H*.035,H*.035);zz(H*.73,H*.035,H*.035);break}
-    case 'swirl':for(let k=-6;k<12;k++){const a=k*W/6;x.beginPath();x.moveTo(a,0);x.lineTo(a+W/12,0);x.lineTo(a+W/12-W/2,H);x.lineTo(a-W/2,H);x.closePath();x.fill()}break;
-    case 'marble':{const w=W/2,h=H/2,img=x.createImageData(w,h),A=rgbOf(c1),B=rgbOf(c2),M=A.map((v,i)=>(v+B[i])/2);
-      for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=i/w*Math.PI*2,q=j/h*Math.PI;
-        const t=Math.sin(3*p+5*q+1.7*Math.sin(2*p+3*q)+.9*Math.sin(5*p-4*q+1)+.5*Math.sin(9*p+7*q));
-        const v=Math.exp(-t*t*24),m=Math.exp(-t*t*3)*.25,o=(j*w+i)*4;
-        for(let c=0;c<3;c++)img.data[o+c]=255*(A[c]*(1-v-m)+B[c]*v+M[c]*m);img.data[o+3]=255}
-      const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(t,0,0,W,H);break}
-    case 'galaxy':{x.fillStyle='#0b0a24';x.fillRect(0,0,W,H);
-      for(let i=0;i<14;i++){const px=rnd()*W,py=H*(.2+rnd()*.6),r=H*(.12+rnd()*.2),c=i%3===2?c2:c1;wrap(px,X=>{const g=x.createRadialGradient(X,py,0,X,py,r);
-        g.addColorStop(0,c+'aa');g.addColorStop(1,c+'00');x.fillStyle=g;x.fillRect(X-r,py-r,2*r,2*r)})}
-      x.fillStyle='#ffffff';for(let i=0;i<420;i++){const y=H*(.04+rnd()*.92),s=lat(y),r=(.7+rnd()*1.6)*u*(rnd()<.06?2:1);wrap(rnd()*W,X=>{x.beginPath();x.ellipse(X,y,r/s,r,0,0,Math.PI*2);x.fill()})}
-      for(let i=0;i<10;i++){const y=H*(.25+rnd()*.5);starPath(rnd()*W,y,4.5*u,1/lat(y));x.fill()}break}
-  }
-  if(L.deco!=='none'){const base=L.pat==='galaxy'?'#0b0a24':c1,sc=Math.abs(lum(base)-lum(c2))<.22?(lum(base)>.5?'#1b1b1f':'#ffffff'):c2;
-    for(const f of [.25,.75]){drawDeco(x,L.deco,f*W,H/2,H*.14,base,true);drawDeco(x,L.deco,f*W,H/2,H*.14,sc)}}
-  return cv}
-function drawDeco(x,d,cx,cy,r,col,rim){
-  x.save();x.translate(cx,cy);x.fillStyle=col;x.lineJoin='round';x.lineWidth=rim?r*.26:r*.07;x.strokeStyle=rim?col:lum(col)>.55?'#00000030':'#ffffff50';
-  const poly=pts=>{x.beginPath();for(const [a,b] of pts)x.lineTo(a*r,b*r);x.closePath();x.fill();x.stroke()};
-  if(d==='star'){x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(Math.cos(a)*q,Math.sin(a)*q)}x.closePath();x.fill();x.stroke()}
-  if(d==='heart'){x.beginPath();x.moveTo(0,r*.85);x.bezierCurveTo(-r*1.25,r*.05,-r*.85,-r*1.05,0,-r*.4);x.bezierCurveTo(r*.85,-r*1.05,r*1.25,r*.05,0,r*.85);x.fill();x.stroke()}
-  if(d==='bolt')poly([[.3,-1],[-.5,.12],[-.04,.12],[-.3,1],[.5,-.18],[.04,-.18]]);
-  if(d==='crown'){poly([[-.95,.55],[-.95,-.4],[-.47,.02],[0,-.7],[.47,.02],[.95,-.4],[.95,.55]]);for(const [a,b] of [[-.95,-.48],[0,-.8],[.95,-.48]]){x.beginPath();x.arc(a*r,b*r,r*.15,0,Math.PI*2);x.fill()}}
-  if(d==='flower'){for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;x.beginPath();x.arc(Math.cos(a)*r*.55,Math.sin(a)*r*.55,r*.42,0,Math.PI*2);x.fill();x.stroke()}
-    if(!rim){x.fillStyle='#ffd23f';x.beginPath();x.arc(0,0,r*.33,0,Math.PI*2);x.fill()}}
-  if(d==='paw'){x.beginPath();x.ellipse(0,r*.32,r*.47,r*.4,0,0,Math.PI*2);x.fill();x.stroke();
-    for(const [a,b] of [[-.62,-.22],[-.23,-.62],[.23,-.62],[.62,-.22]]){x.beginPath();x.ellipse(a*r,b*r,r*.17,r*.21,a*.6,0,Math.PI*2);x.fill();x.stroke()}}
-  if(d==='eight'){if(!rim){x.fillStyle='#ffffff';x.strokeStyle='#00000030'}x.beginPath();x.arc(0,0,r*.9,0,Math.PI*2);x.fill();x.stroke();if(rim){x.restore();return}
-    x.fillStyle='#1b1b1f';x.font=`900 ${Math.round(r*1.15)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('8',0,r*.07)}
-  x.restore()}
-
 // what the surface is like: always a smooth, glossy sphere
-let envTex=null,flakeTex=null;
+let envTex=null;
 function ballEnv(){if(envTex)return envTex;const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
   g.addColorStop(0,'#ffffff');g.addColorStop(.42,'#c3cde2');g.addColorStop(.52,'#6c7488');g.addColorStop(1,'#1d2130');x.fillStyle=g;x.fillRect(0,0,256,128);
   x.fillStyle='#ffffff';x.fillRect(36,16,56,28);x.fillRect(168,24,36,22);       // two soft lights to see the shine in
   envTex=new THREE.CanvasTexture(c);envTex.mapping=THREE.EquirectangularReflectionMapping;envTex.colorSpace=THREE.SRGBColorSpace;envTex.userData.shared=true;return envTex}
-function flakes(){if(flakeTex)return flakeTex;const S=256,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  x.fillStyle='rgb(128,128,255)';x.fillRect(0,0,S,S);for(let i=0;i<2600;i++){x.fillStyle=`rgb(${Math.round(128+(rnd()-.5)*200)},${Math.round(128+(rnd()-.5)*200)},235)`;x.fillRect(Math.floor(rnd()*S),Math.floor(rnd()*S),2,2)}
-  flakeTex=new THREE.CanvasTexture(c);flakeTex.wrapS=flakeTex.wrapT=THREE.RepeatWrapping;flakeTex.repeat.set(6,3);flakeTex.userData.shared=true;return flakeTex}
-function ballMaterial(L,W=1024){
-  const tex=new THREE.CanvasTexture(paintBall(L,W));tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
-  const m=new THREE.MeshPhysicalMaterial({map:tex,roughness:.24,metalness:.05,clearcoat:1,clearcoatRoughness:.06,envMap:ballEnv(),envMapIntensity:.55});
-  if(L.fin==='pearl'){Object.assign(m,{roughness:.28,iridescence:.85,iridescenceIOR:1.4,iridescenceThicknessRange:[250,650],sheen:.25,envMapIntensity:.75});m.sheenColor.set(0xffffff)}
-  if(L.fin==='metal')Object.assign(m,{metalness:.88,roughness:.2,clearcoat:.7,envMapIntensity:1.3});
-  if(L.fin==='glitter'){Object.assign(m,{metalness:.5,roughness:.3,normalMap:flakes(),envMapIntensity:1.15});m.normalScale.set(1.1,1.1)}
-  return m}
+function ballMaterial(L,W=1024){return BALL.ballMaterial(THREE,L,{W,env:ballEnv()})}
 const dropBallMat=m=>{if(m.map)m.map.dispose();m.dispose()};
 // the same ball for other players in the maze (multiplayer)
 function makeBallMesh(L){const m=new THREE.Mesh(new THREE.SphereGeometry(BR,48,32),ballMaterial(L,512));m.castShadow=m.receiveShadow=true;return m}
 
 // the preview studio: a small 3D scene of its own, also used for pictures of your ball (menu, map, shop)
 let studio=null;
-const lookKey=L=>[L.col,L.col2,L.pat,L.deco,L.fin].join();
+const lookKey=BALL.lookKey;
 function initStudio(){
   if(studio!==null)return studio;studio=false;
   try{const cv=$('ballCv');cv.width=cv.height=Math.round(440*Math.min(2,window.devicePixelRatio||1));const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(cv.width,cv.height,false);r.setClearColor(0,0);
@@ -2155,11 +2085,11 @@ let mineUrl=null;const meImg=new Image();
 function paintMine(){mineUrl=snap(look,192);const el=$('myBallImg');
   if(mineUrl){el.src=mineUrl;el.style.background=''}else{el.removeAttribute('src');el.style.background=`radial-gradient(circle at 35% 30%,#fff8,${look.col} 45%)`;el.style.borderRadius='50%'}
   const m=snap(look,96,false);if(m)meImg.src=m;
-  const it=[ITEMS[look.pat],ITEMS[look.deco],ITEMS[look.fin]].filter(i=>i.price).map(i=>i.name);$('myBallInfo').textContent=it.length?it.join(' · '):'Colour, patterns and decorations'}
+  const it=[ITEMS[look.spc],ITEMS[look.pat],ITEMS[look.deco],ITEMS[look.fin]].filter(i=>i&&(i.price||i.gems)).map(i=>i.name);$('myBallInfo').textContent=(it.length?it.join(' · '):'Colour, patterns and decorations')+' · also your VYRO ball'}
 
 // the "Your ball" screen
 let tab='col',trying=null,ballOpen=false,thumbs=new Map();
-const wearing=()=>trying?Object.assign({},look,{[ITEMS[trying].kind]:trying}):look;
+const wearing=()=>trying?BALL.withItem(look,ITEMS[trying].kind,trying):look;
 function openBall(){$('levelsScreen').classList.remove('show');$('ballScreen').classList.add('show');ballOpen=true;trying=null;window.scrollTo(0,0);
   const s=initStudio();$('ballCv').style.display=s?'':'none';$('noStudio').style.display=s?'none':'';paintTab();if(s){studio.last=performance.now();requestAnimationFrame(studioLoop)}}
 function closeBall(){ballOpen=false;trying=null;$('ballScreen').classList.remove('show');$('levelsScreen').classList.add('show');if(studio)studioLook(look);paintMine();window.scrollTo(0,0)}
@@ -2168,32 +2098,33 @@ function studioLoop(t){if(!ballOpen||!studio)return;requestAnimationFrame(studio
 function thumb(L){const k=lookKey(L);if(!thumbs.has(k)){if(thumbs.size>90)thumbs.clear();thumbs.set(k,snap(L,112))}return thumbs.get(k)}
 function paintTab(){
   document.querySelectorAll('#ballTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));const W=wearing();
-  if(tab==='col'){const sw=k=>`<div class="sw">${SWATCHES.map(([h,n])=>`<button style="background:${h}" data-c="${k}" data-v="${h}" title="${n}" aria-label="${n}"${look[k]===h?' class="on"':''}></button>`).join('')}
+  const items=kind=>`<div class="items">${SHOP[kind].filter(it=>kind!=='spc'||it.gems).map(({id,name,price,gems})=>{const on=look[kind]===id&&!trying,tr=trying===id,own=owns(id);
+      return `<button class="item${on?' on':''}${tr?' try':''}" data-it="${id}"><img alt="" src="${thumb(BALL.withItem(W,kind,id))||''}"><b>${name}</b>
+        <small class="${own?'':'price'}">${on?'✓ Wearing':own?(price||gems?'Yours':'Free'):gems?`💎 ${gems}`:`🪙 ${price}`}</small></button>`}).join('')}</div>`;
+  if(tab==='col'){const sw=k=>`<div class="sw">${SWATCHES.map(([h,n])=>`<button style="background:${h}" data-c="${k}" data-v="${h}" title="${n}" aria-label="${n}"${look[k]===h&&(k!=='col'||look.spc==='own')?' class="on"':''}></button>`).join('')}
       <label class="any" title="Pick any colour">Any colour <input type="color" data-c="${k}" value="${look[k]}"></label>
       <label class="any hex" title="Type a colour code, like #3fa9ff">Hex <input class="hexin" data-hex="${k}" value="${look[k]}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code (hex), like #3fa9ff"></label></div>`;
-    $('tabBody').innerHTML=`<h3>Ball colour <small>· free</small></h3>${sw('col')}<h3>Second colour <small>· free · used by patterns and decorations</small></h3>${sw('col2')}`}
-  else{$('tabBody').innerHTML=`<div class="items">${SHOP[tab].map(([id,name,price])=>{const on=look[tab]===id&&!trying,tr=trying===id,own=owns(id);
-      return `<button class="item${on?' on':''}${tr?' try':''}" data-it="${id}"><img alt="" src="${thumb(Object.assign({},W,{[tab]:id}))||''}"><b>${name}</b>
-        <small class="${own?'':'price'}">${on?'✓ Wearing':own?(price?'Yours':'Free'):`🪙 ${price}`}</small></button>`}).join('')}</div>`}
+    $('tabBody').innerHTML=`<h3>Ball colour <small>· free</small></h3>${sw('col')}<h3>Special colours <small>· 💎 gems from VYRO</small></h3>${items('spc')}<h3>Second colour <small>· free · used by patterns and decorations</small></h3>${sw('col2')}`}
+  else $('tabBody').innerHTML=items(tab);
   if(studio)studioDraw();
-  const T=trying&&ITEMS[trying],w=wallet();
-  $('tryBar').innerHTML=T?`<p style="margin:0 0 8px">Trying on <b>${T.name}</b> · 🪙 ${T.price}</p>${w<T.price?`<p class="muted" style="margin:0 0 8px;font-size:13px">You need ${T.price-w} more coins. Finish levels, open treasure chests and find gems to earn them.</p>`:''}
-      <div class="row" style="margin:0"><button class="primary" id="buyBtn"${w<T.price?' disabled':''}>Buy and wear</button><button id="offBtn">Take it off</button></div>`
-    :`<p class="muted" style="margin:0;font-size:13px">Colours are free. Patterns, decorations and finishes cost coins; tap one to try it on first. You see your ball on the map and in menus, and other players see it in the maze.</p>`}
-function pick(id){const it=ITEMS[id];if(!it)return;if(owns(id)){look[it.kind]=id;trying=null;saveLook();SFX.wear()}else trying=trying===id?null:id;paintTab()}
-function buy(){const it=trying&&ITEMS[trying];if(!it||owns(it.id))return;const w=wallet();if(w<it.price)return;
-  try{localStorage.setItem(COIN_KEY,String(w-it.price))}catch(e){return}look.owned.push(it.id);look[it.kind]=it.id;trying=null;saveLook();paintWallet();
-  SFX.buy();paintTab()}
+  const T=trying&&ITEMS[trying],c=T&&BALL.cost(T),gem=c&&c.c==='💎',have=gem?BALL.gems():wallet(),need=c?c.n-have:0;
+  $('tryBar').innerHTML=T?`<p style="margin:0 0 8px">Trying on <b>${T.name}</b> · ${c.c} ${c.n}${gem?` <small class="muted">(you have 💎 ${have})</small>`:''}</p>${need>0?`<p class="muted" style="margin:0 0 8px;font-size:13px">${gem?`You need ${need} more 💎. Gems are found in VYRO: one is hidden in every level, and Endless has more.`:`You need ${need} more coins. Finish levels, open treasure chests and find gems to earn them.`}</p>`:''}
+      <div class="row" style="margin:0"><button class="primary" id="buyBtn"${need>0?' disabled':''}>Buy and wear</button><button id="offBtn">Take it off</button></div>`
+    :`<p class="muted" style="margin:0;font-size:13px">Colours are free. Patterns, decorations and finishes cost coins, and the special ones cost 💎 gems from VYRO; tap one to try it on first. This is also your ball in VYRO: change it in either game.</p>`}
+function pick(id){const it=ITEMS[id];if(!it)return;if(owns(id)){Object.assign(look,BALL.withItem(look,it.kind,id));trying=null;saveLook();SFX.wear()}else trying=trying===id?null:id;paintTab()}
+function buy(){const it=trying&&ITEMS[trying];if(!it||owns(it.id))return;
+  const pay=T=>{if(T.gems)return BALL.spendGems(T.gems);const w=wallet();if(w<T.price)return false;try{localStorage.setItem(COIN_KEY,String(w-T.price));return true}catch(e){return false}};
+  if(!BALL.buy(look,it.kind,it.id,pay))return;trying=null;paintWallet();SFX.buy();paintTab()}
 $('myBall').onclick=openBall;$('ballBack').onclick=closeBall;
 $('ballTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;paintTab()}});
-$('tabBody').addEventListener('click',e=>{const s=e.target.closest('[data-v]');if(s){look[s.dataset.c]=s.dataset.v;saveLook();paintTab();return}
+$('tabBody').addEventListener('click',e=>{const s=e.target.closest('[data-v]');if(s){BALL.setColour(look,s.dataset.c,s.dataset.v);trying=null;saveLook();paintTab();return}
   const b=e.target.closest('[data-it]');if(b)pick(b.dataset.it)});
-$('tabBody').addEventListener('input',e=>{const t=e.target;if(t.type==='color'&&/^#[0-9a-f]{6}$/i.test(t.value)){look[t.dataset.c]=t.value.toLowerCase();saveLook();if(studio)studioLook(wearing())}});
+$('tabBody').addEventListener('input',e=>{const t=e.target;if(t.type==='color'&&/^#[0-9a-f]{6}$/i.test(t.value)){BALL.setColour(look,t.dataset.c,t.value);saveLook();if(studio)studioLook(wearing())}});
 $('tabBody').addEventListener('change',e=>{if(e.target.type==='color'||e.target.dataset.hex)paintTab()});
 // a colour code typed by hand: #3fa9ff, 3fa9ff or the short #3af
 const parseHex=v=>{let h=String(v).trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(h))h=h.split('').map(c=>c+c).join('');return/^[0-9a-f]{6}$/.test(h)?'#'+h:null};
 $('tabBody').addEventListener('input',e=>{const t=e.target;if(!t.dataset.hex)return;const h=parseHex(t.value);t.classList.toggle('bad',!h&&t.value.length>=4);
-  if(h){look[t.dataset.hex]=h;saveLook();if(studio)studioLook(wearing());const pk=t.closest('.sw').querySelector('input[type=color]');if(pk)pk.value=h}});
+  if(h){BALL.setColour(look,t.dataset.hex,h);saveLook();if(studio)studioLook(wearing());const pk=t.closest('.sw').querySelector('input[type=color]');if(pk)pk.value=h}});
 $('tryBar').addEventListener('click',e=>{if(e.target.id==='buyBtn')buy();if(e.target.id==='offBtn'){trying=null;paintTab()}});
 // drag the preview to spin it
 $('stage3d').addEventListener('pointerdown',e=>{if(!studio)return;studio.drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{$('stage3d').setPointerCapture(e.pointerId)}catch(x){}});
@@ -2265,8 +2196,7 @@ function makeNet(h,kind=NET_KIND){
     async leave(){alive=false;clearInterval(beat);if(nb){const n=nb;nb=null;try{await n.leave()}catch(e){}}if(bc){post('bye',{});bc.close();bc=null}if(ch){const c=ch;ch=null;try{await sbClient.removeChannel(c)}catch(e){}}}};
   return self}
 const cleanName=s=>cleanText(s).slice(0,16);
-function okLook(L){L=L&&typeof L==='object'?L:{};const o={...LOOK0};for(const k of ['col','col2'])if(/^#[0-9a-f]{6}$/i.test(L[k]))o[k]=L[k];
-  for(const k of ['pat','deco','fin'])if(ITEMS[L[k]]&&ITEMS[L[k]].kind===k)o[k]=L[k];delete o.owned;return o}
+function okLook(L){return BALL.cleanLook(L)}   // another player's ball, made safe to draw
 
 // the session: which mode and room, who is here, the match being played
 const mp={mode:'together',net:null,status:'off',room:null,copy:0,me:null,st:'lobby',roster:[],names:new Map(),cols:new Map(),lv:2,
