@@ -72,7 +72,14 @@ body.light .pad button{background:#ffffffa0;color:#7a3a1e;border-color:#c8673f66
 #bigMap .mapwrap{width:min(84vw,70vh);height:min(84vw,70vh);margin:8px auto 12px}
 .overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .overlay.show{display:flex}
-#done{background:linear-gradient(#0000 40%,#0007);align-items:flex-end;padding-bottom:max(5vh,16px)}
+#done{background:radial-gradient(#0006,#0002 70%);align-items:center}
+/* the end-of-level box rises from the bottom of the screen and settles in the middle (after the gate has swung open) */
+#done.show,#mpDone.show{animation:doneDim .5s ease .35s both}
+#done.show>.box,#mpDone.show>.box{animation:doneRise .75s cubic-bezier(.2,1.25,.4,1) .45s both}
+@keyframes doneRise{from{transform:translateY(calc(50vh + 60%));opacity:.4}to{transform:none;opacity:1}}
+@keyframes doneDim{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#done.show>.box,#mpDone.show>.box{animation:doneFade .3s ease both}#done.show,#mpDone.show{animation:none}}
+@keyframes doneFade{from{opacity:0}to{opacity:1}}
 .box.how{max-width:580px;max-height:86vh;overflow:auto;text-align:left}.box.how h4{margin:16px 0 4px}.box.how p,.box.how ul{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}.box.how ul{padding-left:20px}.box.how b{color:var(--ink)}.box.how p+p{margin-top:6px}.box.how .row{justify-content:center;margin-top:16px}
 .box{background:var(--panel);border-radius:20px;padding:22px;max-width:400px;width:100%;box-shadow:0 20px 60px #0008;text-align:center}
 .box h3{margin:0 0 6px;font-size:24px}.box .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
@@ -154,7 +161,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
 #chatLog .cm{background:#0008;color:#fff;padding:4px 10px;border-radius:10px;width:fit-content;max-width:100%}body.light #chatLog .cm{background:#fffc;color:#3a2418}
 #chatPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(94vw,440px);z-index:25;display:none}#chatPanel.show{display:block}
 #chatPanel .box{max-width:none;text-align:left;padding:14px}
-#mpDone{background:linear-gradient(#0000 30%,#0008);align-items:flex-end;padding-bottom:max(5vh,16px)}
+#mpDone{background:radial-gradient(#0007,#0003 70%);align-items:center}
 #mpDoneList{list-style:none;padding:0;margin:10px 0 0;text-align:left;display:grid;gap:6px}
 #mpDoneList li{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#ffffff0d}body.light #mpDoneList li{background:#0000000a}#mpDoneList li.me{outline:2px solid var(--accent)}
 #mpDoneList span{width:38px;font-weight:900}#mpDoneList b{flex:1}#mpDoneList em{font-style:normal;color:var(--muted);font-weight:700}
@@ -193,6 +200,7 @@ body.light .stag{background:#fff9;color:#3a2418}
 /* the joystick: put a thumb down anywhere in the lower part of the screen (in split screen, of your half) and drag */
 .stickZone{position:absolute;left:0;right:0;bottom:0;height:62%;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
 .stickZone.show{display:block}
+body:has(#done.show) .stickZone,body:has(#mpDone.show) .stickZone{visibility:hidden}   /* no joystick under the end box */
 .stick{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:#ffffff30;border:2px solid #ffffffa0;backdrop-filter:blur(3px);left:96px;top:calc(100% - 100px);opacity:.7;transition:opacity .2s;pointer-events:none}
 .stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6e2f5);box-shadow:0 6px 16px #0006}
 .stick.on{opacity:1;transition:none}
@@ -216,7 +224,7 @@ body.light .stick{background:#ffffffa0;border-color:#c8673f88}body.light .stick 
   </header>
   <section class="screen show" id="levelsScreen">
     <h1 class="logoH"><img src="logo-sm.webp" alt="GRIDLOCK" width="480" height="329"></h1>
-    <p class="muted">You are a glossy ball. Roll through the maze and find the glowing exit gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
+    <p class="muted">You are a glossy ball. Roll through the maze and find the glowing golden gate. Each level opens the next. Computer balls with antennas roll the mazes too — bump them, or land on top for a bounce.</p>
     <button class="mine" id="myBall"><img id="myBallImg" alt="Your ball"><span><b>Your ball</b><small id="myBallInfo">Colour, patterns and decorations</small></span><i>🎨</i></button>
     <button class="mine" id="mpBtn"><span class="mpicon">👥</span><span><b>Multiplayer</b><small>Together · Race · Team Challenge — online, nearby or two on this device</small></span><i>→</i></button>
     <button class="mine" id="howBtn"><span class="mpicon">📖</span><span><b>How to play</b><small>Controls, the map, keys, coins and gems</small></span><i>→</i></button>
@@ -345,11 +353,11 @@ body.light .stick{background:#ffffffa0;border-color:#c8673f88}body.light .stick 
 
 <div class="overlay" id="howBox" role="dialog" aria-label="How to play GRIDLOCK"><div class="box how">
   <h3>How to play GRIDLOCK</h3>
-  <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing exit gate and roll into it. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
+  <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing golden exit gate and roll up to it: its doors swing open and you're through. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
   <h4>⌨️ Keyboard</h4><ul><li><b>W</b> or <b>↑</b> roll forward (hold longer to go faster) · <b>S</b> or <b>↓</b> roll back</li><li><b>A D</b> or <b>← →</b> turn</li>
     <li><b>Space</b> jump, in levels with blocks · roll up orange jump ramps and fly off the end: the faster you roll, the further you fly</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
   <h4>📱 Touch</h4><ul><li>The joystick: put your thumb down anywhere in the lower part of the screen and drag. Up rolls (further up is faster), down backs up, sideways turns (further is sharper). ⤒ (on the right) jumps</li><li>Prefer buttons? Pause → Touch style → Buttons: hold ▲ ▼ to roll and ⟲ ⟳ to turn</li><li>Swipe the top of the screen to look around, and tap the small map to open the big one</li></ul>
-  <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
+  <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring marks the exit gate, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it. Racing computer balls need a key too: they grab one first, but the key stays there for you.</p>
   <h4>🪟 Glass mazes</h4><p>Some levels are glass mazes, more and more often as you go on (🪟 on the level list). There every wall is clear glass: you can see the maze through it, but you can't roll through (listen for the tink). A few glass mazes (🪟🪞) also have a few mirrors: they show the maze behind you, the other balls and you yourself. Glass shows in light blue on your map, mirrors as silver lines.</p>
   <h4>🛝 Jump ramps</h4><p>From the Medium levels on, orange ramps slope up like a slide. Roll up and fly off the end: the faster you roll, the further you fly. Roll up slowly and you just drop off the end. The other side is tall and straight, so you can't climb it from there: once you're over, there's no way back.</p>
@@ -465,6 +473,7 @@ const SFX={
   sw(open){hiss(0,.035,.12,{f:3200,q:2});tone(NT.A4,.01,.08,.07,{type:'triangle'});bell(NT.A5,.07,.4,.08);bell(NT.E6,.15,.55,.08);
     if(open){hiss(.2,.9,.05,{f:400,to:3000,q:.8,attack:.3});[NT.D5,NT.A5,NT.D6].forEach((f,i)=>bell(f,.35+i*.09,.9,.07))}},
   exit(){bell(NT.A5,0,.4,.08);bell(NT.D6,.1,.6,.07)},
+  gate(){tone(NT.D3,0,.5,.07,{type:'triangle',to:NT.A3,slide:.4});hiss(0,1.1,.04,{f:300,to:2400,q:.9,attack:.35});[NT.A5,NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,.25+i*.08,.9,.06))},   // the golden gate swings open
   finish(){const ch=[[NT.D4,NT.A4,NT.D5],[NT.G4,NT.B4,NT.D5],[NT.A4,NT.Cs5,NT.E5],[NT.D4,NT.Fs4,NT.A4,NT.D5]],top=[NT.A5,NT.B5,NT.E6,NT.D6];
     ch.forEach((c,i)=>{const t=i*.2,L=i===3?1.8:.42;c.forEach(f=>tone(f,t,L,.045,{type:'triangle',attack:.02}));bell(top[i],t,i===3?1.6:.5,.08)});hiss(.6,1.4,.025,{type:'highpass',f:6000,q:.5,attack:.2})},
   jump(){if(!gap('jump',80))return;tone(240,0,.16,.11,{to:480});hiss(0,.09,.025,{f:1400,to:2600})},
@@ -1076,15 +1085,27 @@ function buildWorld(lv){
     const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.07,8,48),mat);ring.rotation.x=Math.PI/2;ring.position.y=.06;
     const beam=own(new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,10,20,1,true),new THREE.MeshBasicMaterial({color:0xff4fd8,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})));
     beam.position.y=5;grp.add(plate,dome,ring,beam);g.add(grp);return{x:p.x,z:p.z,r:sw.r,c:sw.c,i,on:false,mat,beam,grp}});
-  // the exit gate: a glowing ring standing in the last corridor
+  // the exit: a glowing golden gate across the last corridor. Two pillars, an arch, and two barred doors
+  // that swing open when you roll up to it (a locked or sealed gate stays shut)
   const gate=new THREE.Group();gate.position.copy(exit);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.25,.13,16,48),mats.gate);ring.position.y=1.35;
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.15,40),mats.glow);disc.position.y=1.35;
+  const piece=(geo,x,y,z,par)=>{const m=new THREE.Mesh(geo,mats.gate);m.position.set(x,y,z);m.castShadow=true;(par||gate).add(m);return m};
+  const pil=new THREE.BoxGeometry(.34,2.5,.34),cap=new THREE.SphereGeometry(.2,14,10),base=new THREE.BoxGeometry(.46,.2,.46);
+  for(const sx of[-1,1]){piece(pil,sx*1.62,1.25,0);piece(cap,sx*1.62,2.62,0);piece(base,sx*1.62,.1,0)}
+  const ring=piece(new THREE.TorusGeometry(1.62,.1,10,40,Math.PI),0,2.2,0);ring.scale.y=.38;     // the arch over the top
+  ring.castShadow=false;piece(new THREE.OctahedronGeometry(.17),0,2.84,0);                          // a gold jewel at its peak
+  const disc=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.3),new THREE.MeshBasicMaterial({color:0xfff1c2,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  own(disc).position.y=1.17;gate.add(disc);                                                               // the light behind the doors, bright once they open
+  const bar=new THREE.CylinderGeometry(.045,.045,2.06,6),rail=new THREE.BoxGeometry(1.38,.09,.09),orn=new THREE.TorusGeometry(.2,.04,6,18);
+  const leaves=[-1,1].map(sx=>{const L=new THREE.Group();L.position.set(sx*1.45,0,0);gate.add(L);      // hinged on its pillar
+    const o=-sx*.71;for(let k=0;k<5;k++)piece(bar,-sx*(.14+k*.285),1.15,0,L);
+    for(const y of[.16,1.15,2.14])piece(rail,o,y,0,L);piece(orn,o,1.62,0,L).castShadow=false;
+    const sp=piece(new THREE.ConeGeometry(.07,.2,6),-sx*1.28,2.3,0,L);sp.castShadow=false;return L});
   const pad=new THREE.Mesh(new THREE.RingGeometry(.6,1.5,40),mats.glow);pad.rotation.x=-Math.PI/2;pad.position.y=.03;
-  gate.add(ring,disc,pad);g.add(gate);lights.gate.position.set(exit.x,exit.y+1.6,exit.z);
+  gate.add(pad);if(exit.y<-1)gate.scale.y=.93;g.add(gate);lights.gate.position.set(exit.x,exit.y+1.6,exit.z);
   // which way does the gate face? towards its open neighbour
   const er=exitMap.findIndex(row=>row.includes('E')),ec=exitMap[er].indexOf('E'),ew=(r,c)=>exitMap===map?wall(r,c):uwall(r,c);
   gate.rotation.y=!ew(er+1,ec)||!ew(er-1,ec)?0:Math.PI/2;
+  const od=[[1,0],[-1,0],[0,1],[0,-1]].find(([dr,dc])=>!ew(er+dr,ec+dc))||[1,0],gateFront={x:od[1],z:od[0]};   // the way in
   // start facing the open corridor
   const sr=map.findIndex(row=>row.includes('S')),sc=map[sr].indexOf('S');
   const dirs=[[-1,0,0],[0,-1,Math.PI/2],[1,0,Math.PI],[0,1,-Math.PI/2]],sd=dirs.find(([dr,dc])=>!wall(sr+dr,sc+dc))||dirs[0];
@@ -1096,7 +1117,7 @@ function buildWorld(lv){
   const tr=buildTreasure(lv,g,cellCenter,solids,(f,r,c)=>!(f?uwall(r,c):wall(r,c))),hz=buildHazards(lv,g,cellCenter,solids);
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
-  world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,map,under,X,Z,ax,az,ox,oz,
+  world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,leaves,gateFront,gateAt:0,gateDir:1,rattleAt:0,map,under,X,Z,ax,az,ox,oz,
     solids,decks,ramps,holes,bridges,doors,movers,switches,tr,hz,locked:!!tr.key,t:0,glass,glassMat,mirrors,me,mirror:!!MI};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
@@ -1349,10 +1370,17 @@ function rollMe(dt,K,st){      // your ball, from the keys, the buttons or the j
     if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
   if(held!==null)ball.keyLook=true}
 function atExit(fin){      // the exit (on the floor it's on)
-  if(Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z)<2.1&&Math.abs(ball.y-world.exit.y)<1.5){
+  const d=Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z),lv=Math.abs(ball.y-world.exit.y)<1.5;
+  if(d<4.6&&lv)openGate(ball);
+  if(d<2.1&&lv){
     if(!world.locked)fin();
-    else if(gap('locked',5000)){SFX.locked();showHint('The gate is locked 🔒 Find the golden key 🔑 somewhere in this maze. Once you\'ve seen it, it\'s on your map.')}}        // the ring stays in view as you roll up to it
+    else{if(!world.rattleAt||performance.now()-world.rattleAt>1500)world.rattleAt=performance.now();if(gap('locked',5000)){SFX.locked();showHint('The gate is locked 🔒 Find the golden key 🔑 somewhere in this maze. Once you\'ve seen it, it\'s on your map.')}}}
 }
+// the gate's doors swing open, away from whoever reached it (not while it's locked or sealed)
+function openGate(B){
+  if(!world||world.gateAt||world.locked||world.sealed)return;
+  const r=world.gate.rotation.y,lz=(B.x-world.exit.x)*Math.sin(r)+(B.z-world.exit.z)*Math.cos(r);
+  world.gateDir=lz<0?-1:1;world.gateAt=performance.now();SFX.gate&&SFX.gate()}
 /* ---------- coins and treasures ---------- */
 // the shared Nexellant wallet (one for every Nexellant game)
 const COIN_KEY='nexellant-coins';
@@ -1950,7 +1978,12 @@ function animWorld(t){const S=world.scenery;
     sw.beam.material.opacity=sw.on?Math.max(0,.22*(1-(t-sw.at)/2500)):.1+.14*p;sw.beam.visible=sw.beam.material.opacity>.005}
   if(S.clouds)S.clouds.rotation.y=t*.000004;if(S.glowMat)S.glowMat.opacity=.8+.2*Math.sin(t*.0015);
   drawAI(t);drawTreasure(t);drawHazards(t);
-  world.ring.rotation.z=t*.0006;const p=.75+.25*Math.sin(t*.004);const shut=world.sealed||world.locked,sl=shut?.15:1;mats.gate.color.set(shut?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(1+p*.8)*sl;mats.glow.opacity=(.22+.18*p)*sl;lights.gate.intensity=(22+14*p)*sl;
+  const p=.75+.25*Math.sin(t*.004);const shut=world.sealed||world.locked,sl=shut?.15:1;mats.gate.color.set(shut?0x9a88c0:0xffd66e);mats.gate.emissiveIntensity=(.7+p*.6)*(shut?.2:1);mats.glow.opacity=(.22+.18*p)*sl;
+  // the doors: swing open (with a little bounce at the end), or rattle when a locked gate is pushed
+  const go=world.gateAt?Math.min(1,Math.max(0,(t-world.gateAt)/1600)):0,ob=go*go*(3-2*go)+.1*Math.sin(go*Math.PI)*go;
+  const rt=world.rattleAt?(t-world.rattleAt)/600:1,rat=rt<1?.07*Math.sin(rt*40)*(1-rt):0;
+  world.gateOpen=go;const a=world.gateDir*1.35*ob;world.leaves[0].rotation.y=a+rat;world.leaves[1].rotation.y=-a-rat;
+  const burst=go>0&&go<1?Math.sin(go*Math.PI):0;lights.gate.intensity=((22+14*p)*sl)+burst*40;world.disc.material.opacity=Math.min(.55,go*.6)*(.8+.2*p);
   if(world.glassMat)world.glassMat.emissiveIntensity=.22+.12*Math.sin(t*.0021)}
 function loop(now){
   raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -2058,6 +2091,8 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   ai:ais.map(a=>({name:a.name,kind:a.kind,live:a.live,hasKey:!!a.hasKey,x:a.x,z:a.z,y:a.y,mode:a.mode,speed:a.speed,stuck:a.stuck||0,cell:a.live?cellOf(a.x,a.z):null,stomped:a.stompAt||0,wp:a.wp,plen:a.path?a.path.length:0,timer:a.timer,go:!!a.go,back:a.backT})),raced:!!(world&&world.raced),coins:wallet(),run:run.coins,chests:world&&world.tr?world.tr.chests.filter(c=>c.open).length:0,gem:!!(world&&world.tr&&world.tr.gem.found),look:JSON.parse(JSON.stringify(look)),ballOpen,trying,tab,mp:{status:mp.status,mode:mp.mode,room:mp.room,copy:mp.copy,st:mp.st,leader:isLeader(),roster:mp.roster.map(p=>({name:nameOf(p.id),st:p.st,col:colOf(p.id)})),match:mp.match&&{lv:mp.match.lv,mode:mp.match.mode,ids:mp.match.ids.length,fin:mp.match.fin.size,ended:mp.match.ended,team:world&&world.switches.filter(s=>s.team).length,sealed:!!(world&&world.sealed)},peers:[...mp.peers.values()].map(p=>({name:p.name,x:p.x,z:p.z,vis:p.mesh.visible,fin:p.fin,q:p.mesh.quaternion.toArray()})),chat:mp.chat.map(c=>c.text),paused:mp.paused}}},
   __sound(){return{music:settings.music,sound:settings.sound,playing:MUS.on,bars:MUS.bar}},
   __mirror(){return world?{on:!!world.mirror,glass:world.glass.map(b=>{const M=world.map,cx=c=>world.X(c)+world.ax.w[c]/2,cz=r=>world.Z(r)+world.az.w[r]/2,op=(r,c)=>!!M[r]&&M[r][c]!==undefined&&M[r][c]!=='#',v=op(b.r-1,b.c)&&op(b.r+1,b.c),h=op(b.r,b.c-1)&&op(b.r,b.c+1);return{r:b.r,c:b.c,x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,from:v?{x:cx(b.c),z:cz(b.r+1)}:h?{x:cx(b.c+1),z:cz(b.r)}:null}}),mirrors:world.mirrors.map(m=>({x:m.c.x,z:m.c.z,nx:m.n.x,nz:m.n.z,len:m.len,on:m.u.on.value})),levels:LEVELS.map(l=>mirrorOf(l)?l.id:'').filter(Boolean)}:null},
+  __gate(){if(!world)return null;world.group.updateMatrixWorld(true);const tip=L=>{const v=new THREE.Vector3(L===world.leaves[0]?1.3:-1.3,1.15,0);L.localToWorld(v);return{x:v.x,z:v.z}};
+    return{open:world.gateOpen||0,at:world.gateAt,front:world.gateFront,leaves:world.leaves.map(L=>L.rotation.y),tips:world.leaves.map(tip),parts:world.gate.children.length,light:lights.gate.intensity,locked:!!world.locked}},
   __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
   __teamSwitches(){return world.switches.filter(s=>s.team).map(s=>({x:s.x,z:s.z,on:s.on}))},
   __shade:(c,t)=>shadeApart(c,t),__snap:(sz,sh)=>snap(wearing(),sz,sh),__snapL:(L,sz)=>snap(Object.assign({},look,L),sz),
