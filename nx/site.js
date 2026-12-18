@@ -355,7 +355,7 @@ const HELP = [
     a: () => `Guests can't be found by name and don't see follow, invite or share buttons. With a profile, only people who know your friend code can see you, and in <b>Settings</b> you choose who sees when you're online.`, go: [['Settings', 'settings']] },
 ];
 const GAME_HELP = { 'Last Card': 'Match the top card by colour or number, or play a wild. Tap “Last card!” when you have 2 cards and are about to play one, and tap Catch! when someone forgets. Choose Classic or Team, then who you play with. How to Play and the Tutorial are on its home screen.',
-  'GRIDLOCK': 'Hold ▲ (or W) to roll, ⟲ ⟳ (A / D) to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
+  'GRIDLOCK': 'On a phone, put your thumb down anywhere low on the screen and drag: up rolls, down backs up, sideways turns (Pause → Touch style → Buttons for ▲ ▼ ⟲ ⟳). On a keyboard, W to roll, A / D to turn, Space to jump, and swipe or drag to look around. Find the glowing exit. Tap the mini-map for the full map.',
   'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run. 👥 Play together has Level race, Endless race and Together: online, nearby or split screen for two.',
   'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
   'Mind Vault': 'Read each challenge, type your answer and open the lock. Hints help but lower your points.',

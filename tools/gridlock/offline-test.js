@@ -15,7 +15,7 @@ const Q = Math.PI / 2, right = y => Math.abs(y / Q - Math.round(y / Q)) < 1e-3;
     const ctx = await b.newContext({ serviceWorkers: 'block', permissions: ['camera'], deviceScaleFactor: 1, viewport: { width: 1000, height: 700 }, ...opt });
     await ctx.route(u => !/^http:\/\/127\.0\.0\.1/.test(u.href), r => r.abort());          // no internet: only this computer's server
     await ctx.addInitScript(() => { Object.defineProperty(navigator, 'onLine', { get: () => false });
-      if (!localStorage.getItem('init')) { localStorage.setItem('init', 1); localStorage.setItem('gridlock-settings', JSON.stringify({ sound: false, music: false, pad: null, ai: true, chat: true })) } });
+      if (!localStorage.getItem('init')) { localStorage.setItem('init', 1); localStorage.setItem('gridlock-settings', JSON.stringify({ sound: false, music: false, pad: null, touch: 'buttons', ai: true, chat: true })) } });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message)); await p.goto(U); await p.waitForSelector('[data-lv]'); await W(600); return p };
   const S = p => p.evaluate(() => window.gridlock.state), SP = p => p.evaluate(() => window.gridlock.__split());
   const until = (p, fn, arg, ms = 30000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 200 }).then(() => true, e => { if (process.env.DBG) console.log("until:", e.message.split("\n")[0]); return false });
@@ -119,6 +119,7 @@ const Q = Math.PI / 2, right = y => Math.abs(y / Q - Math.round(y / Q)) < 1e-3;
   await D.context().close();
 
   /* ---------- split screen on a phone held sideways: each player has their own buttons ---------- */
+  // (these checks are for Touch style → Buttons; the joystick, now the default, is in joystick-test.js)
   const ph13 = devices['iPhone 13'];
   const L = await mk('phone-landscape', { ...ph13, viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
   await L.click('#mpBtn'); await L.click('[data-mode="together"]'); await L.click('#splitBtn');

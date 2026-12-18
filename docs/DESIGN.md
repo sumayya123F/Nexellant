@@ -1994,3 +1994,22 @@ did not exist (the only AI boats were the war fleets). The only "fishing" was th
 - 💡 **Works offline:** three.js r128 is in `games/boat-simulation/vendor/`; PeerJS is gone.
 - Code: `games/boat-simulation/index.html`, `games/boat-simulation/net.js` (the same connections as VYRO and Last Card,
   channels `bsim-…`). Tests: `tools/boat-test.js` (desktop and phone, war included), `tools/boat-mp-test.js` (rooms, chat, war, 6 players).
+
+## 39. GRIDLOCK: a joystick that goes where your thumb goes (December 2026)
+
+The owner asked: "In gridlock, make the button joysticks and like vyro, you can move the joystick anywhere you want".
+
+- ✅ **The joystick is the touch control now.** Put your thumb down **anywhere in the lower part of the screen** and the
+  joystick appears right there (like VYRO). Drag **up to roll** (further up is faster), **down to back up**, and
+  **sideways to turn** (further is sharper). Let go and it fades back.
+- 💡 ⤒ **Jump** moves to the bottom right, so it doesn't sit under your joystick thumb.
+- 💡 **Looking around:** swipe the top part of the screen (the joystick area is the lower 62%).
+- 💡 **Split screen** (two players on one device): each player gets their own joystick in their own half, with their
+  colour round it.
+- 💡 **The buttons are still there** for anyone who likes them: Pause → **Touch style → Buttons** brings back
+  ▲ ▼ ⟲ ⟳ exactly as before. The choice is saved. (VYRO has the same switch.)
+- 💡 Computers with a mouse don't show the joystick; the keyboard works as before.
+- Code: `games/gridlock/index.html` (`sticks`, `paintPad`, `rollMe`). Test: `tools/gridlock/joystick-test.js`
+  (where it appears, rolling, faster with a bigger push, turning both ways, backing up, looking, Buttons switch,
+  split screen); `tools/gridlock/offline-test.js` now checks the Buttons style.
+
