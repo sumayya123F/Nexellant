@@ -159,6 +159,11 @@ offline). The old link `games/uno.html` forwards to it.
 - ✅ **Online rooms** (Supabase Realtime like GRIDLOCK, no new keys): Make a room → Public (in the list; others tap it
   and wait for the host to press Start) or Private (code). The host can add computer players; if the host leaves the
   next player becomes host; someone who leaves has their cards shuffled back into the deck and the game goes on.
+  ✅ **A dropped connection isn't leaving** (owner, after a rematch: "I cannot play"; switching from the browser to another
+  app for a moment had cost the seat after 3 seconds, which ended a two-player game). Someone who drops out now has
+  **45 seconds** to come back to their seat; the host sees "… lost connection. Waiting up to 45 s…" and "… is back.".
+  Pressing Leave or closing the tab sends a goodbye first, so those cards still go back at once. Tested in
+  `tools/lastcard/drop-test.js`.
   💡 The host's device runs the rules and sends the whole table to everyone, so anyone can take over as host.
 - ✅ **Turn timer** chosen by the host (or you, against computers): Off/10/20/30 s; on time-out a card is drawn and
   play moves on. Off by default against computers, 20 s suggested for public rooms.

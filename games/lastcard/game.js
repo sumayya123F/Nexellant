@@ -541,17 +541,27 @@ function gameMsg(ev, p) {
   }
   if (ev === 'a') { if (!G || !G.host || G.kind !== 'room') return; const r = doAct(seatOf(p.from), p); if (r.ok) commit(); else R.gch.send('no', { to: p.from, err: r.err }); return }
   if (ev === 'no') { if (p.to === N.ME) { sfx('bad'); toast(p.err) } return }
+  if (ev === 'bye') { (R.byes || (R.byes = new Set())).add(p.from);
+    if (G && G.host && G.kind === 'room' && G.s && !G.s.over && seatOf(p.from) >= 0) { clearTimeout(R.gone.get(p.from)); R.gone.delete(p.from); E.leave(G.s, p.from); commit() } return }
   if (ev === 'back') { if (p.from === (R.match ? R.mhost : R.hostKey)) backToRoom(true); return }
 }
 // players who disappear: after a short wait their cards go back into the deck (host only); a new host carries on
+// Someone who leaves (the Leave button, closing the tab) says bye first, so their cards go back at once. Someone who only
+// drops out (a shaky connection, or a phone switching to another app for a moment) gets DROP_MS to come back to their seat.
+const DROP_MS = 45000;
+function sayBye() { try { if (R && R.gch && G && G.kind === 'room' && G.s && !G.s.over) R.gch.send('bye', {}) } catch (e) {} }
+addEventListener('pagehide', sayBye);
 function watchSeats(list) {
   if (!G || G.kind !== 'room' || !G.s) return;
-  const here = new Set(list.map(p => p.key)), hostKey = R.match ? R.mhost : R.hostKey;
+  const here = new Set(list.map(p => p.key)), hostKey = R.match ? R.mhost : R.hostKey, byes = R.byes || (R.byes = new Set());
   if (hostKey === N.ME && !G.host) { G.host = true; G.lastTurnKey = ''; sysChat('You are running the game now.'); commit() }
   if (!G.host) return;
-  for (const x of G.s.seats) if (!x.bot && !here.has(x.id) && !R.gone.has(x.id)) R.gone.set(x.id, setTimeout(() => {
-    R && R.gone.delete(x.id); if (!G || !G.host) return; const now = new Set((R.gch.roster() || []).map(p => p.key));
-    if (!now.has(x.id) && seatOf(x.id) >= 0) { E.leave(G.s, x.id); commit() } }, 3000));
+  for (const [id, t] of R.gone) if (here.has(id)) { clearTimeout(t); R.gone.delete(id); const x = G.s.seats[seatOf(id)]; if (x) sysChat(`${x.name} is back.`) }
+  for (const x of G.s.seats) if (!x.bot && !here.has(x.id) && !R.gone.has(x.id)) {
+    const bye = byes.has(x.id); if (!bye) sysChat(`${x.name} lost connection. Waiting up to ${DROP_MS / 1000} s for them to come back…`);
+    R.gone.set(x.id, setTimeout(() => {
+      R && R.gone.delete(x.id); if (!G || !G.host) return; const now = new Set((R.gch.roster() || []).map(p => p.key));
+      if (!now.has(x.id) && seatOf(x.id) >= 0) { E.leave(G.s, x.id); commit() } }, bye ? 0 : DROP_MS)) }
 }
 
 function paintRoom() {
@@ -591,6 +601,7 @@ function paintRoom() {
 $('rLeave').onclick = () => leaveRoom();
 function leaveRoom(quiet) {
   if (!R) return show('home');
+  sayBye();
   for (const t of R.gone.values()) clearTimeout(t);
   if (R.mch) R.mch.leave(); if (R.ch) R.ch.leave(); R = null;
   if (lobby && lobby !== 'opening') { lobby.leave(); lobby = null }
