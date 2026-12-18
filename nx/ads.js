@@ -7,7 +7,7 @@
 //   reward()          retired: no more ads for bonus coins (kept so older pages don't break)
 const NX = window.NX, ROOT = window.NX_ROOT;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const HERE = (() => { const p = location.pathname; return /gridlock/i.test(p) ? 'GRIDLOCK' : /mind-vault/i.test(p) ? 'MINDVAULT' : /petalpop/i.test(p) ? 'PETALPOP' : /vyro/i.test(p) ? 'VYRO' : /uno/i.test(p) ? 'UNO' : /boat/i.test(p) ? 'BOAT' : 'HOME' })();
+const HERE = (() => { const p = location.pathname; return /gridlock/i.test(p) ? 'GRIDLOCK' : /mind-vault/i.test(p) ? 'MINDVAULT' : /petalpop/i.test(p) ? 'PETALPOP' : /vyro/i.test(p) ? 'VYRO' : /lastcard|uno/i.test(p) ? 'LASTCARD' : /boat/i.test(p) ? 'BOAT' : 'HOME' })();
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 // the ads: [id, emoji, title, line, button, where it goes (a page, or an action), colours]
@@ -16,7 +16,7 @@ const ADS = [
   { id: 'MINDVAULT', e: '🔐', t: 'MIND VAULT', l: 'Solve riddles, crack codes and open the vaults. Every mystery has a key.', b: 'Enter the vault', u: 'games/mind-vault/index.html', c: ['#21c7b6', '#6a5cff'] },
   { id: 'PETALPOP', e: '🌸', t: 'PetalPop', l: 'Match glossy flowers on hexagon, circle, diamond and cross boards. Grow a Pink Lotus.', b: 'Start matching', u: 'games/petalpop/index.html', c: ['#ff7eb0', '#7c3aed'] },
   { id: 'VYRO', e: '🌊', t: 'VYRO', l: 'Roll down a beach track, dodge the waves — or grab a board and surf them.', b: 'Start rolling', u: 'games/vyro/index.html', c: ['#ff8a5b', '#14a3b4'] },
-  { id: 'UNO', e: '🃏', t: 'UNO', l: 'The classic card game: match colours and numbers, then shout UNO!', b: 'Deal me in', u: 'games/uno.html', c: ['#ef4444', '#f59e0b'] },
+  { id: 'LASTCARD', e: '🃏', t: 'Last Card', l: 'Match colours and numbers, play in teams, and call “Last card!”', b: 'Deal me in', u: 'games/lastcard/index.html', c: ['#7c3aed', '#ef4444'] },
   { id: 'BOAT', e: '⛵', t: 'Boat Simulation', l: 'Take the wheel, sail the open water and explore.', b: 'Set sail', u: 'games/boat-simulation/index.html', c: ['#22c55e', '#0e7490'] },
   { id: 'FRIENDS', e: '👥', t: 'Play with friends', l: 'Get your friend code, follow friends, invite them to rooms and call while you play.', b: 'Get my code', a: 'friends', c: ['#a855f7', '#2563eb'] },
   { id: 'INSTALL', e: '📲', t: 'Nexellant works offline', l: 'Install it like an app: every game keeps working with no internet.', b: 'Install', a: 'install', c: ['#14b8a6', '#1e3a8a'] },

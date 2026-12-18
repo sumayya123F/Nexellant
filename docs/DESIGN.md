@@ -35,7 +35,7 @@ Claude flags anything that does not fit this vision (💡/❓) instead of buildi
 
 | Category | Games |
 |---|---|
-| Cards | UNO, Solitaire, Spider, Pyramid |
+| Cards | Last Card (was UNO), Solitaire, Spider, Pyramid |
 | Fights | The Kingdom of Shadows |
 | Puzzle | Tic Tac Toe, Memorix, **Mind Vault** (playable), **PetalPop** (playable) |
 | Arcade | Ping Pong, GRIDLOCK, **VYRO** (playable) |
@@ -66,7 +66,7 @@ Built on branch `claude/vibrant-hopper-mam5ze`, shown on a Vercel preview, **not
 - ✅ **Opening:** always the Nexellant logo intro → homepage → choose a game → the game opens. A reload replays the
   intro; coming back from a game (Back) skips it. The installed app also opens on the homepage.
 - ✅ **Homepage:** fills the screen; slow layered waves and soft gradients behind a short welcome; calm scrolling.
-  UNO is featured first. The catalogue shows all 20 games; unfinished games open a **preview page** (art, what it
+  Last Card (was UNO) is featured first. The catalogue shows all 20 games; unfinished games open a **preview page** (art, what it
   is, "Being made for Nexellant", similar games) instead of a "Coming soon" button.
 - ✅ **Categories:** Card games, Fights, Puzzle, Arcade, Music, Strategy, Adventures, Escape Room, Simulation.
 - ✅ **Themes:** dark = dark blue, white, subtle glow; light = light background, red accents, soft shadows. Site-wide,
@@ -128,12 +128,51 @@ Built on branch `claude/vibrant-hopper-mam5ze`, shown on a Vercel preview, **not
 
 ---
 
-## 2. UNO — playable
+## 2. Last Card (was UNO) — playable
 
-- ✅ Local game against computer opponents (Nova, Pixel, Orbit, Echo), 2–5 players,
-  optional turn timer. Classic rules, no stacking +2 / +4.
-- ❓ Wild Draw Four can currently be played at any time; official rules only allow it when
-  you hold no card of the active colour. Keep or switch?
+Our own colourful card game, from the owner's brief (December 2026). Files: `games/lastcard/` (engine.js rules,
+ai.js computer players, net.js connections, sound.js, game.js screens). Tests: `tools/lastcard/` (engine, rooms,
+offline). The old link `games/uno.html` forwards to it.
+
+- ✅ **Name:** Last Card, with our own logo and cards (not UNO's name, logo or look). The call button is **"Last card!"**.
+- ✅ **Logo:** bold glossy 3D "LAST CARD", each letter red/yellow/green/blue, on a small fan of our cards. Dark theme:
+  white neon glow; light theme: soft red glow.
+- ✅ **Cards:** our own design: a colour card with a white frame, a big white symbol, small corner symbols and a shine;
+  wild cards have a four-colour diamond (no white tilted oval).
+- ✅ **Home:** choose **Classic** or **Team**, each with its own explanation and setup. ❌ The Dare mode (removed by the owner).
+- ✅ **How to Play** teaches both modes, every card, calling, catching and drawing; a **Tutorial** button at the bottom
+  starts a guided practice game where Nexellant says what to do next.
+- ✅ **Common rules:** 7 cards; match colour or number; Skip, Reverse (2 players = Skip), Draw Two, Wild, Wild Draw
+  Four. You may draw instead of playing; a drawn card that fits may be played, otherwise pass. "Last card!" call;
+  anyone can Catch! before the next player acts, and the forgetter draws 2.
+- ✅ **Game length:** Quick round (default) or Play to 500. The winner scores the cards left in other hands: numbers
+  face value, action cards 20, wilds 50.
+- ✅ **Classic:** official rules (Wild Draw Four only with no card of the current colour, no challenge, no piling), 2–5 players.
+- ✅ **Team:** Wild Draw Four any time; piling (+2 on +2, +4 on +2 or +4; the first who can't add draws the pile).
+  2–5 teams, uneven allowed, up to 10 players, teammates seated apart, two decks above 6 players. Players tap a team
+  to join, or the host taps Shuffle teams. Badges: Comet ☄ purple, Bloom ✿ pink, Moon ☾ silver, Acorn ❖ brown,
+  Night ★ dark (never a card colour). A team wins when **all** its players are out, and scores the other teams' cards.
+- ✅ **Coaches:** finished players leave the turn order, see teammates' cards, tap to suggest a card (it glows), chat,
+  and once per round use **Take two** to lift 2 cards out of a teammate's hand (back into the deck).
+- ✅ **Room vs room:** the host taps "Team up against another room", types its code or picks a room looking for a
+  match; 2–5 rooms, 10 players; each room is one team and its chat stays private as the team chat.
+- ✅ **Online rooms** (Supabase Realtime like GRIDLOCK, no new keys): Make a room → Public (in the list; others tap it
+  and wait for the host to press Start) or Private (code). The host can add computer players; if the host leaves the
+  next player becomes host; someone who leaves has their cards shuffled back into the deck and the game goes on.
+  💡 The host's device runs the rules and sends the whole table to everyone, so anyone can take over as host.
+- ✅ **Turn timer** chosen by the host (or you, against computers): Off/10/20/30 s; on time-out a card is drawn and
+  play moves on. Off by default against computers, 20 s suggested for public rooms.
+- ✅ **Chat:** 💬 opens a table chat and a private Team tab, never covering your cards, with GRIDLOCK's safety (word
+  filter, quick phrases, mute, rate limit).
+- ✅ Pass and play and nearby play stay.
+- ✅ **Computer players:** one level: legal and sensible (keep wilds, pick the colour held most, stop near-winners,
+  catch forgotten calls, help their team, follow a coach's tip).
+- ✅ **Look and sound:** smooth moving cards, special-card bursts, colour ripple for wilds, draw and discard piles,
+  direction ring, turn glow; original WebAudio sounds and music with separate switches.
+- ✅ **Coins:** win vs computers 10, win online 20, team win 15 each, Play to 500 win 40; up to 10 coin games a day.
+  None in pass and play or the tutorial.
+- 💡 Game-page comments written under "UNO" move to "Last Card" with the line at the end of
+  `docs/supabase/profiles.sql`; favorites and play history move over on their own.
 
 ---
 
@@ -722,7 +761,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   **👥 Play with Friends** (create a room with a 4-letter code, or type one in). A room keeps the host's mode, so
   friends can join from any mode's lobby.
 - **Lobby:** each player's ball, name and Ready state, a Mute button for everyone else, and chat. In a room the
-  **host** (whoever made it) picks the maze from all 15 levels and presses **Start** once everyone is Ready. A public
+  **host** (whoever made it) picks the maze from all 15 levels or an Endless level and presses **Start** once everyone is Ready. A public
   lobby starts by itself when everyone is Ready, or **20 seconds** after enough players are Ready (then without the
   others), on a random maze. A 3-2-1 countdown starts every match. Late arrivals wait for the next match.
 - **In the maze:** you see the other players' balls (their own looks; a too-similar colour gets another shade for the
@@ -739,7 +778,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
     map shows everyone with their name.
   - *Explored areas:* **shared** in Together and Team Challenge (what anyone has seen shows on everyone's map);
     your own in Race.
-  - *Mazes:* the 15 single-player levels (no new ones yet); you don't need to have unlocked them.
+  - *Mazes:* the 15 single-player levels, or any Endless level from 1 to 999 (see §36); you don't need to have unlocked them.
   - *Computer balls:* in **Together** only, the level's usual ones, moved by the host's game and copied to everyone;
     none in Race (fair) or Team Challenge (the team's own job).
   - *Coins:* coin spots, chests and gems work as in single-player (computer balls only bounce you, no coins) (your own save). A match pays
@@ -1793,3 +1832,12 @@ Owner: "For nexellant music, the voice is still the built-in voice which is not 
   websites, a key without Text to Speech permission, characters used up, or a wrong key.
 - 💡 **Test page:** open `/api/voice?test=1` to see whether the AI voice works, and why not (uses a few characters).
 
+## 36. GRIDLOCK: Endless levels in multiplayer (December 2026)
+Owner: "I want to be able to choose the endless levels in multiplayer gridlock".
+- ✅ A room's host (online or 📶 nearby) and 🎮 split screen can pick **Endless** in the maze list, then any number from
+  **1 to 999** (a number box with − and +). It starts at the next endless level you haven't finished, and shows the
+  maze's name and world. Everyone else in the room sees the choice but can't change it.
+- 💡 Every endless level is made from its number alone, so each device builds exactly the same maze; endless 40 is made
+  without making 1 to 39 first. The single-player Endless list is unchanged.
+- 💡 Public lobbies still pick a random maze from the 15 levels.
+- Tested in `tools/gridlock/endless-mp-test.js`.
