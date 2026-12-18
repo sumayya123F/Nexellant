@@ -2013,3 +2013,23 @@ The owner asked: "In gridlock, make the button joysticks and like vyro, you can 
   (where it appears, rolling, faster with a bigger push, turning both ways, backing up, looking, Buttons switch,
   split screen); `tools/gridlock/offline-test.js` now checks the Buttons style.
 
+## 40. GRIDLOCK: glass mazes with only a few mirrors (December 2026)
+
+Owner: "In gridlock levels that are mirrors, make all the walls clear glass with only a few levels and a few walls that
+are mirrors". This replaces §31 ("every wall a mirror or glass").
+
+- ✅ **Every wall is clear glass** in these levels (they are now called **glass mazes**, 🪟 on the level list). You can see
+  the maze through the walls but can't roll through them (the "tink" when you touch one). The glowing lines along the
+  wall edges show where each wall is.
+- ✅ **Only a few levels have mirrors:** 💡 **Medium 4** (3 mirrors), **Hard 4** (4 mirrors) and about **1 in 4 Endless**
+  glass mazes (4 mirrors). They show 🪟🪞 "Glass maze with a few mirrors" on the level list.
+- ✅ **Only a few walls are mirrors:** 💡 each mirror is short (2 or 3 wall cells), they are spread apart, and none is
+  near the start or the gate. A wall holding a mirror is polished silver; it still shows a live reflection (you, the
+  other balls, the maze behind you).
+- 💡 Which levels are glass mazes is unchanged (Easy 4 always, then more often as you go on). Easy 4 is renamed
+  **Glass Hall** (it was Mirror Hall). Tunnel walls underground stay silver.
+- 💡 The map shows glass in light blue and mirrors as silver lines, as before.
+- Code: `mirrorOf` and the glass-maze part of `buildWorld` in `games/gridlock/index.html`. Test:
+  `tools/gridlock/mirror-test.js` (all walls glass, no mirrors in Easy 4 and Hard 3, a few short mirrors in Medium 4 and
+  Hard 4, glass stops the ball, mirrors reflect, level list badges).
+
