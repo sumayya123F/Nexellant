@@ -127,7 +127,16 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 .note{display:block;color:var(--muted);font-weight:700;min-height:1em}
 #mpBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:none;z-index:5;font-size:14px;max-width:min(94vw,640px);text-align:center;pointer-events:none}
 #mpBar.show{display:block}
-@media (pointer:coarse){#mpBar{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)}}
+/* the race line: where everyone is on the track, even the balls behind you or out of sight ahead */
+#mpLine{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 88px);transform:translateX(-50%);width:min(72vw,440px);height:4px;border-radius:2px;background:#ffffffb0;box-shadow:0 1px 4px #0003;display:none;z-index:5;pointer-events:none}
+#mpBar.show+#mpLine.on{display:block}
+#mpLine.fin::after{content:'🏁';position:absolute;right:-20px;top:-10px;font-size:15px}
+#mpLine .mpd{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 3px #0005}
+#mpLine .mpd.me{width:16px;height:16px;margin:-8px 0 0 -8px;z-index:2}
+#mpLine .mpd i{position:absolute;top:13px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 11px/1.25 Inter,system-ui,sans-serif;font-style:normal;background:#1a2233d0;color:#fff;padding:2px 7px;border-radius:9px}
+#mpLine .mpd.me i{top:auto;bottom:15px}
+#mpLine .mpd.off{opacity:.45}
+@media (pointer:coarse){#mpBar{bottom:auto;top:calc(env(safe-area-inset-top) + 62px)}#mpLine{top:calc(env(safe-area-inset-top) + 156px)}}
 #chatLog{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 60px);z-index:5;max-width:min(70vw,360px);font-size:14px;pointer-events:none}
 #chatLog .cm{background:#ffffffc8;border-radius:10px;padding:3px 8px;margin-top:4px;backdrop-filter:blur(4px)}
 #chatPanel{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 60px);width:min(92vw,360px);background:var(--panel);backdrop-filter:blur(10px);border-radius:20px;padding:12px;z-index:9;display:none;box-shadow:0 12px 40px #0b3a5a33}
@@ -163,6 +172,7 @@ body.split #mpBar{top:calc(env(safe-area-inset-top) + 10px);bottom:auto}
   <div class="hudR"><button class="pill" id="chatBtn" hidden aria-label="Chat">💬</button><div class="pill" id="runCoins" aria-label="Coins this run">🪙 0</div><div class="pill" id="speed">0 km/h</div></div>
 </div>
 <div class="pill" id="mpBar"></div>
+<div id="mpLine" aria-hidden="true"></div>
 <div id="chatLog"></div>
 <div class="pill sphud" id="spHud0"></div><div class="pill sphud" id="spHud1"></div>
 <div id="chatPanel"><div class="top"><b>Chat</b><button id="chatClose">✕</button></div><div id="chatPanelLog" class="chatlog"></div>
@@ -1176,7 +1186,7 @@ const HOW=[
     h:`<p>You roll over <b>floating islands</b>; below is only cloud.</p><p><b>Golden streaks</b> flowing forward are a <b>tailwind</b>: it pushes you on. <b>Coral streaks</b> and a ⚠ sign mean a <b>crosswind</b>: it pushes you sideways in gusts, so steer against it.</p>`},
   {t:'Playing together',art:svg(['#e6f4ff','#fff3e0'],road('#eec282','#ff8a6a')+ballSvg(186,150,15)+`<circle cx="218" cy="112" r="13" fill="#ff7a6b" opacity=".5"/><rect x="190" y="80" width="56" height="18" rx="9" fill="#ff7a6b"/><text x="218" y="93" font-size="11" font-weight="900" text-anchor="middle" fill="#fff">Ana</text>`
     +`<text x="60" y="60" font-size="15" font-weight="900" fill="#14a3b4">🏁 Level race</text><text x="60" y="84" font-size="15" font-weight="900" fill="#14a3b4">♾️ Endless race</text><text x="60" y="108" font-size="15" font-weight="900" fill="#14a3b4">🤝 Together</text>`),
-    h:`<p>Tap <b>👥 Play together</b>. <b>Level race</b>: the first ball through the finish wins. <b>Endless race</b>: the same endless track for everyone; a fall ends your run and the farthest roll wins. <b>Together</b>: no winner; get every ball through the finish, and a checkpoint lit by anyone counts for everyone.</p><p>The others are <b>see-through balls</b> with their names: you roll through each other. Play online (anyone, or a room with a code), <b>📶 Nearby</b> with no internet, or <b>🎮 split screen</b> for two on one device.</p>`},
+    h:`<p>Tap <b>👥 Play together</b>. <b>Level race</b>: the first ball through the finish wins. <b>Endless race</b>: the same endless track for everyone; a fall ends your run and the farthest roll wins. <b>Together</b>: no winner; get every ball through the finish, and a checkpoint lit by anyone counts for everyone.</p><p>The others are <b>see-through balls</b> with their names: you roll through each other. The <b>race line</b> at the top shows where everyone is, even balls behind you or far ahead, and how many metres away they are. Play online (anyone, or a room with a code), <b>📶 Nearby</b> with no internet, or <b>🎮 split screen</b> for two on one device.</p>`},
   {t:'Coins, gems and your ball',art:svg(['#fff3e0','#ffe0ec'],`<circle cx="120" cy="95" r="44" fill="url(#bl)"/><polygon points="250,60 270,85 250,130 230,85" fill="#7fe6ff" stroke="#3a8cff" stroke-width="2"/><circle cx="320" cy="95" r="22" fill="#ffd15c" stroke="#e0a42a" stroke-width="4"/>`),
     h:`<p>Every <b>shell, snow crystal and star</b> you roll over is <b>1 🪙 coin</b>, and runs and levels pay more (one wallet for all of Nexellant). Every level hides one <b>💎 gem</b>, and Endless has more.</p><p>In the <b>Ball Studio</b>, colours are free: pick one, or any colour you like. Patterns, decorations and finishes cost coins; special colours and patterns cost gems. Try things on before you buy. They only change how your ball looks.</p>`}];
 let howI=0;
@@ -1396,11 +1406,25 @@ function paintBar(){const m=MM;let t='';
     else{t=`✓ ${here.filter(id=>m.fin.has(id)).length}/${here.length} through the finish`;if(m.mode==='race'&&m.tailEnd&&!m.ended)t+=` · ⏱ ${Math.max(0,Math.ceil((m.tailEnd-performance.now())/1000))} s`;
       if(m.mode==='together'&&m.cp!=null)t+=' · shared checkpoints on'}}
   if($('mpBar').textContent!==t)$('mpBar').textContent=t}
+// the race line: a dot for every ball along the track (the finish at the right; in an Endless race the leader is at the right)
+function paintLine(){const m=MM,el=$('mpLine');if(el._m!==m){el._m=m;el.textContent='';if(m)m.lineDots=new Map()}if(!m||m.split){el.classList.remove('on');return}
+  const here=m.ids.filter(inMatch),endless=m.mode==='endless';
+  const pos=id=>id===N.ME?st.s:m.fin.has(id)?gen.finish:m.out.has(id)?m.out.get(id):(m.peers.get(id)||{s:0}).s;
+  const hi=endless?Math.max(60,...here.map(pos)):gen.finish,me=pos(N.ME);
+  el.classList.add('on');el.classList.toggle('fin',!endless);
+  const dots=m.lineDots||(m.lineDots=new Map());
+  for(const [id,d] of dots)if(!here.includes(id)){d.remove();dots.delete(id)}
+  for(const id of here){let d=dots.get(id);
+    if(!d){d=document.createElement('span');d.className='mpd'+(id===N.ME?' me':'');d.appendChild(document.createElement('i'));el.appendChild(d);dots.set(id,d)}
+    const p=pos(id),gap=Math.round(p-me),done=m.fin.has(id),out=m.out.has(id);
+    const tag=id===N.ME?'You':`${nameOf(id)}${done?' ✓':out?' ✗':gap>0?` · ${gap} m ahead`:gap<0?` · ${-gap} m behind`:''}`;
+    d.style.left=(Math.max(0,Math.min(1,p/hi))*100).toFixed(1)+'%';d.style.setProperty('--c',colOf(id));d.classList.toggle('off',out);
+    if(d.firstChild.textContent!==tag)d.firstChild.textContent=tag}}
 // every frame of a match
 function mpTick(dt,now){const m=MM;if(!m)return;
   if(state==='count'){const n=Math.ceil((m.startAt-now)/1000);if(n!==m.lastCount){m.lastCount=n;if(n>0){msg(String(n),900);chime(660)}}
     if(now>=m.startAt){state='play';acc=0;last=now;msg('Go!',800);chime(990);for(const q of SPL.on?[P1,P2]:[st])q.time=0}}
-  if(m.split){paintBar();return}
+  if(m.split){paintBar();paintLine();return}
   for(const pr of m.peers.values()){const live=pr.seen&&!pr.gone&&!pr.out&&now-pr.last<SILENT_MS;pr.mesh.visible=pr.label.visible=live;if(!live)continue;
     const age=Math.min(.3,(now-pr.last)/1000),k=Math.min(1,dt*8),os=pr.s,ox=pr.x;
     pr.s+=pr.dead||pr.done?0:pr.v*dt;pr.s+=(pr.ts+(pr.dead||pr.done?0:pr.v*age)-pr.s)*k;pr.x+=(pr.tx-pr.x)*k;pr.y+=(pr.ty-pr.y)*Math.min(1,dt*12);
@@ -1410,7 +1434,7 @@ function mpTick(dt,now){const m=MM;if(!m)return;
   // the end: the host decides, so everyone sees the same result
   if(isLeader()&&!m.ended&&now>m.startAt+3000){const here=m.ids.filter(inMatch),fin=here.every(id=>m.fin.has(id)),out=here.every(id=>m.out.has(id));
     if(m.mode==='endless'?out:fin||(m.mode==='race'&&m.tailEnd&&now>=m.tailEnd)){const res=resultsOf();mp.net.send('g',{t:'end',res});endMatch(res)}}
-  paintBar();if(now-(m.chatT||0)>1000){m.chatT=now;paintChat()}}
+  paintBar();paintLine();if(now-(m.chatT||0)>1000){m.chatT=now;paintChat()}}
 // the results: places, times or distances, and coins for taking part (10 matches a day pay)
 function payMatch(coins){const day=new Date().toDateString(),D=store.get('vyro-mp',{});if(D.d!==day){D.d=day;D.n=0}if(!coins)return 0;if(D.n>=MP_DAILY)return-1;D.n++;store.set('vyro-mp',D);addCoins(coins);return coins}
 function endMatch(res){const m=MM;if(!m||m.ended)return;m.ended=true;
