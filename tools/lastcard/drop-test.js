@@ -38,7 +38,10 @@ async function until(f, ms = 8000, step = 100) { const end = Date.now() + ms; wh
   await B.evaluate(() => { BroadcastChannel.prototype.postMessage = window.__send });
   ok(await until(async () => /Ben is back/.test(await chat(A)), 9000), 'Ana is told Ben is back');
   // Ben can still play his turn
-  await until(async () => { const s = await S(A); return s.turn === 1 }, 20000, 200) || await A.evaluate(() => { const s = __lc.G.s; const m = __lc.AI.choose(s, 0); __lc.act(m.t === 'play' ? { act: 'play', card: m.card, color: m.color } : { act: m.t }) });
+  // Ana plays her turns (a Skip, a Reverse or a draw can keep the turn with her) until it is Ben's
+  for (let k = 0; k < 12 && (await S(A)).turn !== 1 && !(await S(A)).over; k++) {
+    await A.evaluate(() => { const s = __lc.G.s; if (s.turn !== 0) return; const m = __lc.AI.choose(s, 0); __lc.act(m.t === 'play' ? { act: 'play', card: m.card, color: m.color } : { act: m.t }) });
+    await wait(400) }
   ok(await until(async () => (await S(A)).turn === 1, 8000), 'it is Ben\'s turn');
   const n0 = (await S(A)).n;
   await B.evaluate(() => { const s = __lc.G.s, m = __lc.AI.choose(s, 1); __lc.act(m.t === 'play' ? { act: 'play', card: m.card, color: m.color } : { act: m.t }) });
