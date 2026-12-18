@@ -39,7 +39,8 @@ The Nexellant logo intro appears first, followed by the Home Screen.
     The maze generator that made the levels is `tools/gridlock/levels.py`.
 
 - **Boat Simulation** (`games/boat-simulation/`) — free-roaming 3D boats and a submarine on an endless ocean with
-  islands, beaches, ferries and other peaceful boats, dolphins, gulls and whales, weather, fishing (a fish book and
+  islands, beaches, ferries and other AI boats, dolphins, gulls and whales, weather (War too: a warship, fleets,
+  bombers, cannon and machine gun), fishing (a fish book and
   coins), a harbour shop, touch controls and multiplayer for up to 6 (Nexellant rooms: public list, private code,
   chat, nearby; `games/boat-simulation/net.js`). It began as the owner's
   [boat-simulation](https://github.com/sumayya123F/boat-simulation) game; Nexellant's copy is now changed and

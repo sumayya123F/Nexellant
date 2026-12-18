@@ -1918,7 +1918,8 @@ and this goes into PR #41 (not merged until reviewed).
 ## 38. Boat Simulation: fixed and improved (December 2026)
 
 The owner asked for Boat Simulation to be properly fixed and improved, keeping its idea (ferries, submarines, a boat
-shop, fishing, beaches, seagulls, dolphins and whales, all one connected world) and keeping it a peaceful simulation.
+shop, fishing, beaches, seagulls, dolphins and whales, all one connected world). The brief first said to keep it a
+peaceful simulation, so the war was taken out; the owner then asked for it back (see "War is back" below).
 
 **What we found first:** it worked on a computer with a keyboard, but had no touch controls; it loaded three.js and
 PeerJS from cdnjs (so it failed offline); it had a War weather with a warship, fleets, bombers, a cannon and a machine
@@ -1928,7 +1929,8 @@ did not exist (the only AI boats were the war fleets). The only "fishing" was th
 **The owner's answers ✅** ("Up to 6 players", then "Yes start building" to all five suggestions):
 - ✅ Change **only Nexellant's copy** (`games/boat-simulation/`); the `boat-simulation` repository stays as it is.
 - ✅ Build the **shop, fishing, whales and ferries** as new things.
-- ✅ **Remove** the War weather, the warship, the fleets, the bombers and both weapons. Storm and the other weather stay.
+- ❌ ~~**Remove** the War weather, the warship, the fleets, the bombers and both weapons.~~ The owner changed their
+  mind: "Why removing the war? Keep it". ✅ **The war stays** (see "War is back").
 - ✅ **Touch controls:** a joystick plus buttons for brake, anchor, dive and surface, camera and map.
 - ✅ **Multiplayer on Nexellant's own rooms:** public list, private code, chat with the word filter, and Nearby.
   **Up to 6 players.**
@@ -1975,8 +1977,20 @@ did not exist (the only AI boats were the war fleets). The only "fishing" was th
   is told the room is full. 💬 chat: quick phrases (Hi!, Follow me, Look, a whale!, Let's go fishing…) or typed
   messages, rude words hidden, one message every 1.5 seconds, Mute per player, and a Chat on switch. Everyone hears
   what the others catch ("🎣 Ana caught a Tuna").
-- 💡 **Removed:** War weather, warship, fleets, bombers, cannon, machine gun, their sounds ("Planes", "Fire") and the
-  sound of distant shelling. Nothing else was taken out; storm lightning and whirlpools are as they were.
+- ✅ **War is back** (owner: "Why removing the war? Keep it"). Everything the old game had is back, working with the
+  new parts:
+  - The **Warship** is a free boat again. Picking **War** weather puts you on it (as before).
+  - In a war: three allied (blue on the map) and three enemy (red) ships fight each other, **bombers** fly over and drop
+    bombs, burning **wrecks** smoke, shells land with a red warning ring when they are aimed at you, flak bursts in the
+    sky, and an air-raid siren sounds now and then. A blast near you pushes you away ("Shell blast! Keep moving").
+  - 💡 **Weapons:** **F fires the cannon** on the warship (as before). Every other boat still fishes with F, so the
+    warship doesn't fish (like the submarine). **Hold G** for the machine gun on any boat. On phones: a 💥 **Cannon**
+    button on the warship and a 🔫 **Gun** button (hold) on the warship or in War weather.
+  - 💡 Dolphins and whales don't come out in a war (like in a storm). Ferries and the other AI boats keep sailing.
+  - 💡 **Together:** the host picks War for the room. The host's computer steers the fleets and sends where they are,
+    so everyone sees the same ships; cannon shells, gunfire and hits are shared, and a hit by any player damages the
+    ship for everyone. If the host leaves, the next host takes over the fleets.
+  - Sounds "Planes" and "Fire" are back in the Sound tab.
 - 💡 **Works offline:** three.js r128 is in `games/boat-simulation/vendor/`; PeerJS is gone.
 - Code: `games/boat-simulation/index.html`, `games/boat-simulation/net.js` (the same connections as VYRO and Last Card,
-  channels `bsim-…`). Tests: `tools/boat-test.js` (desktop and phone), `tools/boat-mp-test.js` (rooms, chat, 6 players).
+  channels `bsim-…`). Tests: `tools/boat-test.js` (desktop and phone, war included), `tools/boat-mp-test.js` (rooms, chat, war, 6 players).

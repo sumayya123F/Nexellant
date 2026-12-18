@@ -55,6 +55,20 @@ const until = async (f, ms = 6000) => { const t = Date.now(); while (Date.now() 
   await A.waitForFunction(() => __dbg.FG.state === 'bite', null, { polling: 50 }); await V(A, () => __dbg.fishPress());
   ok(await until(async () => (await V(Bp, () => __dbg.NET.chat.map(c => c.text).join('|'))).includes('Ana caught')), 'Ben hears what Ana caught');
   await A.keyboard.press('Escape');
+  // war in the room: the host picks War, the host's fleet is the fleet everyone sees, shells and hits are shared
+  await A.keyboard.press('Tab'); await A.click('#p-tabs button:has-text("Weather")'); await A.click('#p-weather button:has-text("War")'); await A.keyboard.press('Tab');
+  ok(await until(async () => (await V(Bp, () => __dbg.S.weather)) === 'war'), 'the host picks War and Ben is in the war too');
+  ok(await until(async () => V(Bp, () => __dbg.fleet.length === 6 && __dbg.fleet.every(f => f.nx !== undefined))), 'Ben gets the host\'s fleet');
+  await A.waitForTimeout(600);
+  ok(await until(async () => { const a = await V(A, () => __dbg.fleet.map(f => [f.x, f.z])), b = await V(Bp, () => __dbg.fleet.map(f => [f.x, f.z])); return a.every((q, i) => Math.hypot(q[0] - b[i][0], q[1] - b[i][1]) < 25) }), 'the fleet ships are in the same place for both players');
+  await V(A, () => { __dbg.B.v = 0 }); const shellsB = await V(Bp, () => __dbg.war().shells); await A.keyboard.press('f');
+  ok(await until(async () => (await V(Bp, () => __dbg.war().shells)) > shellsB, 3000), 'Ben sees the shell from Ana\'s cannon');
+  const tgt = await V(A, () => __dbg.fleet.findIndex(f => f.def.team === 'enemy' && f.sink === -1)), hp0 = await V(A, i => __dbg.fleet[i].hp, tgt);
+  await V(Bp, i => { const f = __dbg.fleet[i]; __dbg.explode(f.x, f.z, 12) }, tgt);
+  ok(await until(async () => (await V(A, i => __dbg.fleet[i].hp, tgt)) < hp0), 'Ben hits an enemy ship and the host\'s ship takes the damage');
+  ok(await until(async () => (await V(Bp, i => __dbg.fleet[i].hp, tgt)) < hp0), 'the damage comes back to Ben');
+  await A.keyboard.press('Tab'); await A.click('#p-tabs button:has-text("Weather")'); await A.click('#p-weather button:has-text("Clear")'); await A.keyboard.press('Tab');
+  ok(await until(async () => V(Bp, () => __dbg.S.weather === 'clear' && __dbg.fleet.length === 0)), 'the host picks Clear and the fleets leave for everyone');
   // mute
   await Bp.keyboard.press('Tab'); await Bp.click('#p-back');
   await Bp.click('#mp-roster [data-mute]');
