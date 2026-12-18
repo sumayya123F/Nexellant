@@ -997,9 +997,9 @@ These two music games, and every note about them, now live in their own website,
 
 - **Boat Simulation** (Simulation) — ✅ it is the owner's own boat game, repository **sumayya123F/boat-simulation**
   (owner: "This is the boat simulation I was talking about"). Its design notes are `boat.md` in that repository.
-  💡 Copied unchanged into `games/boat-simulation/` (from its commit 5707c0a), plus a "← Nexellant" link on the
-  start card, and now Available. Future changes are made in the boat repository and copied over again.
-  ❓ Is it also the "driving simulation" that uses a joystick? (The boat game is keyboard-only today.)
+  💡 Copied into `games/boat-simulation/` (from its commit 5707c0a), plus a "← Nexellant" link on the start card.
+  ✅ Since December 2026 Nexellant's copy is fixed and improved here, and the boat repository is left as it was
+  (see section 38). It now has touch controls, so it plays on phones too.
 - **PetalPop** (Puzzle) — see section 13. **Sonic Quest** (Music), **Checkers** (Strategy),
   **The Library** (Escape Room) — ❓ design to come.
 - **Solitaire, Spider, Pyramid, Tic Tac Toe, Chess, Ping Pong** — standard games; ❓ any special rules or twists?
@@ -1914,3 +1914,102 @@ and this goes into PR #41 (not merged until reviewed).
 - In multiplayer, other players' balls (GRIDLOCK's balls in the maze, VYRO's ghosts) are drawn the same way, with
   their special colours and new patterns.
 - Code: `games/ball.js` (the shop, the saved ball and the drawing). Tests: `tools/ball-test.js`, `tools/vyro-test.js`.
+
+## 38. Boat Simulation: fixed and improved (December 2026)
+
+The owner asked for Boat Simulation to be properly fixed and improved, keeping its idea (ferries, submarines, a boat
+shop, fishing, beaches, seagulls, dolphins and whales, all one connected world). The brief first said to keep it a
+peaceful simulation, so the war was taken out; the owner then asked for it back (see "War is back" below).
+
+**What we found first:** it worked on a computer with a keyboard, but had no touch controls; it loaded three.js and
+PeerJS from cdnjs (so it failed offline); it had a War weather with a warship, fleets, bombers, a cannon and a machine
+gun; multiplayer was PeerJS for up to 4; and the shop, fishing, ferries, whales and the AI boats its notes talk about
+did not exist (the only AI boats were the war fleets). The only "fishing" was the name of a boat.
+
+**The owner's answers ✅** ("Up to 6 players", then "Yes start building" to all five suggestions):
+- ✅ Change **only Nexellant's copy** (`games/boat-simulation/`); the `boat-simulation` repository stays as it is.
+- ✅ Build the **shop, fishing, whales and ferries** as new things.
+- ❌ ~~**Remove** the War weather, the warship, the fleets, the bombers and both weapons.~~ The owner changed their
+  mind: "Why removing the war? Keep it". ✅ **The war stays** (see "War is back").
+- ✅ **Touch controls:** a joystick plus buttons for brake, anchor, dive and surface, camera and map.
+- ✅ **Multiplayer on Nexellant's own rooms:** public list, private code, chat with the word filter, and Nearby.
+  **Up to 6 players.**
+- ✅ Your **name on the side of your boat**, with your chosen sticker. **AI boats have no stickers.**
+
+**How it works now:**
+- 💡 **Controls.** Keyboard as before (W A S D / arrows, Space brake, X anchor, Q / E dive and surface, C / V camera,
+  M map, Tab customize, P pause) plus **F to fish**. On phones and tablets: a joystick on the left (up goes, down
+  reverses, sideways turns) and big buttons on the right: Brake (hold), Anchor, Camera, Dive and Up (submarine only,
+  hold), Map, Menu, Pause and Fish. The mini-map moves to the top right so your thumbs have room.
+- 💡 **Fishing**, from any boat except the submarine. Stop the boat (it says "Slow down to fish" if you're moving),
+  press 🎣 or F to cast, wait for the float to dip ("Bite!"), then press again quickly. Too early: nothing on the
+  hook. Too late: the fish gets away and you wait for the next bite. Driving off reels the line in.
+  - Each part of the sea has its own catch: **Beach** (sardine, clownfish, shrimp, hermit crab, pufferfish and the odd
+    old boot), **Open sea** (mackerel, sea bass, squid, red snapper, rare mahi-mahi) and **Deep ocean** (tuna, lobster,
+    octopus, swordfish, rare anglerfish, very rare giant squid). 17 in all.
+  - Every catch pays coins into the **Nexellant wallet** (1 to 40, half again for a big one) and then **swims free**
+    (it's a peaceful game). The boot is "tidy sea, happy fish".
+  - 📖 **Fish book:** every fish, how many you caught and your biggest; ones you haven't found yet are ❔ with their
+    zone, and "Rare" if they are rare.
+- 💡 **Harbour shop** (🛒 on the start screen and in Customize). The four old boats stay **free** (the submarine too).
+  For coins: **Kayak** 40 (paddled, quiet, slow), **Jet ski** 120 (the fastest), **Ferry** 200 (big and slow);
+  **Pro rod** 60 and **Golden rod** 150 (quicker bites, more time to reel in, better chance of rare fish).
+  A boat you don't own shows 🔒 and opens the shop.
+- 💡 **Saved on this device:** your boat, colour, name and sticker, what you bought, your rod and your fish book
+  (key `boat-sim`). Coins are the shared `nexellant-coins`.
+- 💡 **A living sea.** AI boats follow the world clock and the world seed, so **everyone in a room sees the same boats
+  in the same places** without sending anything:
+  - **Ferries** sail between the piers of two nearby islands, wait at each pier, turn round and go back, and sound
+    their horn as they leave when you are near. Their routes show as dashed lines on the full map, and ferries as
+    white dots.
+  - **Kayaks** paddle round the beaches, **jet skis** zoom in figure-eights off the islands, and **fishing boats**
+    circle slowly in open water, then stop to fish.
+  - You bump gently off them, as you do off other players. None of them have names or stickers.
+- 💡 **Whales** in the deep ocean (far from land): one or two rise, blow a spout, cruise, then arch and dive with
+  their tail flukes up. From the submarine you see them swimming under water and hear them sing. None in a storm.
+- 💡 **Beaches:** wet sand at the water's edge, a ring of surf, beach umbrellas and towels (on the Tropical and
+  Sunset scenes), rocks, a pier and a harbour hut for each ferry, and a lighthouse on some islands. Dolphins and gulls
+  are as before.
+- 💡 **Sail together (up to 6).** Type your name and pick a sticker, then **Make a public room** (it shows in the
+  Public rooms list for anyone), **Make a private room** (share the 4-letter code), or **📶 Host / Join nearby** with
+  no internet. The first player in is the host and chooses the world seed, scene, weather and waves; if the host
+  leaves, the next player takes over. Each player has a colour for their name tag, map dot and chat name. A 7th player
+  is told the room is full. 💬 chat: quick phrases (Hi!, Follow me, Look, a whale!, Let's go fishing…) or typed
+  messages, rude words hidden, one message every 1.5 seconds, Mute per player, and a Chat on switch. Everyone hears
+  what the others catch ("🎣 Ana caught a Tuna").
+- ✅ **War is back** (owner: "Why removing the war? Keep it"). Everything the old game had is back, working with the
+  new parts:
+  - The **Warship** is a free boat again. Picking **War** weather puts you on it (as before).
+  - In a war: three allied (blue on the map) and three enemy (red) ships fight each other, **bombers** fly over and drop
+    bombs, burning **wrecks** smoke, shells land with a red warning ring when they are aimed at you, flak bursts in the
+    sky, and an air-raid siren sounds now and then. A blast near you pushes you away ("Shell blast! Keep moving").
+  - 💡 **Weapons:** **F fires the cannon** on the warship (as before). Every other boat still fishes with F, so the
+    warship doesn't fish (like the submarine). **Hold G** for the machine gun on any boat. On phones: a 💥 **Cannon**
+    button on the warship and a 🔫 **Gun** button (hold) on the warship or in War weather.
+  - 💡 Dolphins and whales don't come out in a war (like in a storm). Ferries and the other AI boats keep sailing.
+  - 💡 **Together:** the host picks War for the room. The host's computer steers the fleets and sends where they are,
+    so everyone sees the same ships; cannon shells, gunfire and hits are shared, and a hit by any player damages the
+    ship for everyone. If the host leaves, the next host takes over the fleets.
+  - Sounds "Planes" and "Fire" are back in the Sound tab.
+- 💡 **Works offline:** three.js r128 is in `games/boat-simulation/vendor/`; PeerJS is gone.
+- Code: `games/boat-simulation/index.html`, `games/boat-simulation/net.js` (the same connections as VYRO and Last Card,
+  channels `bsim-…`). Tests: `tools/boat-test.js` (desktop and phone, war included), `tools/boat-mp-test.js` (rooms, chat, war, 6 players).
+
+## 39. GRIDLOCK: a joystick that goes where your thumb goes (December 2026)
+
+The owner asked: "In gridlock, make the button joysticks and like vyro, you can move the joystick anywhere you want".
+
+- ✅ **The joystick is the touch control now.** Put your thumb down **anywhere in the lower part of the screen** and the
+  joystick appears right there (like VYRO). Drag **up to roll** (further up is faster), **down to back up**, and
+  **sideways to turn** (further is sharper). Let go and it fades back.
+- 💡 ⤒ **Jump** moves to the bottom right, so it doesn't sit under your joystick thumb.
+- 💡 **Looking around:** swipe the top part of the screen (the joystick area is the lower 62%).
+- 💡 **Split screen** (two players on one device): each player gets their own joystick in their own half, with their
+  colour round it.
+- 💡 **The buttons are still there** for anyone who likes them: Pause → **Touch style → Buttons** brings back
+  ▲ ▼ ⟲ ⟳ exactly as before. The choice is saved. (VYRO has the same switch.)
+- 💡 Computers with a mouse don't show the joystick; the keyboard works as before.
+- Code: `games/gridlock/index.html` (`sticks`, `paintPad`, `rollMe`). Test: `tools/gridlock/joystick-test.js`
+  (where it appears, rolling, faster with a bigger push, turning both ways, backing up, looking, Buttons switch,
+  split screen); `tools/gridlock/offline-test.js` now checks the Buttons style.
+

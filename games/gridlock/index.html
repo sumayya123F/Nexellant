@@ -190,6 +190,20 @@ body.light .stag{background:#fff9;color:#3a2418}
 #stage.split.lr #padL2{left:calc(50% + 12px)}#stage.split.lr #padJ2{left:calc(50% + 148px)}
 #stage.split.tb #padL2{left:16px}#stage.split.tb #padJ2{left:152px}
 #padR2{right:16px}
+/* the joystick: put a thumb down anywhere in the lower part of the screen (in split screen, of your half) and drag */
+.stickZone{position:absolute;left:0;right:0;bottom:0;height:62%;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
+.stickZone.show{display:block}
+.stick{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:#ffffff30;border:2px solid #ffffffa0;backdrop-filter:blur(3px);left:96px;top:calc(100% - 100px);opacity:.7;transition:opacity .2s;pointer-events:none}
+.stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d6e2f5);box-shadow:0 6px 16px #0006}
+.stick.on{opacity:1;transition:none}
+body.light .stick{background:#ffffffa0;border-color:#c8673f88}body.light .stick i{background:radial-gradient(circle at 35% 30%,#fff,#f3d2bf)}
+.stickHint{position:absolute;left:16px;bottom:calc(env(safe-area-inset-bottom) + 6px);font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 6px #000a;pointer-events:none;white-space:nowrap}
+#stage.split .stick{border-color:var(--pc,#ffffffa0)}#stage.split .stickHint{display:none}
+#stage.split.lr #stickZone{right:50%}#stage.split.lr #stickZone2{left:50%}
+#stage.split.tb #stickZone{top:20%;bottom:50%;height:auto}#stage.split.tb #stickZone2{top:70%;height:auto}
+#stage.usestick .pad.j{left:auto;right:16px}
+#stage.usestick.split.lr #padJ{left:auto;right:calc(50% + 12px)}
+#stage.usestick.split #padJ2{left:auto;right:16px}
 </style>
 <script src="../../nx/nx.js"></script>
 </head>
@@ -224,7 +238,7 @@ body.light .stag{background:#fff9;color:#3a2418}
     <div class="aikinds" id="aiKinds"></div>
     <p class="muted" style="margin-top:22px;font-size:13px">Keyboard: hold <b>W</b> or <b>↑</b> to roll (the longer you hold, the faster) · <b>S</b> / <b>↓</b> back ·
       <b>A D</b> or <b>← →</b> turn · <b>Space</b> jump · ramps take you up onto bridges or down into tunnels; roll over a glowing switch to work it · drag to look around · <b>Z X</b> look left / right · hold <b>B</b> to look behind · <b>M</b> map · <b>Esc</b> pause.
-      On a phone, hold ▲ ▼ to roll; hold ⟲ ⟳ to turn: the longer you hold, the further you turn (⤒ jump is on the left, next to turning); swipe to look, and tap the map to open it.</p>
+      On a phone, put your thumb down anywhere in the lower part of the screen and the joystick appears there: drag up to roll (further up is faster), down to back up, sideways to turn. ⤒ jump is on the right. Swipe the top of the screen to look, and tap the map to open it. (Prefer buttons? Pause → Touch style → Buttons.)</p>
   </section>
   <section class="screen" id="modesScreen">
     <button id="modesBack" style="margin-top:14px">← All levels</button>
@@ -301,6 +315,8 @@ body.light .stag{background:#fff9;color:#3a2418}
   <div id="chatLog"></div>
   <div id="mpBar" style="display:none"></div>
   <div id="count"></div>
+  <div class="stickZone" id="stickZone" aria-label="Joystick: drag up to roll, down to back up, sideways to turn"><div class="stick"><i></i></div><span class="stickHint">Drag anywhere here: up rolls · down backs up · sideways turns</span></div>
+  <div class="stickZone" id="stickZone2" aria-label="Player 2 joystick"><div class="stick"><i></i></div></div>
   <div class="pad l" id="padL"><button data-k="left" aria-label="Turn left">⟲</button><button data-k="right" aria-label="Turn right">⟳</button></div>
   <div class="pad j" id="padJ"><button data-k="jump" aria-label="Jump">⤒</button></div>
   <div class="pad r" id="padR"><button data-k="fwd" aria-label="Roll forward">▲</button><button data-k="back" aria-label="Roll back">▼</button></div>
@@ -320,7 +336,8 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h3>Paused</h3>
   <label class="toggle">Music <input type="checkbox" id="setMusic"></label>
   <label class="toggle">Sound effects <input type="checkbox" id="setSound"></label>
-  <label class="toggle">Touch buttons <input type="checkbox" id="setPad"></label>
+  <label class="toggle">Touch controls <input type="checkbox" id="setPad"></label>
+  <label class="toggle" id="touchKind">Touch style <select id="setTouch"><option value="stick">Joystick</option><option value="buttons">Buttons</option></select></label>
   <label class="toggle">Computer balls <input type="checkbox" id="setAI"></label>
   <div class="aikinds small" id="pauseKinds"></div>
   <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="howPause">📖 How to play</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
@@ -331,7 +348,7 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h4>🎯 The goal</h4><p>You are a glossy ball inside the maze. Find the glowing exit gate and roll into it. Each level opens the next one, and after Hard 5 the Endless levels never run out.</p>
   <h4>⌨️ Keyboard</h4><ul><li><b>W</b> or <b>↑</b> roll forward (hold longer to go faster) · <b>S</b> or <b>↓</b> roll back</li><li><b>A D</b> or <b>← →</b> turn</li>
     <li><b>Space</b> jump, in levels with blocks · roll up orange jump ramps and fly off the end: the faster you roll, the further you fly</li><li>Drag with the mouse to look around · <b>Z X</b> look left or right · hold <b>B</b> to look behind</li><li><b>M</b> map · <b>Esc</b> pause</li></ul>
-  <h4>📱 Touch</h4><ul><li>Hold ▲ ▼ to roll. Hold ⟲ ⟳ to turn: the longer you hold, the further you turn, all the way round if you like. ⤒ (on the left) jumps</li><li>Swipe the screen to look around, and tap the small map to open the big one</li></ul>
+  <h4>📱 Touch</h4><ul><li>The joystick: put your thumb down anywhere in the lower part of the screen and drag. Up rolls (further up is faster), down backs up, sideways turns (further is sharper). ⤒ (on the right) jumps</li><li>Prefer buttons? Pause → Touch style → Buttons: hold ▲ ▼ to roll and ⟲ ⟳ to turn</li><li>Swipe the top of the screen to look around, and tap the small map to open the big one</li></ul>
   <h4>🗺️ The map</h4><p>The small map shows only what you have already seen, and it turns with you. The big map shows more of it, but never the parts you haven't explored. The gold ring is the exit, once you've seen it.</p>
   <h4>🔑 Locked gates</h4><p>In some Hard and Endless levels the gate is locked. Find the golden key hidden in the maze first; the top of the screen tells you when the gate is unlocked. The key shows on your map once you've seen it. Racing computer balls need a key too: they grab one first, but the key stays there for you.</p>
   <h4>🪞 Halls of mirrors</h4><p>Some levels are halls of mirrors, more and more often as you go on. There every wall is a mirror or clear glass. Mirrors show the maze behind you, the other balls and you yourself. Faintly shining walls are glass: you can see the way behind them, but you can't roll through (listen for the tink). Mirrors show as silver lines on your map, glass in light blue.</p>
@@ -376,7 +393,7 @@ import * as BALL from '../ball.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
-let settings=Object.assign({sound:true,music:false,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
+let settings=Object.assign({sound:true,music:false,pad:null,touch:'stick',ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
 // music waits until the player turns it on (musicPick: they chose it themselves; saved settings from before start with it off)
 if(!settings.musicPick)settings.music=false;
 let LEVELS=[],BASE=15;const EMAX=999;   // EMAX: the highest endless level a multiplayer host can pick     // BASE: the hand-made levels in levels.json; the Endless ones come after them
@@ -1164,7 +1181,7 @@ function drawMap(cv,radius){
   x.strokeStyle=U?'#b98cff88':(L?'#c8673f88':'#46b4ff88');x.lineWidth=2*u;x.beginPath();x.arc(S/2,S/2,S/2-u,0,Math.PI*2);x.stroke();
 }
 function mapRadius(){let m=0;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const cx=world.ox+a*world.ax.len,cz=world.oz+b*world.az.len;m=Math.max(m,Math.hypot(cx-ball.x,cz-ball.z))}return m+2}
-function openMap(){if(state!=='play')return;if(mp.match)mp.mapOpen=true;else state='map';keys={};$('mapPaused').style.display=mp.match?'none':'';document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
+function openMap(){if(state!=='play')return;if(mp.match)mp.mapOpen=true;else state='map';keys={};$('mapPaused').style.display=mp.match?'none':'';document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));stickReset();
   $('mapFloor').textContent=world.under?(below()?'Underground · ':'Ground floor · '):'';drawMap($('bigMapCv'),mapRadius());$('bigMap').classList.add('show')}
 function closeMap(){if(state!=='map'&&!mp.mapOpen)return;$('bigMap').classList.remove('show');if(mp.mapOpen){mp.mapOpen=false;return}state='play';last=performance.now()}
 $('miniMap').onclick=e=>{e.stopPropagation();openMap()};$('mapClose').onclick=closeMap;
@@ -1200,7 +1217,7 @@ function startLevel(i,inMatch){
   resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
-  showHint(i===0?'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Hold ⟲ ⟳ to turn, the longer the further (A / D on a keyboard). Swipe or drag to look around.':lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Every wall is a mirror or glass: that ball in the mirrors is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
+  showHint(i===0?((settings.pad===null?coarse():settings.pad)&&settings.touch!=='buttons'?'Put your thumb down low on the screen and drag up to roll — further up is faster. Drag sideways to turn. Swipe the top of the screen to look around.':'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Hold ⟲ ⟳ to turn, the longer the further (A / D on a keyboard). Swipe or drag to look around.'):lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+' 🪞 Mirrors here too: the ball in them is you, and shining walls are glass.':'🪞 A hall of mirrors! Every wall is a mirror or glass: that ball in the mirrors is you. Faintly shining walls are glass: you can see through them, not roll through.'):HINTS[lv.id]||'Find the glowing gate!');
   if(lv.id==='easy-2'&&settings.ai&&!met.has('friendly')){met.add('friendly');store.set('gridlock-met',[...met])}
   musicStart(levelIdx);paintKey();if(world.locked&&!inMatch)setTimeout(()=>{if(state==='play'&&world.locked&&levelIdx===i)showHint('This exit gate is locked 🔒 Find the golden key 🔑 hidden in the maze, then reach the gate.')},HINTS[lv.id]?7500:400);
   paintPad();state='play';resize();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -1298,20 +1315,22 @@ function simulate(B,inp,dt){
   if(!B.air&&B.y<.3&&B.y>-.3)for(const sw of world.switches)if(!sw.on&&Math.hypot(B.x-sw.x,B.z-sw.z)<1.6)pressSwitch(sw,B);
   return bump}
 function step(dt){
-  moveBridges(dt);stepHazards(dt);const K=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show')?{}:keys;
-  if(SP.on){splitStep(dt,K);return}
-  rollMe(dt,K);
+  moveBridges(dt);stepHazards(dt);const stop=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show'),K=stop?{}:keys;
+  if(SP.on){splitStep(dt,K,stop);return}
+  rollMe(dt,K,stop?null:sticks[0]);
   if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();
   atExit(mp.match?mpFinish:finish)}
-function rollMe(dt,K){         // your ball, from the keys or buttons held
-  const f=K.fwd||K.KeyW||K.ArrowUp,bk=K.back||K.KeyS||K.ArrowDown,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
-  if(f||bk||lt||rt){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
+function rollMe(dt,K,st){      // your ball, from the keys, the buttons or the joystick (st)
+  const sx=st&&st.id!==null?st.x:0,sy=st&&st.id!==null?st.y:0;
+  const kf=K.fwd||K.KeyW||K.ArrowUp,f=kf||sy>.3,bk=K.back||K.KeyS||K.ArrowDown||sy<-.35,lt=K.left||K.KeyA||K.ArrowLeft,rt=K.right||K.KeyD||K.ArrowRight;
+  if(f||bk||lt||rt||Math.abs(sx)>.2){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
   // ⟲ ⟳ (and A / D) turn only while held: a tap turns a little, a long hold all the way round (owner, December 2026)
-  const turn=lt&&!rt?1:rt&&!lt?-1:0;
+  // the joystick turns as far as you push it sideways, and rolls faster the further up you push
+  const turn=lt&&!rt?1:rt&&!lt?-1:-stickCurve(sx),scap=!kf&&sy>.3?VMAX*Math.min(1,.4+.6*(sy-.3)/.55):null;
   if(ball.trapT>0)return;                          // under a net: stuck until it sends you back
   // poisoned by a mushroom: slower, and the way you roll wanders a little
   const pk=poisonK(ball);if(pk&&Math.abs(ball.speed)>.3)ball.yaw+=Math.sin(world.t*2.7)*.65*pk*dt;
-  ball.onGlass=false;const bump=simulate(ball,{fwd:f,back:bk,turn,cap:pk?VMAX*(1-.55*pk):null},dt);if(bump&&!ball.onGlass)thud(bump);
+  ball.onGlass=false;const pcap=pk?VMAX*(1-.55*pk):null,bump=simulate(ball,{fwd:f,back:bk,turn,cap:pcap!=null&&scap!=null?Math.min(pcap,scap):pcap!=null?pcap:scap},dt);if(bump&&!ball.onGlass)thud(bump);
   if(ball.onGlass&&!ball.wasGlass&&Math.abs(ball.speed)+(bump||0)>.6)SFX.tink();ball.wasGlass=ball.onGlass;rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
@@ -1978,17 +1997,32 @@ document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
   const off=()=>{keys[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);
   b.addEventListener('contextmenu',e=>e.preventDefault())});
+// the joystick (owner, December 2026: "make the buttons a joystick, and like VYRO you can move it anywhere"):
+// put your thumb down anywhere in the lower part of the screen and it appears there; drag up to roll (further = faster),
+// down to back up, sideways to turn (further = sharper). In split screen each player has one in their own half.
+const sticks=[0,1].map(i=>({id:null,ox:0,oy:0,x:0,y:0,i}));
+const stickCurve=v=>{const a=Math.abs(v);return a<.15?0:Math.sign(v)*Math.pow((a-.15)/.85,1.2)};
+function stickReset(){for(const st of sticks){st.id=null;st.x=st.y=0;const el=$(st.i?'stickZone2':'stickZone').querySelector('.stick');el.classList.remove('on');el.firstChild.style.transform='';el.style.left=el.style.top=''}}
+sticks.forEach(st=>{const z=$(st.i?'stickZone2':'stickZone'),el=z.querySelector('.stick'),knob=el.firstChild,RAD=56;
+  const move=(cx,cy)=>{let dx=cx-st.ox,dy=cy-st.oy;const l=Math.hypot(dx,dy);if(l>RAD){dx*=RAD/l;dy*=RAD/l}knob.style.transform=`translate(${dx}px,${dy}px)`;st.x=dx/RAD;st.y=-dy/RAD};
+  z.addEventListener('pointerdown',e=>{if(st.id!==null||state!=='play')return;e.preventDefault();const r=z.getBoundingClientRect();st.id=e.pointerId;st.ox=e.clientX;st.oy=e.clientY;
+    el.style.left=(e.clientX-r.left)+'px';el.style.top=(e.clientY-r.top)+'px';move(e.clientX,e.clientY);el.classList.add('on');audio();try{z.setPointerCapture(e.pointerId)}catch(x){}});
+  z.addEventListener('pointermove',e=>{if(e.pointerId===st.id)move(e.clientX,e.clientY)});
+  const end=e=>{if(e.pointerId!==st.id)return;st.id=null;st.x=st.y=0;knob.style.transform='';el.classList.remove('on')};
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,end);z.addEventListener('contextmenu',e=>e.preventDefault())});
 const coarse=()=>window.matchMedia&&matchMedia('(pointer: coarse)').matches;
-function paintPad(){const on=settings.pad===null?coarse():settings.pad;$('padL').classList.toggle('show',on);$('padR').classList.toggle('show',on);
+function paintPad(){const on=settings.pad===null?coarse():settings.pad,stick=settings.touch!=='buttons';$('stage').classList.toggle('usestick',on&&stick);
+  $('stickZone').classList.toggle('show',on&&stick);$('stickZone2').classList.toggle('show',on&&stick&&SP.on);if(!(on&&stick))stickReset();
+  $('padL').classList.toggle('show',on&&!stick);$('padR').classList.toggle('show',on&&!stick);
   $('padJ').classList.toggle('show',on&&!!world&&world.hasJumps);
-  $('padL2').classList.toggle('show',on&&SP.on);$('padR2').classList.toggle('show',on&&SP.on);$('padJ2').classList.toggle('show',on&&SP.on&&!!world&&world.hasJumps)}
+  $('padL2').classList.toggle('show',on&&!stick&&SP.on);$('padR2').classList.toggle('show',on&&!stick&&SP.on);$('padJ2').classList.toggle('show',on&&SP.on&&!!world&&world.hasJumps)}
 
 /* ---------- pause ---------- */
 function pause(){if(state!=='play'||mp.paused)return;musicStop();if(mp.match)mp.paused=true;else state='paused';keys={};
   $('restartBtn').style.display=mp.match?'none':'';$('quitBtn').textContent=mp.match?'Leave match':SP.on?'Leave':'All levels';$('setAI').parentElement.style.display=mp.match||SP.on&&SP.mode==='race'?'none':'';
   $('endBtn').style.display=mp.match&&mp.match.mode==='together'&&isLeader()?'':'none';
-  $('pauseKinds').innerHTML=ais.map(a=>{const K=KINDS[a.kind];return `<div class="aik">${aiPic(a.kind,24)}<span><i class="t"><b>${a.name}</b> · <b class="kw" style="--k:${hex6(K.col)}">${K.word.toLowerCase()}</b>, ${K.label.toLowerCase()}</i><small>It ${K.about}.</small></span></div>`}).join('');document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));
-  $('setSound').checked=settings.sound;$('setMusic').checked=settings.music;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setAI').checked=settings.ai;$('pause').classList.add('show')}
+  $('pauseKinds').innerHTML=ais.map(a=>{const K=KINDS[a.kind];return `<div class="aik">${aiPic(a.kind,24)}<span><i class="t"><b>${a.name}</b> · <b class="kw" style="--k:${hex6(K.col)}">${K.word.toLowerCase()}</b>, ${K.label.toLowerCase()}</i><small>It ${K.about}.</small></span></div>`}).join('');document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));stickReset();
+  $('setSound').checked=settings.sound;$('setMusic').checked=settings.music;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setTouch').value=settings.touch==='buttons'?'buttons':'stick';$('touchKind').style.display=$('setPad').checked?'':'none';$('setAI').checked=settings.ai;$('pause').classList.add('show')}
 function resume(){$('pause').classList.remove('show');musicStart(levelIdx);if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
 $('endBtn').onclick=()=>{const m=mp.match;if(!m||!isLeader())return;const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)};
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>SP.on?startSplit(SP.mode,SP.lv):startLevel(levelIdx);$('quitBtn').onclick=toMenu;
@@ -2004,7 +2038,8 @@ $('howBtn').onclick=()=>$('howBox').classList.add('show');$('howPause').onclick=
 $('howClose').onclick=()=>$('howBox').classList.remove('show');
 $('howBox').addEventListener('click',e=>{if(e.target.id==='howBox')$('howBox').classList.remove('show')});
 $('setAI').onchange=e=>{settings.ai=e.target.checked;store.set('gridlock-settings',settings);if(world){if(settings.ai){nav=null;spawnAI()}else clearAI()}};
-$('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad()};
+$('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad();$('touchKind').style.display=e.target.checked?'':'none'};
+$('setTouch').onchange=e=>{settings.touch=e.target.value;store.set('gridlock-settings',settings);paintPad()};
 
 // read-only state for automated checks
 window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,y:ball.y,air:ball.air,
@@ -2536,10 +2571,10 @@ function splitFrame(now){
     else if(s!==SP.lastCount){SP.lastCount=s;SFX.count(false)}
     splitMaps()}}
 // both players move: Player 1 with W A S D (or their buttons), Player 2 with the arrow keys (or theirs)
-function splitStep(dt,K){
+function splitStep(dt,K,stop){
   for(const i of [0,1]){usePlayer(i);
     rollMe(dt,i?{fwd:K.fwd2||K.ArrowUp,back:K.back2||K.ArrowDown,left:K.left2||K.ArrowLeft,right:K.right2||K.ArrowRight}
-      :{fwd:K.fwd||K.KeyW,back:K.back||K.KeyS,left:K.left||K.KeyA,right:K.right||K.KeyD,KeyZ:K.KeyZ,KeyX:K.KeyX,KeyB:K.KeyB});
+      :{fwd:K.fwd||K.KeyW,back:K.back||K.KeyS,left:K.left||K.KeyA,right:K.right||K.KeyD,KeyZ:K.KeyZ,KeyX:K.KeyX,KeyB:K.KeyB},stop?null:sticks[i]);
     checkTreasure();atExit(()=>splitFin(i))}
   usePlayer(0);const a=pl(0),b=pl(1),fast=Math.abs(a.speed)>=Math.abs(b.speed)?a:b;rollSound(fast.speed,!fast.air);
   stepAI(dt);bumpBalls()}
