@@ -39,9 +39,12 @@ The Nexellant logo intro appears first, followed by the Home Screen.
     The maze generator that made the levels is `tools/gridlock/levels.py`.
 
 - **Boat Simulation** (`games/boat-simulation/`) — free-roaming 3D boats and a submarine on an endless ocean with
-  islands, weather and peer-to-peer multiplayer. It is the owner's
-  [boat-simulation](https://github.com/sumayya123F/boat-simulation) game, copied in unchanged apart from a link back
-  to Nexellant; it loads three.js and PeerJS from cdnjs, so it needs an internet connection.
+  islands, beaches, ferries and other peaceful boats, dolphins, gulls and whales, weather, fishing (a fish book and
+  coins), a harbour shop, touch controls and multiplayer for up to 6 (Nexellant rooms: public list, private code,
+  chat, nearby; `games/boat-simulation/net.js`). It began as the owner's
+  [boat-simulation](https://github.com/sumayya123F/boat-simulation) game; Nexellant's copy is now changed and
+  improved here (that repository is left as it was). three.js r128 is in `games/boat-simulation/vendor/`, so it
+  works offline. Tests: `tools/boat-test.js` and `tools/boat-mp-test.js`.
 
 Games marked Coming Soon are previews only. Design decisions for every game are in `docs/DESIGN.md`.
 
@@ -50,7 +53,6 @@ The site installs like an app (Install / Add to home screen) and works with no i
 worker that keeps every page, game and picture on the device; `nx/nx.js` (loaded by every page) registers it, adds
 the install manifest (`manifest.webmanifest`, icons in `icons/`) and says when you go offline. The Supabase library is
 kept in the site (`vendor/supabase.js`, supabase-js 2.110.9 bundled with esbuild, MIT) instead of loaded from a CDN.
-Boat Simulation's CDN files are kept too once they have loaded online.
 
 **After changing any site file, run `python3 tools/build-sw.py`** to rewrite `sw.js` with the new file list and
 version; visitors' browsers then download the new version in the background and use it from the next page they open.

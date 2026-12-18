@@ -3,9 +3,8 @@
 // files always come fresh from the network (and refresh the copy); the copy is used offline or when the network is slow.
 const VERSION = 'nexellant-__VERSION__';
 const FILES = __FILES__;
-// Boat Simulation loads these from a CDN; keep copies too (best effort: the install never fails because of them).
-const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
+// Files from other websites to keep too (best effort). None now: Boat Simulation's three.js is part of the site.
+const CDN = [];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all([

@@ -239,7 +239,7 @@ body.touch .chatpop{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) +
     </div>
   </div>
   <div class="panel" id="panel" hidden>
-    <h2>Customize</h2>
+    <div class="row" style="justify-content:space-between"><h2>Customize</h2><button class="btn secondary small" id="p-close" aria-label="Close Customize">Close</button></div>
     <div class="seg" id="p-tabs" role="group" aria-label="Panel tab"></div>
     <div id="tab-boat" class="group" style="gap:24px">
       <div class="group"><span class="lbl">Style</span><div class="seg wrap" id="p-style"></div></div>
@@ -1093,6 +1093,7 @@ addEventListener('keydown',e=>{
   else if(k==='escape'&&mapOpen){toggleMap();}
 });
 function togglePanel(){panelOpen=!panelOpen;$('panel').hidden=!panelOpen;}
+$('p-close').onclick=()=>{if(panelOpen)togglePanel();};
 function toggleAnchor(){B.anchor=!B.anchor;flash(B.anchor?'Anchor down':'Anchor up');$('t-anchor').setAttribute('aria-pressed',String(B.anchor));}
 function nextCam(){camMode=CAMORDER[(CAMORDER.indexOf(camMode)+1)%CAMORDER.length];flash('Camera: '+CAMS[camMode]+(camMode===3?' · drag to look around':''));}
 function toggleMap(){mapOpen=!mapOpen;$('fullmap').hidden=!mapOpen;if(mapOpen)drawMap($('full-c'),8,true);}
@@ -1753,8 +1754,9 @@ $('chatphrases').innerHTML=N.PHRASES.map((t,i)=>`<button class="btn secondary sm
 $('chatphrases').onclick=e=>{const b=e.target.closest('[data-q]');if(b)sendChat({q:+b.dataset.q});};
 $('chaton').onchange=e=>{NET.chatOn=e.target.checked;paintChat();};
 if(matchMedia('(hover:none) and (pointer:coarse)').matches)$('kbnote').hidden=false;
-addEventListener('online',paintLobby);addEventListener('offline',paintLobby);
-openLobby();
+addEventListener('online',()=>{if(NET.lobby)paintLobby();});addEventListener('offline',paintLobby);
+/* the public room list connects only once the multiplayer box is on screen, so playing alone stays offline */
+if('IntersectionObserver' in window)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();openLobby();}}).observe($('mp'));else openLobby();
 
 /* ---------- init ---------- */
 (function init(){

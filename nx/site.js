@@ -41,8 +41,8 @@ const GAMES = [
   { name: 'Checkers', cat: 'strategy', glyph: '◉', c: ['#b4342f', '#3b0f0d'], line: 'Jump, crown and clear the board.' },
   { name: 'Battle Tower', cat: 'adventures', glyph: '🛡️', c: ['#4f7fc0', '#16264a'], line: 'A tower defense adventure: hold the tower, wave after wave.' },
   { name: 'The Library', cat: 'escape', glyph: '📚', c: ['#9a6a3d', '#2c1b10'], line: 'An escape room among the shelves.' },
-  { name: 'Boat Simulation', cat: 'simulation', glyph: '⛵', url: 'games/boat-simulation/index.html', img: { sm: 'games/art/boat-simulation/logo-sm.webp', big: 'games/art/boat-simulation/logo.webp' }, c: ['#22c55e', '#0e5c74'], line: 'Take the wheel, sail the open water and explore.',
-    about: 'Sail your own boat across the open water. Steer, set your speed and explore.', facts: ['Open water', 'Free sailing'] },
+  { name: 'Boat Simulation', cat: 'simulation', glyph: '⛵', url: 'games/boat-simulation/index.html', img: { sm: 'games/art/boat-simulation/logo-sm.webp', big: 'games/art/boat-simulation/logo.webp' }, c: ['#22c55e', '#0e5c74'], line: 'Take the wheel, sail the open water, fish and explore.',
+    about: 'Sail a speedboat, sailboat, fishing boat or submarine around endless islands. Watch dolphins, whales and the island ferries, fish for the fish book, and sail with up to 6 friends.', facts: ['Open water', 'Fishing', 'Up to 6 players'] },
 ];
 const catOf = g => CATS.find(c => c.id === g.cat);
 const gameBy = n => GAMES.find(g => g.name === (RENAMED[n] || n));
@@ -272,6 +272,7 @@ NX.installSheet = install;
 
 /* ---------- Update and Check for Updates ---------- */
 const NEWS = [
+  ['December 2026 · Boat Simulation', ['Fishing: stop your boat and cast. Each part of the sea has its own fish, and every catch goes in your fish book and pays coins.', 'A harbour shop with a kayak, a jet ski, a ferry and better fishing rods.', 'Ferries sail between the islands, with kayaks, jet skis and fishing boats around them, and whales in the deep ocean.', 'Touch controls for phones and tablets, and sailing together with up to 6 players: public rooms, private codes, chat and nearby. Your name is on the side of your boat.', 'The War weather and the weapons are gone: Boat Simulation is a peaceful sailing game.']],
   ['December 2026 · One ball for two games', ['GRIDLOCK and VYRO now share one ball. Change it in either game’s Ball Studio and it changes in both, and everything you bought in one is yours in the other. Both shops now sell everything: VYRO’s gem colours and patterns are in GRIDLOCK too, and GRIDLOCK’s Belt, Stripes and Number 8 are in VYRO.']],
   ['December 2026 · Playing together', ['VYRO: 👥 Play together. Level race, Endless race or Together, online, nearby with no internet, or split screen for two. The others roll as see-through balls with their names.', 'GRIDLOCK: a room’s host can pick any Endless level (1 to 999) in multiplayer.']],
   ['December 2026 · Last Card', ['UNO is now Last Card, our own card game with our own logo and cards: Classic and Team modes, online rooms (public or private), room against room, chat, a timer, coaches, How to Play and a Tutorial.']],
@@ -358,7 +359,7 @@ const GAME_HELP = { 'Last Card': 'Match the top card by colour or number, or pla
   'VYRO': 'Pick Beach, Mountain or Sky. Steer with the joystick, WASD or the arrow keys, and roll through checkpoint arches to light them. Watch for cracks before avalanches and for wind streaks in the sky. How to Play on the home screen has a practice run. 👥 Play together has Level race, Endless race and Together: online, nearby or split screen for two.',
   'PetalPop': 'Tap a flower, then tap a neighbour to swap them. Line up three or more of a kind; four, L or T shapes and five in a line grow special flowers. Each level has a goal and a number of moves.',
   'Mind Vault': 'Read each challenge, type your answer and open the lock. Hints help but lower your points.',
-  'Boat Simulation': 'Steer with the arrow keys or WASD and explore the water.' };
+  'Boat Simulation': 'Steer with WASD or the arrow keys (on a phone, the joystick). Stop the boat and press 🎣 (or F) to fish: tap again when the float dips. Q / E dive and surface in the submarine, C changes the camera, M opens the map.' };
 const TROUBLE = /\b(still|cant|cannot|can not|doesnt|doesn t|didnt|didn t|wont|isnt|not working|dont work|broken|problem|issue|wrong|fix|nothing|same|again|help)\b/;
 const VAGUE = new Set('game games work works working worked still cant cannot doesnt didnt wont isnt dont broken problem problems issue issues wrong fix nothing same again help happen happens happening try tried trying use using way thing things know'.split(' '));
 function answer(q, last) { const n = norm(q), flat = n.replace(/['’`]/g, ''), words = flat.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w) && !VAGUE.has(w)),
