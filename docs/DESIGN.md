@@ -2033,3 +2033,25 @@ are mirrors". This replaces §31 ("every wall a mirror or glass").
   `tools/gridlock/mirror-test.js` (all walls glass, no mirrors in Easy 4 and Hard 3, a few short mirrors in Medium 4 and
   Hard 4, glass stops the ball, mirrors reflect, level list badges).
 
+
+## 41. GRIDLOCK: a golden gate that opens, and an end box that rises (December 2026)
+
+The owner asked: "Change the exit. Make it a glowing golden true gate that opens when you reach it. And make the ending
+box animated appearing from the bottom and going to the center of the screen."
+
+- ✅ **The exit is a real golden gate:** 💡 two gold pillars with round tops, a gold arch with a jewel at its peak, and two
+  barred gold doors with a ring in each. It still glows and lights up the corridor around it. It replaces the old
+  glowing ring.
+- ✅ **It opens when you reach it:** 💡 when you roll close (about one cell away), the doors swing open with a soft
+  chime, away from you, and a warm light shines in the doorway. Roll in and the level is done, as before.
+- 💡 **A locked gate stays shut:** while a 🔒 gate is waiting for its key, or a Team Challenge gate is still sealed, it
+  stays shut and dim (purple-grey). Pushing it makes the doors rattle. Once it's unlocked, it opens like any other gate.
+- 💡 Underground gates are a little shorter so they fit in the tunnels. The map still shows the exit as a gold ring.
+- ✅ **The end box rises:** 💡 when a level is done, the box with your time and coins starts below the bottom of the
+  screen, rises with a small bounce and settles in the middle, a moment after the gate has opened. The multiplayer and
+  split-screen result box does the same. If a device asks for less motion, the box just fades in.
+- 💡 The joystick is hidden while the end box is showing.
+- Code: the exit gate part of `buildWorld`, `openGate`, `atExit` and the door animation in `animWorld`, plus the
+  `doneRise` animation in the CSS of `games/gridlock/index.html`. Test: `tools/gridlock/gate-test.js` (doors shut far
+  away, open away from you when you roll up, the level finishes inside, the end box rises to the middle on a computer
+  and a phone, a locked gate stays shut and rattles, then opens once you have the key).
