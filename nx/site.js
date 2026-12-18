@@ -36,7 +36,7 @@ const GAMES = [
   { name: 'GRIDLOCK', cat: 'arcade', glyph: '🔵', url: 'games/gridlock/index.html', img: { sm: 'games/gridlock/logo-sm.webp', big: 'games/gridlock/logo.webp' }, c: ['#38bdf8', '#3730a3'], line: 'Roll a glossy ball through 3D mazes, or race up to 8 friends.',
     about: 'Find the glowing exit in mazes across 16 worlds, from meadows to a library. Collect coins, open treasure chests, find the hidden gem, and keep going in the endless levels.', facts: ['3D mazes', 'Endless levels', 'Multiplayer'] },
   { name: 'VYRO', cat: 'arcade', glyph: '🌊', url: 'games/vyro/index.html', img: { sm: 'games/vyro/logo-sm.webp', big: 'games/vyro/logo.webp' }, c: ['#ff8a5b', '#0e7490'], line: 'Roll through beach, mountain and sky worlds: surf waves, dodge avalanches, ride the wind.',
-    about: 'Roll a glossy ball through three worlds: surf the waves on the Beach, dodge avalanches in the Mountains and ride the wind in the Sky. Light checkpoints, find gems and style your ball in the Ball Studio.', facts: ['Three worlds', 'Endless mode', 'Levels that keep coming', 'Ball Studio'] },
+    about: 'Roll a glossy ball through three worlds: surf the waves on the Beach, dodge avalanches in the Mountains and ride the wind in the Sky. Light checkpoints, find gems and style your ball in the Ball Studio (the same ball as in GRIDLOCK).', facts: ['Three worlds', 'Endless mode', 'Levels that keep coming', 'Ball Studio'] },
   { name: 'Chess', cat: 'strategy', glyph: '♟', c: ['#4b5563', '#111827'], line: 'The game of kings.' },
   { name: 'Checkers', cat: 'strategy', glyph: '◉', c: ['#b4342f', '#3b0f0d'], line: 'Jump, crown and clear the board.' },
   { name: 'Battle Tower', cat: 'adventures', glyph: '🛡️', c: ['#4f7fc0', '#16264a'], line: 'A tower defense adventure: hold the tower, wave after wave.' },
@@ -272,6 +272,7 @@ NX.installSheet = install;
 
 /* ---------- Update and Check for Updates ---------- */
 const NEWS = [
+  ['December 2026 · One ball for two games', ['GRIDLOCK and VYRO now share one ball. Change it in either game’s Ball Studio and it changes in both, and everything you bought in one is yours in the other. Both shops now sell everything: VYRO’s gem colours and patterns are in GRIDLOCK too, and GRIDLOCK’s Belt, Stripes and Number 8 are in VYRO.']],
   ['December 2026 · Playing together', ['VYRO: 👥 Play together. Level race, Endless race or Together, online, nearby with no internet, or split screen for two. The others roll as see-through balls with their names.', 'GRIDLOCK: a room’s host can pick any Endless level (1 to 999) in multiplayer.']],
   ['December 2026 · Last Card', ['UNO is now Last Card, our own card game with our own logo and cards: Classic and Team modes, online rooms (public or private), room against room, chat, a timer, coaches, How to Play and a Tutorial.']],
   ['December 2026', ['A new Nexellant: the logo intro, a full-screen welcome, the menu on the left, search and favorites at the top, and a page for every game.', 'Settings, Update and Help with an assistant.', 'My Rooms for you and your friends: up to 10 members, a walkie-talkie, and calls that share game screens (never cameras).', 'Calmer ads: one at a time, never over a game, and free hints in Mind Vault instead of bonus coins.', 'GRIDLOCK: all six coin designs, the approved gems and chest, endless levels.']],

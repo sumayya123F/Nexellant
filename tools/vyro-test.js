@@ -1,4 +1,4 @@
-// VYRO Ball Studio (GRIDLOCK-style colours, patterns, decorations, try before you buy) and pickups that pay coins.
+// VYRO Ball Studio (the same ball and shop as GRIDLOCK: colours, patterns, decorations, try before you buy) and pickups that pay coins.
 // Run with a static server on the site folder:  python3 -m http.server 8765  then  node tools/vyro-test.js [http://127.0.0.1:8765]
 const { chromium } = require('playwright');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8765').replace(/\/$/, '');
@@ -15,40 +15,41 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL', m) }
     await p.goto(BASE + '/games/vyro/index.html'); await p.waitForFunction(() => window.__vyro);
     const V = (f, a) => p.evaluate(f, a);
     const tag = ' (' + size.width + ')';
-    ok(await V(() => __vyro.S.col) === '#5fe0b8', 'an old free colour (Mint) becomes the same colour code' + tag);
+    const GL = () => V(() => JSON.parse(localStorage.getItem('gridlock-ball')) || {});
+    ok(await V(() => __vyro.LOOK.col) === '#5fe0b8', 'a ball from the old VYRO studio (Mint) becomes the shared ball' + tag);
 
-    // the studio: Colour first, every GRIDLOCK swatch, any colour, hex
+    // the studio: Colour first, every swatch, any colour, hex
     await V(() => __vyro.openStudio()); await p.waitForTimeout(200);
     ok((await p.locator('#sTabs button').allTextContents()).join(' ') === 'Colour Pattern Decoration Finish', 'four tabs, Colour first' + tag);
-    ok(await p.locator('#sItems [data-c=col][data-cv]').count() === 20 && await p.locator('#sItems [data-c=col2][data-cv]').count() === 19, 'ball colour (19 + the finish colour) and second colour swatches' + tag);
+    ok(await p.locator('#sItems [data-c=col][data-cv]').count() === 19 && await p.locator('#sItems [data-c=col2][data-cv]').count() === 19, 'the same 19 swatches as GRIDLOCK for both colours' + tag);
     ok(await p.locator('#sItems input[type=color]').count() === 2 && await p.locator('#sItems .hexin').count() === 2, 'Any colour and Hex for both colours' + tag);
     await p.click('#sItems [data-c=col][data-cv="#8b5a2b"]');
-    ok(await V(() => __vyro.S.col) === '#8b5a2b' && await V(() => '#' + __vyro.ballMat.color.getHexString()) !== '#ffffff', 'brown is free and goes on the ball' + tag);
+    ok(await V(() => __vyro.LOOK.col) === '#8b5a2b' && (await GL()).col === '#8b5a2b' && await V(() => !!__vyro.ballMat.map), 'brown is free, goes on the ball and is saved as the GRIDLOCK ball too' + tag);
     await p.fill('#sItems .hexin[data-hex=col]', '3af');
-    ok(await V(() => __vyro.S.col) === '#33aaff', 'a typed short code (3af) works' + tag);
+    ok(await V(() => __vyro.LOOK.col) === '#33aaff', 'a typed short code (3af) works' + tag);
     await p.fill('#sItems .hexin[data-hex=col]', 'zz99');
-    ok(await V(() => __vyro.S.col) === '#33aaff' && await p.locator('#sItems .hexin.bad').count() === 1, 'a wrong code is marked and changes nothing' + tag);
+    ok(await V(() => __vyro.LOOK.col) === '#33aaff' && await p.locator('#sItems .hexin.bad').count() === 1, 'a wrong code is marked and changes nothing' + tag);
     await p.click('#sItems [data-c=col2][data-cv="#ffd23f"]');
-    ok(await V(() => __vyro.S.col2) === '#ffd23f', 'second colour chosen' + tag);
+    ok(await V(() => __vyro.LOOK.col2) === '#ffd23f', 'second colour chosen' + tag);
     ok(/Gold Leaf/.test(await p.textContent('#sItems')) && /💎 3/.test(await p.textContent('#sItems')), 'special colours still cost gems' + tag);
 
-    // patterns: try before you buy
+    // patterns: the same shop as GRIDLOCK, try before you buy
     await p.click('#sTabs [data-t=pat]');
-    ok(await p.locator('#sItems [data-id]').count() === 10 && !/Stripe|Belt|Beach/i.test(await p.textContent('#sItems')), 'ten patterns, none of them stripes' + tag);
+    ok(await p.locator('#sItems [data-id]').count() === 16 && /Belt/.test(await p.textContent('#sItems')) && /Starlight/.test(await p.textContent('#sItems')), 'all 16 patterns: GRIDLOCK’s and the gem ones' + tag);
     await p.click('#sItems [data-id=dots]');
-    ok(await V(() => __vyro.trying && __vyro.trying.id) === 'dots' && await V(() => !!__vyro.ballMat.map), 'tapping Polka dots tries it on' + tag);
+    ok(await V(() => __vyro.trying) === 'dots' && await V(() => __vyro.look().pat) === 'dots', 'tapping Polka dots tries it on' + tag);
     ok(await p.locator('#buyBtn[disabled]').count() === 1 && /35 more coins/.test(await p.textContent('#sTry')), 'with no coins, Buy is greyed out and says how many are needed' + tag);
     await p.click('#offBtn');
-    ok(await V(() => __vyro.trying) === null && await V(() => __vyro.ballMat.map) === null && await V(() => __vyro.S.pat) === 'none', 'Take it off' + tag);
+    ok(await V(() => __vyro.trying) === null && await V(() => __vyro.LOOK.pat) === 'plain', 'Take it off' + tag);
     await V(() => { localStorage.setItem('nexellant-coins', '100'); __vyro.paintStudio() });
     await p.click('#sItems [data-id=dots]'); await p.click('#buyBtn');
-    ok(await V(() => __vyro.S.pat) === 'dots' && await V(() => __vyro.S.ownPat.includes('dots')) && await V(() => localStorage.getItem('nexellant-coins')) === '65', 'buying Polka dots costs 35 coins and wears it' + tag);
+    ok(await V(() => __vyro.LOOK.pat) === 'dots' && (await GL()).owned.includes('dots') && await V(() => localStorage.getItem('nexellant-coins')) === '65', 'buying Polka dots costs 35 coins and wears it' + tag);
 
     // decorations
     await p.click('#sTabs [data-t=deco]');
-    ok(await p.locator('#sItems [data-id]').count() === 7, 'None and six decorations' + tag);
+    ok(await p.locator('#sItems [data-id]').count() === 8, 'None and seven decorations' + tag);
     await p.click('#sItems [data-id=star]'); await p.click('#buyBtn');
-    ok(await V(() => __vyro.S.deco) === 'star' && await V(() => localStorage.getItem('nexellant-coins')) === '40', 'a Star decoration for 25 coins' + tag);
+    ok(await V(() => __vyro.LOOK.deco) === 'star' && await V(() => localStorage.getItem('nexellant-coins')) === '40', 'a Star decoration for 25 coins' + tag);
     // trying something on and leaving takes it off
     await p.click('#sItems [data-id=crown]');
     ok(await V(() => __vyro.look().deco) === 'crown', 'the Crown is tried on' + tag);
@@ -56,8 +57,22 @@ const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL', m) }
     ok(await V(() => __vyro.trying) === null && await V(() => __vyro.look().deco) === 'star' && /Polka dots · Star/.test(await p.textContent('#myBallLine')), 'leaving the studio takes off what was only tried on; the menu names the look' + tag);
     // gem items still work
     await V(() => { __vyro.S.gems = 3; __vyro.openStudio() });
-    await p.click('#sTabs [data-t=col]'); await p.click('#sItems [data-t=col][data-id=ruby]'); await p.click('#buyBtn');
-    ok(await V(() => __vyro.S.col) === 'ruby' && await V(() => __vyro.S.gems) === 0, 'Ruby still costs 3 gems' + tag);
+    await p.click('#sTabs [data-t=col]'); await p.click('#sItems [data-id=ruby]'); await p.click('#buyBtn');
+    ok(await V(() => __vyro.LOOK.spc) === 'ruby' && await V(() => __vyro.LOOK.col) === '#e0245e' && await V(() => __vyro.S.gems) === 0, 'Ruby still costs 3 gems' + tag);
+    await p.click('#sItems [data-c=col][data-cv="#2ec27e"]');
+    ok(await V(() => __vyro.LOOK.spc) === 'own' && await V(() => __vyro.LOOK.owned.includes('ruby')), 'a plain colour takes Ruby off, and Ruby stays yours' + tag);
+    await p.click('#sItems [data-id=ruby]');
+    ok(await V(() => __vyro.LOOK.spc) === 'ruby' && await V(() => __vyro.S.gems) === 0, 'and wearing it again is free' + tag);
+    // GRIDLOCK shows the same ball
+    if (size.width > 1000) {
+      const g = await p.context().newPage(); await g.route(/supabase|cdnjs/, r => r.abort());
+      await g.goto(BASE + '/games/gridlock/'); await g.waitForTimeout(1500);
+      ok(/Ruby · Polka dots · Star/.test(await g.textContent('#myBallInfo')), 'GRIDLOCK shows the same ball: ' + (await g.textContent('#myBallInfo')));
+      await g.evaluate(() => document.getElementById('myBall').click()); await g.waitForTimeout(800);
+      await g.evaluate(() => document.querySelector('#tabBody [data-c=col][data-v="#ff6fb5"]').click());
+      await g.close(); await V(() => __vyro.paintMenu());
+      ok(await V(() => __vyro.LOOK.col) === '#ff6fb5' && await V(() => __vyro.LOOK.pat) === 'dots', 'pink chosen in GRIDLOCK is VYRO’s ball too' + tag);
+    }
     await V(() => __vyro.closeStudio());
 
     // pickups are coins: once each, live in the HUD, never in the practice run

@@ -1336,7 +1336,8 @@ tracks, characters or look.
   takes you back to the last lit checkpoint; with none lit yet, the level restarts.
 - **Modes**: Endless shows your current and best distance for each world. Levels shows which levels you've finished,
   with a world picker.
-- **Ball Studio**: a glossy ball (no stripes) that reflects the world it's in. Turn it by dragging.
+- **Ball Studio**: a glossy ball that reflects the world it's in. Turn it by dragging. Since §37 it is the **same ball
+  and the same shop as GRIDLOCK's** (the notes below are how VYRO's own studio worked before that).
   - ✅ **Like GRIDLOCK** (owner: "i want it to be like gridlock where you can choose your own color and styles"). Tabs:
     **Colour · Pattern · Decoration · Finish**, and anything you don't have yet can be **tried on first** (Buy and
     wear / Take it off; leaving the studio takes off what you only tried).
@@ -1873,3 +1874,34 @@ and this goes into PR #41 (not merged until reviewed).
   Together when both are through, an Endless race when both have fallen. Shells, rocks and boards are shared.
 - Tested in `tools/vyro-mp-test.js` (rooms, public lobby, all three modes, chat, split screen, nearby, a phone).
 
+## 37. One ball for GRIDLOCK and VYRO (December 2026)
+
+- ✅ **The same ball in both games** (owner: "I want vyro and gridlock balls to be same and not choose a differ ball
+  in vyro"). Asked what should happen to VYRO's studio, the owner said: "It will use gridlock's ball but you can still
+  change it", gems: "Keep as is", the Ball Studio button: "Keep it".
+- ✅ **Both Ball Studios stay**, and both change the one ball. Change it in GRIDLOCK and VYRO shows it; change it in
+  VYRO and GRIDLOCK shows it. Your ball's name card in each game says "also your VYRO ball" / "also your GRIDLOCK ball".
+- ✅ **One shop, everything from both studios**, at the same prices in both games:
+  - Colours: free (19 swatches, Any colour, Hex, and a second colour).
+  - 💎 Special colours: Ruby 3, Gold Leaf 4, Aurora 5, Opal 6, Nebula 8. A special colour is a colour with its own
+    shine; picking a plain colour takes the shine off (you still own it).
+  - Patterns: GRIDLOCK's twelve for coins (Belt and Stripes included, now in VYRO too) and four for 💎 gems: Ripples 3,
+    Starlight 5, Facets 6, Petals 7.
+  - Decorations: GRIDLOCK's seven (Number 8 included, now in VYRO too).
+  - Finishes for coins: Glossy (free), Pearl 60, Sea Glass 60, Metallic 80, Glitter 100, Coral 120, Sunset 200,
+    Mirror 300.
+- ✅ **Gems stay as they are:** found only in VYRO (one in every level, more in Endless) and spent on the special
+  colours and patterns, in either game's studio.
+- ✅ **Nothing is lost** (💡): everything bought in VYRO's old studio is yours in the shared shop. Two VYRO items share
+  a name with a GRIDLOCK one: VYRO's gem "Starlight" pattern was called Stars, and its gem colour Galaxy is now
+  **Nebula**, so they don't mix up with GRIDLOCK's Stars and Galaxy patterns. VYRO's old gem Marble is GRIDLOCK's Marble.
+  Pearl was free in VYRO, so anyone who played VYRO owns Pearl.
+- 💡 **Which ball you wear at first:** if you already had a GRIDLOCK ball, that one. If you only ever played VYRO, your
+  VYRO ball (its colour, pattern, decoration and finish). A new player starts with GRIDLOCK's blue glossy ball.
+- 💡 VYRO's old "finish colour" choice is gone: every ball has a colour you pick. A ball that used it keeps that
+  colour as a colour code.
+- 💡 In VYRO the world shows a little more strongly in the ball than in GRIDLOCK's studio, so it still looks like it
+  belongs on the beach, the mountain or in the sky.
+- In multiplayer, other players' balls (GRIDLOCK's balls in the maze, VYRO's ghosts) are drawn the same way, with
+  their special colours and new patterns.
+- Code: `games/ball.js` (the shop, the saved ball and the drawing). Tests: `tools/ball-test.js`, `tools/vyro-test.js`.
