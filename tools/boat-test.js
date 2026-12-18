@@ -1,4 +1,4 @@
-// Boat Simulation on a computer and a phone: the war is gone, three.js comes from the site, AI boats and whales,
+// Boat Simulation on a computer and a phone: war (warship, fleets, bombers, cannon), three.js comes from the site, AI boats and whales,
 // weather, fishing, the fish book, the shop and saving, then the touch controls.
 // Run with a static server on the site folder:  python3 -m http.server 8765  then  node tools/boat-test.js
 const { chromium, devices } = require('playwright');
@@ -17,8 +17,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   ok(await D(() => typeof THREE !== 'undefined' && THREE.REVISION === '128'), 'three.js r128 loads from the site');
   ok(!outside.some(u => /cdnjs|peerjs/.test(u)), 'nothing is loaded from cdnjs or PeerJS');
   const txt = await p.textContent('#start');
-  ok(!/war/i.test(await p.textContent('#s-weather')) && !/warship/i.test(txt), 'no War weather and no warship');
-  ok(!/cannon|machine gun/i.test(await p.textContent('#hint')), 'no weapons in the help line');
+  ok(/War/.test(await p.textContent('#s-weather')) && /Warship/.test(await p.textContent('#s-style')), 'War weather and the warship are there');
+  ok(/cannon/i.test(await p.textContent('#hint')) && /machine gun/i.test(await p.textContent('#hint')), 'the help line explains the cannon and machine gun');
   ok((await p.textContent('#s-style')).includes('🔒 Ferry'), 'shop boats show a lock on the start screen');
   await p.click('#s-style button:has-text("Kayak")');
   ok(!(await p.isHidden('#shop')), 'tapping a locked boat opens the shop');
@@ -41,7 +41,20 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   // weather still works
   for (const w of ['Rain', 'Storm', 'Fog', 'Snow', 'Clear']) { await p.keyboard.press('Tab'); await p.click('#p-tabs button:has-text("Weather")'); await p.click(`#p-weather button:has-text("${w}")`); await p.keyboard.press('Tab'); await p.waitForTimeout(300) }
   ok(await D(() => __dbg.S.weather) === 'clear', 'every weather can be picked and the game keeps running');
-  await p.keyboard.press('Tab'); await p.click('#p-tabs button:has-text("Boat")'); await p.keyboard.press('Tab');
+  // war: the warship, other ships fighting, bombers, the cannon and the machine gun
+  await p.keyboard.press('Tab'); await p.click('#p-tabs button:has-text("Weather")'); await p.click('#p-weather button:has-text("War")'); await p.keyboard.press('Tab');
+  ok(await D(() => __dbg.S.style) === 'warship', 'War weather puts you on the warship');
+  await p.waitForFunction(() => __dbg.fleet.length && __dbg.planes.length, null, { timeout: 10000 }).catch(() => {});
+  ok(await D(() => __dbg.fleet.length === 6 && __dbg.fleet.filter(f => f.def.team === 'enemy').length === 3), 'three allied and three enemy ships are in the fight');
+  ok(await D(() => __dbg.planes.length) === 3, 'bombers fly over');
+  await D(() => { __dbg.B.v = 0 }); await p.keyboard.press('f');
+  ok(await D(() => __dbg.war().shells > 0 && __dbg.war().cool > 0 && __dbg.FG.state === 'idle'), 'F fires the cannon on the warship (and does not fish)');
+  await p.keyboard.down('g'); await p.waitForTimeout(500);
+  ok(await D(() => __dbg.war().tracers) > 0, 'holding G fires the machine gun'); await p.keyboard.up('g');
+  ok(await D(() => { const f = __dbg.fleet.find(q => q.def.team === 'enemy'), hp = f.hp; __dbg.explode(f.x, f.z, 12); return f.hp < hp }), 'a big hit damages an enemy ship');
+  await p.keyboard.press('Tab'); await p.click('#p-tabs button:has-text("Weather")'); await p.click('#p-weather button:has-text("Clear")');
+  await p.click('#p-tabs button:has-text("Boat")'); await p.click('#p-style button:has-text("Speedboat")'); await p.keyboard.press('Tab');
+  ok(await D(() => __dbg.fleet.length === 0 && __dbg.planes.length === 0), 'clear weather sends the fleets and bombers away');
   // fishing
   // driving fast: cannot cast
   await D(() => { __dbg.B.v = 10 }); await p.keyboard.press('f');
@@ -121,7 +134,14 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await m.evaluate(() => { __dbg.B.v = 0 });
   const db = await m.locator('#t-dive').boundingBox(); await m.mouse.move(db.x + 20, db.y + 20); await m.mouse.down(); await m.waitForTimeout(1200); await m.mouse.up();
   ok(await m.evaluate(() => __dbg.B.d) > 2, 'holding Dive takes the submarine down');
+  await m.tap('#t-menu'); await m.tap('#p-style button:has-text("Warship")'); await m.tap('#p-close');
+  ok(!(await m.isHidden('#t-fire')) && !(await m.isHidden('#t-gun')) && await m.isHidden('#t-fish'), 'the warship gets Cannon and Gun buttons and no Fish button');
+  await m.evaluate(() => { __dbg.B.v = 0 }); await m.tap('#t-fire');
+  ok(await m.evaluate(() => __dbg.war().shells) > 0, 'Cannon fires on a phone');
+  const gb = await m.locator('#t-gun').boundingBox(); await m.mouse.move(gb.x + 20, gb.y + 20); await m.mouse.down();
+  ok(await m.waitForFunction(() => __dbg.war().tracers > 0, null, { timeout: 8000 }).then(() => true, () => false), 'holding Gun fires the machine gun on a phone'); await m.mouse.up();
   await m.tap('#t-menu'); await m.tap('#p-style button:has-text("Fishing")'); await m.tap('#p-close');
+  ok(await m.isHidden('#t-fire') && await m.isHidden('#t-gun'), 'no weapons buttons on the fishing boat in clear weather');
   const W = (f, ms = 10000) => m.waitForFunction(f, null, { timeout: ms, polling: 100 }).then(() => true, () => false);
   await m.evaluate(() => { __dbg.B.v = 0 }); await m.tap('#t-fish');
   ok(await W(() => __dbg.FG.state === 'wait'), 'Fish casts the line on a phone');
@@ -131,6 +151,8 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await m.setViewportSize({ width: 844, height: 390 }); await m.waitForTimeout(300);
   const fits = await m.evaluate(() => [...document.querySelectorAll('#touch .tb:not([hidden]),#joy')].every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth }));
   ok(fits, 'turned sideways, every control stays on the screen');
+  await m.tap('#t-menu'); await m.tap('#p-tabs button:has-text("Weather")'); await m.tap('#p-weather button:has-text("War")'); await m.tap('#p-close'); await m.waitForTimeout(300);
+  ok(await m.evaluate(() => [...document.querySelectorAll('#touch .tb:not([hidden]),#joy')].every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth })), 'in a war, sideways, every control (Cannon and Gun too) stays on the screen');
   console.log(errs.join('\n') || 'no errors'); console.log(pass + ' passed, ' + fail + ' failed');
   await b.close(); process.exit(fail || errs.length ? 1 : 0);
 })();
