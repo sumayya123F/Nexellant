@@ -161,6 +161,7 @@ body.light #mpBar{background:#fff9;color:#3a2418}
 /* no internet: nearby play and split screen */
 .offnote{margin:12px 0 0;font-weight:700;color:var(--gold)}body.light .offnote{color:#b9512e}
 .card2 p.muted{font-size:13px;margin:4px 0 0}
+.endrow{display:inline-flex;gap:6px;align-items:center;margin-left:8px;font-weight:700;font-size:14px}.endrow input{width:72px;min-height:44px;border-radius:12px;padding:6px 8px;font:inherit;text-align:center;background:#ffffff0d;color:var(--ink);border:2px solid #ffffff22}body.light .endrow input{background:#fff;border-color:#0000001a}.endrow button{min-width:44px;min-height:44px;padding:0}.lvnote{display:block;font-size:13px;margin-top:4px}
 .p2row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;font-weight:700;font-size:14px}
 .p2cols{display:flex;gap:6px;flex-wrap:wrap}
 .p2cols button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:inset -3px -5px 8px #0003,0 1px 3px #0005}
@@ -249,7 +250,7 @@ body.light .stag{background:#fff9;color:#3a2418}
       <div class="card2" id="splitCard"><b>🎮 This device — split screen for 2</b>
         <p class="muted">Two players, one screen, each with their own half. Player 1: <b>W A S D</b> and <b>Space</b> to jump. Player 2: the <b>arrow keys</b> and <b>Enter</b> to jump. On a touch screen each player gets their own buttons; turn a phone sideways.</p>
         <div class="p2row">Player 2’s ball <div class="p2cols" id="p2Cols"></div></div>
-        <div class="p2row"><label for="splitLv">Maze</label><select id="splitLv"></select></div>
+        <div class="p2row"><label for="splitLv">Maze</label><select id="splitLv"></select><span class="endrow" id="splitEndRow" hidden><label for="splitEnd">Endless level</label><button type="button" data-step="-1" aria-label="One lower">−</button><input type="number" id="splitEnd" min="1" max="999" inputmode="numeric"><button type="button" data-step="1" aria-label="One higher">+</button></span><span class="muted lvnote" id="splitEndName"></span></div>
         <div class="joinrow"><button class="primary" id="splitBtn">🎮 Play on this device</button></div></div>
       <p id="lobbyMsg" style="font-weight:700"></p>
     </div>
@@ -258,7 +259,7 @@ body.light .stag{background:#fff9;color:#3a2418}
         <div class="roomhead"><b id="roomName"></b><span class="muted" id="roomCount"></span></div>
         <p class="muted" id="roomHint" style="margin:2px 0 0;font-size:13px"></p>
         <div id="roster"></div>
-        <div id="lvRow" style="margin-top:12px"><label class="muted" for="lvPick" style="font-weight:700;font-size:13px">Maze (the host chooses)</label><br><select id="lvPick"></select></div>
+        <div id="lvRow" style="margin-top:12px"><label class="muted" for="lvPick" style="font-weight:700;font-size:13px">Maze (the host chooses)</label><br><select id="lvPick"></select><span class="endrow" id="lvEndRow" hidden><label for="lvEnd">Endless level</label><button type="button" data-step="-1" aria-label="One lower">−</button><input type="number" id="lvEnd" min="1" max="999" inputmode="numeric"><button type="button" data-step="1" aria-label="One higher">+</button></span><span class="muted lvnote" id="lvEndName"></span></div>
         <p id="lobbyStatus" style="font-weight:700;margin:12px 0 0"></p>
         <div class="row"><button class="primary" id="readyBtn">Ready</button><button class="primary" id="startBtn">Start</button><button id="nbAddBtn" style="display:none">➕ Add players</button><button id="leaveBtn">Leave</button></div>
       </div>
@@ -340,7 +341,7 @@ body.light .stag{background:#fff9;color:#3a2418}
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
   <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Decorations only change how your ball looks.</p>
   <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. Nets and mushrooms catch them too, so they wait for nets and roll around mushrooms. You can turn them off in the pause menu.</p>
-  <h4>👥 Multiplayer</h4><p>Together (up to 8 players), Race (up to 8) or Team Challenge (up to 4). Join whoever is online, or make a private room with a code. Other players are glossy balls without an antenna.</p>
+  <h4>👥 Multiplayer</h4><p>Together (up to 8 players), Race (up to 8) or Team Challenge (up to 4). Join whoever is online, or make a private room with a code. In a room the host picks the maze: one of the 15 levels or any Endless level (1 to 999). Other players are glossy balls without an antenna.</p>
   <p><b>📶 Nearby, no internet:</b> phones and computers on the same Wi-Fi, or on one phone’s hotspot, can play together. One player taps <b>Host nearby</b>; each friend taps <b>Join nearby</b> and scans the host’s code with the camera, then the host scans theirs.</p>
   <p><b>🎮 Split screen, one device:</b> two players share the screen in Together or Race, each with their own half. Player 1 uses <b>W A S D</b> and <b>Space</b> to jump; Player 2 uses the <b>arrow keys</b> and <b>Enter</b>. On a touch screen each player gets their own buttons on their half: turn a phone sideways so each of you has a side.</p>
   <h4>🔊 Sound</h4><p>🎵 turns the music on or off and 🔊 the sound effects, on the menu and in the pause menu. Your choice is saved.</p>
@@ -377,7 +378,7 @@ let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
 let settings=Object.assign({sound:true,music:false,pad:null,ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
 // music waits until the player turns it on (musicPick: they chose it themselves; saved settings from before start with it off)
 if(!settings.musicPick)settings.music=false;
-let LEVELS=[],BASE=15;     // BASE: the hand-made levels in levels.json; the Endless ones come after them
+let LEVELS=[],BASE=15;const EMAX=999;   // EMAX: the highest endless level a multiplayer host can pick     // BASE: the hand-made levels in levels.json; the Endless ones come after them
 
 /* ---------- maze sizes (world units) ---------- */
 const CW=4,WT=.7,WH=2.4,BR=.7;            // corridor width, wall thickness, wall height, ball radius
@@ -393,12 +394,12 @@ $('themeBtn').onclick=()=>{try{localStorage.setItem('nexellant-theme',isLight()?
 window.addEventListener('storage',e=>{if(e.key==='nexellant-theme')paintTheme()});
 
 /* ---------- level list ---------- */
-const unlocked=i=>i===0||progress.done.includes(LEVELS[i-1].id);
-const num=i=>LEVELS.slice(0,i+1).filter(l=>l.difficulty===LEVELS[i].difficulty).length;   // Level 1–5 within its section
+const unlocked=i=>i===0||progress.done.includes(i>BASE?'endless-'+(i-BASE):LEVELS[i-1].id);
+const num=i=>i>=BASE?i-BASE+1:LEVELS.slice(0,i+1).filter(l=>l.difficulty===LEVELS[i].difficulty).length;   // Level 1–5 within its section
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function drawLevels(){
-  ensureLv(BASE+endlessNext()-1);
-  for(const diff of ['Easy','Medium','Hard','Endless'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l,i])=>l.difficulty===diff&&(diff!=='Endless'||i>=LEVELS.length-6)).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
+  const top=BASE+endlessNext()-1;for(let i=Math.max(BASE,top-5);i<=top;i++)ensureLv(i);
+  for(const diff of ['Easy','Medium','Hard','Endless'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l,i])=>l.difficulty===diff&&(diff!=='Endless'||(i>top-6&&i<=top))).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
       <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}${mirrorOf(l)?'<i class="tr">🪞 Hall of mirrors</i>':''}</button>`}).join('');
   const n=LEVELS.slice(0,BASE).filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${BASE}`;
@@ -1591,7 +1592,9 @@ function drawTreasure(t){const tr=world.tr;if(!tr)return;
 // every endless level is made from its number, so endless level 7 is the same maze for everybody, every time.
 // The same kind of maze as Easy and Medium (mirror-symmetric, see tools/gridlock/levels.py), with hurdles, low blocks and jump ramps.
 const endlessNext=()=>{let n=1;while(progress.done.includes('endless-'+n))n++;return n};
-function ensureLv(i){while(LEVELS.length&&LEVELS.length<=i)LEVELS.push(endlessLevel(LEVELS.length-BASE+1))}
+// any endless level can be made on its own (multiplayer can pick endless 40 without making 1 to 39 first), so LEVELS may have gaps after BASE
+function ensureLv(i){if(LEVELS.length&&Number.isInteger(i)&&i>=BASE&&i<BASE+EMAX&&!LEVELS[i])LEVELS[i]=endlessLevel(i-BASE+1)}
+const okLv=i=>Number.isInteger(i)&&i>=0&&i<BASE+EMAX&&(ensureLv(i),!!LEVELS[i]);
 const seeded=str=>{let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);let a=h>>>0;
   return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 function symMaze(w,h,R,loops,plaza){
@@ -2288,7 +2291,7 @@ function onRoster(){if(!mp.net)return;const before=new Set(mp.roster.map(p=>p.id
     for(const id of before)if(!now.has(id)){addEvent(`${mp.lastNames&&mp.lastNames.get(id)||'Someone'} left.`,null);const pr=mp.peers.get(id);if(pr)pr.gone=true}}
   mp.lastNames=new Map(mp.names);
   // a room takes the host's mode and level
-  if(mp.room){const L=byJoin(mp.roster)[0];if(L&&L.id!==mp.net.id){if(L.mode&&L.mode!==mp.mode){mp.mode=L.mode;mp.net.track(myMeta())}if(L.lv!=null)mp.lv=L.lv}}
+  if(mp.room){const L=byJoin(mp.roster)[0];if(L&&L.id!==mp.net.id){if(L.mode&&L.mode!==mp.mode){mp.mode=L.mode;mp.net.track(myMeta())}if(okLv(L.lv))mp.lv=L.lv}}
   mp.matchOn=mp.roster.some(p=>p.st==='play'&&p.id!==mp.net.id);
   if(mp.match)for(const [id,pr] of mp.peers){pr.name=nameOf(id);if(!mp.roster.some(q=>q.id===id&&q.st==='play'))pr.gone=true}
   paintLobby()}
@@ -2372,7 +2375,7 @@ function startMatch(players){
   let lv=mp.lv;if(!mp.room){const pool=LEVELS.slice(0,BASE).map((l,i)=>i).filter(i=>i!==mp.lastLv);lv=pool[Math.floor(Math.random()*pool.length)]}
   const msg={t:'start',lv,mode:mp.mode,ids:byJoin(players).map(p=>p.id),delay:3500};mp.waitSent=false;mp.waitEnd=0;mp.net.send('g',msg);beginMatch({...msg,id:mp.net.id})}
 function beginMatch(p){
-  if(!LEVELS[p.lv]||p.lv>=BASE)return;mp.lastLv=p.lv;
+  if(!okLv(p.lv))return;mp.lastLv=p.lv;
   mp.match={lv:p.lv,mode:MODES[p.mode]?p.mode:mp.mode,ids:p.ids,fin:new Map(),startAt:performance.now()+(p.delay||3500),first:null,tailEnd:0,ended:false,teamN:Math.max(2,Math.min(4,p.ids.length))};
   mp.peers=new Map();mp.paused=false;mp.mapOpen=false;setSt('play');
   startLevel(p.lv,true)}
@@ -2493,14 +2496,28 @@ function paintLobby(){
       <em class="${p.st}">${p.st==='ready'?'✓ Ready':p.st==='play'?'Playing':'Not ready'}</em>${me?'':`<button class="mute" data-mute="${p.id}">${mp.muted.has(p.id)?'Unmute':'Mute'}</button>`}</div>`}).join('');
   $('readyBtn').textContent=mp.st==='ready'?'Not ready':'Ready';$('readyBtn').classList.toggle('primary',mp.st!=='ready');
   const host=mp.room&&lid===mp.net.id,here=mp.roster.filter(p=>p.st!=='play'),allReady=here.length>=M.min&&here.every(p=>p.st==='ready');
-  $('lvPick').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>`<option value="${i}"${i===mp.lv?' selected':''}>${l.difficulty} ${num(i)} · ${l.name}</option>`).join('');
-  $('lvPick').disabled=!host;$('lvRow').style.display=mp.room?'':'none';
+  paintLvPick('lv',mp.lv,host);$('lvRow').style.display=mp.room?'':'none';
   $('startBtn').style.display=host?'':'none';$('startBtn').disabled=!allReady||mp.matchOn||here.length>M.max;
   let st='';if(mp.matchOn)st='A match is being played. You\'ll play in the next one.';
   else if(here.length<M.min)st=`Waiting for players: ${M.name} needs at least ${M.min}.`;
   else if(mp.room)st=allReady?(host?'Everyone is ready. Press Start!':'Everyone is ready. Waiting for the host to start.'):'Waiting for everyone to press Ready.';
   else st=allReady?'Starting…':mp.waitEnd?'':'Press Ready. The match starts when everyone is ready.';
   $('lobbyStatus').dataset.base=st;paintCount();$('chatToggle').checked=settings.chat;paintChat()}
+/* the maze picker (a room's host, and split screen): the 15 levels, or Endless with any number from 1 to 999 */
+function paintLvPick(pre,lv,on){const sel=$(pre==='lv'?'lvPick':'splitLv'),end=$(pre+'End'),row=$(pre+'EndRow'),note=$(pre+'EndName');if(!sel||!LEVELS.length)return;
+  const isE=Number.isInteger(lv)&&lv>=BASE,want=isE?'E':String(lv);
+  const g=d=>LEVELS.slice(0,BASE).map((l,i)=>[l,i]).filter(([l])=>l.difficulty===d).map(([l,i])=>`<option value="${i}">${d} ${num(i)} · ${esc(l.name)}</option>`).join('');
+  const html=['Easy','Medium','Hard'].map(d=>`<optgroup label="${d}">${g(d)}</optgroup>`).join('')+'<optgroup label="Endless"><option value="E">♾️ Endless: pick a number</option></optgroup>';
+  if(sel.dataset.html!==html){sel.innerHTML=html;sel.dataset.html=html}
+  if(sel.value!==want)sel.value=want;sel.disabled=!on;row.hidden=!isE;
+  for(const b of row.querySelectorAll('button'))b.disabled=!on;end.disabled=!on;
+  if(isE){if(document.activeElement!==end)end.value=lv-BASE+1;ensureLv(lv);const L=LEVELS[lv];note.textContent=L?`${L.name} · ${(WORLDS[L.world]||WORLDS.meadow).label}`:''}else note.textContent=''}
+function wireLvPick(pre,set){const sel=$(pre==='lv'?'lvPick':'splitLv'),end=$(pre+'End'),row=$(pre+'EndRow');
+  const pickN=n=>{n=Math.max(1,Math.min(EMAX,Math.round(+n)||1));set(BASE+n-1)};
+  sel.addEventListener('change',()=>{if(sel.value==='E')pickN(endlessNext());else set(+sel.value)});
+  end.addEventListener('change',()=>pickN(end.value));
+  end.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();end.blur();pickN(end.value)}});
+  row.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b)pickN((+end.value||1)+ +b.dataset.step)})}
 function paintCount(){const el=$('lobbyStatus');if(!el)return;let t=el.dataset.base||'';
   if(mp.waitEnd&&!mp.match&&!mp.room){const s=Math.max(0,Math.ceil((mp.waitEnd-performance.now())/1000));t=`Starting in ${s} s with the players who are ready.`}if(el.textContent!==t)el.textContent=t}
 
@@ -2525,7 +2542,7 @@ $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click
 $('readyBtn').onclick=()=>{if(mp.st==='play')return;setSt(mp.st==='ready'?'lobby':'ready')};
 $('startBtn').onclick=()=>{const M=MODES[mp.mode],here=mp.roster.filter(p=>p.st!=='play');if(isLeader()&&here.every(p=>p.st==='ready')&&here.length>=M.min)startMatch(here)};
 $('leaveBtn').onclick=async()=>{await disconnect();paintLobby()};
-$('lvPick').onchange=e=>{mp.lv=+e.target.value;mp.net&&mp.net.track(myMeta())};
+wireLvPick('lv',lv=>{mp.lv=lv;mp.net&&mp.net.track(myMeta());paintLobby()});
 $('roster').addEventListener('click',e=>{const b=e.target.closest('[data-mute]');if(!b)return;const id=b.dataset.mute;mp.muted.has(id)?mp.muted.delete(id):mp.muted.add(id);paintLobby()});
 $('chatToggle').onchange=e=>{settings.chat=e.target.checked;store.set('gridlock-settings',settings);paintChat()};
 for(const f of document.querySelectorAll('.chatform')){f.querySelector('.phr').innerHTML=phraseBar();
@@ -2548,13 +2565,13 @@ let p2col=(()=>{const c=store.get('gridlock-p2',{}).col;return /^#[0-9a-f]{6}$/i
 const p2Default=()=>P2COLS.find(c=>Math.hypot(...rgbOf(c).map((v,i)=>v-rgbOf(look.col)[i]))>.4)||P2COLS[0];
 function paintSplitCard(){const card=$('splitCard');if(!card)return;card.style.display=mp.mode==='team'?'none':'';    // Team Challenge needs a device each
   const c=p2col||p2Default();$('p2Cols').innerHTML=P2COLS.map(h=>{const n=(SWATCHES.find(w=>w[0]===h)||[h,'Colour'])[1];return `<button type="button" data-p2="${h}" aria-label="${n}" title="${n}" style="background:${h}"${h===c?' class="on"':''}></button>`}).join('');
-  if(LEVELS.length&&!$('splitLv').options.length)$('splitLv').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>`<option value="${i}"${i===mp.lv?' selected':''}>${l.difficulty} ${num(i)} · ${l.name}</option>`).join('');
+  if(LEVELS.length)paintLvPick('split',SP.pick!=null?SP.pick:mp.lv,true);
   $('splitBtn').textContent=`🎮 Play ${MODES[mp.mode].name} on this device`}
 $('p2Cols').addEventListener('click',e=>{const b=e.target.closest('[data-p2]');if(!b)return;p2col=b.dataset.p2;store.set('gridlock-p2',{col:p2col});paintSplitCard()});
-$('splitLv').onchange=e=>{mp.lv=+e.target.value};
-$('splitBtn').onclick=()=>{if(mp.mode==='team')return;startSplit(mp.mode,+$('splitLv').value||0)};
+wireLvPick('split',lv=>{SP.pick=lv;paintSplitCard()});
+$('splitBtn').onclick=()=>{if(mp.mode==='team')return;startSplit(mp.mode,SP.pick!=null?SP.pick:okLv(mp.lv)?mp.lv:0)};
 function startSplit(mode,lv){
-  if(!LEVELS[lv]||lv>=BASE)lv=0;SP.mode=mode==='race'?'race':'together';SP.lv=lv;
+  if(!okLv(lv))lv=0;SP.mode=mode==='race'?'race':'together';SP.lv=lv;
   const f=document.activeElement;if(f&&f.blur)f.blur();      // so Enter (Player 2's jump) never presses a button
   startLevel(lv,false);if(!renderer||state!=='play')return;
   const race=SP.mode==='race';Object.assign(SP,{on:true,view:true,act:0,fin:[null,null],first:-1,dk:[0,0],lastRoll:[0,0]});

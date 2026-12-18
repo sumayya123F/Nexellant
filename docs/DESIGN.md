@@ -761,7 +761,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
   **👥 Play with Friends** (create a room with a 4-letter code, or type one in). A room keeps the host's mode, so
   friends can join from any mode's lobby.
 - **Lobby:** each player's ball, name and Ready state, a Mute button for everyone else, and chat. In a room the
-  **host** (whoever made it) picks the maze from all 15 levels and presses **Start** once everyone is Ready. A public
+  **host** (whoever made it) picks the maze from all 15 levels or an Endless level and presses **Start** once everyone is Ready. A public
   lobby starts by itself when everyone is Ready, or **20 seconds** after enough players are Ready (then without the
   others), on a random maze. A 3-2-1 countdown starts every match. Late arrivals wait for the next match.
 - **In the maze:** you see the other players' balls (their own looks; a too-similar colour gets another shade for the
@@ -778,7 +778,7 @@ A **first-person maze game**. You are a glossy ball rolling through the maze to 
     map shows everyone with their name.
   - *Explored areas:* **shared** in Together and Team Challenge (what anyone has seen shows on everyone's map);
     your own in Race.
-  - *Mazes:* the 15 single-player levels (no new ones yet); you don't need to have unlocked them.
+  - *Mazes:* the 15 single-player levels, or any Endless level from 1 to 999 (see §36); you don't need to have unlocked them.
   - *Computer balls:* in **Together** only, the level's usual ones, moved by the host's game and copied to everyone;
     none in Race (fair) or Team Challenge (the team's own job).
   - *Coins:* coin spots, chests and gems work as in single-player (computer balls only bounce you, no coins) (your own save). A match pays
@@ -1832,3 +1832,12 @@ Owner: "For nexellant music, the voice is still the built-in voice which is not 
   websites, a key without Text to Speech permission, characters used up, or a wrong key.
 - 💡 **Test page:** open `/api/voice?test=1` to see whether the AI voice works, and why not (uses a few characters).
 
+## 36. GRIDLOCK: Endless levels in multiplayer (December 2026)
+Owner: "I want to be able to choose the endless levels in multiplayer gridlock".
+- ✅ A room's host (online or 📶 nearby) and 🎮 split screen can pick **Endless** in the maze list, then any number from
+  **1 to 999** (a number box with − and +). It starts at the next endless level you haven't finished, and shows the
+  maze's name and world. Everyone else in the room sees the choice but can't change it.
+- 💡 Every endless level is made from its number alone, so each device builds exactly the same maze; endless 40 is made
+  without making 1 to 39 first. The single-player Endless list is unchanged.
+- 💡 Public lobbies still pick a random maze from the 15 levels.
+- Tested in `tools/gridlock/endless-mp-test.js`.
