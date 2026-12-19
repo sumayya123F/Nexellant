@@ -2090,3 +2090,42 @@ option").
 - Code: `flipOf`, `makeFlip`, `checkSwirl`, `startFlip`, `stepFlip`, `listenFrame`, `trackStuck`, `saveStuck`,
   `buildSigns` and `myTimeWorld` in `games/gridlock/index.html`. Test: `tools/gridlock/ideas-test.js` (48 checks on a
   computer and a phone).
+
+## 43. VYRO: twin runs, ribbon bridges, sail gusts, World Swap and your time of day (December 2026)
+
+The owner picked V1 to V4 and R2 ("but it's just an option") from the idea board.
+
+- ✅ **V1 Twin run:** a mirror ball rolls on a glass track beside yours and copies your steering the other way round.
+  - 💡 The twin's track is lavender glass, 10.5 m from yours (middle to middle), the same shape and width. The twin is your
+    own ball, see-through, with a purple glow. The camera leans a little so you see both balls.
+  - 💡 The twin's track has its own rocks, and yours has a few too, so you have to think about both sides. If the twin hits
+    a rock it pops (you roll on, nothing else is lost).
+  - 💡 Everything the twin collects counts double: 2 coins for each shell, crystal or star, and 2 gems for a gem (twin
+    gems only in Endless).
+  - 💡 Where: about 1 in 10 Endless stretches after 300 m, in every world, and in the generated levels after the
+    hand-made ones (plan letter `m`).
+- ✅ **V2 Ribbon bridge:** hit a ramp at top speed (108 km/h or more, which means holding Faster) and your light trail
+  hardens into a ribbon in your ball's colour over the gap.
+  - 💡 It stays for 30 seconds. Anyone who comes along it later can roll across on it instead of jumping: you after a fall,
+    Player 2 in split screen, and other players online (their game is told where it is).
+  - 💡 No ribbons over the long cloud gaps of the Sky: the updraft blows them away, so the sail stays needed there.
+- ✅ **V3 Sail gusts (Sky World):** hold Space (Player 2: Enter) or the round ⛵ button on a phone to open a sail: a small
+  glider canopy in your ball's colour over the ball.
+  - 💡 In the air it slows your fall a lot. On the ground it holds you back a little. Side gusts (crosswinds) push you
+    about twice as hard while it is open.
+  - 💡 New in Sky: long cloud gaps (34 to 42 m) after a ramp, with a blue "⛵ HOLD SAIL ⛵" sign before them. Rings of air
+    rise inside; with the sail open, the updraft lifts you in gusts and carries you across. Without it you fall. The first
+    time, a message tells you which key or button to hold.
+  - 💡 Where: Sky Endless after 250 m, and the generated Sky levels (plan letter `u`).
+- ✅ **V4 World Swap:** in Endless, about every 1,000 m the track calms down and goes through a big portal in the next
+  world's colours (beach → mountain → sky → beach). On the other side you are in the next world, without stopping: the
+  screen flashes and says its name.
+  - 💡 Your best distance counts for the world you started in. Roll again starts back in that world.
+  - 💡 Endless races online swap too (everyone has the same track). Split screen and levels don't swap.
+- ✅ **R2 Match my time of day:** Settings → 🕒 Match my time of day, off at first. When it is on, the sky follows the
+  device clock: sunrise colours from 5:30 to 8, a sunset from 5:30 pm to 8:30 pm, and a dark blue sky with a moon and
+  stars at night. Daytime looks the same as before.
+- 💡 How to Play has a new page: "Twins, ribbons, sails and portals".
+- Code: `swapSegment`, `worldSwap`, `twinStep`, `makeRibbon`, `onRibbon`, `liftAt`, `sailDraw`, `liftDraw` and
+  `timeTint` in `games/vyro/index.html`. Test: `tools/vyro-ideas-test.js`.
+

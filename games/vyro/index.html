@@ -71,6 +71,11 @@ select{font:inherit;font-size:16px;padding:6px;border-radius:10px}
 .pad button{width:76px;height:76px;border-radius:22px;font-size:30px;padding:0;background:#ffffff70;border:2px solid #ffffffaa;color:#14263a;backdrop-filter:blur(4px);touch-action:none}
 .pad.r button{width:70px;height:62px;font-size:24px}
 .pad button.on{background:#ffffffd0}
+
+.pad.s{right:16px}.pad.s button{width:86px;height:86px;border-radius:50%;font-size:36px}body.btns .pad.s{bottom:calc(env(safe-area-inset-bottom) + 168px)}
+#swapFx{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(circle at 50% 55%,#fff 0,#ffffffd0 35%,#fff0 75%)}
+#swapFx.go{animation:swapFx 1s ease-out}@keyframes swapFx{0%{opacity:0}18%{opacity:.95}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#swapFx.go{animation-duration:.4s}}
 #stickZone{position:fixed;left:0;bottom:0;width:100%;height:62%;z-index:4;display:none;touch-action:none}
 #stickZone.show{display:block}
 #stick{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:#ffffff38;border:2px solid #ffffffb0;backdrop-filter:blur(3px);left:96px;top:calc(100% - 110px);transition:opacity .2s;opacity:.75}
@@ -184,6 +189,8 @@ body.split #mpBar{top:calc(env(safe-area-inset-top) + 10px);bottom:auto}
 <div class="pad l" id="padL"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
 <div class="pad l2" id="padL2"><button data-k="left2" aria-label="Player 2 steer left">◀</button><button data-k="right2" aria-label="Player 2 steer right">▶</button></div>
 <div class="pad r" id="padR"><button data-k="fast" aria-label="Faster">▲</button><button data-k="slow" aria-label="Slower">▼</button></div>
+<div class="pad s" id="padS"><button data-k="sail" aria-label="Hold to sail">⛵</button></div>
+<div id="swapFx" aria-hidden="true"></div>
 <div id="stickZone" aria-label="Joystick: drag to steer, up for faster, down for slower"><div id="stick"><i></i></div><span id="stickHint">Drag to steer · up faster · down slower</span></div>
 
 <!-- home -->
@@ -238,6 +245,7 @@ body.split #mpBar{top:calc(env(safe-area-inset-top) + 10px);bottom:auto}
     <label>🎵 Music <span class="row"><input type="range" id="musVol" min="0" max="1" step="0.05" aria-label="Music volume"><input type="checkbox" id="optMusic" aria-label="Music on"></span></label>
     <label>🔊 Sound effects <span class="row"><input type="range" id="sfxVol" min="0" max="1" step="0.05" aria-label="Sound effects volume"><input type="checkbox" id="optSound" aria-label="Sound effects on"></span></label>
     <label>Touch controls <select id="optTouch"><option value="stick">Joystick</option><option value="buttons">Buttons</option></select></label>
+    <label>🕒 Match my time of day <input type="checkbox" id="optTime" aria-label="Match my time of day"></label>
     <label>Graphics <select id="optQ"><option value="high">High</option><option value="low">Low (faster)</option></select></label>
     <label>Tutorial <button id="tutAgain">📖 Show How to play</button></label>
     <div class="row" style="margin-top:14px"><button class="go" id="setDone">Done</button></div>
@@ -408,9 +416,10 @@ const skyGeo=new THREE.SphereGeometry(500,32,16);skyGeo.setAttribute('color',new
 const sky=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;scene.add(sky);
 function paintSky(){const p=skyGeo.attributes.position,c=skyGeo.attributes.color,col=new THREE.Color(),low=new THREE.Color(WD.below);
   for(let i=0;i<p.count;i++){const y=p.getY(i)/500,k=Math.max(0,Math.min(1,y*2.2));col.copy(HORIZON).lerp(SKY,Math.pow(k,.7));if(y<0)col.copy(low);c.setXYZ(i,col.r,col.g,col.b)}c.needsUpdate=true}
+let SUNSPR=null;
 {const sc=document.createElement('canvas');sc.width=sc.height=128;{const x=sc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fffdf2');g.addColorStop(.32,'#fff1c9');g.addColorStop(.4,'rgba(255,236,200,.35)');g.addColorStop(1,'rgba(255,236,200,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
  const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc),color:0xffffff,fog:false,transparent:true,opacity:.95,depthWrite:false}));
- sun.scale.set(80,80,1);sun.position.set(-150,90,-400);sky.add(sun)}
+ sun.scale.set(80,80,1);sun.position.set(-150,90,-400);sky.add(sun);SUNSPR=sun}
 // reflections for the glossy ball: a little studio built from each world's own sky (made once per world)
 const pmrem=new THREE.PMREMGenerator(renderer),envCache={};
 function envFor(wk){if(envCache[wk])return envCache[wk];const w=WORLDS[wk],env=new THREE.Scene(),g=new THREE.SphereGeometry(10,32,16),c=[],p=g.attributes.position;
@@ -460,7 +469,7 @@ function paintSea(cx,cz){const g=sea.geometry,p=g.attributes.position.array,col=
 // type: 0 sand/snow/cloud (hills), 1 low causeway (waves wash over), 2 water slide (slippery, your own waves), 3 gap (jump!),
 // 4 ramp, 5 snow-glide (fast, slippery ice that you leave a trail on). Lane A (X,Y,W,TY) is the track; lane B (XB…) is the
 // same except where the track splits into two routes.
-let X,Y,W,TY,XB,YB,WB,TB,SP,FAST,OBJ,gen,grng=Math.random,LV=null;
+let X,Y,W,TY,XB,YB,WB,TB,SP,FAST,TW,OBJ,gen,grng=Math.random,LV=null,GW='beach';
 const SAND=0,LOW=1,SLIDE=2,GAP=3,RAMP=4,GLIDE=5;
 const rnd=(a,b)=>a+Math.random()*(b-a);           // things that happen while you play
 const grnd=(a,b)=>a+grng()*(b-a);                 // the track itself (fixed for a level)
@@ -469,9 +478,10 @@ const ease=e=>{e=Math.max(0,Math.min(1,e));return e*e*(3-2*e)};
 // how hard things are: in Endless it is how far you've rolled; a level sets its own
 const diffAt=s=>LV?LV.d+s*.35:s;
 // plan letters: s plain · l low causeway · w water slide · j ramp + gap · x split · b surf board · g snow-glide · a avalanche · t tailwind · c crosswind
-const PLAN={s:SAND,l:LOW,w:SLIDE,j:GAP,x:'split',b:'board',g:GLIDE,a:'ava',t:'tail',c:'cross'};
-function resetTrack(level,seed){LV=level||null;grng=LV?seeded(LV.seed):seed!=null?seeded(seed):Math.random;X=[];Y=[];W=[];TY=[];XB=[];YB=[];WB=[];TB=[];SP=[];FAST=[];OBJ=[];
-  gen={s:0,x:0,dx:0,tdx:0,retarget:0,y:1.4,w:9,last:SAND,lastSurf:-400,lastRock:0,lastShell:20,plan:LV?LV.plan.split(' ').map(k=>PLAN[k]):null,planN:LV?LV.plan.split(' ').length:0,
+// · m twin run (a mirror ball beside you) · u a long cloud gap you cross with the sail (Sky; elsewhere a normal gap)
+const PLAN={s:SAND,l:LOW,w:SLIDE,j:GAP,x:'split',b:'board',g:GLIDE,a:'ava',t:'tail',c:'cross',m:'twin',u:'lift'};
+function resetTrack(level,seed){LV=level||null;grng=LV?seeded(LV.seed):seed!=null?seeded(seed):Math.random;X=[];Y=[];W=[];TY=[];XB=[];YB=[];WB=[];TB=[];SP=[];FAST=[];TW=[];OBJ=[];GW=WK;
+  gen={tw:0,swap:!LV&&!(MM&&MM.split),nextB:1000,s:0,x:0,dx:0,tdx:0,retarget:0,y:1.4,w:9,last:SAND,lastSurf:-400,lastRock:0,lastShell:20,plan:LV?LV.plan.split(' ').map(k=>PLAN[k]):null,planN:LV?LV.plan.split(' ').length:0,
     lastCP:0,finish:0,lastGem:LV?0:grnd(250,450),gem:!LV}}
 function at(A,s){const i=Math.max(0,Math.floor(s)),f=s-i;return A[i]+((A[i+1]??A[i])-A[i])*f}
 function lane(s,b){return b?{x:at(XB,s),y:at(YB,s),hw:at(WB,s)/2,t:TB[Math.floor(s)]??SAND,dy:at(YB,s+.5)-at(YB,s-.5),b:1}
@@ -480,44 +490,55 @@ function lane(s,b){return b?{x:at(XB,s),y:at(YB,s),hw:at(WB,s)/2,t:TB[Math.floor
 function trackAt(s,x){const a=lane(s,0),i=Math.floor(s);if(!(SP[i]||SP[i+1]))return a;const b=lane(s,1);if(x==null)x=st.x;
   return Math.abs(x-b.x)-b.hw<Math.abs(x-a.x)-a.hw?b:a}
 // what comes next in Endless: each world mixes its own stretches
-function pickType(){const r=grng(),p=gen.last;if(p===GAP||p==='split')return SAND;let t;
-  if(WK==='beach')t=r<.3?SAND:r<.52?LOW:r<.76?SLIDE:r<.9?GAP:'split';
-  else if(WK==='mountain')t=r<.26?SAND:r<.5?GLIDE:r<.72?'ava':r<.88?GAP:'split';
-  else t=r<.24?SAND:r<.46?'tail':r<.7?'cross':r<.88?GAP:'split';
+function pickType(){const r=grng(),p=gen.last;if(p===GAP||p==='split'||p==='lift')return SAND;let t;
+  if(GW==='beach')t=r<.3?SAND:r<.52?LOW:r<.76?SLIDE:r<.9?GAP:'split';
+  else if(GW==='mountain')t=r<.26?SAND:r<.5?GLIDE:r<.72?'ava':r<.88?GAP:'split';
+  else t=r<.22?SAND:r<.4?'tail':r<.58?'cross':r<.72?GAP:r<.86&&gen.s>250?'lift':'split';
+  if(gen.s>300&&p!=='twin'&&grng()<.1)t='twin';     // now and then a twin run, in every world
   return t===p&&t!==SAND?SAND:t}
-const fastType=()=>WK==='beach'?SLIDE:WK==='mountain'?GLIDE:SAND;
+const fastType=()=>GW==='beach'?SLIDE:GW==='mountain'?GLIDE:SAND;
 function genSegment(){const d=diffAt(gen.s);let type,board=false,zone=null;
+  if(gen.swap&&gen.s>=gen.nextB-150){swapSegment();return}   // World Swap: Endless changes world about every 1,000 m
   if(gen.plan){if(!gen.plan.length){if(!gen.finish){gen.finish=gen.s+8;OBJ.push({k:'finish',s:gen.finish,u:0,b:0})}type='runout'}else type=gen.plan.shift()}
   else if(gen.s<90)type=SAND;
   else type=pickType();
   if(type==='board'){type=LOW;board=true}
-  if(type==='ava'||type==='tail'||type==='cross'){zone=type;type=SAND}
+  if(type==='ava'||type==='tail'||type==='cross'||type==='twin'){zone=type;type=SAND}
   // levels: a checkpoint at the start of a stretch, every 170 m or more
   if(LV&&type!=='runout'&&gen.s>60&&gen.s-gen.lastCP>=170){gen.lastCP=gen.s;OBJ.push({k:'cp',s:gen.s+2,u:0,b:0})}
   const narrow=Math.min(3.4,d/1400);
   if(type==='runout'){for(let k=0;k<160;k++)push(SAND,gen.y+(1.2-gen.y)*ease(k/14),gen.w+(9-gen.w)*ease(k/14),.15);gen.last=SAND;return}
-  if(type===GAP){   // a ramp, a gap (over the sea, a valley or the clouds), then a landing
+  if(type===GAP||type==='lift'){   // a ramp, a gap (over the sea, a valley or the clouds), then a landing
+    const long=type==='lift'&&GW==='sky',rs=gen.s;
     // first a short straight run-up, so nobody takes off sliding sideways
     for(let k=0;k<22;k++){gen.dx*=.8;gen.x+=gen.dx;const yy=gen.y+(1.2-gen.y)*ease(k/10),ww=gen.w+(8-narrow*.5-gen.w)*ease(k/10);pushLanes(gen.x,yy,ww,SAND,gen.x,yy,ww,SAND,false,0);gen.y=yy;gen.w=ww}
     gen.dx=0;gen.tdx=0;gen.retarget=20;
-    const L=18,G=Math.round(6+Math.min(5,d/900)),y0=gen.y,w0=gen.w,top=3.3,wr=8-narrow*.5;
+    const L=18,G=long?Math.round(grnd(34,42)):Math.round(6+Math.min(5,d/900)),y0=gen.y,w0=gen.w,top=3.3,wr=8-narrow*.5;
+    if(long)OBJ.push({k:'sign',s:rs+4,x:X[rs+4],y:Y[rs+4]+4.6,text:'⛵ HOLD SAIL ⛵',sail:true});
     for(let k=0;k<L;k++)push(RAMP,y0+(top-y0)*Math.pow((k+1)/L,2),w0+(wr-w0)*Math.min(1,(k+1)/8),.0);
-    for(let k=0;k<G;k++)push(GAP,top,wr,0);
+    const gs=gen.s;for(let k=0;k<G;k++)push(GAP,top,wr,0);
+    if(long)OBJ.push({k:'lift',s:gs+1,s1:gs+G-2,b:0});   // the updraft: hold Sail and the gusts carry you across
     for(let k=0;k<34;k++)push(SAND,1.4,wr,0);
-    gen.last=GAP;return}
+    gen.last=long?'lift':GAP;return}
   if(type==='split'){splitSegment(d,narrow);return}
-  const len=Math.round(type===SAND?grnd(zone?100:70,zone?140:130):type===LOW?grnd(55,95):grnd(70,120));
-  const mt=WK==='mountain',y0=gen.y,w0=gen.w,amp=Math.min(mt?2.1:1.25,(mt?.8:.4)+d/1500)*(zone==='cross'?.45:1),lam=grnd(42,70),ph=grng()*6.28;
-  const maxdx=type===SLIDE?.26:type===LOW?.3:type===GLIDE?.28:zone==='cross'?.16:.36,s0=gen.s,side=grng()<.5?-1:1;
+  const len=Math.round(zone==='twin'?grnd(130,170):type===SAND?grnd(zone?100:70,zone?140:130):type===LOW?grnd(55,95):grnd(70,120));
+  const mt=GW==='mountain',y0=gen.y,w0=gen.w,amp=Math.min(mt?2.1:1.25,(mt?.8:.4)+d/1500)*(zone==='cross'?.45:1),lam=grnd(42,70),ph=grng()*6.28;
+  const maxdx=type===SLIDE?.26:type===LOW?.3:type===GLIDE?.28:zone==='cross'?.16:zone==='twin'?.2:.36,s0=gen.s,side=grng()<.5?-1:1;
   for(let k=0;k<len;k++){const ee=ease(k/14);
     const ty=type===SAND?1.55+amp*Math.sin(k/lam*6.283+ph):type===LOW?.42:type===GLIDE?1+.55*Math.sin(k/lam*6.283+ph):.32;
     const tw=type===SAND?(zone==='cross'?8.4-narrow*.7:9-narrow):type===LOW?7.6-narrow*.8:type===GLIDE?7.2-narrow*.5:6.6-narrow*.6;
     if(--gen.retarget<=0){gen.tdx=grnd(-maxdx,maxdx);gen.retarget=Math.round(grnd(25,55))}
+    if(zone==='twin')gen.tw=k>=10&&k<len-8?side*TWIN_OFF:0;   // the twin's glass track runs beside yours
     push(type,y0+(ty-y0)*ee,Math.max(4.6,w0+(tw-w0)*ee),maxdx);
     // things on the track
     const s=gen.s-1,hw=W[s]/2;
+    if(zone==='twin'){if(k===10)OBJ.push({k:'twin',s,s1:s0+len-9,side,b:0});
+      if(k>=22&&k<len-14&&(k-22)%15===0)OBJ.push({k:'rock',tw:1,s,u:grnd(-hw+1,hw-1),r:grnd(.5,.72),b:0});          // rocks on the twin's track
+      if(k>=30&&k<len-14&&(k-30)%24===0)OBJ.push({k:'rock',s,u:grnd(-hw+.9,hw-.9),r:grnd(.5,.7),b:0});              // and a few on yours
+      if(k>=16&&k<len-18&&(k-16)%30===0&&grng()<.8){const u=grnd(-hw+1.2,hw-1.2);for(let j=0;j<4;j++)OBJ.push({k:'shell',tw:1,s:s+j*3,u,b:0})}
+      if(!LV&&k===Math.floor(len/2)+5&&grng()<.4)OBJ.push({k:'gem',tw:1,s,u:grnd(-hw+1.2,hw-1.2),b:0})}
     if(type!==SLIDE&&type!==GLIDE&&!zone&&k>16&&k<len-10&&s-gen.lastRock>11&&grng()<Math.min(.07,.022+d/40000)){gen.lastRock=s;OBJ.push({k:'rock',s,u:grnd(-hw+.9,hw-.9),r:grnd(.55,.85),b:0})}
-    if(WK==='beach'&&k===10&&(board||!LV&&(type===LOW||type===SLIDE)&&s-gen.lastSurf>520)){gen.lastSurf=s;OBJ.push({k:'surf',s,u:0,b:0})}
+    if(GW==='beach'&&k===10&&(board||!LV&&(type===LOW||type===SLIDE)&&s-gen.lastSurf>520)){gen.lastSurf=s;OBJ.push({k:'surf',s,u:0,b:0})}
     if(s-gen.lastShell>60&&k>8&&k<len-12&&grng()<.05){gen.lastShell=s;const u=grnd(-hw+1,hw-1);for(let j=0;j<4;j++)OBJ.push({k:'shell',s:s+j*3,u,b:0})}
     // a gem: in Endless now and then; in a level, one hidden about halfway, a little off the racing line
     if(k===Math.floor(len/2)&&(LV?!gen.gem&&gen.plan.length<=Math.floor(gen.planN/2):s-gen.lastGem>grnd(650,900))){gen.gem=true;gen.lastGem=s;OBJ.push({k:'gem',s,u:(grng()<.5?-1:1)*(hw-1.1),b:0})}
@@ -527,7 +548,12 @@ function genSegment(){const d=diffAt(gen.s);let type,board=false,zone=null;
     if(zone==='cross'&&k===4){OBJ.push({k:'sign',s:s0+4,x:X[s0+4],y:Y[s0+4]+4.6,text:side>0?'⚠ CROSSWIND →':'← CROSSWIND ⚠',warn:true});
       OBJ.push({k:'wind',tail:false,side,s:s0+24,s1:s0+len-8,f:Math.min(13,6.5+d/450),b:0})}
   }
-  gen.last=zone||type}
+  gen.tw=0;gen.last=zone||type}
+// World Swap: a calm stretch, a glowing portal, and on the other side the next world (beach → mountain → sky → beach)
+const WORDER=['beach','mountain','sky'],TWIN_OFF=10.5;
+function swapSegment(){const ps=Math.max(gen.s+60,gen.nextB),to=WORDER[(WORDER.indexOf(GW)+1)%3],y0=gen.y,w0=gen.w,s0=gen.s;gen.tdx=0;gen.retarget=999;
+  while(gen.s<ps+80){const k=gen.s-s0;push(SAND,y0+(1.4-y0)*ease(k/20),w0+(9-w0)*ease(k/20),.12)}
+  OBJ.push({k:'portal',s:ps,to,b:0});GW=to;gen.nextB+=1000;gen.retarget=0;gen.last=SAND}
 // a split: two routes you choose between early — a fast, risky one (a water slide, an ice glide or a narrow cloud path),
 // or a wide, safe, slower one. It opens like a Y over 45 m and stays solid in the middle until the routes are clearly apart.
 function splitSegment(d,narrow){const D=8.5,F=45,M=Math.round(grnd(90,130)),L=F+M+30,risky=grng()<.5?0:1,y0=gen.y,w0=gen.w,s0=gen.s,ft=fastType();
@@ -550,7 +576,7 @@ function splitSegment(d,narrow){const D=8.5,F=45,M=Math.round(grnd(90,130)),L=F+
   }
   gen.y=Y[gen.s-1];gen.w=W[gen.s-1];gen.last='split'}
 function push(type,y,w,maxdx){if(maxdx){gen.dx+=(gen.tdx-gen.dx)*(type===SLIDE||type===GLIDE?.022:.045);gen.x+=gen.dx}pushLanes(gen.x,y,w,type,gen.x,y,w,type,false,0);gen.y=y;gen.w=w}
-function pushLanes(xa,ya,wa,ta,xb,yb,wb,tb,split,fast){X.push(xa);Y.push(ya);W.push(wa);TY.push(ta);XB.push(xb);YB.push(yb);WB.push(wb);TB.push(tb);SP.push(split?1:0);FAST.push(fast);gen.s++}
+function pushLanes(xa,ya,wa,ta,xb,yb,wb,tb,split,fast){TW.push(gen.tw||0);X.push(xa);Y.push(ya);W.push(wa);TY.push(ta);XB.push(xb);YB.push(yb);WB.push(wb);TB.push(tb);SP.push(split?1:0);FAST.push(fast);gen.s++}
 function ensureTrack(upTo){while(gen.s<upTo+2)genSegment()}
 
 /* track meshes, built in 50 m chunks */
@@ -582,6 +608,10 @@ function arch(s,b,mat,label){const L=lane(s,b),g=new THREE.Group(),r=L.hw+.7;
   const a=new THREE.Mesh(new THREE.TorusGeometry(r,.2,10,40,Math.PI),mat);g.add(a);g.userData.ring=a;
   if(label){const t=textSprite(label,'#ffffffee','#ff6b5a',5,1.55);t.position.y=r+.9;g.add(t)}
   g.position.set(L.x,L.y,-s);return g}
+const PORTALM={};
+function portalMat(w){return PORTALM[w]||(PORTALM[w]=new THREE.MeshStandardMaterial({color:WORLDS[w].edge,emissive:WORLDS[w].edge,emissiveIntensity:.7,roughness:.3}))}
+// the twin's track: a glass-and-silver strip that shows the sky
+const twinMat=new THREE.MeshStandardMaterial({color:0xb9a8ff,metalness:.5,roughness:.1,envMapIntensity:1.5,emissive:0x7a5cff,emissiveIntensity:.32,transparent:true,opacity:.86,side:THREE.DoubleSide});
 const LANES=[[()=>X,()=>Y,()=>W,()=>TY],[()=>XB,()=>YB,()=>WB,()=>TB]];
 function buildChunk(ci){const a=ci*CH,b=Math.min(a+CH,gen.s-2);const grp=new THREE.Group();
   for(const ln of[0,1])for(const kind of[SAND,SLIDE,GLIDE]){const [LX,LY,LW,LT]=LANES[ln].map(f=>f());const pos=[],col=[],idx=[];let rows=0;
@@ -602,6 +632,10 @@ function buildChunk(ci){const a=ci*CH,b=Math.min(a+CH,gen.s-2);const grp=new THR
     if(kind!==SAND){// the water running down a slide, or the shiny ice of a snow-glide, a little above its floor
       const wp=[],wi=[];let n=0,po=false;for(let s=a;s<=b;s++){if(LT[s]!==kind||ln&&!SP[s]){po=false;continue}const hw=LW[s]/2-.35;wp.push(LX[s]-hw,LY[s]+.04,-s,LX[s]+hw,LY[s]+.04,-s);if(po)wi.push(n-2,n-1,n,n-1,n+1,n);n+=2;po=true}
       if(wi.length){const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));wg.setIndex(wi);wg.computeVertexNormals();const wm=new THREE.Mesh(wg,kind===SLIDE?slideMat:iceMat);wm.receiveShadow=true;grp.add(wm)}}}
+  {const pos=[],idx=[];let n=0,po=false;     // the twin's track in this chunk
+    for(let s=a;s<=b;s++){const o=TW[s];if(!o||TY[s]===GAP){po=false;continue}const x=X[s]+o,y=Y[s],hw=W[s]/2,z=-s,bt=y-1.1;
+      pos.push(x-hw,bt,z,x-hw,y,z,x+hw,y,z,x+hw,bt,z);if(po){const r0=n-4,r1=n;for(let q=0;q<3;q++)idx.push(r0+q,r0+q+1,r1+q,r0+q+1,r1+q+1,r1+q)}n+=4;po=true}
+    if(idx.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,twinMat);m.receiveShadow=true;grp.add(m)}}
   scenery(a,grp);
   for(const o of OBJ)if(o.s>=a&&o.s<a+CH&&!o.mesh)objMesh(o,grp);
   scene.add(grp);chunks.set(ci,grp)}
@@ -613,15 +647,23 @@ function scenery(a,grp){if(WK==='beach'||a<1)return;const s=a+rnd(0,CH),x0=X[Mat
     else{const g=new THREE.Group(),n=4+(Math.random()*3|0);for(let k=0;k<n;k++){const p=new THREE.Mesh(puffGeo,cloudMat),r=rnd(1.6,3.4);p.scale.set(r,r*.7,r);p.position.set(k*2.2-n,rnd(-.4,.6),rnd(-1,1));g.add(p)}
       g.position.set(x0+side*rnd(16,55),rnd(-5,7),-(s+rnd(-20,20)));grp.add(g)}}}
 function addObj(o){OBJ.push(o);const g=chunks.get(Math.floor(o.s/CH));if(g)objMesh(o,g)}
-function objMesh(o,grp){{const L=lane(o.s,o.b||0),y=L.y,x=L.x+(o.u||0);
+function objMesh(o,grp){{const L=lane(o.s,o.b||0),y=L.y,x=L.x+(o.u||0)+(o.tw?at(TW,o.s):0);
     if(o.k==='rock'){const m=new THREE.Mesh(rockGeo,rockMat);m.scale.set(o.r,o.r*.9,o.r);m.position.set(x,y+o.r*.55,-o.s);m.rotation.set(Math.random(),Math.random(),0);m.castShadow=true;o.mesh=m}
     if(o.k==='shell'){const m=new THREE.Mesh(WK==='beach'?shellGeo:WK==='mountain'?crystalGeo:starGeo,shellMat);if(WK==='beach')m.scale.set(1,.55,1.2);m.position.set(x,y+.45,-o.s);o.mesh=m}
     if(o.k==='gem'){const m=new THREE.Mesh(gemGeo,gemMat);m.scale.set(1,1.35,1);m.position.set(x,y+1,-o.s);m.castShadow=true;o.mesh=m}
     if(o.k==='surf'){const m=new THREE.Group(),bd=new THREE.Mesh(boardGeo,surfMat);bd.rotation.z=Math.PI/2;bd.scale.set(1,1,.35);m.add(bd);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.06,8,40),new THREE.MeshBasicMaterial({color:0xbffcf4,transparent:true,opacity:.8}));m.add(ring);m.position.set(x,y+1,-o.s);o.mesh=m}
-    if(o.k==='sign'){const m=o.warn?textSprite(o.text,'#ff7a6bee','#fff',10,2.8):o.fast?textSprite('⚡ FAST · RISKY','#ff7a6bee','#fff',9,2.8):textSprite('SAFE · SLOW','#ffffffee','#14a3b4',9,2.8);m.position.set(o.x,o.y,-o.s);o.mesh=m}
+    if(o.k==='sign'){const m=o.sail?textSprite(o.text,'#4f7dffee','#fff',10,2.8):o.warn?textSprite(o.text,'#ff7a6bee','#fff',10,2.8):o.fast?textSprite('⚡ FAST · RISKY','#ff7a6bee','#fff',9,2.8):textSprite('SAFE · SLOW','#ffffffee','#14a3b4',9,2.8);m.position.set(o.x,o.y,-o.s);o.mesh=m}
     if(o.k==='cp')o.mesh=arch(o.s,0,o.lit?cpMat:cpOffMat,'');
     if(o.k==='finish')o.mesh=arch(o.s,0,finMat,'FINISH');
+    if(o.k==='portal'){const w=WORLDS[o.to],m=new THREE.Group(),r=L.hw+1.4;
+      m.add(new THREE.Mesh(new THREE.TorusGeometry(r,.45,14,64,Math.PI),portalMat(o.to)));
+      const c=document.createElement('canvas');c.width=8;c.height=128;const x2=c.getContext('2d'),gr=x2.createLinearGradient(0,0,0,128);
+      gr.addColorStop(0,'#'+new THREE.Color(w.sky).getHexString());gr.addColorStop(1,'#'+new THREE.Color(w.hor).getHexString());x2.fillStyle=gr;x2.fillRect(0,0,8,128);
+      const disc=new THREE.Mesh(new THREE.CircleGeometry(r-.3,48,0,Math.PI),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,fog:false}));
+      disc.userData.shimmer=true;m.add(disc);
+      const t=textSprite(`${w.icon} ${w.n}`,'#ffffffee','#'+new THREE.Color(w.edge).getHexString(),8,2.5);t.position.y=r+2;m.add(t);
+      m.position.set(L.x,L.y,-o.s);o.mesh=m}
     if(o.k==='crack'){// zigzag cracks on the side that will be buried
       const g=new THREE.Group();for(let j=0;j<3;j++){const pts=[];let px=0;for(let q=0;q<=o.len;q+=2){const LL=lane(o.s+q,0);px=Math.max(.3,Math.min(LL.hw-.4,(j+1)*LL.hw/4+Math.sin(q*1.7+j)*.5));
           pts.push(LL.x+o.side*px,LL.y+.03,-(o.s+q))}
@@ -683,13 +725,13 @@ applyFinish();
 /* ---------- state ---------- */
 const P1={};let st=P1;          // st: the ball being moved or drawn right now (in split screen, each player's in turn)
 let state='menu';
-function resetRun(level,seed){resetTrack(level,seed);clearChunks();WAVES.length=0;ensureTrack(400);grooveClear();
+function resetRun(level,seed){if(swapHome){WK=swapHome;swapHome=null;applyWorld()}clearRibbons();resetTrack(level,seed);clearChunks();WAVES.length=0;ensureTrack(400);grooveClear();
   Object.assign(st,{s:2,x:X[2],vx:0,kx:0,v:12,y:Y[2]+R,vy:0,ground:true,steer:0,bonus:0,shells:0,coins:0,paid:new Set(),surf:0,surfGrace:0,surfDist:0,lift:null,dead:null,gems:0,
-    nextRogue:3,emit:0,prevSteer:0,glow:0,ripT:9,shake:0,startT:T,wipe:'',time:0,falls:0,cp:null,wind:0,gliding:false,mk:new Set(),done:false,out:false});
+    nextRogue:3,emit:0,prevSteer:0,glow:0,ripT:9,shake:0,startT:T,wipe:'',time:0,falls:0,cp:null,wind:0,gliding:false,mk:new Set(),done:false,out:false,twin:null,rampV:0,portals:new Set(),toldSail:false,sail:false,w0:WK});
   trailPts.length=0;ball.visible=true;
   for(const o of OBJ)o.taken=false;updateChunks(st.s)}
 const keys={};
-addEventListener('keydown',e=>{const k=e.code;if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space'].includes(k)){if(state==='play')e.preventDefault();keys[k]=true}
+addEventListener('keydown',e=>{const k=e.code;if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','Enter'].includes(k)){if(state==='play')e.preventDefault();keys[k]=true}
   if(k==='KeyT'&&state==='play'&&MM&&!SPL.on){e.preventDefault();openChat();return}if((k==='Escape'||k==='KeyP')&&state==='play')pause();else if(k==='Escape'&&state==='pause')resume();else if(k==='Escape'&&state==='studio')closeStudio();audioOn()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
@@ -714,10 +756,11 @@ let inp=0;
 const kk=(a,b)=>SPL.on?(inp?keys[b]:keys[a]):(keys[a]||keys[b]),pk=k=>pads[inp?k+'2':k];
 const inL=()=>kk('KeyA','ArrowLeft')||pk('left'),inR=()=>kk('KeyD','ArrowRight')||pk('right'),inF=()=>kk('KeyW','ArrowUp')||pk('fast'),inS=()=>kk('KeyS','ArrowDown')||pk('slow');
 const stk=()=>SPL.on?{x:0,y:0}:stick;
+const inSail=()=>kk('Space','Enter')||pk('sail');
 const wantSteer=()=>Math.max(-1,Math.min(1,(inR()?1:0)-(inL()?1:0)+deadz(stk().x)));
 const wantFast=()=>Math.max(inF()?1:0,Math.max(0,deadz(stk().y,.25))),wantSlow=()=>Math.max(inS()?1:0,Math.max(0,-deadz(stk().y,.25)));
 function showPads(on){const touch=matchMedia('(pointer:coarse)').matches,useStick=P.touch!=='buttons',sp=SPL.on;
-  $('stickZone').classList.toggle('show',on&&touch&&useStick&&!sp);$('padL').classList.toggle('show',on&&touch&&(sp||!useStick));$('padR').classList.toggle('show',on&&touch&&!useStick&&!sp);
+  $('stickZone').classList.toggle('show',on&&touch&&useStick&&!sp);$('padS').classList.toggle('show',on&&touch&&!sp&&WK==='sky');document.body.classList.toggle('btns',!useStick);$('padL').classList.toggle('show',on&&touch&&(sp||!useStick));$('padR').classList.toggle('show',on&&touch&&!useStick&&!sp);
   $('padL2').classList.toggle('show',on&&touch&&sp);if(!on){stick.id=null;stick.x=stick.y=0;for(const k in pads)pads[k]=false}}
 // block page zoom while playing (a stuck zoom can't be pinched back during a run)
 for(const ev of['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
@@ -734,7 +777,7 @@ function setVolumes(){if(!AC)return;sfxBus.gain.setTargetAtTime(P.sound?P.sfxVol
 function burst(f,dur,vol){if(!AC||!P.sound)return;const s=AC.createBufferSource();s.buffer=AC.userData.n;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=AC.createGain(),t=AC.currentTime;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(sfxBus);s.start();s.stop(t+dur)}
 function chime(f,when=0,vol=.12){if(!AC||!P.sound)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(sfxBus);o.start(t);o.stop(t+.5)}
-const SFX={gem(){[1318,1568,1976,2637].forEach((f,i)=>chime(f,i*.06,.09))},cp(){chime(784);chime(1175,.08);chime(1568,.16,.09)},rumble(){burst(160,1.6,.7);burst(90,2,.6)},
+const SFX={sail(){burst(1500,.35,.22);chime(659,0,.05)},gem(){[1318,1568,1976,2637].forEach((f,i)=>chime(f,i*.06,.09))},cp(){chime(784);chime(1175,.08);chime(1568,.16,.09)},rumble(){burst(160,1.6,.7);burst(90,2,.6)},
   crack(){for(let i=0;i<3;i++)setTimeout(()=>burst(2400,.06,.35),i*70)},gust(){burst(1200,.8,.25)},shell(){chime(1046)},finish(){chime(784);chime(988,.1);chime(1318,.2)}};
 function soundTick(){if(!AC)return;const on=state==='play'&&!st.dead,sp=on?st.v:0,t=AC.currentTime;
   rollG.gain.setTargetAtTime(on&&st.ground?Math.min(.18,sp/180):0,t,.08);rollF.frequency.setTargetAtTime(120+sp*9,t,.1);
@@ -772,6 +815,9 @@ function step(dt){if(st.done||st.out)return;if(marks())return;
   // controls: steering eases in, so it never feels twitchy; the joystick steers as much as you push it
   const want=wantSteer();st.steer+=(want-st.steer)*Math.min(1,dt*9);
   const tr=trackAt(st.s);
+  // the sail (Sky World): hold it open and you glide; updrafts lift you, side gusts push you harder
+  const sail=WK==='sky'&&!st.lift&&!!inSail();if(sail&&!st.sail)SFX.sail();st.sail=sail;
+  if(st.ground){if(tr.t===RAMP){if(!st.rampV)st.rampV=st.v}else if(tr.t!==GAP)st.rampV=0}   // how fast you hit the ramp
   // the final wave carries the ball back onto the track after surfing
   if(st.lift){const L=st.lift;L.t+=dt;const k=Math.min(1,L.t/L.d),e=k*k*(3-2*k);st.s+=st.v*dt;const to=trackAt(st.s);
     st.x=L.x0+(to.x-L.x0)*e;st.y=L.y0+(to.y+R-L.y0)*e+Math.sin(k*Math.PI)*2.4;if(k>=1&&to.t===GAP){L.d+=.25;return}if(k>=1){st.lift=null;st.ground=true;st.vx=0;st.kx=0;st.vy=0;rippleNow()}return}
@@ -780,6 +826,7 @@ function step(dt){if(st.done||st.out)return;if(marks())return;
   const fl=FAST[Math.floor(st.s)];let cruise=Math.min(42,15+diffAt(st.s)/130)+(fl?(fl===tr.b+1?9:-4):0)+(gl?8:0)+(wind&&wind.tail?7:0);
   if(LV&&LV.tut&&tut.i<4)cruise=9;   // the practice run rolls gently while you learn the controls
   let acc=(cruise-st.v)*.45+wantFast()*7-wantSlow()*12;
+  if(sail&&st.ground)acc-=5;   // an open sail holds you back a little on the ground
   if(wind&&wind.tail)acc+=wind.f*.8;
   if(st.surf>0){surfStep(dt,acc);return}
   if(st.ground&&tr.t===RAMP&&st.v<21)acc+=26;   // ramps boost you to a safe jumping speed…
@@ -793,27 +840,35 @@ function step(dt){if(st.done||st.out)return;if(marks())return;
   if(WK==='beach'){const sh=seaH(st.x,-st.s),touching=st.ground&&(tr.t===SLIDE||sh>tr.y-.35);
     if(touching){const [px,pz]=wavePush(st.x,-st.s);st.kx+=px*30*dt;st.v=Math.max(4,st.v-pz*26*dt)}}
   // a crosswind pushes you sideways in gusts; steer against it
-  if(wind&&!wind.tail){const gust=.65+.35*Math.sin(T*1.6+wind.s);st.kx+=wind.side*wind.f*gust*dt*(st.ground?1:1.4)}
+  if(wind&&!wind.tail){const gust=.65+.35*Math.sin(T*1.6+wind.s);st.kx+=wind.side*wind.f*gust*dt*(st.ground?1:1.4)*(sail?1.8:1)}
   st.kx*=Math.exp(-1.6*dt);
   // your own waves on the water slides: sharper steering and more speed make bigger ones
   if(st.ground&&tr.t===SLIDE){st.emit-=dt;if(st.emit<=0){st.emit=.22;const turn=Math.abs(st.steer-st.prevSteer)/.22;
     WAVES.push({x:st.x,z:-st.s,t0:T,A:Math.min(.9,.1+st.v*.006+turn*.22+Math.abs(st.steer)*.08),c:st.v*.92,lam:1.5,tb:.12,tau:3.2,own:true});st.prevSteer=st.steer}}
   st.x+=(st.vx+st.kx)*dt;st.s+=st.v*dt;
   if(gl&&st.s-groove.last>=.5){grooveAdd(st.x,tr.y+.06,-st.s,st.s-groove.last<1.6);groove.last=st.s}
-  const nt=trackAt(st.s),onTop=nt.t!==GAP&&Math.abs(st.x-nt.x)<=nt.hw+R*.35;
+  // a ribbon bridge: hit a ramp at top speed and your light trail hardens over the gap, for you and anyone behind you
+  if(st.rampV>=RIB_V&&TY[Math.floor(st.s)]===GAP){st.rampV=0;const r=makeRibbon(st.s,st.x,lookHex(st===P2?p2Look():myLook()));
+    if(r){msg('🎀 Ribbon bridge!',1100);chime(1047);chime(1568,.07);if(MM&&!MM.split&&mp.net)mp.net.send('g',{t:'rib',s:+st.s.toFixed(2),x:+st.x.toFixed(2)});
+      if(!S.ribSeen&&!SPL.on){S.ribSeen=1;save();showTip('🎀 You hit the ramp at top speed, so your light trail hardened into a ribbon bridge over the gap. It stays 30 seconds, for you and anyone behind you.')}}}
+  const nt=onRibbon(trackAt(st.s),st.s,st.x),onTop=nt.t!==GAP&&Math.abs(st.x-nt.x)<=nt.hw+R*.35;
   if(st.ground){
     if(!onTop){st.ground=false;st.vy=st.v*nt.dy}   // off a ramp or off the edge
     else{const curv=(lane(st.s+1,nt.b).y-2*nt.y+lane(st.s-1,nt.b).y);if(curv*st.v*st.v<-G*1.05){st.ground=false;st.vy=st.v*nt.dy}else{st.y=nt.y+R;st.vy=st.v*nt.dy}}}
-  if(!st.ground){st.vy-=G*dt;st.y+=st.vy*dt;if(LV&&LV.tut&&nt.t===GAP)tut.jumped=true;
+  if(!st.ground){st.vy-=G*(sail?.3:1)*dt;
+    if(sail){const lz=liftAt(st.s);if(lz){const g=.65+.35*Math.sin(T*2.6+lz.s);st.vy=Math.min(4.5,st.vy+17*g*dt)}if(st.vy<-3.2)st.vy=-3.2}
+    st.y+=st.vy*dt;if(LV&&LV.tut&&nt.t===GAP)tut.jumped=true;
     if(onTop&&st.y<=nt.y+R&&st.y>nt.y-.6){st.y=nt.y+R;if(st.vy<-5)rippleNow();st.vy=st.v*nt.dy;st.ground=true}
     else if(st.y<seaH(st.x,-st.s)+R*.3||WK!=='beach'&&st.y<nt.y-6)splash(WD.fall)}
   // things on the track
+  let swapTo=null;
   for(const o of OBJ){
+    if(o.k==='portal'){if(st.s>=o.s&&!(st.portals||(st.portals=new Set())).has(o)){st.portals.add(o);if(!(MM&&MM.split))swapTo=o.to}continue}
     if(o.k==='crack'&&!o.heard&&o.s-st.s<48){o.heard=true;SFX.crack()}
     if(o.k==='ava'){if(!o.on&&o.s-st.s<st.v*1.7+10){o.on=true;o.t0=T;SFX.rumble();st.shake=Math.max(st.shake,.25)}
       if(o.on&&!o.hit&&T-o.t0>.6&&st.s>o.s-.5&&st.s<o.s+o.len){const L=lane(st.s,0);if((st.x-L.x)*o.side>-.25&&st.y<L.y+2.4){o.hit=true;st.v*=.45;st.kx=-o.side*9;st.vx=0;st.shake=.55;burst(400,.5,.6);msg('Buried in snow!',900)}}
       continue}
-    if(o.taken||Math.abs(o.s-st.s)>2)continue;const L=lane(o.s,o.b||0),ox=L.x+(o.u||0),dx=st.x-ox,dzz=st.s-o.s;
+    if(o.tw||o.taken||Math.abs(o.s-st.s)>2)continue;const L=lane(o.s,o.b||0),ox=L.x+(o.u||0),dx=st.x-ox,dzz=st.s-o.s;
     if(o.k==='rock'&&st.y<L.y+o.r*1.4+R&&dx*dx+dzz*dzz<(R+o.r*.9)**2){o.taken=true;st.v*=.5;st.kx=(dx>=0?1:-1)*9;st.vx=0;st.shake=.4;burst(500,.25,.5);msg('Bonk!',700);if(o.mesh)o.mesh.scale.multiplyScalar(.85)}
     if(o.k==='shell'&&dx*dx+dzz*dzz<1.6&&Math.abs(st.y-(L.y+.45))<1.4){o.taken=true;st.bonus+=25;st.shells++;SFX.shell();if(o.mesh)o.mesh.visible=false;
       const pk=o.s+','+(o.u||0)+','+(o.b||0);if(!(LV&&LV.tut)&&!st.paid.has(pk)){st.paid.add(pk);st.coins++;addCoins(1);coinHud(true)}}   // each one is a coin (once per run)
@@ -824,7 +879,43 @@ function step(dt){if(st.done||st.out)return;if(marks())return;
   // rogue waves rise beside the low causeways and slides
   if(WK==='beach'){st.nextRogue-=dt;if(st.nextRogue<=0){st.nextRogue=spawnRogue()?Math.max(1.4,rnd(2.2,3.4)-diffAt(st.s)/6000):.5}}
   if(LV&&LV.tut)tutTick(dt);
+  twinStep();
+  if(swapTo)worldSwap(swapTo);
+  if(WK==='sky'&&!st.toldSail&&!SPL.on){const lz=OBJ.find(o=>o.k==='lift'&&o.s-st.s<70&&o.s>st.s);if(lz){st.toldSail=true;msg(matchMedia('(pointer:coarse)').matches&&!keys.Space?'⛵ Hold the ⛵ button to sail across!':'⛵ Hold Space to sail across!',2400)}}
   pruneWaves()}
+// the twin run: a mirror ball on the glass track beside you copies you the other way round; what it collects counts double
+function twinStep(){let tw=st.twin;
+  if(tw&&!tw.over&&st.s>tw.o.s1){tw.over=true;tw.overT=T;if(tw.alive)msg(`🪞 Twin run done: +${tw.coins} 🪙`+(tw.gems?` · 💎 ${tw.gems}`:''),1600)}
+  if(!tw||tw.over){const z=OBJ.find(o=>o.k==='twin'&&st.s>=o.s&&st.s<o.s1);
+    if(!z||st.dead||tw&&tw.o===z)return;
+    tw=st.twin={o:z,alive:true,x:st.x,y:st.y,coins:0,gems:0,over:false,popT:0,overT:0};msg('🪞 Twin run!',1300);chime(988);chime(1319,.08);
+    if(!S.twinSeen&&!SPL.on){S.twinSeen=1;save();showTip('🪞 Twin run: a mirror ball copies you on the glass track beside you, the other way round. Keep it off its rocks: everything it collects counts double.')}}
+  if(!tw.alive||st.dead)return;
+  const cx=at(X,st.s),off=at(TW,st.s)||tw.o.side*TWIN_OFF;tw.x=cx+off-(st.x-cx);tw.y=st.y;
+  for(const o of OBJ){if(!o.tw||o.taken||Math.abs(o.s-st.s)>2)continue;
+    const ox=at(X,o.s)+at(TW,o.s)+(o.u||0),y0=at(Y,o.s),dx=tw.x-ox,dz=st.s-o.s;
+    if(o.k==='rock'&&tw.y<y0+o.r*1.4+R&&dx*dx+dz*dz<(R+o.r*.9)**2){o.taken=true;tw.alive=false;tw.popT=T;burst(900,.3,.5);chime(523,0,.1);msg('🪞 Your twin hit a rock and popped!',1300);return}
+    if(o.k==='shell'&&dx*dx+dz*dz<1.6&&Math.abs(tw.y-(y0+.45))<1.4){o.taken=true;if(o.mesh)o.mesh.visible=false;SFX.shell();st.bonus+=50;st.shells+=2;
+      const pk='tw'+o.s+','+o.u;if(!(LV&&LV.tut)&&!st.paid.has(pk)){st.paid.add(pk);st.coins+=2;tw.coins+=2;addCoins(2);coinHud(true)}}
+    if(o.k==='gem'&&dx*dx+dz*dz<2&&Math.abs(tw.y-(y0+1))<1.7){o.taken=true;if(o.mesh)o.mesh.visible=false;SFX.gem();S.gems=(S.gems|0)+2;st.gems+=2;tw.gems+=2;save();msg('💎💎 The twin found a gem: 2 gems!',1400)}}}
+// ribbon bridges over gaps (not over the long cloud gaps: the updraft blows them away)
+const RIBBONS=[],RIB_V=30,ribGeo=new THREE.PlaneGeometry(1,1);ribGeo.rotateX(-Math.PI/2);
+function liftAt(s){for(const o of OBJ)if(o.k==='lift'&&s>=o.s&&s<=o.s1)return o;return null}
+function ribbonAt(s,x){for(const r of RIBBONS)if(!r.gone&&s>=r.s0&&s<=r.s1&&Math.abs(x-r.x)<=r.hw+R*.35)return r;return null}
+function onRibbon(tr,s,x){if(tr.t!==GAP)return tr;const r=ribbonAt(s,x);return r?{x:r.x,y:r.y,hw:r.hw,t:SAND,dy:0,b:tr.b,rib:r}:tr}
+function makeRibbon(s,x,col){let a=Math.floor(s);if(TY[a]!==GAP)return null;let b=a;while(a>0&&TY[a-1]===GAP)a--;while(TY[b+1]===GAP)b++;
+  if(liftAt((a+b)/2)||RIBBONS.some(r=>!r.gone&&Math.abs(r.s0-(a-.5))<1&&Math.abs(r.x-x)<2.5))return null;
+  const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false});
+  const m=new THREE.Mesh(ribGeo,mat);m.position.set(x,Y[a]-.02,-a);m.scale.set(3.4,1,.01);m.frustumCulled=false;scene.add(m);
+  const r={s0:a-.5,s1:b+1.5,x,y:Y[a],hw:1.7,t0:T,mesh:m,gone:false};RIBBONS.push(r);return r}
+function clearRibbons(){for(const r of RIBBONS){scene.remove(r.mesh);r.mesh.material.dispose()}RIBBONS.length=0}
+// World Swap: through the portal, the world around you changes without stopping
+let swapHome=null;
+function worldSwap(to){if(!WORLDS[to]||to===WK)return;if(!swapHome)swapHome=WK;WK=to;applyWorld();WAVES.length=0;grooveClear();
+  clearChunks();for(const o of OBJ)o.mesh=null;updateChunks(st.s);for(const o of OBJ)if(o.taken&&o.mesh)o.mesh.visible=false;
+  const fx=$('swapFx');fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');
+  msg(`${WD.icon} ${WD.n} World!`,1600);chime(784);chime(988,.1);chime(1319,.2);if(state==='play')showPads(true);
+  if(!S.swapSeen){S.swapSeen=1;save();showTip('🌍 World Swap: in Endless the world changes about every 1,000 m. Your best distance counts for the world you started in.')}}
 function pruneWaves(){for(let i=WAVES.length-1;i>=0;i--){const w=WAVES[i],age=T-w.t0;if(age>w.tb&&waveAmp(w,age)<.02||Math.abs(w.z+st.s)>260)WAVES.splice(i,1)}
   if(WAVES.length>28)WAVES.splice(0,WAVES.length-28)}
 // surfing: the sea is your board, the real track is what you avoid
@@ -852,7 +943,7 @@ function respawn(){if(st.cp==null&&LV.tut){const i=tut.i;startPractice();tut.i=i
   const shared=MM&&MM.mode==='together'&&MM.cp!=null?MM.cp:null,cp=st.cp==null?shared:shared==null?st.cp:Math.max(st.cp,shared);
   if(cp==null&&!MM){const falls=st.falls+1,paid=st.paid,cn=st.coins;startLevelRun();Object.assign(st,{falls,paid,coins:cn});coinHud();msg('Back to the start',1200);return}
   const s=cp??2,L=lane(s,0);st.falls++;if(!SPL.on)WAVES.length=0;if(st===P1)trailPts.length=0;st.cp=cp;for(const o of OBJ)if((o.k==='cp'||o.k==='finish')&&o.s<=s)st.mk.add(o);
-  Object.assign(st,{dead:null,s,x:L.x,y:L.y+R,vx:0,kx:0,vy:0,v:12,ground:true,surf:0,lift:null,steer:0,nextRogue:2.5});
+  Object.assign(st,{dead:null,s,x:L.x,y:L.y+R,vx:0,kx:0,vy:0,v:12,ground:true,surf:0,lift:null,steer:0,nextRogue:2.5,twin:null,rampV:0});
   for(const o of OBJ){if(o.k==='surf'&&o.s>s){o.taken=false;if(o.mesh)o.mesh.visible=true}
     if(o.k==='ava'&&o.s>s){o.on=false;o.hit=false;if(o.mesh)for(const m of o.mesh.children)m.position.copy(m.userData.from)}if(o.k==='crack'&&o.s>s)o.heard=false;
     if((o.k==='rock'||o.k==='shell')&&o.s>s&&o.taken){o.taken=false;if(o.mesh){o.mesh.visible=true}}}
@@ -890,23 +981,54 @@ function frame(dt){
     if(o.k==='ava'&&o.on){const p=ease((T-o.t0)/1.1);for(const m of o.mesh.children)m.position.lerpVectors(m.userData.from,m.userData.to,p)}
   }
   cpBurstT+=dt;{const k=cpBurstT/.8,r=(cpBurst.userData.r||3)*(1+k*.8);cpBurst.scale.set(r,r,r);cpBurst.material.opacity=k<1?(1-k)*.9:0}
-  windDraw(dt);
+  windDraw(dt);twinDraw(dt);ribbonDraw();sailDraw(dt);liftDraw(dt);
+  for(const o of OBJ)if(o.k==='portal'&&o.mesh){const d=o.mesh.children.find(c=>c.userData.shimmer);if(d)d.material.opacity=.5+.15*Math.sin(T*3)}
   {const f=watched()||st;viewAt(f.x,-f.s)}
   // HUD
-  const m=Math.floor(st.s),best=S.dist[WK]||0;
+  const m=Math.floor(st.s),best=S.dist[st.w0||WK]||0;
   $('dist').innerHTML=MM?mmHud():LV?`${clock(st.time)} · ${Math.min(gen.finish,m)} / ${gen.finish} m`:`${m} m<small>${best?'best '+best+' m':'your first run'}</small>`;$('speed').textContent=Math.round(st.v*3.6)+' km/h';
   $('surfBar').classList.toggle('show',st.surf>0&&!SPL.on);if(st.surf>0)$('surfFill').style.width=(st.surf/10*100)+'%'}
 // chase camera: leans into turns, tilts with the slope, widens with speed (f: the ball followed)
 function aim(f,dt,cam=camera){const sx=f.x,sz=-f.s,heading=Math.atan2((f.vx||0)+(f.kx||0),f.v),tr=trackAt(f.s,f.x);
-  const back=7.2+f.v*.05,up=3+f.v*.02;
-  const tx=sx-Math.sin(heading)*back*.6,tz=sz+back,ty=Math.max(f.y,tr.y+R)+up;
+  const tw=f.twin&&f.twin.alive&&!f.twin.over?f.twin:null,twx=tw?(tw.x-sx)*.28:0;   // in a twin run, look a little toward the twin so both balls show
+  const back=7.2+f.v*.05+(tw?2.2:0),up=3+f.v*.02+(tw?1:0);
+  const tx=sx-Math.sin(heading)*back*.6+twx,tz=sz+back,ty=Math.max(f.y,tr.y+R)+up;
   camPos.lerp(vTmp.set(tx,ty,tz),1-Math.exp(-dt*(state==='play'?6:2)));
-  camLook.lerp(vTmp.set(sx+Math.sin(heading)*3,f.y+.4-tr.dy*2,sz-8),1-Math.exp(-dt*8));
+  camLook.lerp(vTmp.set(sx+Math.sin(heading)*3+twx,f.y+.4-tr.dy*2,sz-8),1-Math.exp(-dt*8));
   cam.position.copy(camPos);if(f.shake>0){f.shake-=dt;cam.position.x+=(Math.random()-.5)*f.shake;cam.position.y+=(Math.random()-.5)*f.shake}
   cam.up.set(0,1,0);cam.lookAt(camLook);camRoll+=((-(f.steer||0)*.07)-camRoll)*Math.min(1,dt*4);cam.rotateZ(camRoll);
   const fov=62+Math.max(0,Math.min(1,(f.v-12)/36))*16;if(Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*Math.min(1,dt*3);cam.updateProjectionMatrix()}}
 // the sun's shadows, the sky and the sea follow the ball being looked at
 function viewAt(sx,sz){sunL.position.set(sx-24,48,sz-30);sunL.target.position.set(sx,0,sz);sky.position.set(sx,0,sz);paintSea(sx,sz)}
+const TWM=new Map(),SAILM=new Map();
+function twinMeshFor(q){let m=TWM.get(q);const L=q===P2?p2Look():look(),k=BALL.lookKey(L);if(m&&m.userData.k!==k){scene.remove(m);dropMat(m.material);m=null}
+  if(!m){const mat=ballMatFor(L,256);Object.assign(mat,{transparent:true,opacity:.75});mat.emissive.set(0x8f7dff);mat.emissiveIntensity=.35;
+    m=new THREE.Mesh(ghostGeo,mat);m.userData.k=k;m.castShadow=true;scene.add(m);TWM.set(q,m)}return m}
+function twinDraw(dt){for(const q of SPL.on?[P1,P2]:[P1]){const tw=q.twin;if(!tw&&!TWM.has(q))continue;const m=twinMeshFor(q);
+    let vis=!!tw&&!q.dead&&!q.out&&state!=='menu',sc=1,op=.75;
+    if(tw&&!tw.alive){const k=(T-tw.popT)/.35;vis=vis&&k<1;sc=1+k*1.3;op=.75*(1-k)}else if(tw&&tw.over){const k=(T-tw.overT)/.6;vis=vis&&k<1;op=.75*(1-k)}
+    m.visible=vis;if(!vis)continue;m.position.set(tw.x,tw.y,-q.s);m.scale.setScalar(sc);m.material.opacity=op;
+    if(state==='play'&&tw.alive&&!tw.over)rollMesh(m,{v:q.v,vx:-((q.vx||0)+(q.kx||0))},dt)}}
+function ribbonDraw(){for(let i=RIBBONS.length-1;i>=0;i--){const r=RIBBONS[i],age=T-r.t0,len=r.s1-r.s0,k=Math.min(1,age/.35);
+    r.mesh.scale.z=Math.max(.01,len*k);r.mesh.position.z=-(r.s0+len*k/2);r.mesh.material.opacity=(age>30?Math.max(0,31-age):1)*(.6+.15*Math.sin(T*5+r.x));
+    if(age>31){r.gone=true;scene.remove(r.mesh);r.mesh.material.dispose();RIBBONS.splice(i,1)}}}
+// the sail: a glider canopy over the ball, in the ball's colour, with two lines down to it
+const sailGeo=(()=>{const g=new THREE.CylinderGeometry(1.5,1.5,1.2,22,1,true,-Math.PI/3,2*Math.PI/3);g.rotateX(-Math.PI/2);g.translate(0,-1.5,0);return g})();
+function sailFor(q){let g=SAILM.get(q);if(g)return g;g=new THREE.Group();const col=new THREE.Color(lookHex(q===P2?p2Look():myLook())).lerp(new THREE.Color(0xffffff),.12);
+  g.add(new THREE.Mesh(sailGeo,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.45,roughness:.45,side:THREE.DoubleSide})));
+  {const st_=new THREE.Mesh(sailGeo,new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));st_.scale.set(1.004,1.004,.18);g.add(st_)}   // a white stripe down the middle
+  const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.3,-.75,0),new THREE.Vector3(-.15,-1.75,0),new THREE.Vector3(1.3,-.75,0),new THREE.Vector3(.15,-1.75,0)]);
+  g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x4a5a70})));g.visible=false;g.userData.k=0;scene.add(g);SAILM.set(q,g);return g}
+function sailDraw(dt){for(const q of SPL.on?[P1,P2]:[P1]){const on=!!q.sail&&!q.dead&&(state==='play'||state==='count');if(!on&&!SAILM.has(q))continue;const g=sailFor(q);
+    g.userData.k+=((on?1:0)-g.userData.k)*Math.min(1,dt*10);g.visible=g.userData.k>.02;if(!g.visible)continue;
+    g.position.set(q.x,q.y+2.1,-q.s+.2);g.scale.setScalar((.4+.6*g.userData.k)*1.15);g.rotation.z=-(q.steer||0)*.25}}
+// the updraft over a long cloud gap: rings of air rising
+const LIFTP=[],liftMat=new THREE.MeshBasicMaterial({color:0xbfeaff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false});
+{const g=new THREE.TorusGeometry(.4,.03,6,20);g.rotateX(Math.PI/2);for(let i=0;i<30;i++){const m=new THREE.Mesh(g,liftMat.clone());m.visible=false;m.userData={life:0};scene.add(m);LIFTP.push(m)}}
+function liftDraw(dt){const f=watched()||st,zones=state==='menu'||WK!=='sky'?[]:OBJ.filter(o=>o.k==='lift'&&o.s1>f.s-5&&o.s<f.s+110);
+  for(const m of LIFTP){const u=m.userData;u.life-=dt;if(u.life<=0){if(!zones.length){m.visible=false;continue}const z=zones[Math.floor(Math.random()*zones.length)],s=rnd(Math.max(z.s,f.s+5),z.s1);if(s>=z.s1){m.visible=false;continue}
+      u.life=u.max=rnd(1.6,2.6);m.position.set(at(X,s)+rnd(-4,4),Y[Math.floor(s)]-rnd(3,5),-s);m.visible=true}
+    m.position.y+=4.5*dt;m.scale.setScalar(1+(1-u.life/u.max)*.8);m.material.opacity=Math.sin(Math.PI*u.life/u.max)*.45}}
 function windDraw(dt){const zones=state==='play'||state==='menu'?OBJ.filter(o=>o.k==='wind'&&o.s1>st.s-5&&o.s<st.s+80):[];
   for(const m of STREAKS){const u=m.userData;u.life-=dt;
     if(u.life<=0||!zones.includes(u.z)){m.visible=false;if(!zones.length||Math.random()<.5)continue;const z=zones[Math.random()*zones.length|0],s=rnd(Math.max(z.s,st.s-4),Math.min(z.s1,st.s+70));if(!(s<z.s1))continue;
@@ -944,7 +1066,7 @@ const HAND={
 const NAMES={beach:[['Coral','Drift','Salt','Lagoon','Tide','Shell','Breaker','Reef','Spray'],['Run','Rush','Way','Line','Loop','Dash','Glide']],
   mountain:[['Frost','Ridge','Glacier','Powder','Summit','Crag','Snowcap','Icefall','Pine'],['Run','Pass','Way','Line','Descent','Dash','Trail']],
   sky:[['Cloud','Breeze','Gale','Halo','Zephyr','Aurora','Stardust','Feather','Sunbeam'],['Run','Path','Way','Hops','Drift','Dash','Isles']]};
-const MIX={beach:'l w j x b l w j x',mountain:'g a j x g a j x g',sky:'t c j x t c j x c'};
+const MIX={beach:'l w j x b l w j x m',mountain:'g a j x g a j x g m',sky:'t c j x t c j x c u m'};
 const PREFIX={beach:'b',mountain:'m',sky:'k'};
 // level n after the hand-planned ones: longer and a little harder each time, the same every time you play it
 function levelOf(wk,i){const H=HAND[wk];if(i<H.length)return H[i];const n=i+1,r=seeded(9001+n*31+wk.length*7),mix=MIX[wk].split(' '),len=Math.min(15,6+Math.floor((n-H.length)/2));
@@ -979,12 +1101,24 @@ $('levelsBtn').onclick=openLevels;$('lvBack').onclick=toMenu;
 $('nextLvBtn').onclick=()=>playLevel(curLv+1);$('retryBtn').onclick=()=>playLevel(curLv);$('toLvBtn').onclick=openLevels;
 
 /* ---------- worlds ---------- */
-function applyWorld(){WD=WORLDS[WK];HORIZON.set(WD.hor);SKY.set(WD.sky);paintSky();scene.background=HORIZON;scene.fog.color.set(WD.fog);
+// Match my time of day (an option, off at first): sunrise and sunset colours, and a dark sky with a moon and stars at night
+const STARS=(()=>{const n=900,p=new Float32Array(n*3),r=seeded(77);for(let i=0;i<n;i++){const y=.08+r()*.92,t=r()*6.283,q=Math.sqrt(1-y*y);p.set([Math.sin(t)*q*470,y*470,Math.cos(t)*q*470],i*3)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.8,sizeAttenuation:false,fog:false,transparent:true,opacity:.9,depthWrite:false}));m.visible=false;m.renderOrder=-1;sky.add(m);return m})();
+function dayPart(h=new Date().getHours()+new Date().getMinutes()/60){return h<5.5||h>=20.5?'night':h<8?'dawn':h>=17.5?'dusk':'day'}
+const TINTS={night:{hor:0x223a6e,sky:0x060d26,fog:0x1b2d55,hemi:[0x93a9e6,0x1c2446],hi:.55,sun:0xb8c8ff,si:.6},
+  dawn:{hor:0xffc29a,sky:0x6d8fd4,fog:0xf4c8ae,hemi:[0xffe2cc,0],hi:.72,sun:0xffc08a,si:1.3},
+  dusk:{hor:0xff9e72,sky:0x40508f,fog:0xe6a387,hemi:[0xffd0b5,0],hi:.66,sun:0xff9a60,si:1.15}};
+function timeTint(){const part=P.myTime?dayPart():'day',t=TINTS[part];STARS.visible=part==='night';hemi.intensity=.75;sunL.intensity=1.7;
+  if(SUNSPR){SUNSPR.material.color.set(part==='night'?0xdfe8ff:part==='day'?0xffffff:0xffbf86);SUNSPR.position.set(part==='dawn'?230:part==='dusk'?-230:-150,part==='day'?90:part==='night'?150:32,-400)}
+  if(!t)return part;HORIZON.set(t.hor);SKY.set(t.sky);paintSky();scene.fog.color.set(t.fog);hemi.color.set(t.hemi[0]);if(t.hemi[1])hemi.groundColor.set(t.hemi[1]);hemi.intensity=t.hi;sunL.color.set(t.sun);sunL.intensity=t.si;
+  document.body.style.background='#'+new THREE.Color(t.hor).getHexString();return part}
+function applyWorld(){WD=WORLDS[WK];WD.key=WK;HORIZON.set(WD.hor);SKY.set(WD.sky);paintSky();scene.background=HORIZON;scene.fog.color.set(WD.fog);
   hemi.color.set(WD.hemi[0]);hemi.groundColor.set(WD.hemi[1]);sunL.color.set(WD.sun);scene.environment=envFor(WK);
   DEEP.set(WD.deep);SHALLOW.set(WD.shallow);FOAM.set(WD.foam);seaMat.roughness=WK==='beach'?.22:WK==='mountain'?.85:.95;seaMat.metalness=WK==='beach'?.05:0;
   C_TOP.set(WD.top);C_EDGE.set(WD.edge);C_SIDE.set(WD.side);C_LOW.set(WD.lowc);C_RAMP.set(WD.ramp);rockMat.color.set(WD.rock);shellMat.color.set(WD.shell);
-  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=WD.meta;document.body.style.background=WD.meta}
-function setWorld(w){if(!WORLDS[w]||w===WK)return;WK=w;S.world=w;save();applyWorld();WAVES.length=0;resetRun();if(state==='studio')st.v=0}
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=WD.meta;document.body.style.background=WD.meta;timeTint()}
+function setWorld(w){if(swapHome){WK=swapHome;swapHome=null}if(!WORLDS[w]||w===WK){if(WK!==WD.key)applyWorld();return}WK=w;S.world=w;save();applyWorld();WAVES.length=0;resetRun();if(state==='studio')st.v=0}
 function paintWorldTabs(id,on){const el=$(id);el.innerHTML=Object.entries(WORLDS).map(([k,w])=>`<button data-w="${k}" class="${k===WK?'sel':''}">${w.icon} ${w.n}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('[data-w]');if(b)on(b.dataset.w)}}
 function paintWorlds(){$('worlds').innerHTML=Object.entries(WORLDS).map(([k,w])=>`<button class="world${k===WK?' sel':''}" data-w="${k}" aria-pressed="${k===WK}"><span class="ic">${w.icon}</span><b>${w.n}</b><small>${w.tag}</small></button>`).join('')}
@@ -993,9 +1127,9 @@ $('worlds').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if
 /* ---------- flow ---------- */
 function coinHud(pop){const el=$('runCoins');el.textContent='🪙 '+st.coins;if(pop&&el.animate)el.animate([{transform:'scale(1.3)'},{transform:'none'}],{duration:240})}
 function score(){return Math.floor(st.s)+Math.floor(st.bonus)}
-function startRun(level,seed){audioOn();resetRun(level&&level.id?level:null,seed);coinHud();state='play';setShadows();showOv(null);$('hud').classList.add('show');setVolumes();
+function startRun(level,seed){audioOn();if(P.myTime)applyWorld();resetRun(level&&level.id?level:null,seed);coinHud();state='play';setShadows();showOv(null);$('hud').classList.add('show');setVolumes();
   showPads(true);camPos.set(st.x,st.y+4,-st.s+9);camLook.set(st.x,st.y,-st.s-8);msg('Go!',800)}
-function gameOver(){state='over';const sc=score(),dist=Math.floor(st.s),prev=S.dist[WK]||0,nb=dist>prev;if(nb)S.dist[WK]=dist;if(sc>S.best)S.best=sc;S.runs++;save();
+function gameOver(){state='over';const sc=score(),dist=Math.floor(st.s),w0=st.w0||WK,prev=S.dist[w0]||0,nb=dist>prev;if(nb)S.dist[w0]=dist;if(sc>S.best)S.best=sc;S.runs++;save();
   const earned=Math.floor((st.s+st.bonus-st.shells*25)/150),got=earned+st.coins;addCoins(earned);   // the pickups were paid as you rolled
   $('overWhy').textContent=WD.splash;$('overSub').textContent=`${st.wipe} after ${dist} m.`+(st.coins?` 🪙 ${st.coins} from ${WD.bits}.`:'')+(st.surfDist>1?` Surfed ${Math.floor(st.surfDist)} m.`:'')+(st.gems?` 💎 ${st.gems} gem${st.gems>1?'s':''}!`:'');
   $('overScore').textContent=dist+' m';$('overBest').textContent=(nb?(prev?`New best distance! Before: ${prev} m`:'Your first distance!'):`Best in ${WD.n} World: ${prev} m`)+(got?` · +${got} 🪙`:'');
@@ -1003,7 +1137,7 @@ function gameOver(){state='over';const sc=score(),dist=Math.floor(st.s),prev=S.d
   if(window.NX&&NX.ads)setTimeout(()=>NX.ads.between(),900)}
 function pause(){if(state!=='play')return;state='pause';showOv('pauseOv');paintPause();setVolumes();showPads(false)}
 function resume(){state='play';showOv(null);last=performance.now();setVolumes();showPads(true)}
-function toMenu(){state='menu';tutEnd();$('hud').classList.remove('show');showPads(false);if(LV)resetRun();showOv('startOv');paintMenu();setVolumes()}
+function toMenu(){state='menu';tutEnd();$('hud').classList.remove('show');showPads(false);if(LV||swapHome)resetRun();showOv('startOv');paintMenu();setVolumes()}
 const OVS=['startOv','setOv','pauseOv','overOv','levelsOv','doneOv','studioOv','howOv','mpOv','mpDoneOv'];
 function showOv(id){for(const o of OVS)$(o).classList.toggle('show',o===id)}
 function paintMenu(){paintCoins();paintWorlds();if(!trying)LOOK=BALL.loadLook();applyFinish();const best=S.dist[WK]||0,done=doneCount(WK);
@@ -1020,7 +1154,8 @@ function paintPause(){$('pMusic').textContent=P.music?'🎵 Music on':'🎵 Musi
   $('quitBtn').textContent=MM?'Leave match':'Quit run';$('endBtn').hidden=!(MM&&(MM.split||isLeader()&&MM.mode==='together'));$('pauseNote').hidden=!(MM&&!MM.split)}
 $('pMusic').onclick=()=>{P.music=!P.music;P.musicPick=1;savePrefs();audioOn();setVolumes();paintPause()};
 $('pSound').onclick=()=>{P.sound=!P.sound;savePrefs();audioOn();setVolumes();paintPause()};
-$('setBtn').onclick=()=>{$('optSound').checked=P.sound;$('optMusic').checked=P.music;$('sfxVol').value=P.sfxVol;$('musVol').value=P.musVol;$('optQ').value=P.quality;$('optTouch').value=P.touch;showOv('setOv')};
+$('setBtn').onclick=()=>{$('optSound').checked=P.sound;$('optMusic').checked=P.music;$('sfxVol').value=P.sfxVol;$('musVol').value=P.musVol;$('optQ').value=P.quality;$('optTouch').value=P.touch;$('optTime').checked=!!P.myTime;showOv('setOv')};
+$('optTime').addEventListener('change',()=>{P.myTime=$('optTime').checked;savePrefs();applyWorld()});
 for(const id of['optSound','optMusic','sfxVol','musVol'])$(id).addEventListener('input',()=>{P.sound=$('optSound').checked;if(P.music!==$('optMusic').checked)P.musicPick=1;P.music=$('optMusic').checked;P.sfxVol=+$('sfxVol').value;P.musVol=+$('musVol').value;savePrefs();audioOn();setVolumes()});
 $('setDone').onclick=()=>{const q=$('optQ').value;const ch=q!==P.quality;P.quality=q;P.touch=$('optTouch').value;savePrefs();if(ch){buildSea();resize();setShadows()}showOv('startOv')};
 $('tutAgain').onclick=()=>openHow(0);
@@ -1106,6 +1241,11 @@ const HOW=[
   {t:'Sky World',art:svg(['#ffe5ef','#95b6ff'],`<ellipse cx="200" cy="140" rx="80" ry="18" fill="#fcf7ff"/><ellipse cx="60" cy="90" rx="40" ry="12" fill="#fff"/><ellipse cx="340" cy="80" rx="44" ry="12" fill="#fff"/>`+ballSvg(200,124,13)
     +`<path d="M150 70 h60 M170 56 h60 M160 84 h50" stroke="#ffd66e" stroke-width="4" stroke-linecap="round"/><text x="236" y="62" font-size="13" font-weight="900" fill="#b88a00">tailwind »</text><path d="M280 120 h50 M290 136 h40" stroke="#ff6b5a" stroke-width="4" stroke-linecap="round"/><text x="282" y="160" font-size="13" font-weight="900" fill="#ff5f5f">⚠ crosswind →</text>`),
     h:`<p>You roll over <b>floating islands</b>; below is only cloud.</p><p><b>Golden streaks</b> flowing forward are a <b>tailwind</b>: it pushes you on. <b>Coral streaks</b> and a ⚠ sign mean a <b>crosswind</b>: it pushes you sideways in gusts, so steer against it.</p>`},
+  {t:'Twins, ribbons, sails and portals',art:svg(['#efe9ff','#fff3e0'],`<path d="M40 190 L95 70 L120 70 L120 190Z" fill="#b9a8ff" opacity=".8"/>`+road('#eec282','#ff8a6a')+`<circle cx="108" cy="150" r="13" fill="#9fb4ff" opacity=".7"/>`+ballSvg(212,150,13)
+    +`<path d="M290 120 h80" stroke="#ff6fb5" stroke-width="10" stroke-linecap="round" opacity=".8"/><text x="330" y="146" font-size="13" font-weight="900" text-anchor="middle" fill="#d23f8a">ribbon</text>`
+    +`<path d="M182 102 A30 22 0 0 1 242 102" fill="#4f7dff" opacity=".85"/><path d="M186 104 L206 138 M238 104 L218 138" stroke="#4a5a70" stroke-width="2"/>`
+    +`<path d="M300 70 A30 30 0 0 1 360 70" fill="none" stroke="#6aa2de" stroke-width="8"/><text x="330" y="40" font-size="13" font-weight="900" text-anchor="middle" fill="#3f6f9e">portal</text>`),
+    h:`<p>🪞 <b>Twin run:</b> a mirror ball rolls on a glass track beside you and copies you <b>the other way round</b>. Keep it off its rocks: everything it collects counts <b>double</b>.</p><p>🎀 <b>Ribbon bridge:</b> hit a ramp at top speed (hold Faster) and your light trail hardens into a ribbon over the gap, for you and anyone behind you.</p><p>⛵ <b>Sail</b> (Sky World): hold <b>Space</b> or the ⛵ button to open a sail and glide. Over a long cloud gap, the updraft lifts you across; side gusts push you harder while it's open.</p><p>🌍 <b>World Swap:</b> in Endless, roll through a portal about every 1,000 m into the next world, without stopping.</p>`},
   {t:'Playing together',art:svg(['#e6f4ff','#fff3e0'],road('#eec282','#ff8a6a')+ballSvg(186,150,15)+`<circle cx="218" cy="112" r="13" fill="#ff7a6b" opacity=".5"/><rect x="190" y="80" width="56" height="18" rx="9" fill="#ff7a6b"/><text x="218" y="93" font-size="11" font-weight="900" text-anchor="middle" fill="#fff">Ana</text>`
     +`<text x="60" y="60" font-size="15" font-weight="900" fill="#14a3b4">🏁 Level race</text><text x="60" y="84" font-size="15" font-weight="900" fill="#14a3b4">♾️ Endless race</text><text x="60" y="108" font-size="15" font-weight="900" fill="#14a3b4">🤝 Together</text>`),
     h:`<p>Tap <b>👥 Play together</b>. <b>Level race</b>: the first ball through the finish wins. <b>Endless race</b>: the same endless track for everyone; a fall ends your run and the farthest roll wins. <b>Together</b>: no winner; get every ball through the finish, and a checkpoint lit by anyone counts for everyone.</p><p>The others are <b>see-through balls</b> with their names: you roll through each other. The <b>race line</b> at the top shows where everyone is, even balls behind you or far ahead, and how many metres away they are. Play online (anyone, or a room with a code), <b>📶 Nearby</b> with no internet, or <b>🎮 split screen</b> for two on one device.</p>`},
@@ -1201,6 +1341,7 @@ function onMsg(ev,p){const from=p.from;
   if(p.t==='start'){if(from!==leaderId())return;if(Array.isArray(p.ids)&&p.ids.includes(N.ME)&&!MM)beginMatch(p);else{mp.matchOn=true;paintRoom()}return}
   const m=MM;if(!m||m.split||!m.ids.includes(from))return;
   if(p.t==='cp'&&m.mode==='together'&&Number.isFinite(p.s)){sharedCp(p.s,from);return}
+  if(p.t==='rib'&&Number.isFinite(p.s)&&Number.isFinite(p.x)){makeRibbon(p.s,p.x,colOf(from));return}
   if(p.t==='fin'&&!m.fin.has(from)&&Number.isFinite(p.time)){m.fin.set(from,p.time);const pr=m.peers.get(from);if(pr)pr.done=true;onFinished(from);return}
   if(p.t==='out'&&!m.out.has(from)&&Number.isFinite(p.d)){m.out.set(from,Math.max(0,Math.floor(p.d)));const pr=m.peers.get(from);if(pr)pr.out=true;
     addEvent(`${nameOf(from)} fell at ${m.out.get(from)} m.`,from);return}
@@ -1271,7 +1412,7 @@ function startMatch(players){if(players.length<MINP)return;
   mp.waitSent=false;mp.waitEnd=0;mp.net.send('g',msg_);beginMatch({...msg_,from:N.ME})}
 
 /* a match: the same track for everyone, a 3-2-1 countdown, see-through ghosts for the others */
-function trackFor(m){if(m.w!==WK){WK=m.w;applyWorld()}
+function trackFor(m){swapHome=null;if(m.w!==WK){WK=m.w;applyWorld()}
   if(MODES[m.mode].lv){curLv=m.lv;curLevel=levelOf(WK,m.lv);startLevelRun()}else startRun(null,m.seed);
   state='count';for(const k in keys)keys[k]=false}
 function beginMatch(p){const mode=has(MODES,p.mode)?p.mode:null;if(!mode||!has(WORLDS,p.w)||(MODES[mode].lv&&!okLv(p.lv))||!Number.isFinite(p.seed))return;
@@ -1515,6 +1656,7 @@ window.__vyro={   // for automated tests
   playLevel,levelOf,setWorld,openStudio,closeStudio,startPractice,openHow,get WK(){return WK},get LV(){return LV},get gen(){return gen},HAND,S,P,tut,stick,
   sim(n,ai){const h=1/120;for(let i=0;i<n&&state==='play';i++){T+=h;if(ai)ai();step(h);if(i%30===0)updateChunks(st.s)}},st,get T(){return T},get state(){return state},
   get MM(){return MM},watched,mp,SPL,P1,P2,N,startSplit,openMp,use,get pst(){return st},
+  ensure(n){ensureTrack(n)},  RIBBONS,liftAt,worldSwap,makeRibbon,timeTint,dayPart,get swapHome(){return swapHome},get TW(){return TW},get TY(){return TY},get X(){return X},get Y(){return Y},get GW(){return GW},TWM,SAILM,pads,
   WAVES,startRun,keys,trackAt,startSurf,lane,get SP(){return SP},get FAST(){return FAST},get OBJ(){return OBJ},get ball(){return ball},BALL,SHOP,ITEMS,SWATCHES,look,get LOOK(){return LOOK},paintMenu,paintStudio,get trying(){return trying},get ballMat(){return ballMat}};
 </script>
 </body>
