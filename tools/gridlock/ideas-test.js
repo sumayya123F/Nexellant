@@ -37,6 +37,8 @@ const ALL = ['easy-1','easy-2','easy-3','easy-4','easy-5','medium-1','medium-2',
     s = await S(p); t(s.yaw < y0 - .05, `${name}: left and right swap round up there (yaw ${y0.toFixed(2)} → ${s.yaw.toFixed(2)})`);
     await p.keyboard.down('ArrowUp'); await W(500); await p.keyboard.up('ArrowUp');
     s = await S(p); t(s.y > 10, `${name}: rolling up there keeps you on the ceiling`);
+    if (name === 'desktop') { const l0 = (await S(p)).lookYaw; await p.mouse.move(640, 300); await p.mouse.down(); await p.mouse.move(700, 300, { steps: 4 }); await p.mouse.up(); await W(100);
+      const l1 = (await S(p)).lookYaw; t(l1 < l0 - .05 || (l0 === 0 && l1 < 0), `${name}: dragging to look works upside down, turned round (${l0.toFixed(2)} → ${l1.toFixed(2)})`) }
     const mm = await p.evaluate(() => document.getElementById('miniCv').toDataURL().length);
     t(mm > 1000, `${name}: the map still draws while upside down`);
     if (name === 'desktop') await p.screenshot({ path: '/tmp/claude-0/s/714843659557/scratchpad/grid/ideas-upside.png' });
