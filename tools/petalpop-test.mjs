@@ -249,5 +249,60 @@ ok(introKeys.every(k => DEMOS[k]) && Object.keys(DEMOS).every(k => introKeys.inc
   const g = new Game(a, { seed: 1 }); ok(g.G.cells.length > 30 && g.validMoves(true).length, 'an endless level can be played', a2.slice(0, 80));
 }
 
+// Four Seasons (P1): the season changes every 10 moves; spring buds, summer drying, autumn leaves, winter ice.
+{
+  const plain = new Game(LEVELS[0], { seed: 1 });
+  ok(!plain.seasons && plain.season === null && !plain.p.some(x => x.bud || x.leaf || x.ice), 'garden levels have no seasons unless asked');
+  ok(planLevel(31).seasons && planLevel(77).seasons, 'endless levels always have Four Seasons');
+  const sp = new Game(LEVELS[0], { seed: 2, seasons: true, season0: 0 });
+  ok(sp.season === 'spring' && sp.p.filter(x => x.bud).length === 3 && sp.onset.buds.length === 3, 'spring puts buds on 3 flowers');
+  ok(new Game(LEVELS[0], { seed: 2, seasons: true, season0: 2 }).p.filter(x => x.leaf).length >= 3, 'autumn covers some flowers with leaves');
+  const w = new Game(LEVELS[0], { seed: 2, seasons: true, season0: 3 }), iced = w.p.map((x, i) => i).filter(i => w.p[i].ice);
+  ok(iced.length >= 4 && iced.every(i => w.G.lineOf[i].some(l => iced.every(j => w.G.lines[l].cells.includes(j)))), 'winter freezes flowers along one row', iced.length);
+  ok(new Game(LEVELS[0], { seed: 2, seasons: true, season0: 3 }).validMoves(true).length > 0, 'a frozen board still has a move');
+  // turning: every 10 moves, in order
+  const t = new Game(LEVELS[0], { seed: 4, seasons: true, season0: 0 }), seen = [t.season];
+  for (let k = 0; k < 16 && !t.over; k++) { const m = t.validMoves(true)[0]; const r = t.swap(m.a, m.b); if (r.season) seen.push(r.season.season) }
+  ok(seen.join() === 'spring,summer' && t.seasonLeft() === 4, 'the season changes after 10 moves, in order', seen.join() + ' ' + t.seasonLeft());
+  const t2 = new Game({ ...LEVELS[0], moves: 50 }, { seed: 4, seasons: true, season0: 3 }); t2.used = 9;
+  const m2 = t2.validMoves(true)[0], r2 = t2.swap(m2.a, m2.b);
+  ok(r2.season && r2.season.season === 'spring' && !t2.p.some(x => x && x.ice) && r2.season.melt.length > 0, 'winter turns to spring and the leftover ice melts');
+  // leaves: no swapping, a match next to it blows it away
+  const g = sq(5, 5, { '0,2': 'r', '1,2': 'r', '2,2': 'y', '2,1': 'r' }), L32 = g.at(3, 2);
+  g.p[L32].leaf = true;
+  ok(!g.swap(L32, g.at(3, 1)).ok && g.swap(L32, g.at(3, 1)).why === 'leaf', 'a flower under a leaf cannot be swapped');
+  ok(!g.validMoves(false).some(m => m.a === L32 || m.b === L32), 'hints never suggest swapping a covered flower');
+  ok(!g.canPlant(L32), 'seeds cannot grow under a leaf');
+  const id = g.p[L32].id, r = g.swap(g.at(2, 1), g.at(2, 2));
+  ok(r.ok && r.steps[0].leaves.includes(L32) && !g.p.find(x => x && x.id === id).leaf, 'a match right next to a leaf blows it away');
+  ok(r.steps[0].score >= 60 + 30, 'a blown leaf scores points', r.steps[0].score);
+  // ice: no matching, no swapping, a match next to it thaws it
+  const f = sq(5, 5, { '0,2': 'r', '1,2': 'r', '2,2': 'y', '2,1': 'r', '3,2': 'r' }), I32 = f.at(3, 2);
+  f.p[I32].ice = true;
+  ok(f.colourAt(I32) === -1, 'an icy flower does not match');
+  ok(f.swap(I32, f.at(4, 2)).why === 'ice', 'an icy flower cannot be swapped');
+  const fid = f.p[I32].id, fr = f.swap(f.at(2, 1), f.at(2, 2));
+  ok(fr.ok && fr.steps[0].cleared.length === 3 && !fr.steps[0].made, 'ice keeps a four from forming: only three clear');
+  ok(fr.steps[0].thaw.includes(I32) && !f.p.find(x => x && x.id === fid).ice, 'a match right next to ice thaws it');
+  // spring buds: clear one and it opens into a Breeze Bloom
+  const b = sq(5, 5, { '0,2': 'r', '1,2': 'r', '2,2': 'y', '2,1': 'r' }); b.p[b.at(0, 2)].bud = true;
+  const br = b.swap(b.at(2, 1), b.at(2, 2)), bud = br.steps[0].buds[0];
+  ok(bud && bud.i === b.at(0, 2) && bud.piece.sp === 'breeze' && bud.piece.c === 0, 'a cleared bud opens into a Breeze Bloom of its colour');
+  ok(br.steps[0].fall.every(x => x.from !== b.at(0, 2) || x.id === bud.piece.id), 'the new Breeze Bloom stays where the bud was');
+  // summer: one drop dries after each move (never the last two)
+  const su = sq(5, 5, { '0,2': 'r', '1,2': 'r', '2,2': 'y', '2,1': 'r', '4,4': 'w*', '0,4': 'w*', '4,0': 'o*', '0,0': 'o*' }, { seasons: true, season0: 1 });
+  const before = su.p.filter(x => x.drop).length, sr = su.swap(su.at(2, 1), su.at(2, 2));
+  const dp = su.p.find(x => x.id === sr.dried[0]);
+  ok(su.season === 'summer' && before === 4 && sr.dried.length === 1 && dp && !dp.drop, 'summer: the sun dries one water drop each move', before);
+  const su2 = sq(5, 5, { '0,2': 'r', '1,2': 'r', '2,2': 'y', '2,1': 'r', '4,4': 'w*', '0,4': 'w*' }, { seasons: true, season0: 1 });
+  ok(su2.swap(su2.at(2, 1), su2.at(2, 2)).dried.length === 0, 'summer never dries the last two drops');
+  const c = sp.clone(); ok(c.p.filter(x => x.bud).length === 3 && c.season === 'spring', 'a copied board keeps its season and buds');
+  // a long seasons game never breaks
+  let bad = 0;
+  for (let n = 31; n < 36; n++) { const lv = ready(n), G = new Game({ ...lv, moves: 45 }, { seed: n });
+    while (!G.over && G.moves > 0) { const ms = G.validMoves(false); if (!ms.length) { bad++; break } const m = ms[Math.floor(G.r() * ms.length)]; if (!G.swap(m.a, m.b).ok || G.p.some((x, i) => G.free(i) && !x)) { bad++; break } } }
+  ok(bad === 0, 'long games through all four seasons always keep a full board and a move');
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

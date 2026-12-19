@@ -22,7 +22,7 @@ export function planLevel(n) {
   const board = { ...BOARDS[(k - 1) % BOARDS.length] }, mix = MIXES[(k - 1 + Math.floor((k - 1) / MIXES.length) * 3) % MIXES.length];
   const big = board.shape === 'square' || board.shape === 'cross';
   const lv = {
-    n, endless: true, seed: n, board,
+    n, endless: true, seed: n, board, seasons: true,   // endless gardens always have Four Seasons
     colors: board.shape === 'hexagon' ? 6 : (R.next() < 0.35 + hard * 0.4 ? 6 : 5),
     moves: Math.max(22, 28 - Math.floor(k / 20) - R.int(3)),
     goals: {}, plan: {},
@@ -57,7 +57,7 @@ export async function readySoon(n, cache) {   // the same, a little at a time, s
 function* steps(n, cache) {
   const lv = planLevel(n);
   if (lv.stars) return lv;
-  const key = 'v1:' + n, saved = cache && cache.get(key);
+  const key = 'v2:' + n, saved = cache && cache.get(key);
   if (saved) { Object.assign(lv, saved); return lv }
   const k = n - LEVELS.length, want = Math.max(0.55, 0.8 - k * 0.002);   // how many pretend players must finish the goals
   let res;

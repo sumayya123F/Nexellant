@@ -2,9 +2,16 @@
 // It draws nothing: the page animates the steps that swap() returns. Rules are tested by tools/petalpop-test.mjs.
 
 export const COLORLESS = { sun: 1, lotus: 1, lily: 1 };   // special flowers with no colour: they act when swapped or hit
-export const POINTS = { flower: 20, pattern: [0, 0, 60, 120, 200], drop: 40, soil: 60, vine: 150, lotus: 100, moveLeft: 60 };
+export const POINTS = { flower: 20, pattern: [0, 0, 60, 120, 200], drop: 40, soil: 60, vine: 150, lotus: 100, moveLeft: 60, leaf: 30, thaw: 40, bud: 50 };
 export const SPECIALS = ['breeze', 'burst', 'sun', 'lotus', 'lily'];
 const S3 = Math.sqrt(3);
+// Four Seasons: on a seasons board the season changes every 10 moves.
+// Spring: buds sit on a few flowers; clear one and it opens into a Breeze Bloom (and spring melts any ice left).
+// Summer: one water drop dries up after each move. Autumn: leaves cover a few flowers: a covered flower can't be swapped
+// until a match right next to it (or with it) blows the leaf away. Winter: one row freezes: icy flowers can't be swapped
+// or matched until a match right next to them thaws them.
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+export const SEASON_LEN = 10;
 
 export class Rng {   // small seeded random numbers, so a level's soil and Twistvine sit in the same places every time
   constructor(seed) { this.s = (seed >>> 0) || 0x9e3779b9 }
@@ -151,6 +158,52 @@ export class Game {
     if (this.goal.vine === 'all') this.goal.vine = this.vine.filter(v => v >= 0).length;
     this.p = new Array(N).fill(null);
     if (opt.layout) this.setLayout(opt.layout); else this.fill();
+    this.seasons = !!(opt.seasons ?? L.seasons); this.si = -1; this.used = 0; this.onset = null;
+    if (this.seasons) {
+      const s0 = opt.season0 ?? L.season0 ?? ((L.n || 1) - 1);
+      this.onset = this.turnSeason(((s0 % 4) + 4) % 4);
+      if (!this.findMove()) this.shuffle();
+    }
+  }
+  get season() { return this.seasons ? SEASONS[this.si] : null }
+  seasonLeft() { return SEASON_LEN - (this.used % SEASON_LEN) }   // moves until the next season
+  held(i) { const P = this.p[i]; return !!P && !!(P.leaf || P.ice) }   // under a leaf or frozen: it can't be swapped
+
+  // the season changes: returns what changed (by flower id, so it still holds after a shuffle)
+  turnSeason(si) {
+    this.si = si;
+    const out = { season: SEASONS[si], buds: [], leaves: [], ice: [], melt: [] }, p = this.p, G = this.G;
+    const plain = () => p.map((x, i) => i).filter(i => p[i] && !p[i].sp && this.free(i) && !p[i].bud && !p[i].leaf && !p[i].ice);
+    const take = (n, mark, list) => {
+      const f = plain();
+      for (let k = 0; k < n && f.length; k++) { const j = f.splice(Math.floor(this.r() * f.length), 1)[0]; p[j][mark] = true; list.push(p[j].id) }
+    };
+    const N = G.cells.length;
+    if (out.season === 'spring') {
+      p.forEach(x => { if (x && x.ice) { x.ice = false; out.melt.push(x.id) } });
+      take(3, 'bud', out.buds);
+    } else if (out.season === 'autumn') take(Math.max(3, Math.round(N / 16)), 'leaf', out.leaves);
+    else if (out.season === 'winter') {
+      // one long row, near the middle of the board
+      const flat = l => { const A = G.cells[l.cells[0]], B = G.cells[l.cells[1]]; return Math.abs(B.x - A.x) / Math.hypot(B.x - A.x, B.y - A.y) };
+      const straight = G.lines.filter(l => !l.loop && l.cells.length >= 4), use = straight.length ? straight : G.lines.filter(l => l.cells.length >= 4);
+      const ax = use.length ? use.reduce((m, l) => flat(l) > flat(m) + 0.01 ? l : m, use[0]).axis : 0;   // the most level direction
+      const rows = use.filter(l => l.axis === ax);
+      const max = Math.max(0, ...rows.map(l => l.cells.length)), good = rows.filter(l => l.cells.length >= max * 0.7);
+      const mid = good.slice(Math.floor(good.length * 0.25), Math.ceil(good.length * 0.75));
+      const pool = mid.length ? mid : good;
+      if (pool.length) {
+        const row = pool[Math.floor(this.r() * pool.length)];
+        for (const c of row.cells.slice(0, 8)) { const P = p[c]; if (P && !P.sp && this.free(c) && !P.leaf) { P.ice = true; P.bud = false; out.ice.push(P.id) } }
+      }
+    }
+    return out;
+  }
+  dry() {   // summer: one water drop dries up (never the last two on the board)
+    const d = this.p.map((x, i) => i).filter(i => this.p[i] && this.p[i].drop && this.p[i].sp !== 'lily');
+    if (d.length <= 2) return [];
+    const P = this.p[d[Math.floor(this.r() * d.length)]]; P.drop = false;
+    return [P.id];
   }
 
   r() { return this.rnd.next() }
@@ -190,7 +243,7 @@ export class Game {
   }
 
   // ---- matching ----
-  colourAt(c) { const P = this.p[c]; return P && this.vine[c] < 0 && !COLORLESS[P.sp] ? P.c : -1 }
+  colourAt(c) { const P = this.p[c]; return P && this.vine[c] < 0 && !COLORLESS[P.sp] && !P.ice ? P.c : -1 }
 
   findRuns() {
     const runs = [];
@@ -242,7 +295,7 @@ export class Game {
   validMoves(first) {
     const out = [], G = this.G, p = this.p;
     for (let a = 0; a < p.length; a++) for (const b of G.nb[a]) {
-      if (b < a || !p[a] || !p[b] || !this.free(a) || !this.free(b)) continue;
+      if (b < a || !p[a] || !p[b] || !this.free(a) || !this.free(b) || this.held(a) || this.held(b)) continue;
       if (COLORLESS[p[a].sp] || COLORLESS[p[b].sp]) { out.push({ a, b, str: 5 }); if (first) return out; continue }
       if (p[a].c === p[b].c && !p[a].sp && !p[b].sp) continue;
       [p[a], p[b]] = [p[b], p[a]];
@@ -253,7 +306,7 @@ export class Game {
     return out;
   }
   // The Workshop's seeds: plant one on a plain flower to turn it into that special flower. It costs no move.
-  canPlant(i) { const P = this.p[i]; return !this.over && !!P && !P.sp && this.free(i) }
+  canPlant(i) { const P = this.p[i]; return !this.over && !!P && !P.sp && this.free(i) && !P.leaf && !P.ice }
   plant(i, sp) {
     if (!this.canPlant(i) || !SPECIALS.includes(sp)) return null;
     const old = this.p[i], lines = this.G.lineOf[i].map(l => this.G.lines[l].axis);
@@ -276,6 +329,7 @@ export class Game {
     const p = this.p;
     if (!this.G.nb[a].includes(b)) return { ok: false, why: 'far', a, b };
     if (!p[a] || !p[b] || !this.free(a) || !this.free(b)) return { ok: false, why: 'blocked', a, b };
+    if (this.held(a) || this.held(b)) return { ok: false, why: p[a].ice || p[b].ice ? 'ice' : 'leaf', a, b };
     const A = p[a], B = p[b], fire = [];
     [p[a], p[b]] = [B, A];
     if (COLORLESS[A.sp]) fire.push({ i: b, by: B });   // A now sits at b
@@ -287,10 +341,16 @@ export class Game {
     this.moves--;
     const before = this.score;
     const steps = this.cascade([b, a], fire);
+    this.used++;
+    let season = null, dried = [];
+    if (this.seasons) {
+      if (this.season === 'summer') dried = this.dry();
+      if (this.used % SEASON_LEN === 0 && this.moves > 0) season = this.turnSeason((this.si + 1) % 4);
+    }
     let shuffle = null;
     if (!this.findMove()) shuffle = this.shuffle();
     const end = this.checkEnd();
-    return { ok: true, a, b, steps, shuffle, gained: this.score - before, end };
+    return { ok: true, a, b, steps, shuffle, gained: this.score - before, end, season, dried };
   }
 
   cascade(focus, fire) {
@@ -332,7 +392,7 @@ export class Game {
   }
 
   resolve(groups, fire, k, focus) {
-    const G = this.G, p = this.p, st = { k, groups: [], made: null, fx: [], cleared: [], drops: [], dropsOnly: [], soil: [], vines: [], grow: [], lily: [], score: 0 };
+    const G = this.G, p = this.p, st = { k, groups: [], made: null, fx: [], cleared: [], drops: [], dropsOnly: [], soil: [], vines: [], grow: [], lily: [], buds: [], leaves: [], thaw: [], score: 0 };
     const clear = new Map(), dropOnly = new Set();
     let best = null;
     for (const g of groups) {
@@ -378,12 +438,21 @@ export class Game {
       if (n >= 3) { this.vine[i] = -1; this.got.vine++; st.score += POINTS.vine; st.vines.push({ i, n: 3, gone: true }) }
       else { this.vine[i] = n; st.vines.push({ i, n, gone: false }) }
     });
-    // clear, collecting drops and soil on the way
     let pts = 0;
+    // seasons: a match right next to a leaf blows it away; right next to ice, it thaws
+    for (let i = 0; i < p.length; i++) {
+      const P = p[i]; if (!P || !(P.leaf || P.ice) || clear.has(i)) continue;
+      if (!groups.some(g => G.nb[i].some(n => g.cells.has(n)))) continue;
+      if (P.leaf) { P.leaf = false; st.leaves.push(i); pts += POINTS.leaf } else { P.ice = false; st.thaw.push(i); pts += POINTS.thaw }
+    }
+    // clear, collecting drops and soil on the way
     for (const [c, why] of clear) {
       const P = p[c]; if (!P || !this.free(c)) continue;
       st.cleared.push({ i: c, piece: P, why });
       pts += POINTS.flower;
+      if (P.leaf) { st.leaves.push(c); pts += POINTS.leaf }
+      if (P.ice) { st.thaw.push(c); pts += POINTS.thaw }
+      if (P.bud && c !== madeAt) st.buds.push({ i: c, c: P.c });
       if (P.drop) { st.drops.push(c); pts += POINTS.drop }
       if (this.soil[c]) {
         this.soil[c] = false; this.got.soil++; st.soil.push(c); pts += POINTS.soil;
@@ -396,6 +465,12 @@ export class Game {
     this.got.water += drops;
     if (made) { p[madeAt] = made; st.made = { i: madeAt, piece: made } }
     for (const g of st.grow) { g.piece = { id: this.nextId++, c: -1, sp: 'lotus', ax: 0, drop: false }; p[g.i] = g.piece; pts += POINTS.lotus }
+    st.buds = st.buds.filter(b => !p[b.i]);   // spring: a cleared bud opens into a Breeze Bloom where it was
+    for (const b of st.buds) {
+      const axes = G.lineOf[b.i].map(l => G.lines[l].axis);
+      b.piece = { id: this.nextId++, c: b.c >= 0 ? b.c : Math.floor(this.r() * this.n), sp: 'breeze', ax: axes.length ? axes[Math.floor(this.r() * axes.length)] : 0, drop: false };
+      p[b.i] = b.piece; pts += POINTS.bud;
+    }
     if (this.canMax && drops) {   // the watering can: every few drops grow a Water Lily
       this.can += drops;
       while (this.can >= this.canMax) {
