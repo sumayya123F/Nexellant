@@ -152,6 +152,19 @@ body.calm .pouch .seed.on{animation:none}
 .can i{display:inline-block;width:56px;height:8px;border-radius:6px;background:#e1effb;overflow:hidden;position:relative}
 .can i b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7cc4ff,#3d9bff);transition:width .3s}
 #stage{flex:1;min-height:0;position:relative}
+/* Four Seasons */
+#seasonBox{transition:background .4s}
+#seasonBox b{font-size:20px}
+#seasonBox b i{font-style:normal;font-size:12px;font-weight:800;color:var(--muted);margin-left:3px;vertical-align:middle}
+#seasonBox.spring{background:#ffe9f3}#seasonBox.summer{background:#fff6cf}#seasonBox.autumn{background:#ffe8d4}#seasonBox.winter{background:#e6f3ff}
+#seasonFx{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;z-index:5;text-align:center;
+  background:#fffffff0;border:2px solid var(--line);border-radius:26px;padding:14px 22px;box-shadow:0 14px 40px #c46a9a40;max-width:min(88%,380px)}
+#seasonFx b{display:block;font-size:34px;line-height:1.1}
+#seasonFx span{display:block;font-weight:700;color:var(--muted);font-size:14px;margin-top:6px}
+#seasonFx.go{animation:seasonIn 2.6s ease forwards}
+#seasonFx.spring b{color:#e0558f}#seasonFx.summer b{color:#e09a00}#seasonFx.autumn b{color:#d4621c}#seasonFx.winter b{color:#3d8fe0}
+@keyframes seasonIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}20%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+body.calm #seasonFx.go{animation-duration:2s}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 .foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
 #status{min-height:22px;text-align:center;font-weight:700;color:var(--muted);padding:0 10px;font-size:14px}
@@ -236,10 +249,11 @@ body.calm .pouch .seed.on{animation:none}
     <button class="ghost" id="pauseBtn" aria-label="Pause menu" style="font-size:22px;padding:6px 12px">☰</button>
     <div class="hudbox"><small>Level</small><b id="hLevel">1</b></div>
     <div class="hudbox" id="movesBox"><small>Moves</small><b id="hMoves">0</b></div>
+    <div class="hudbox" id="seasonBox" hidden><small id="hSeasonName">Spring</small><b><span id="hSeason">🌸</span><i id="hSeasonLeft">10</i></b></div>
     <div class="hudbox grow"><small>Score <span id="hScore">0</span></small><div class="starbar" id="starbar"><i></i><span>★</span><span>★</span><span>★</span></div></div>
   </div>
   <div class="goals" id="goals"></div>
-  <div id="stage"><canvas id="board" tabindex="0" aria-label="Flower board. Arrow keys move, Enter selects."></canvas></div>
+  <div id="stage"><canvas id="board" tabindex="0" aria-label="Flower board. Arrow keys move, Enter selects."></canvas><div id="seasonFx" aria-hidden="true"><b></b><span></span></div></div>
   <div id="status" aria-live="polite"></div>
   <div class="foot"><div class="pouch" id="pouch" aria-label="Your seeds"></div><button id="hintBtn">💡 Hint</button><button id="introBtn" aria-label="Show this level's demonstration">?</button></div>
 </section>
@@ -248,6 +262,7 @@ body.calm .pouch .seed.on{animation:none}
   <h2 id="setH">Settings</h2>
   <div class="switch"><span>Music<small>Soft background music</small></span><button class="tog" id="tMusic" aria-pressed="false">Off</button></div>
   <div class="switch"><span>Sound effects<small>Pops, chimes and splashes</small></span><button class="tog" id="tSfx" aria-pressed="true">On</button></div>
+  <div class="switch"><span>Four Seasons in levels 1–30<small>The board changes season every 10 moves. Levels after 30 always have seasons.</small></span><button class="tog" id="tSeasons" aria-pressed="false">Off</button></div>
   <div class="switch"><span>Reduced Animations<small>Less movement and shorter effects. The game plays the same.</small></span><button class="tog" id="tReduced" aria-pressed="false">Off</button></div>
   <div class="btns"><button id="setHelp">How to play</button><button class="primary" data-close>Done</button></div>
 </div></div>
@@ -318,7 +333,7 @@ body.calm .pouch .seed.on{animation:none}
 <div id="sr" class="sr" aria-live="assertive"></div>
 
 <script type="module">
-import { Game, COLORLESS, SPECIALS } from './engine.js';
+import { Game, COLORLESS, SPECIALS, SEASONS, SEASON_LEN } from './engine.js';
 import { planLevel, ready, readySoon, isEndless } from './endless.js';
 import { LEVELS, SHAPE_NAMES } from './levels.js';
 import { DEMOS, sceneGame, sceneSwap } from './demos.js';
@@ -396,6 +411,10 @@ const SFX = {
   coin: () => { tone(1319, 0.08, 'square', 0.05); tone(1760, 0.14, 'square', 0.05, 0.07) },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.28, 'triangle', 0.14, i * 0.1)),
   lose: () => [523, 440, 392].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, i * 0.14)),
+  leaf: () => noise(0.22, 0.09, 1600),
+  thaw: () => { tone(1760, 0.12, 'sine', 0.1, 0, 1.15); tone(2349, 0.1, 'sine', 0.06, 0.05) },
+  dry: () => noise(0.3, 0.05, 5000),
+  season: k => ({ spring: [523, 659, 784, 1047], summer: [587, 740, 880, 1175], autumn: [440, 523, 659, 587], winter: [880, 784, 659, 1047] }[k] || [523]).forEach((f, i) => tone(f, 0.35, 'sine', 0.12, i * 0.11)),
 };
 function sfx(name, ...a) { if (!set.sfx) return; try { audio() && SFX[name](...a) } catch {} }
 // Background music: a gentle, slowly changing tune made on the spot.
@@ -579,6 +598,42 @@ function vineShape(ctx, u, n, fade = 1) {   // Twistvine with three buds: one op
   ctx.restore();
 }
 // Sprites: each kind of flower is drawn once per size and reused.
+// Four Seasons marks on a flower: a spring bud, an autumn leaf, winter ice
+const SEASON_INFO = {
+  spring: { e: '🌸', name: 'Spring', tip: 'Buds sit on 3 flowers. Clear a bud and it opens into a Breeze Bloom.' },
+  summer: { e: '☀️', name: 'Summer', tip: 'Hot sun! One water drop dries up after each move, so collect drops fast.' },
+  autumn: { e: '🍂', name: 'Autumn', tip: 'Leaves cover some flowers. Match right next to a leaf to blow it away.' },
+  winter: { e: '❄️', name: 'Winter', tip: 'A row froze! Icy flowers can\'t move or match. Match right next to them to thaw them.' },
+};
+const TINT = { spring: '#ffc4df38', summer: '#ffe58a40', autumn: '#ffb47a42', winter: '#bfe0ff55' };
+function budShape(ctx, u, k = 1) {   // a little green bud with a pink tip, at the flower's lower left
+  ctx.save(); ctx.globalAlpha *= k; ctx.beginPath(); ctx.arc(0, 0, u * 0.45, 0, 7); ctx.strokeStyle = '#ff8ab6'; ctx.lineWidth = Math.max(1.5, u * 0.05); ctx.setLineDash([u * 0.09, u * 0.07]); ctx.stroke(); ctx.restore();   // a pink ring: this flower has a bud
+  ctx.save(); ctx.translate(-u * 0.3, u * 0.24); ctx.scale(k * 1.35, k * 1.35);
+  ctx.beginPath(); ctx.arc(0, 0, u * 0.17, 0, 7); ctx.fillStyle = '#ffffffe6'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ff8ab6'; ctx.stroke();
+  ctx.rotate(-0.35);
+  ctx.beginPath(); ctx.moveTo(0, u * 0.13); ctx.quadraticCurveTo(-u * 0.13, -u * 0.01, 0, -u * 0.15); ctx.quadraticCurveTo(u * 0.13, -u * 0.01, 0, u * 0.13);
+  const g = ctx.createLinearGradient(0, -u * 0.15, 0, u * 0.13); g.addColorStop(0, '#ff5d9c'); g.addColorStop(0.5, '#ff9ec4'); g.addColorStop(0.56, '#6cc35a'); g.addColorStop(1, '#2f8a3e');
+  ctx.fillStyle = g; ctx.fill(); ctx.restore();
+}
+function leafShape(ctx, u, k = 1, rot = 0.6) {   // an autumn leaf lying over the flower
+  ctx.save(); ctx.rotate(rot); ctx.scale(k, k); const r = u * 0.42;
+  ctx.beginPath(); ctx.moveTo(0, -r); ctx.bezierCurveTo(r * 0.85, -r * 0.55, r * 0.75, r * 0.45, 0, r); ctx.bezierCurveTo(-r * 0.75, r * 0.45, -r * 0.85, -r * 0.55, 0, -r);
+  const g = ctx.createLinearGradient(-r, -r, r, r); g.addColorStop(0, '#ffb347'); g.addColorStop(0.55, '#f07b2a'); g.addColorStop(1, '#c4501c');
+  ctx.shadowColor = '#7a3a1066'; ctx.shadowBlur = u * 0.12; ctx.shadowOffsetY = u * 0.04; ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#ffe2b8'; ctx.lineWidth = Math.max(1, u * 0.025); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.85); ctx.lineTo(0, r * 1.15);
+  for (const y of [-0.4, 0, 0.4]) { ctx.moveTo(0, r * y); ctx.lineTo(r * 0.42, r * (y - 0.28)); ctx.moveTo(0, r * y); ctx.lineTo(-r * 0.42, r * (y - 0.28)) }
+  ctx.stroke(); ctx.restore();
+}
+function iceShape(ctx, u, k = 1) {   // a clear ice cube around the flower
+  ctx.save(); ctx.globalAlpha *= k; const h = u * 0.44;
+  ctx.beginPath(); ctx.roundRect(-h, -h, h * 2, h * 2, u * 0.16);
+  const g = ctx.createLinearGradient(-h, -h, h, h); g.addColorStop(0, '#e8f6ffd0'); g.addColorStop(0.5, '#b8e0ff90'); g.addColorStop(1, '#8ccaffb0');
+  ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = Math.max(1.5, u * 0.04); ctx.strokeStyle = '#ffffffee'; ctx.stroke();
+  ctx.strokeStyle = '#ffffffcc'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, u * 0.05);
+  ctx.beginPath(); ctx.moveTo(-h * 0.65, -h * 0.2); ctx.lineTo(-h * 0.2, -h * 0.65); ctx.moveTo(-h * 0.6, h * 0.15); ctx.lineTo(h * 0.15, -h * 0.6); ctx.stroke();
+  ctx.restore();
+}
 const spriteCache = new Map();
 function sprite(P, u) {
   const key = `${P.c}|${P.sp || ''}|${Math.round(u)}|${DPR}`;
@@ -605,9 +660,10 @@ class BoardView {
     this.spr = new Map(); this.at = new Array(N).fill(null);
     g.p.forEach((P, i) => { if (P) this.place(P, i) });
     this.sel = -1; this.hint = null; this.fx = []; this.parts = []; this.texts = []; this.tw = [];
+    this.season = g.season || null;
     this.resize();
   }
-  place(P, i, from) { const c = this.G.cells[i], s = { P, i, x: from ? from.x : c.x, y: from ? from.y : c.y, sc: 1, a: 1, drop: P.drop, rot: 0 }; this.spr.set(P.id, s); this.at[i] = s; return s }
+  place(P, i, from) { const c = this.G.cells[i], s = { P, i, x: from ? from.x : c.x, y: from ? from.y : c.y, sc: 1, a: 1, drop: P.drop, rot: 0, bud: !!P.bud, leaf: !!P.leaf, ice: !!P.ice, budK: 1, leafK: 1, iceK: 1 }; this.spr.set(P.id, s); this.at[i] = s; return s }
   resize() {
     const r = this.cv.getBoundingClientRect(); if (!r.width || !this.G) return;
     DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -661,6 +717,7 @@ class BoardView {
     const ctx = this.ctx, u = this.u; if (!this.G || !u) return;
     if (!this.bg) this.drawBackground();
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, this.cv.width, this.cv.height); ctx.drawImage(this.bg, 0, 0);
+    if (this.season) { ctx.save(); ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = TINT[this.season]; ctx.fillRect(0, 0, this.cv.width, this.cv.height); ctx.restore() }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const G = this.G, pulse = set.reduced ? 0.6 : 0.5 + 0.5 * Math.sin(now / 260);
     G.cells.forEach((c, i) => {
@@ -687,6 +744,13 @@ class BoardView {
         ctx.strokeStyle = PAL[s.P.c].d; ctx.lineWidth = 1; for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sgn * (u * 0.36 + k), -u * 0.08); ctx.lineTo(sgn * (u * 0.48 + k), -u * 0.08); ctx.stroke() }
       }
       ctx.restore();
+      if (s.bud || s.leaf || s.ice) {
+        ctx.save(); ctx.globalAlpha = s.a; ctx.translate(x, y); ctx.scale(s.sc, s.sc);
+        if (s.ice) iceShape(ctx, u, s.iceK);
+        if (s.bud) budShape(ctx, u, s.budK);
+        if (s.leaf) { ctx.translate(0, -(1 - s.leafK) * u * 1.2); leafShape(ctx, u, 0.6 + 0.4 * s.leafK, 0.6 + (s.P.id % 5) * 0.25 - (1 - s.leafK) * 2) }
+        ctx.restore();
+      }
       if (s.drop && s.P.sp !== 'lily') { ctx.save(); ctx.globalAlpha = s.a; dropShape(ctx, x + u * 0.27 * s.sc, y - u * 0.3 * s.sc, u * 0.11 * s.sc); ctx.restore() }
     }
     // Twistvine sits above its space
@@ -706,6 +770,7 @@ class BoardView {
       ctx.save(); ctx.globalAlpha = t < .7 ? 1 : (1 - t) / .3; ctx.font = `900 ${Math.round(u * 0.42)}px ui-rounded,system-ui,sans-serif`; ctx.textAlign = 'center';
       const y = p.y - (set.reduced ? 0 : t * u * 0.6); ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(p.s, p.x, y); ctx.fillStyle = p.c || '#ff4f8b'; ctx.fillText(p.s, p.x, y); ctx.restore(); return true;
     });
+    if (this.season && !set.reduced) this.seasonAir(ctx, now);
     if (this.finger) { const [x, y] = this.px(G.cells[this.finger.i].x, G.cells[this.finger.i].y), t = Math.min(1, (now - this.finger.t0) / 350); ctx.beginPath(); ctx.arc(x + u * 0.12, y + u * 0.18, u * (0.24 - 0.06 * t), 0, 7); ctx.fillStyle = `rgba(74,43,69,${0.35 - 0.15 * t})`; ctx.fill(); ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 2; ctx.stroke() }
   }
   step(now) {
@@ -713,6 +778,36 @@ class BoardView {
     this.draw(now);
   }
   addFx(d, draw) { this.fx.push({ t0: performance.now(), d, draw }) }
+  seasonAir(ctx, now) {   // a few petals, sparkles, leaves or snowflakes drifting over the board
+    const t = now / 1000, W = this.W, H = this.H, u = this.u, k = this.season;
+    ctx.save();
+    for (let n = 0; n < 9; n++) {
+      const sp = 0.05 + (n % 4) * 0.015, ph = (n * 0.37) % 1, fx = ((n * 0.61) % 1);
+      let y = ((ph + t * sp) % 1) * (H + 40) - 20, x = fx * W + Math.sin(t * 0.8 + n) * u * 0.6;
+      if (k === 'summer') y = H + 20 - ((ph + t * sp * 0.6) % 1) * (H + 40);
+      ctx.globalAlpha = 0.55; ctx.translate(x, y); ctx.rotate(t * (0.6 + n * 0.1) + n);
+      if (k === 'spring') { ctx.beginPath(); ctx.ellipse(0, 0, u * 0.1, u * 0.055, 0, 0, 7); ctx.fillStyle = '#ff9ec4'; ctx.fill() }
+      else if (k === 'summer') { ctx.globalAlpha = 0.35 + 0.3 * Math.sin(t * 3 + n); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); for (let a = 0; a < 4; a++) { ctx.rotate(Math.PI / 4); ctx.rect(-u * 0.015, -u * 0.09, u * 0.03, u * 0.18) } ctx.fill() }
+      else if (k === 'autumn') leafShape(ctx, u * 0.32, 1, 0);
+      else { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#9fd0ff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, u * 0.06, 0, 7); ctx.fill(); ctx.stroke() }
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    ctx.restore();
+  }
+  // after a move: summer dries drops, and a new season puts its marks on the board
+  async seasonAnim(res) {
+    for (const id of res.dried || []) {
+      const s = this.spr.get(id); if (!s || !s.drop) continue;
+      s.drop = false; sfx('dry'); const [x, y] = this.px(this.G.cells[s.i].x, this.G.cells[s.i].y), u = this.u;
+      this.addFx(600, (ctx, t) => { ctx.save(); ctx.globalAlpha = (1 - t) * 0.7; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = u * 0.05; ctx.lineCap = 'round'; for (const o of [-0.1, 0.06]) { ctx.beginPath(); ctx.moveTo(x + u * (0.27 + o), y - u * 0.3); ctx.quadraticCurveTo(x + u * (0.33 + o), y - u * (0.45 + t * 0.4), x + u * (0.27 + o), y - u * (0.6 + t * 0.5)); ctx.stroke() } ctx.restore() });
+    }
+    const S = res.season; if (!S) return;
+    this.season = S.season; sfx('season', S.season);
+    const anims = [], mark = (ids, key) => ids.forEach((id, n) => { const s = this.spr.get(id); if (!s) return; s[key] = true; s[key + 'K'] = 0; anims.push(new Promise(r => setTimeout(r, n * 70 * slow())).then(() => this.tween(s, { [key + 'K']: 1 }, 420, ease.back))) });
+    S.melt.forEach(id => { const s = this.spr.get(id); if (s && s.ice) { s.ice = false; this.petalsAt(s.i, '#bfe6ff', 6) } });
+    mark(S.buds, 'bud'); mark(S.leaves, 'leaf'); mark(S.ice, 'ice');
+    await Promise.all(anims);
+  }
   async plantAnim(r) {   // a seed planted: the flower grows into its special flower
     const old = this.at[r.i]; if (old) this.spr.delete(old.P.id);
     const s = this.place(r.piece, r.i); s.sc = 0.15;
@@ -764,6 +859,9 @@ class BoardView {
       const target = G.cells[madeAt], best = st.groups.reduce((x, g) => g.str > x.str ? g : x, st.groups[0]);
       await Promise.all(best.cells.filter(c => c !== madeAt && this.at[c]).map(c => this.tween(this.at[c], { x: target.x, y: target.y, sc: 0.7 }, 120, ease.in)));
     }
+    // seasons: leaves blow away and ice thaws
+    if (st.leaves && st.leaves.length) { sfx('leaf'); for (const c of st.leaves) { const s = this.at[c]; if (s) s.leaf = false; this.petalsAt(c, '#f07b2a', 6) } }
+    if (st.thaw && st.thaw.length) { sfx('thaw'); for (const c of st.thaw) { const s = this.at[c]; if (s) s.ice = false; this.petalsAt(c, '#bfe6ff', 6) } }
     // clear
     const clears = [];
     for (const x of st.cleared) {
@@ -793,6 +891,7 @@ class BoardView {
     const grow = (P, i) => { const s = this.place(P, i); s.sc = 0.2; blooms.push(this.tween(s, { sc: 1 }, set.reduced ? 120 : 260, ease.back)) };
     if (st.made) grow(st.made.piece, st.made.i);
     for (const g of st.grow) { grow(g.piece, g.i); sfx('lotus') }
+    for (const b of st.buds || []) { grow(b.piece, b.i); this.petalsAt(b.i, '#ff9ec4', 8) }
     for (const l of st.lily) { if (l.replaced) { const s = this.spr.get(l.replaced.id); if (s) this.spr.delete(s.P.id) } grow(l.piece, l.i); sfx('lily') }
     if (blooms.length) await Promise.all(blooms);
     // fall and refill
@@ -940,6 +1039,7 @@ function openStart(n) {
   if (g.water) add((x, s) => dropShape(x, 0, 0, s * 0.34), `Collect ${g.water} water drops`);
   if (g.soil) add((x, s) => soilShape(x, s * 1.1, false), `Plant ${g.soil} soil patches`);
   if (g.vine) add((x, s) => vineShape(x, s * 0.95, 0), `Clear ${g.vine === 'all' ? 'every' : g.vine} Twistvine${lv.vines > 1 ? 's' : ''} (${lv.vines})`);
+  if (lv.seasons || set.seasons) { const k = SEASONS[(n - 1) % 4]; add((x, s) => { x.font = `${Math.round(s * 0.62)}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(SEASON_INFO[k].e, 0, s * 0.03) }, `Four Seasons: starts in ${SEASON_INFO[k].name}, and the season changes every ${SEASON_LEN} moves`) }
   $('startGo').onclick = () => { closeCard('startCard'); startLevel(n) };
   openCard('startCard'); $('startGo').focus();
 }
@@ -1049,6 +1149,7 @@ const HELP = [
   { icon: { c: -1, sp: 'lily' }, h: 'Water drops and the Water Lily', p: ['Some flowers carry a water drop. Clear them and the drop is collected for you.', 'Drops fill the watering can. A full can grows a Water Lily.', 'Swap a Water Lily to collect every drop on the whole board.'], demos: ['water', 'lily'] },
   { icon: { c: -1, sp: 'lotus' }, h: 'Soil and the Pink Lotus', p: ['Soil patches lie under some flowers. Clear a flower on soil to plant it.', 'Clear a flower carrying a water drop on soil and a rare Pink Lotus grows.', 'Swap the Lotus for Lotus Bloom: a ripple that clears nearby flowers and collects nearby drops.'], demos: ['soil', 'lotus'] },
   { icon: 'vine', h: 'Twistvine', p: ['Twistvine holds a space. It has three buds.', 'Each match (or special flower) right next to it opens a bud. After three nearby matches it disappears. Matches elsewhere don\'t count.', 'Flowers fall past a Twistvine.'], demos: ['vine'] },
+  { icon: 'season', h: 'Four Seasons', p: ['On a seasons board, the season changes every 10 moves. The top bar shows the season and how many moves until the next one.', '🌸 Spring: buds sit on 3 flowers. Clear a flower with a bud and it opens into a Breeze Bloom. Spring also melts any ice left from winter.', '☀️ Summer: the sun dries up one water drop after each move, so collect drops quickly.', '🍂 Autumn: leaves fall on some flowers. A flower under a leaf can\'t be swapped. Match right next to it (or match it) to blow the leaf away.', '❄️ Winter: one row freezes. Icy flowers can\'t be swapped or matched. Match right next to them to thaw them. Special flowers break the ice too.', 'Levels after 30 always have seasons. In Settings you can turn them on for levels 1 to 30 as well.'] },
   { icon: { c: 0, sp: 'breeze' }, h: 'Seeds and the Workshop', p: ['Everything you clear goes in your basket: petals, water drops, soil and Twistvines.', 'In the Workshop, turn your basket (or coins) into seeds: Breeze Bloom, Petal Burst, Water Lily, Pink Lotus and Sun Blossom.', 'In a level, tap a seed under the board, then tap a plain flower. It grows into that special flower. Planting costs no move, and you can plant up to 3 seeds a level.', 'Your first 3 stars on a level give you a free seed.'] },
   { icon: 'star', h: 'Stars and coins', p: ['Each level has a goal: reach the score, and collect the drops, soil or Twistvines it asks for, within the moves you have.', 'Finishing early turns your spare moves into bonus points.', '1 star for passing, 2 and 3 stars for higher scores.', 'Your first pass earns 15 Nexellant coins, and every new star earns 5 more.', 'Every level you have reached stays open to replay.', 'Levels never run out: after Level 30, new levels keep growing, with every board shape and goal, slowly getting harder.'] },
 ];
@@ -1059,6 +1160,7 @@ function paintHelp() {
     let src;
     if (s.icon === 'vine') src = iconCanvas((x, n) => vineShape(x, n * 0.9, 1), 56).toDataURL();
     else if (s.icon === 'star') src = iconCanvas((x, n) => star(x, 0, 0, n * 0.4), 56).toDataURL();
+    else if (s.icon === 'season') src = iconCanvas((x, n) => { drawPiece(x, { c: 4 }, n * 0.92); leafShape(x, n * 0.8, 0.8, 0.7); x.translate(n * 0.1, 0); budShape(x, n * 0.9) }, 56).toDataURL();
     else src = iconURL(s.icon);
     d.innerHTML = `<img alt="" src="${src}"><div><h3>${s.h}</h3>${s.p.map(t => `<p>${t}</p>`).join('')}<div class="watch"></div></div>`;
     for (const k of s.demos || []) { const b = document.createElement('button'); b.textContent = '▶ ' + DEMOS[k].title; b.onclick = () => openDemo([k], false); d.querySelector('.watch').append(b) }
@@ -1069,9 +1171,9 @@ function paintHelp() {
 // ---------- settings ----------
 function paintSet() {
   document.body.classList.toggle('calm', !!set.reduced);
-  [['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced']].forEach(([id, k]) => { $(id).setAttribute('aria-pressed', String(!!set[k])); $(id).textContent = set[k] ? 'On' : 'Off' });
+  [['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced'], ['tSeasons', 'seasons']].forEach(([id, k]) => { $(id).setAttribute('aria-pressed', String(!!set[k])); $(id).textContent = set[k] ? 'On' : 'Off' });
 }
-[['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced']].forEach(([id, k]) => $(id).onclick = () => { set[k] = !set[k]; if (k === 'music') set.musicPick = 1; saveSet(); paintSet(); if (k === 'music') syncMusic(); if (k === 'sfx' && set.sfx) sfx('tap') });
+[['tMusic', 'music'], ['tSfx', 'sfx'], ['tReduced', 'reduced'], ['tSeasons', 'seasons']].forEach(([id, k]) => $(id).onclick = () => { set[k] = !set[k]; if (k === 'music') set.musicPick = 1; saveSet(); paintSet(); if (k === 'music') syncMusic(); if (k === 'sfx' && set.sfx) sfx('tap') });
 paintSet();
 
 // ---------- playing a level ----------
@@ -1080,14 +1182,31 @@ let game = null, level = null, idleT = 0;
 const say = t => { $('status').textContent = t };
 let planting = null, plantedN = 0;
 function startLevel(n) {
-  level = ready(n, ECACHE); game = new Game(level); planting = null; plantedN = 0;
+  level = ready(n, ECACHE); game = new Game(level, { seasons: !!(level.seasons || set.seasons) }); planting = null; plantedN = 0;
   closeCard('endCard'); closeCard('pauseCard');
-  show('play'); view.setGame(game); paintHud(); paintGoals();
+  show('play'); view.setGame(game); paintHud(); paintGoals(); paintSeason();
   say(`${SHAPE_NAMES[level.board.shape]} board. Tap a flower, then a neighbour.`);
   $('introBtn').style.display = level.intro ? '' : 'none';
   const fresh = (level.intro || []).filter(k => !prog.seen[k]);
   if (fresh.length) openDemo(fresh, true);
+  else if (game.seasons) seasonBanner(game.season, true);
   paintPouch(); bumpIdle();
+}
+// Four Seasons: the season in the top bar, and a banner when it changes
+function paintSeason() {
+  const box = $('seasonBox'); box.hidden = !game.seasons; if (!game.seasons) return;
+  const k = game.season, I = SEASON_INFO[k], left = game.seasonLeft();
+  box.className = 'hudbox ' + k; $('hSeasonName').textContent = I.name; $('hSeason').textContent = I.e; $('hSeasonLeft').textContent = left;
+  box.title = `${I.name}: ${I.tip} Next season in ${left} move${left > 1 ? 's' : ''}.`;
+  box.setAttribute('aria-label', box.title);
+}
+let bannerT = 0;
+function seasonBanner(k, first, melted) {
+  const I = SEASON_INFO[k], el = $('seasonFx');
+  el.className = k; el.querySelector('b').textContent = `${I.e} ${I.name}${first ? '' : '!'}`;
+  el.querySelector('span').textContent = (melted ? 'The ice melts. ' : '') + I.tip;
+  void el.offsetWidth; el.classList.add('go'); clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.remove('go'), 2700 * slow());
+  $('sr').textContent = `${I.name}. ${I.tip}`;
 }
 // the seed pouch: tap a seed, then a flower, to plant it (no move used, up to 3 a level)
 function paintPouch() {
@@ -1165,6 +1284,7 @@ async function tapCell(i) {
   bumpIdle(); view.hint = null;
   if (planting) { await plantAt(i); return }
   if (game.vine[i] >= 0) { say('Twistvine holds this space. Match right next to it three times.'); sfx('back'); return }
+  if (game.held(i)) { view.sel = -1; say(game.p[i].ice ? 'This flower is frozen. Match right next to it to thaw it.' : 'A leaf covers this flower. Match right next to it to blow the leaf away.'); sfx('back'); return }
   if (view.sel < 0) { view.sel = i; sfx('tap'); return }
   if (view.sel === i) { view.sel = -1; return }
   if (!game.G.nb[view.sel].includes(i)) { view.sel = i; sfx('tap'); return }
@@ -1180,7 +1300,11 @@ async function tapCell(i) {
   $('hMoves').textContent = game.moves;
   describe(res);
   await view.play(res, hooks);
-  paintHud(); Object.assign(uiGot, game.got); paintGoalNumbers(game.can);
+  if (res.season || (res.dried && res.dried.length)) {
+    if (res.season) { seasonBanner(res.season.season, false, res.season.melt.length > 0); say(`${SEASON_INFO[res.season.season].e} ${SEASON_INFO[res.season.season].name}! ${SEASON_INFO[res.season.season].tip}`) }
+    await view.seasonAnim(res);
+  }
+  paintHud(); paintSeason(); Object.assign(uiGot, game.got); paintGoalNumbers(game.can);
   view.busy = false;
   if (res.end) finish(res.end);
 }
@@ -1192,6 +1316,10 @@ function describe(res) {
   if (res.steps.some(x => x.grow.length)) bits.push('A Pink Lotus grew!');
   if (res.steps.some(x => x.lily.length)) bits.push('The watering can grew a Water Lily!');
   const v = res.steps.flatMap(x => x.vines); if (v.some(x => x.gone)) bits.push('A Twistvine let go!'); else if (v.length) bits.push(`Twistvine: ${Math.max(...v.map(x => x.n))} of 3 buds open.`);
+  if (res.steps.some(x => x.buds && x.buds.length)) bits.push('A bud opened into a Breeze Bloom!');
+  if (res.steps.some(x => x.leaves && x.leaves.length)) bits.push('Leaves blew away!');
+  if (res.steps.some(x => x.thaw && x.thaw.length)) bits.push('Ice thawed!');
+  if (res.dried && res.dried.length) bits.push('The sun dried a water drop.');
   if (res.steps.length > 1) bits.push(`Chain of ${res.steps.length}!`);
   say(`+${res.gained.toLocaleString()} ${bits.join(' ')}`);
 }
@@ -1298,7 +1426,7 @@ $('demoGo').onclick = () => { demoRun++; closeCard('demoCard'); if (demoIntro) {
 
 paintCoins(); paintHome();
 if (location.hash.startsWith('#level=')) startLevel(Math.max(1, Math.min(reached(), +location.hash.slice(7) || 1)));   // a direct link to a level you have reached
-window.PetalPop = { get game() { return game }, get view() { return view }, get level() { return level }, demoView, startLevel, tapCell, pickSeed, makeSeed, openStart, openMap, openWork, set, prog, LEVELS, AU, planLevel, readySoon: n => readySoon(n, ECACHE), reached };   // used by the automated tests
+window.PetalPop = { SEASON_INFO, get game() { return game }, get view() { return view }, get level() { return level }, demoView, startLevel, tapCell, pickSeed, makeSeed, openStart, openMap, openWork, set, prog, LEVELS, AU, planLevel, readySoon: n => readySoon(n, ECACHE), reached };   // used by the automated tests
 </script>
 <script src="../../nx/nx.js"></script>
 </body>

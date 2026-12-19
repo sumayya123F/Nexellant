@@ -112,6 +112,33 @@ body.light .codes input{background:#fff}
 .table td,.table th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
 .table th{color:var(--muted);font-size:13px}
 .adslot{margin-top:18px}
+/* Two-Key Vaults */
+.keyA{--k:#ffd66e}.keyB{--k:#3ee6d2}
+.kbadge{display:inline-flex;align-items:center;gap:6px;font-weight:900;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--k) 18%,transparent);color:var(--k);border:1px solid color-mix(in srgb,var(--k) 55%,transparent)}
+body.light .kbadge{color:#14203d}
+.tk2{display:grid;gap:10px;margin-top:12px}
+.tk2 .opt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:14px 16px;border-radius:16px}
+.tk2 .opt small{color:var(--muted);font-weight:500}.tk2 .opt.primary small{color:#ffffffd9}
+.codeIn{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 12px;width:120px;text-transform:uppercase;letter-spacing:.2em;font-weight:900}
+.tkStatus{min-height:22px;margin-top:10px;font-weight:700;color:var(--muted)}
+.roomCode{font-size:28px;font-weight:900;letter-spacing:.3em;color:var(--gold)}
+.half{margin:10px 0;padding:12px 14px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--k) 70%,transparent);background:color-mix(in srgb,var(--k) 10%,transparent)}
+.half h4{margin:0 0 4px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--k)}
+body.light .half h4{color:#14203d}
+.half.hidden{border-style:solid;opacity:.75;text-align:center;font-weight:700}
+.keys{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+.keys span{flex:1;min-width:130px;padding:8px 12px;border-radius:12px;background:var(--panel2);font-weight:800;text-align:center}
+.keys span.in{background:color-mix(in srgb,var(--k) 25%,transparent)}
+.chat{margin-top:14px}
+.chat .log{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;padding-right:4px}
+.chat .log div{padding:6px 10px;border-radius:10px;background:var(--panel2);max-width:85%}
+.chat .log div.me{align-self:flex-end;background:#6a5cff33}
+.chat .log div.sys{align-self:center;background:none;color:var(--muted);font-size:13px}
+.chat .phr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chat .phr button{min-height:34px;padding:4px 10px;font-size:13px;border-radius:99px}
+.chat form{display:flex;gap:8px}.chat input{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:6px 10px}
+.mapgrid{display:grid;grid-template-columns:28px repeat(4,1fr);gap:4px;max-width:260px;margin:10px auto;text-align:center;font-weight:800}
+.mapgrid span{padding:8px 0;border-radius:8px;background:var(--panel2)}.mapgrid i{font-style:normal;color:var(--muted);padding:8px 0}
 .set label{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
 </style>
 </head>
@@ -135,12 +162,52 @@ body.light .codes input{background:#fff}
       <p class="muted" style="margin:4px 0 0">Your next mystery awaits.</p>
       <div class="menu">
         <button class="primary" id="startBtn">Start Playing</button>
+        <button id="twoBtn">🔑🔑 Two-Key Vaults <small class="muted" style="font-weight:600">· play with a friend</small></button>
         <button id="scoresBtn">My Scores</button>
         <button id="settingsBtn">Settings</button>
       </div>
     </div>
     <div class="adslot" id="adSlot"></div>
     <div class="adslot" id="adReward"></div>
+  </section>
+
+  <!-- Two-Key Vaults: two players, each sees half of every clue -->
+  <section class="screen" id="twoScreen">
+    <div class="row" style="justify-content:space-between"><button id="twoBack">← Back</button><span class="row" id="twoWho"></span></div>
+    <div id="twoLobby">
+      <h2 class="t">Two-Key Vaults</h2>
+      <p class="mission">Two explorers, two keys. Each of you sees only <b>half</b> of every clue: Key A sees one half, Key B the other. Tell each other what your half says, work it out together, and then <b>both</b> type the answer. The lock opens only when both keys turn.</p>
+      <div class="card">
+        <b>🌐 Online, with chat</b>
+        <div class="tk2">
+          <button class="opt primary" id="tkCreate"><span>Create a room</span><small>You get a code to send to your friend. You hold Key A.</small></button>
+          <div class="row"><input class="codeIn" id="tkCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code"><button id="tkJoin">Join with code</button><small class="muted">You hold Key B.</small></div>
+        </div>
+        <b style="display:block;margin-top:16px">📶 Nearby, no internet (sit together and talk)</b>
+        <div class="row" style="margin-top:8px"><button id="tkHostNb">📶 Host nearby</button><button id="tkJoinNb">📶 Join nearby</button></div>
+        <div class="tkStatus" id="tkStatus" role="status"></div>
+      </div>
+    </div>
+    <div id="twoRoom" hidden>
+      <div class="card" id="tkWait"></div>
+      <div id="tkPlay" hidden>
+        <div class="room">
+          <div class="side"><div class="doorBox" id="tkDoor"></div><div class="prog" id="tkProg"></div></div>
+          <div>
+            <h2 class="t" id="tkTitle" style="margin-top:4px"></h2>
+            <p class="mission" id="tkMission"></p>
+            <div class="steps" id="tkSteps"></div>
+            <div class="card q" id="tkQ"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card chat" id="tkChat">
+        <b>💬 Talk to your partner</b>
+        <div class="log" id="tkLog" aria-live="polite"></div>
+        <div class="phr" id="tkPhr"></div>
+        <form id="tkForm"><input id="tkMsg" maxlength="140" placeholder="Say what your half shows…" autocomplete="off" aria-label="Message to your partner"><button>Send</button></form>
+      </div>
+    </div>
   </section>
 
   <!-- difficulty -->
@@ -211,6 +278,7 @@ body.light .codes input{background:#fff}
   </section>
 </div>
 
+<script src="../realtime-config.js"></script>
 <script src="../../nx/nx.js"></script>
 <script>
 'use strict';
@@ -506,6 +574,167 @@ $('scoresBtn').onclick=openScores;$('settingsBtn').onclick=openSettings;
 for(const id of['diffBack','scoreBack','setBack'])$(id).onclick=()=>show('home');
 $('listBack').onclick=()=>{paintDiffs();show('diffScreen')};
 $('vaultBack').onclick=openList;
+/* ---------- Two-Key Vaults (M1): two players, each sees only half of every clue, and both enter the answer ----------
+   Key A (the room's maker, or the nearby host) and Key B (who joins). Answers are checked on each player's own device;
+   a lock opens when both keys have turned. Online rooms (Supabase Realtime, nothing stored) have a chat; nearby play is
+   for sitting together and talking. */
+const MAPGRID=`<div class="mapgrid"><i></i><i>A</i><i>B</i><i>C</i><i>D</i>${[1,2,3,4].map(r=>`<i>${r}</i>`+'<span>▢</span>'.repeat(4)).join('')}</div>`;
+const TWO=[
+{id:'t1',n:'A1',name:'The Twin Gates',mission:'Two gates, two keys. Share your halves and open every lock together.',
+ riddles:[
+  {title:'Two Numbers',type:'Codes',kind:'code',len:2,
+   ask:'<p>The gate shows two empty boxes. Its sign says: <b>“Multiply Key A’s number by Key B’s number.”</b></p>',
+   a:'<p>Your number is the number of <b>legs on a spider</b>.</p>',b:'<p>Your number is the number of <b>wheels on a tricycle</b>.</p>',
+   ans:['24'],show:'24',why:'A spider has 8 legs and a tricycle has 3 wheels: 8 × 3 = 24.',hint:'Each of you works out your own number first, then say it to each other.'},
+  {title:'The Torn Word',type:'Words',kind:'text',
+   ask:'<p>A six-letter word was torn in two. Each of you holds every other letter. <b>What is the word?</b></p>',
+   a:'<div class="big">P _ A _ E _</div>',b:'<div class="big">_ L _ N _ T</div>',
+   ans:['planet','a planet'],show:'PLANET',why:'Put the halves together: P L A N E T.',hint:'Read your letters to each other in order: first, second, third…'},
+  {title:'The Photo',type:'Logic',kind:'choice',choices:['Tom','Mia','Sam'],
+   ask:'<p>Three friends stand in a line for a photo. <b>Who is the shortest?</b></p>',
+   a:'<div class="say">Tom is taller than Mia.</div>',b:'<div class="say">Mia is taller than Sam.</div>',
+   ans:['sam'],show:'Sam',why:'Tom is taller than Mia, and Mia is taller than Sam, so Sam is the shortest.',hint:'Put the three names in order from tallest to shortest, using both cards.'}],
+ final:{title:'The Twin Lock',type:'Final lock',kind:'code',len:3,
+   ask:'<p>The last lock has three boxes. Each of you knows how to fill some of them.</p>',
+   a:'<ol><li><b>Box 1:</b> the number from the first gate, minus 20.</li><li value="3"><b>Box 3:</b> how many letters are in the torn word.</li></ol>',
+   b:'<ol start="2"><li><b>Box 2:</b> how many friends were in the photo.</li></ol>',
+   ans:['436'],show:'436',why:'24 − 20 = 4 · three friends · PLANET has 6 letters.',hint:'Key A knows boxes 1 and 3, Key B knows box 2. Share your digits.'},
+ story:'Both keys turn at once. The twin gates swing open together, and a bridge of light stretches across the chasm.'},
+{id:'t2',n:'A2',name:'The Mirror Tower',mission:'A tower of mirrors. Each of you sees one side of the reflection.',
+ riddles:[
+  {title:'The Potion',type:'Colours',kind:'choice',choices:['Green','Purple','Orange','Brown'],
+   ask:'<p>Each of you holds one bottle. Pour both into the cauldron. <b>What colour is the potion?</b></p>',
+   a:'<p>Your bottle is <b style="color:#5aa0ff">BLUE</b>.</p>',b:'<p>Your bottle is <b style="color:#e6b800">YELLOW</b>.</p>',
+   ans:['green'],show:'Green',why:'Blue and yellow mix to make green.',hint:'Tell each other the colour of your bottle.'},
+  {title:'The Tower Map',type:'Maps',kind:'code',len:2,
+   ask:'<p>The treasure is in one square of the tower map. Type its <b>letter, then its number</b> (like B2).</p>'+MAPGRID,
+   a:'<p>Your clue: the treasure is in column <b>C</b>.</p>',b:'<p>Your clue: the treasure is in row <b>4</b>.</p>',
+   ans:['c4'],show:'C4',why:'Column C and row 4 meet at square C4.',hint:'One of you knows the letter, the other the number.'},
+  {title:'The Night Train',type:'Time',kind:'text',
+   ask:'<p>A train takes the explorers home. <b>At what hour does it arrive?</b> (Just the number.)</p>',
+   a:'<p>The train leaves at <b>3 o’clock</b>.</p>',b:'<p>The trip takes <b>4 hours</b>.</p>',
+   ans:['7','seven','7 o clock','seven o clock','7 00','7pm','7 pm'],show:'7',why:'3 o’clock plus 4 hours is 7 o’clock.',hint:'Start at the leaving time and count on the hours of the trip.'}],
+ final:{title:'The Mirror Lock',type:'Final lock',kind:'code',len:3,
+   ask:'<p>The mirror lock has three boxes.</p>',
+   a:'<ol><li><b>Box 1:</b> the first letter of the potion’s colour.</li><li><b>Box 2:</b> the treasure’s row number.</li></ol>',
+   b:'<ol start="3"><li><b>Box 3:</b> the hour the train arrives.</li></ol>',
+   ans:['g47'],show:'G47',why:'Green → G · row 4 · 7 o’clock.',hint:'Key A knows boxes 1 and 2, Key B knows box 3.'},
+ story:'The mirrors flash, the lock spins, and the top of the tower opens to the night sky.'}];
+const TWO_COINS=30;
+const TK={net:null,role:null,code:null,nearby:false,v:null,cur:0,mine:{},theirs:{},hint:{},partner:false,pick:null,last:0,done:false};
+let NETP=null;const netMod=()=>NETP||(NETP=import('./net.js'));
+const other=r=>r==='A'?'B':'A';
+const tkItems=V=>[...V.riddles,V.final];
+const tkSet=(o,v)=>o[v]||(o[v]=[]);
+const opened=(v,k)=>tkSet(TK.mine,v).includes(k)&&tkSet(TK.theirs,v).includes(k);
+function tkStatus(t){$('tkStatus').textContent=t||''}
+function tkLog(t,cls){const d=document.createElement('div');d.className=cls||'';d.textContent=t;$('tkLog').append(d);$('tkLog').scrollTop=1e6}
+function tkSend(ev,p){if(TK.net)TK.net.send(ev,p||{})}
+function openTwo(){show('twoScreen');if(!TK.net){$('twoLobby').hidden=false;$('twoRoom').hidden=true;$('twoWho').innerHTML='';tkStatus('')}}
+async function tkConnect(kind,role,code){
+  if(TK.net)return;const N=await netMod();
+  if(kind==='online'&&!N.canOnline()){tkStatus('Online rooms need the internet. Sit together and use 📶 Nearby instead.');return}
+  Object.assign(TK,{role,code,nearby:kind==='nearby',v:null,cur:0,mine:{},theirs:{},hint:{},partner:false,done:false});
+  tkStatus(kind==='online'?'Opening the room…':'Starting nearby play…');
+  const h={meta:{role},onRoster:tkRoster,onMsg:tkMsg,onDrop:()=>{if(!TK.nearby)tkLog('Connection lost. Trying again…','sys');else tkLeft()}};
+  const ch=kind==='online'?await N.open('two-'+code,h):await N.nearby(role==='A'?'host':'guest',h);
+  if(!ch){TK.role=null;tkStatus(kind==='online'?'Couldn’t reach the room. Check the internet and try again.':'Nearby play couldn’t start. Please try again.');return}
+  const others=ch.roster().filter(p=>p.key!==N.ME);
+  if(others.length>1||others.some(p=>p.role===role)){ch.leave();TK.role=null;tkStatus(role==='A'?'Someone is already using that room. Try again for a new code.':'That room already has two explorers.');return}
+  TK.net=ch;TK.me=N.ME;$('twoLobby').hidden=true;$('twoRoom').hidden=false;$('tkLog').innerHTML='';
+  $('tkChat').querySelector('b').textContent=TK.nearby?'💬 Messages (you can also just talk out loud)':'💬 Talk to your partner';
+  $('tkPhr').innerHTML=N.PHRASES.map(t=>`<button type="button" data-p="${esc(t)}">${esc(t)}</button>`).join('');
+  tkLog(TK.nearby?'Nearby play is on. No internet needed.':`Room ${code} is open.`,'sys');tkRoster()}
+function tkRoster(){if(!TK.net)return;const was=TK.partner;
+  TK.partner=TK.net.roster().some(p=>p.key!==TK.me&&p.role===other(TK.role));
+  if(TK.partner&&!was){tkLog(`Key ${other(TK.role)} is here. Say hi!`,'sys');sfx.good();tkSend('state',{v:TK.v,mine:TK.v?tkSet(TK.mine,TK.v):[]})}
+  if(!TK.partner&&was)tkLog(`Key ${other(TK.role)} left. Waiting for them to come back…`,'sys');
+  tkPaint()}
+function tkLeft(){tkLog('The host left the nearby game.','sys');TK.partner=false;tkPaint()}
+function tkMsg(ev,p){if(!p)return;
+  if(ev==='chat'){NETP.then(N=>{const t=N.maskWords(N.cleanText(p.text));if(t)tkLog(`Key ${other(TK.role)}: ${t}`)});return}
+  if(ev==='state'||ev==='vault'){
+    if(TK.role==='B'&&p.v!==undefined&&p.v!==TK.v){TK.v=p.v||null;TK.done=false;TK.cur=TK.v?firstOpen():0;if(TK.v)tkLog(`Key A chose ${TWO.find(x=>x.id===TK.v).name}.`,'sys')}
+    if(ev==='state'&&p.v&&p.v===TK.v){const t=tkSet(TK.theirs,p.v);(p.mine||[]).forEach(k=>{if(!t.includes(k))t.push(k)})}
+    if(ev==='state'&&TK.role==='A'&&!p.v&&TK.v)tkSend('vault',{v:TK.v});
+    tkPaint();return}
+  if(ev==='key'&&p.v){const t=tkSet(TK.theirs,p.v);if(!t.includes(p.k))t.push(p.k);
+    if(p.v===TK.v){if(opened(p.v,p.k))tkOpened(p.k);else tkLog(`Key ${other(TK.role)} turned their key in lock ${+p.k+1}.`,'sys')}tkPaint();return}
+  if(ev==='miss'&&p.v===TK.v){tkLog(`Key ${other(TK.role)}’s key didn’t fit lock ${+p.k+1}. Check your halves together.`,'sys');return}}
+function firstOpen(){const V=TWO.find(x=>x.id===TK.v);const k=[0,1,2,3].find(k=>!opened(TK.v,k));return k==null?3:k}
+function tkPick(id){if(TK.role!=='A')return;TK.v=id;TK.done=false;TK.cur=firstOpen();tkSend('vault',{v:id});tkLog(`You chose ${TWO.find(x=>x.id===id).name}.`,'sys');tkPaint()}
+function tkPaint(){if(!TK.net)return;
+  $('twoWho').innerHTML=`<span class="kbadge key${TK.role}">🔑 You are Key ${TK.role}</span>`+(TK.nearby?'':`<span class="pill">Room ${esc(TK.code)}</span>`);
+  const w=$('tkWait'),V=TK.v&&TWO.find(x=>x.id===TK.v);
+  const pal=TK.partner?`<span class="kbadge key${other(TK.role)}">🔑 Key ${other(TK.role)} is here</span>`:`<span class="muted">Waiting for Key ${other(TK.role)}…</span>`;
+  if(!V){$('tkPlay').hidden=true;
+    let h=`<div class="row" style="justify-content:space-between"><b>Your partner</b>${pal}</div>`;
+    if(!TK.nearby&&TK.role==='A')h+=`<p>Send your friend this room code. They tap <b>Two-Key Vaults</b>, type it and press <b>Join with code</b>:</p><div class="roomCode">${esc(TK.code)}</div>`;
+    else if(TK.nearby&&TK.role==='A'&&!TK.partner)h+=`<p class="muted">Your friend taps <b>📶 Join nearby</b> on their device, then you scan each other’s codes.</p><button id="tkAdd">➕ Add your partner</button>`;
+    if(TK.role==='A')h+=`<p style="margin-top:14px"><b>Choose a vault${TK.partner?'':' (you can choose now, it opens for both of you)'}:</b></p><div class="vaults">${TWO.map(x=>`<button class="vault${(prog.two||[]).includes(x.id)?' done':''}" data-tv="${x.id}"><span class="num">${x.n}</span><span class="tx"><b>${esc(x.name)}</b><small>${esc(x.mission)}</small></span><span class="st">${(prog.two||[]).includes(x.id)?'Opened ✓':'Two keys'}</span></button>`).join('')}</div>`;
+    else h+=`<p class="muted" style="margin-top:12px">${TK.partner?'Key A is choosing a vault…':'When Key A arrives, they choose the vault.'}</p>`;
+    w.innerHTML=h;return}
+  w.innerHTML=`<div class="row" style="justify-content:space-between"><span><b>${esc(V.name)}</b></span>${pal}</div>`;
+  $('tkPlay').hidden=false;$('tkTitle').textContent=`Two-Key Vault ${V.n} — ${V.name}`;$('tkMission').textContent=V.mission;
+  const lit=[0,1,2,3].map(k=>opened(V.id,k));paintDoor($('tkDoor'),lit,TK.done);
+  $('tkProg').textContent=TK.done?'Opened together!':`${lit.filter(Boolean).length} / 4 locks open`;
+  const all3=[0,1,2].every(k=>lit[k]);
+  $('tkSteps').innerHTML=V.riddles.map((r,k)=>`<button data-tk="${k}" class="${lit[k]?'ok':''}${k===TK.cur?' cur':''}">${lit[k]?'✓':k+1} · ${esc(r.title)}</button>`).join('')+
+    `<button data-tk="3" class="${lit[3]?'ok':''}${TK.cur===3?' cur':''}"${all3?'':' disabled'}>${all3?'🔐':'🔒'} Final lock</button>`;
+  tkQ(V)}
+function tkQ(V){const k=TK.cur,r=tkItems(V)[k],me=TK.role,ot=other(me),mine=tkSet(TK.mine,V.id).includes(k),theirs=tkSet(TK.theirs,V.id).includes(k),open=mine&&theirs;TK.pick=null;
+  let h=`<span class="pill">${k===3?'Final lock':'Lock '+(k+1)+' of 3'} · ${esc(r.type)}</span><h3>${esc(r.title)}</h3><div class="body">${r.ask}</div>`;
+  const half=(R)=>`<div class="half key${R}"><h4>🔑 ${R===me?'Your half':'Key '+R+'’s half'} (Key ${R})</h4>${R==='A'?r.a:r.b}</div>`;
+  if(open)h+=half('A')+half('B');
+  else h+=half(me)+`<div class="half key${ot} hidden">🔒 Key ${ot}’s half is on your partner’s screen. Ask them what it says!</div>`;
+  h+=`<div class="keys"><span class="keyA${(me==='A'?mine:theirs)?' in':''}">🔑 Key A: ${(me==='A'?mine:theirs)?'turned ✓':'not yet'}</span><span class="keyB${(me==='B'?mine:theirs)?' in':''}">🔑 Key B: ${(me==='B'?mine:theirs)?'turned ✓':'not yet'}</span></div>`;
+  if(TK.done&&k===3){h+=`<div class="solved">✅ <b>${esc(r.show)}</b> — ${esc(r.why)}</div><div class="solved" style="margin-top:8px">🏆 <b>Vault opened together!</b> ${esc(V.story)}${TK.paid?`<br><b>+${TWO_COINS} 🪙</b> for your first time here.`:''}</div>`+
+    (me==='A'?`<div class="row" style="margin-top:10px"><button class="primary" data-tkback="1">Choose another vault</button></div>`:`<p class="muted">Key A can choose another vault.</p>`);$('tkQ').innerHTML=h;return}
+  if(open){const left=[0,1,2,3].filter(x=>!opened(V.id,x)&&(x<3||[0,1,2].every(y=>opened(V.id,y))));
+    h+=`<div class="solved">✅ <b>${esc(r.show)}</b> — ${esc(r.why)}</div>`+(left.length?`<div class="row" style="margin-top:10px"><button class="primary" data-tkgo="${left.find(x=>x>k)??left[0]}">${left.includes(3)&&!left.some(x=>x<3)?'To the final lock →':'Next lock →'}</button></div>`:'');$('tkQ').innerHTML=h;return}
+  if(mine){h+=`<div class="fb good">🔑 Your key is in. Waiting for Key ${ot} to turn theirs…</div>`;$('tkQ').innerHTML=h;return}
+  if(r.kind==='choice')h+=`<div class="choices">${r.choices.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+  else if(r.kind==='code')h+=`<div class="codes">${Array.from({length:r.len},(_,i)=>`<input data-i="${i}" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="${/^\d+$/.test(r.show)?'numeric':'text'}" aria-label="Character ${i+1}">`).join('')}</div>`;
+  else h+=`<div class="ans"><input type="text" id="tkIn" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div>`;
+  h+=`<div class="fb" id="tkFb"></div>${TK.hint[V.id+k]?`<div class="hintBox">💡 ${esc(r.hint)}</div>`:''}<div class="row"><button class="primary" id="tkTurn">🔑 Turn my key</button>${TK.hint[V.id+k]?'':'<button id="tkHint">💡 Hint</button>'}</div>`;
+  $('tkQ').innerHTML=h}
+function tkAnswer(){const V=TWO.find(x=>x.id===TK.v),r=tkItems(V)[TK.cur];if(r.kind==='choice')return TK.pick;
+  if(r.kind==='code')return[...$('tkQ').querySelectorAll('.codes input')].map(i=>i.value).join('');return($('tkIn')||{}).value}
+function tkTurn(){const V=TWO.find(x=>x.id===TK.v),k=TK.cur,r=tkItems(V)[k],a=tkAnswer(),fb=$('tkFb');
+  if(!a||!String(a).trim()){fb.className='fb bad';fb.textContent=r.kind==='choice'?'Pick an answer first.':'Type your answer first.';return}
+  if(!r.ans.map(norm).includes(norm(a))){sfx.bad();const q=$('tkQ');q.classList.remove('shake');void q.offsetWidth;q.classList.add('shake');
+    fb.className='fb bad';fb.textContent='Your key doesn’t fit. Ask your partner what their half says, then try again.';tkSend('miss',{v:V.id,k});return}
+  const m=tkSet(TK.mine,V.id);if(!m.includes(k))m.push(k);sfx.good();tkSend('key',{v:V.id,k});
+  if(opened(V.id,k))tkOpened(k);tkPaint()}
+function tkOpened(k){const V=TWO.find(x=>x.id===TK.v);sfx.open();tkLog(k===3?'Both keys turned: the vault is open!':`Both keys turned: lock ${k+1} is open!`,'sys');
+  if(k===3){TK.done=true;TK.cur=3;prog.two=prog.two||[];TK.paid=!prog.two.includes(V.id);if(TK.paid){prog.two.push(V.id);saveProg();addCoins(TWO_COINS)}}}
+$('tkQ').addEventListener('click',e=>{const t=e.target;
+  const g=t.closest('[data-tkgo]');if(g){TK.cur=+g.dataset.tkgo;tkPaint();return}
+  if(t.closest('[data-tkback]')){TK.v=null;TK.done=false;tkSend('vault',{v:null});tkPaint();return}
+  const c=t.closest('[data-c]');if(c){$('tkQ').querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('sel',b===c));TK.pick=c.dataset.c;return}
+  if(t.closest('#tkHint')){TK.hint[TK.v+TK.cur]=1;sfx.hint();tkPaint();return}
+  if(t.closest('#tkTurn'))tkTurn()});
+$('tkQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();tkTurn()}
+  if(e.target.matches('.codes input')&&e.key==='Backspace'&&!e.target.value){const p=e.target.previousElementSibling;if(p){p.focus();p.value=''}}});
+$('tkQ').addEventListener('input',e=>{const t=e.target;if(!t.matches('.codes input'))return;
+  const v=t.value.replace(/\s/g,'');if(v.length>1){const box=[...t.parentNode.children];let i=box.indexOf(t);for(const ch of v){if(!box[i])break;box[i].value=ch.toUpperCase();i++}(box[i]||box[box.length-1]).focus();return}
+  t.value=v.toUpperCase();if(v&&t.nextElementSibling)t.nextElementSibling.focus()});
+$('tkSteps').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(!b||b.disabled)return;TK.cur=+b.dataset.tk;tkPaint()});
+$('tkWait').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b)return tkPick(b.dataset.tv);if(e.target.closest('#tkAdd')&&TK.net&&TK.net.addPlayer)TK.net.addPlayer()});
+async function tkChat(text){const N=await netMod();const t=N.cleanText(text);if(!t||!TK.net)return;
+  if(Date.now()-TK.last<N.CHAT_RATE){tkLog('Slow down a little…','sys');return}TK.last=Date.now();
+  tkSend('chat',{text:t});tkLog('You: '+N.maskWords(t),'me')}
+$('tkForm').onsubmit=e=>{e.preventDefault();const i=$('tkMsg');tkChat(i.value);i.value=''};
+$('tkPhr').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)tkChat(b.dataset.p)});
+const tkCodeNew=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(4));for(const x of r)c+=A[x%A.length];return c};
+$('tkCreate').onclick=()=>tkConnect('online','A',tkCodeNew());
+$('tkJoin').onclick=()=>{const c=$('tkCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){tkStatus('Type the 4-letter room code your friend sent you.');return}tkConnect('online','B',c)};
+$('tkCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('tkJoin').click()});
+$('tkHostNb').onclick=()=>tkConnect('nearby','A');
+$('tkJoinNb').onclick=()=>tkConnect('nearby','B');
+$('twoBtn').onclick=openTwo;
+$('twoBack').onclick=()=>{if(TK.net){TK.net.leave();TK.net=null}TK.role=null;show('home')};
+window.MindVault={TK,TWO,tkPick,openTwo};   // used by the automated tests
 if(window.NX&&NX.ads){NX.ads.slot($('adSlot'));NX.ads.reward($('adReward'),addCoins)}   // Nexellant's own ads only
 </script>
 </body>
