@@ -2129,3 +2129,46 @@ The owner picked V1 to V4 and R2 ("but it's just an option") from the idea board
 - Code: `swapSegment`, `worldSwap`, `twinStep`, `makeRibbon`, `onRibbon`, `liftAt`, `sailDraw`, `liftDraw` and
   `timeTint` in `games/vyro/index.html`. Test: `tools/vyro-ideas-test.js`.
 
+## 44. PetalPop Four Seasons and Mind Vault Two-Key Vaults (December 2026)
+
+The owner picked P1 and M1 from the idea board.
+
+- ✅ **P1 Four Seasons board (PetalPop):** the board changes season every 10 moves.
+  - ✅ 🌸 Spring: buds open into extra flowers. 💡 Three plain flowers get a bud (a dashed pink ring and a little bud).
+    Clear one, by a match or a special flower, and it opens into a Breeze Bloom of its colour in the same spot.
+    Spring also melts any ice left from winter.
+  - ✅ ☀️ Summer: water dries up faster. 💡 After each summer move, the sun dries one water drop on the board (a little
+    steam rises). It never dries the last two, so a water goal can always be finished.
+  - ✅ 🍂 Autumn: leaves cover tiles. 💡 3 or more flowers (about one in 16) get a leaf. A flower under a leaf can't be
+    swapped (hints skip it, seeds can't be planted on it) but it still matches if flowers fall into line with it. A match
+    right next to it, or with it, blows the leaf away (+30 points).
+  - ✅ ❄️ Winter: a row freezes until you match next to it. 💡 One long row near the middle (the most level direction of
+    the board: across on squares, the gentle diagonal on hexagons and diamonds) freezes, up to 8 flowers. Icy flowers
+    can't be swapped or matched. A match right next to one thaws it (+40 points); a special flower's blast breaks the
+    ice and clears it.
+  - 💡 Where: every level after 30 (the endless gardens) always has seasons. Settings → Four Seasons in levels 1–30
+    (off at first) adds them to the garden levels. A level's first season goes round with its number (level 31 starts
+    in autumn, 32 in winter, 33 in spring, 34 in summer…), so every season shows up.
+  - 💡 The endless levels' star scores and goals are measured again with seasons (the pretend players play with them).
+  - 💡 Looks: the top bar shows the season, its emoji and the moves until the next one. The board's tiles take a soft
+    season colour, and a few petals, sparkles, leaves or snowflakes drift over it (not with Reduced Animations). A banner
+    and a chime announce each new season. How to Play has a Four Seasons card, and the start card says which season a
+    level begins in.
+- ✅ **M1 Two-Key Vaults (Mind Vault):** two players each see half of the clue and both enter the answer.
+  - 💡 Tap 🔑🔑 Two-Key Vaults on the home screen. Online: Create a room gives a 4-letter code (you hold Key A); your
+    friend types it and joins (Key B). Nearby with no internet: 📶 Host nearby / 📶 Join nearby (the QR pairing of
+    `nx/nearby.js`). A room holds exactly two.
+  - 💡 Key A chooses the vault and Key B follows. Each lock shows the shared question, your half in your key's colour
+    (gold for A, teal for B), and a note that the other half is on your partner's screen.
+  - 💡 Talk it through: an online room has a chat with quick phrases (the same safe-word filter and slow-down as the
+    other games' chats); nearby players can just talk out loud.
+  - 💡 Both type the answer and tap 🔑 Turn my key. Each device checks its own answer. A right answer turns your key and
+    waits for your partner; a wrong one doesn't, and your partner is told it didn't fit. When both keys have turned the
+    lock opens and both halves show, with why.
+  - 💡 Two new vaults, made for two: The Twin Gates (two numbers, a torn word, a photo puzzle, then a final lock) and
+    The Mirror Tower (a potion, a tower map, a night train, then a final lock). Each has three locks and a split final
+    lock. No points or difficulty here; the first time you open each one together you get 30 coins.
+  - 💡 If your partner leaves you're told; when they come back you both carry on where you were.
+- Code: `SEASONS`, `turnSeason`, `dry`, `held` in `games/petalpop/engine.js`, `seasonAnim` and `seasonAir` in its
+  `index.html`; `TWO`, `tkConnect`, `tkTurn` and `games/mind-vault/net.js` in Mind Vault. Tests:
+  `tools/petalpop-test.mjs` (seasons rules), `tools/petalpop-seasons-test.js` and `tools/mindvault-twokey-test.js`.
