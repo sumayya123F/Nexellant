@@ -2205,3 +2205,45 @@ online room's settings (only the host can change them; the others see which are 
   `finish` in `games/lastcard/engine.js`; the computer's fog rule in `ai.js`; `TWISTS`, `twistsField`, `blindHtml`,
   `fogged` and the new events in `game.js`. Tests: `tools/lastcard/engine-test.mjs` (35 twist checks, and 500 games of
   computer players with every twist on) and `tools/lastcard/twists-test.js` (setup, table, rooms).
+
+## 46. Boat Simulation: Bottle Post, real tides, Lighthouse Night and your time of day (December 2026)
+
+From the idea board (B1–B3, and R2 as an option).
+
+- ✅ **R2 Your time, your world (an option):** Menu → Scene → **Time of day** (and on the start screen): ☀️ Day (as
+  before), 🌙 Night, or 🕒 My time.
+  - 💡 My time follows this device's clock: sunrise from 5:00 to 7:30, day, sunset from 18:00 to 20:30, then night.
+    Sunrise and sunset turn the sky gold; at night there are stars, a moon, a lamp on your boat and darker water. The
+    gauge shows 🌅 / ☀️ / 🌇 / 🌙. It works with every weather (War too).
+  - 💡 In a room the host picks the time of day and everyone sees the same sky.
+- ✅ **B2 Real tides:** the tide always follows your clock (high to low and back about every 12 hours 25 minutes, like
+  a real sea). The gauge shows 🌊 High tide / Low tide and the Scene tab says when the next low tide comes.
+  - 💡 At low tide the islands rise out of the water: about half get a **sandbar** with **rock pools**, and some get a
+    **sea cave** (a dark arch with a glow inside). Drive onto a sandbar and you run aground (back off it); at high tide
+    you sail right over it.
+  - 💡 Two new fishing spots that only open at low tide, each with 6 fish: rock pools (Starfish, Periwinkle, Rock crab,
+    Sea anemone, Blenny, rare Pearl oyster) and the sea cave (Cave shrimp, Lanternfish, Blind cave fish, rare Glass
+    octopus, Ghost eel and Crystal jellyfish). The fish book now has 29 fish on 5 pages. The map shows sandbars, pools
+    and caves.
+- ✅ **B3 Lighthouse Night:** some islands have a lighthouse; at night its beam sweeps the sea.
+  - 💡 Sail within 45 m of one at night and press 🗼 (or L) to keep it. The camera moves up behind the lamp. Turn the
+    beam with A / D (or the joystick), or click / tap the sea to point it. 3 lost boats (4 after two nights) drift out
+    in the dark with little lanterns. Hold the beam on one and it starts to follow the light; take the light away too
+    long and it gets lost again. Bring it close to the lighthouse and it's home: 8 coins each, plus 15 if every boat
+    gets home before the fog rolls in (2½ minutes). Nights and boats saved are kept on this device.
+  - 💡 In the daytime the button explains that keepers work at night. Driving and fishing wait while you keep the light.
+- ✅ **B1 Bottle Post:** 🍾 (or B) opens Bottle Post. Write a message from friendly ready-made words (a greeting, up to
+  2 things to say, a sign-off), add your name and sticker, and throw it into the sea.
+  - 💡 Bottles wash up in another player's sea: one floats near your boat from time to time. Sail up to it to pick it
+    up (+2 coins for keeping the sea tidy), read it, and write back with up to 2 reply phrases. The thrower gets the
+    reply in **Letters**, and also hears when their bottle was found. You never find your own bottles.
+  - 💡 Only the ready-made words can be sent (no typing), so nothing rude can be written; a rude name becomes "A sailor".
+    Up to 6 bottles a day; a bottle can be found by one person and answered once; old bottles are cleared after 90 days.
+  - 💡 With no internet, thrown bottles wait on board and are thrown as soon as you're back online.
+  - ❓ Online, Bottle Post needs the new part of `docs/supabase/profiles.sql` ("Boat Simulation: Bottle Post": the
+    `nx_bottles` table and `nx_bottle_throw/find/reply/mail`). Run the whole file again in the Supabase SQL Editor (it
+    is safe to run again). Until then the sheet says Bottle Post isn't switched on yet and bottles wait on board.
+- Code: `TIMES`, `skyNow`, `applySky`, `tideNow`/`tideLv`/`tideSpots`/`addTideBits`/`tideWorld`, `LH` with
+  `startKeeper`/`updateKeeper`/`keeperCam`, and `BW`/`BP` with `throwBottle`/`bottleCheck`/`replyBottle` in
+  `games/boat-simulation/index.html`; `rpc()` in `games/boat-simulation/net.js`. Test pages can use `?hour=`,
+  `?tide=low|high`. Tests: `tools/boat-ideas-test.js` (80 checks, Bottle Post against the local database).

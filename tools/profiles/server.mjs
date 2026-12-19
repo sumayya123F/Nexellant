@@ -19,7 +19,7 @@ const pool = new Pool();
 // which functions the browser may call (the same as the grants in profiles.sql); nx_svc_* need the service key
 const PUBLIC = new Set(); const SVC = new Set();
 for (const m of fs.readFileSync(path.join(ROOT, 'docs/supabase/profiles.sql'), 'utf8').matchAll(/function (nx_[a-z_]+)\(/g)) (m[1].startsWith('nx_svc_') ? SVC : PUBLIC).add(m[1]);
-for (const f of ['nx_id', 'nx_hash', 'nx_clean', 'nx_rude', 'nx_code_ok', 'nx_me', 'nx_rel', 'nx_card', 'nx_text_ok']) PUBLIC.delete(f);
+for (const f of ['nx_id', 'nx_hash', 'nx_clean', 'nx_rude', 'nx_code_ok', 'nx_me', 'nx_rel', 'nx_card', 'nx_text_ok', 'nx_bottle_ok', 'nx_bottle_name']) PUBLIC.delete(f);
 
 const typeCache = {};
 async function argTypes(fn) { if (!typeCache[fn]) { const r = await pool.query(`select proargnames n, proargtypes::regtype[]::text[] t from pg_proc where proname = $1 limit 1`, [fn]);

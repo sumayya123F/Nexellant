@@ -100,7 +100,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log(
   await p.click('#shop-body .item:has-text("Pro rod") button');
   ok(await D(() => __dbg.SAVE.rod) === 'pro' && await D(() => __dbg.coins()) === 0, 'buying the Pro rod costs 60 and uses it');
   await p.click('#shop-tabs button:has-text("Fish book")');
-  ok((await p.textContent('#shop-body')).includes('of 17 found'), 'the fish book lists every fish');
+  ok((await p.textContent('#shop-body')).includes('of 29 found'), 'the fish book lists every fish (17 + 6 rock pool + 6 cave)');
   
   await p.click('#shop-close');
   // the sub can't fish

@@ -70,3 +70,20 @@ export async function nearby(role, h) {
   return { kind: 'nearby', role: n.role, send: (ev, p) => n.send('m', { ...(p || {}), ev, from: ME }), track(m) { meta = { ...m, key: ME }; n.track(meta) },
     roster: () => n.roster().map(p => ({ ...p, key: p.key || p.id })), addPlayer: () => n.addPlayer(), leave() { try { n.leave() } catch (e) {} } };
 }
+
+/* ---------- Bottle Post: one call to Nexellant's database (the nx_bottle_* functions in docs/supabase/profiles.sql) ----------
+   With ?net=local it asks the test server on this address instead (tools/profiles/server.mjs). Throws an Error whose
+   .code is 'offline', 'off' (the database isn't set up yet), 'slow', 'missing', 'auth', 'empty' or 'fail'. */
+const codeOf = (e, status) => { const m = String((e && e.message) || ''), k = m.match(/nx:([a-z]+)/);
+  if (k) return k[1]; if (status === 404 || (e && ['PGRST202', '42883', '42P01'].includes(e.code))) return 'off'; return 'fail' };
+const fail = code => Object.assign(new Error(code), { code });
+export async function rpc(fn, args) {
+  if (navigator.onLine === false) throw fail('offline');
+  if (KIND === 'local') {
+    let r; try { r = await fetch(new URL('../../rest/v1/rpc/' + fn, import.meta.url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) }) } catch (_) { throw fail('fail') }
+    const j = await r.json().catch(() => null); if (r.ok) return j; throw fail(codeOf(j, r.status));
+  }
+  if (!RT_OK) throw fail('off');
+  let c; try { c = await client() } catch (_) { throw fail('fail') }
+  const { data, error } = await c.rpc(fn, args || {}); if (error) throw fail(codeOf(error)); return data;
+}
