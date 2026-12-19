@@ -2314,7 +2314,7 @@ function paintMine(){mineUrl=snap(look,192);const el=$('myBallImg');
 // the "Your ball" screen
 let tab='col',trying=null,ballOpen=false,thumbs=new Map();
 const wearing=()=>trying?BALL.withItem(look,ITEMS[trying].kind,trying):look;
-function openBall(){$('levelsScreen').classList.remove('show');$('ballScreen').classList.add('show');ballOpen=true;trying=null;window.scrollTo(0,0);
+function openBall(){$('levelsScreen').classList.remove('show');$('ballScreen').classList.add('show');ballOpen=true;trying=null;look.st=BALL.stampsHave();window.scrollTo(0,0);
   const s=initStudio();$('ballCv').style.display=s?'':'none';$('noStudio').style.display=s?'none':'';paintTab();if(s){studio.last=performance.now();requestAnimationFrame(studioLoop)}}
 function closeBall(){ballOpen=false;trying=null;$('ballScreen').classList.remove('show');$('levelsScreen').classList.add('show');if(studio)studioLook(look);paintMine();window.scrollTo(0,0)}
 function studioLoop(t){if(!ballOpen||!studio)return;requestAnimationFrame(studioLoop);const s=studio,dt=Math.min(.1,(t-s.last)/1000);s.last=t;
@@ -2322,16 +2322,18 @@ function studioLoop(t){if(!ballOpen||!studio)return;requestAnimationFrame(studio
 function thumb(L){const k=lookKey(L);if(!thumbs.has(k)){if(thumbs.size>90)thumbs.clear();thumbs.set(k,snap(L,112))}return thumbs.get(k)}
 function paintTab(){
   document.querySelectorAll('#ballTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));const W=wearing();
-  const items=kind=>`<div class="items">${SHOP[kind].filter(it=>kind!=='spc'||it.gems).map(({id,name,price,gems})=>{const on=look[kind]===id&&!trying,tr=trying===id,own=owns(id);
+  const items=(kind,stamps)=>`<div class="items">${SHOP[kind].filter(it=>(kind!=='spc'||it.gems)&&(kind!=='deco'||!it.stamp===!stamps)).map(({id,name,price,gems,stamp})=>{const on=look[kind]===id&&!trying,tr=trying===id,own=owns(id);
       return `<button class="item${on?' on':''}${tr?' try':''}" data-it="${id}"><img alt="" src="${thumb(BALL.withItem(W,kind,id))||''}"><b>${name}</b>
-        <small class="${own?'':'price'}">${on?'✓ Wearing':own?(price||gems?'Yours':'Free'):gems?`💎 ${gems}`:`🪙 ${price}`}</small></button>`}).join('')}</div>`;
+        <small class="${own?'':'price'}">${on?'✓ Wearing':own?(stamp?'Stamped':price||gems?'Yours':'Free'):stamp?'🛂 Not yet':gems?`💎 ${gems}`:`🪙 ${price}`}</small></button>`}).join('')}</div>`;
   if(tab==='col'){const sw=k=>`<div class="sw">${SWATCHES.map(([h,n])=>`<button style="background:${h}" data-c="${k}" data-v="${h}" title="${n}" aria-label="${n}"${look[k]===h&&(k!=='col'||look.spc==='own')?' class="on"':''}></button>`).join('')}
       <label class="any" title="Pick any colour">Any colour <input type="color" data-c="${k}" value="${look[k]}"></label>
       <label class="any hex" title="Type a colour code, like #3fa9ff">Hex <input class="hexin" data-hex="${k}" value="${look[k]}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code (hex), like #3fa9ff"></label></div>`;
     $('tabBody').innerHTML=`<h3>Ball colour <small>· free</small></h3>${sw('col')}<h3>Special colours <small>· 💎 gems from VYRO</small></h3>${items('spc')}<h3>Second colour <small>· free · used by patterns and decorations</small></h3>${sw('col2')}`}
+  else if(tab==='deco')$('tabBody').innerHTML=items('deco')+`<h3>🛂 Passport stamps <small>· free · earned by playing Nexellant's games (see Your journey on the home page)</small></h3>`+items('deco',true);
   else $('tabBody').innerHTML=items(tab);
   if(studio)studioDraw();
   const T=trying&&ITEMS[trying],c=T&&BALL.cost(T),gem=c&&c.c==='💎',have=gem?BALL.gems():wallet(),need=c?c.n-have:0;
+  if(T&&T.stamp){$('tryBar').innerHTML=`<p style="margin:0 0 8px">Trying on <b>${T.name}</b> · 🛂 a passport stamp</p><p class="muted" style="margin:0 0 8px;font-size:13px">${BALL.stampHow(T)}</p><div class="row" style="margin:0"><button id="offBtn">Take it off</button></div>`;return}
   $('tryBar').innerHTML=T?`<p style="margin:0 0 8px">Trying on <b>${T.name}</b> · ${c.c} ${c.n}${gem?` <small class="muted">(you have 💎 ${have})</small>`:''}</p>${need>0?`<p class="muted" style="margin:0 0 8px;font-size:13px">${gem?`You need ${need} more 💎. Gems are found in VYRO: one is hidden in every level, and Endless has more.`:`You need ${need} more coins. Finish levels, open treasure chests and find gems to earn them.`}</p>`:''}
       <div class="row" style="margin:0"><button class="primary" id="buyBtn"${need>0?' disabled':''}>Buy and wear</button><button id="offBtn">Take it off</button></div>`
     :`<p class="muted" style="margin:0;font-size:13px">Colours are free. Patterns, decorations and finishes cost coins, and the special ones cost 💎 gems from VYRO; tap one to try it on first. This is also your ball in VYRO: change it in either game.</p>`}

@@ -1180,15 +1180,17 @@ function colRow(k){const v=LOOK[k];
 function paintStudio(){paintCoins();paintWorldTabs('studioWorld',w=>{setWorld(w);st.v=0;paintStudio()});
   for(const b of $('sTabs').children)b.classList.toggle('sel',b.dataset.t===sTab);
   const item=id=>{const it=ITEMS[id],tr=trying===id,on=!trying&&LOOK[it.kind]===id,c=BALL.cost(it),own=owns(id);
-    return `<button class="it${on?' sel':''}${tr?' try':''}" data-id="${id}"><i class="sw" style="background:${swatch(id)}"></i>${it.name}<span>${on?'Using':tr?'Trying on':own?(c?'Owned':'Free'):c.c+' '+c.n}</span></button>`};
-  const grid=kind=>`<div class="items">${SHOP[kind].filter(it=>kind!=='spc'||it.gems).map(it=>item(it.id)).join('')}</div>`;
+    return `<button class="it${on?' sel':''}${tr?' try':''}" data-id="${id}"><i class="sw" style="background:${swatch(id)}"></i>${it.name}<span>${on?'Using':tr?'Trying on':own?(it.stamp?'Stamped':c?'Owned':'Free'):it.stamp?'🛂 Not yet':c.c+' '+c.n}</span></button>`};
+  const grid=(kind,stamps)=>`<div class="items">${SHOP[kind].filter(it=>(kind!=='spc'||it.gems)&&(kind!=='deco'||!it.stamp===!stamps)).map(it=>item(it.id)).join('')}</div>`;
   $('sItems').innerHTML=sTab==='col'
     ?`<h4>Ball colour · free</h4>${colRow('col')}<h4>Special colours · 💎 gems</h4>${grid('spc')}<h4>Second colour · free · used by patterns and decorations</h4>${colRow('col2')}`
+    :sTab==='deco'?grid('deco')+`<h4>🛂 Passport stamps · free · earned by playing Nexellant's games</h4>`+grid('deco',true)
     :grid(sTab);
   paintTry()}
 function paintTry(){const el=$('sTry');
   if(!trying){el.innerHTML='<p class="muted" style="margin:8px 0 0;font-size:13px">This is also your GRIDLOCK ball: change it in either game. Colours are free. Patterns, decorations and finishes cost 🪙 coins; special colours and patterns cost 💎 gems. Tap one to try it on first.</p>';return}
-  const it=ITEMS[trying],c=BALL.cost(it),gem=c.c==='💎',need=c.n-(gem?(S.gems|0):coins());
+  const it=ITEMS[trying];if(it.stamp){el.innerHTML=`<p style="margin:8px 0 6px">Trying on <b>${it.name}</b> · 🛂 a passport stamp</p><p class="muted" style="margin:0 0 6px;font-size:13px">${BALL.stampHow(it)}</p><div class="row" style="gap:8px;margin:0"><button id="offBtn">Take it off</button></div>`;return}
+  const c=BALL.cost(it),gem=c.c==='💎',need=c.n-(gem?(S.gems|0):coins());
   el.innerHTML=`<p style="margin:8px 0 6px">Trying on <b>${it.name}</b> · ${c.c} ${c.n}</p>`
     +(need>0?`<p class="muted" style="margin:0 0 6px;font-size:13px">${gem?`You need ${need} more 💎. Find gems on the tracks: one hidden in every level, and more in Endless.`:`You need ${need} more coins. Every shell, snow crystal and star you roll over is a coin, and runs and levels pay more.`}</p>`:'')
     +`<div class="row" style="gap:8px;margin:0"><button class="go" id="buyBtn"${need>0?' disabled':''}>Buy and wear</button><button id="offBtn">Take it off</button></div>`}

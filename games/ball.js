@@ -2,6 +2,8 @@
 // Colours are free. Patterns, decorations and finishes cost 🪙 coins (one wallet for all of Nexellant);
 // the special colours and patterns cost 💎 gems, which you find in VYRO.
 // Saved on this device under 'gridlock-ball' (the name GRIDLOCK always used, so nobody loses their ball).
+// Ball Passport (DESIGN §47): stamps earned in every Nexellant game (nx/across.js) are decorations too, free once stamped.
+import { STAMPS, STAMP, stamps as myStamps } from '../nx/across.js';
 
 export const KEY = 'gridlock-ball';
 const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
@@ -21,17 +23,23 @@ export const SHOP = {
     I('checks', 'Checks', 45), I('zigzag', 'Zigzag', 50), I('stars', 'Stars', 60), I('swirl', 'Swirl', 70), I('marble', 'Marble', 90), I('galaxy', 'Galaxy', 120),
     I('ripple', 'Ripples', 0, { gems: 3 }), I('starlight', 'Starlight', 0, { gems: 5 }), I('facets', 'Facets', 0, { gems: 6 }), I('petals', 'Petals', 0, { gems: 7 })],
   deco: [I('none', 'None'), I('star', 'Star', 25), I('heart', 'Heart', 25), I('bolt', 'Lightning', 30), I('flower', 'Flower', 35), I('paw', 'Paw print', 35),
-    I('eight', 'Number 8', 40), I('crown', 'Crown', 50)],
+    I('eight', 'Number 8', 40), I('crown', 'Crown', 50),
+    I('passport', 'Passport', 0, { stamp: '*' }), ...STAMPS.map(t => I('st-' + t.id, t.name, 0, { stamp: t.id }))],
   fin: [I('gloss', 'Glossy'), I('pearl', 'Pearl', 60), I('glass', 'Sea Glass', 60), I('metal', 'Metallic', 80), I('glitter', 'Glitter', 100),
     I('coral', 'Coral', 120), I('sunset', 'Sunset', 200), I('chrome', 'Mirror', 300)]
 };
 export const ITEMS = {};   // every item has its own id
 for (const k in SHOP) for (const it of SHOP[k]) ITEMS[it.id] = { ...it, kind: k };
 export const item = (kind, id) => { const it = typeof id === 'string' && ITEMS[id]; return it && it.kind === kind ? it : null };
-export const free = it => !!it && !it.price && !it.gems;
+export const free = it => !!it && !it.price && !it.gems && !it.stamp;
 export const cost = it => !it ? null : it.gems ? { n: it.gems, c: '💎' } : it.price ? { n: it.price, c: '🪙' } : null;
+// the passport stamps you have, and whether a stamp decoration is yours (the Passport needs any one stamp)
+export const stampsHave = () => { try { const s = myStamps(); return STAMPS.map(t => t.id).filter(id => s[id]) } catch (e) { return [] } };
+const stampOk = it => it.stamp === '*' ? stampsHave().length > 0 : stampsHave().includes(it.stamp);
+// how to get a stamp decoration you don't have yet ('' if you have it)
+export const stampHow = it => !it || !it.stamp || stampOk(it) ? '' : it.stamp === '*' ? 'Earn your first passport stamp in any Nexellant game. Every stamp you collect then shows on this ball.' : STAMP[it.stamp].how + ' to get this stamp.';
 
-export const LOOK0 = { col: '#3a86ff', col2: '#ffffff', pat: 'plain', deco: 'none', fin: 'gloss', spc: 'own', owned: [] };
+export const LOOK0 = { col: '#3a86ff', col2: '#ffffff', pat: 'plain', deco: 'none', fin: 'gloss', spc: 'own', owned: [], st: [] };
 const KINDS = ['spc', 'pat', 'deco', 'fin'];
 
 // a look from anywhere (another player, an old save) made safe to draw
@@ -39,9 +47,10 @@ export function cleanLook(L) {
   L = L && typeof L === 'object' ? L : {}; const o = { ...LOOK0 }; delete o.owned;
   for (const k of ['col', 'col2']) if (isHex(L[k])) o[k] = L[k].toLowerCase();
   for (const k of KINDS) if (item(k, L[k])) o[k] = L[k];
+  o.st = Array.isArray(L.st) ? [...new Set(L.st.filter(id => STAMP[id]))].slice(0, STAMPS.length) : [];   // the stamps a Passport ball shows
   return o
 }
-export const owns = (L, kind, id) => { const it = item(kind, id); return !!it && (free(it) || L.owned.includes(id)) };
+export const owns = (L, kind, id) => { const it = item(kind, id); return !!it && (free(it) || (it.stamp ? stampOk(it) : L.owned.includes(id))) };
 // the look with one shop item put on (a special colour brings its own colour)
 export function withItem(L, kind, id) { const it = item(kind, id); if (!it) return L; const o = { ...L, [kind]: id }; if (kind === 'spc' && it.hex) o.col = it.hex; return o }
 // a plain colour takes off the special colour's shine
@@ -76,19 +85,20 @@ export function loadLook() {
   }
   for (const k of ['col', 'col2']) if (!isHex(L[k])) L[k] = LOOK0[k];
   for (const k of KINDS) if (!owns(L, k, L[k])) L[k] = LOOK0[k];
+  L.st = stampsHave();
   if (changed) saveLook(L);
   return L
 }
 export function saveLook(L) { try { localStorage.setItem(KEY, JSON.stringify(L)) } catch (e) { } }
 // pay and keep it. pay(it) spends the coins or gems and says whether it worked.
-export function buy(L, kind, id, pay) { const it = item(kind, id); if (!it || owns(L, kind, id) || !pay(it)) return false; L.owned.push(id); Object.assign(L, withItem(L, kind, id)); saveLook(L); return true }
+export function buy(L, kind, id, pay) { const it = item(kind, id); if (!it || it.stamp || owns(L, kind, id) || !pay(it)) return false; L.owned.push(id); Object.assign(L, withItem(L, kind, id)); saveLook(L); return true }
 // the words for a look: "Pearl · Ruby · Polka dots · Star"
 export function lookWords(L) {
   const out = [], f = item('fin', L.fin), s = item('spc', L.spc), p = item('pat', L.pat), d = item('deco', L.deco);
   if (f && f.id !== 'gloss') out.push(f.name); if (s && s.id !== 'own') out.push(s.name); else { const w = SWATCHES.find(w => w[0] === L.col); out.push(w ? w[1] : 'Own colour') }
   if (p && p.id !== 'plain') out.push(p.name); if (d && d.id !== 'none') out.push(d.name); return out
 }
-export const lookKey = L => [L.col, L.col2, L.pat, L.deco, L.fin, L.spc].join();
+export const lookKey = L => [L.col, L.col2, L.pat, L.deco, L.fin, L.spc, L.deco === 'passport' ? (L.st || []).join('.') : ''].join();
 
 /* ---------- drawing ---------- */
 const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -149,7 +159,12 @@ export function paintBall(L, W = 1024) {
     }
     case 'ripple': case 'starlight': case 'facets': case 'petals': gemPattern(x, L.pat, c1, W); break
   }
-  if (L.deco && L.deco !== 'none') {
+  if (L.deco === 'passport') {   // every stamp you have, round the middle of the ball
+    const st = (L.st || []).filter(id => STAMP[id]), n = st.length;
+    st.forEach((id, i) => { const k = n < 4 ? 2 : 1, j = i * k, m = n * k; drawStamp(x, id, (j + .5) / m * W, H * (.5 + (n > 4 ? (i % 2 ? .1 : -.1) : 0)), H * (n > 4 ? .105 : .13)) });
+    if (n < 4) st.forEach((id, i) => drawStamp(x, id, (i * 2 + 1.5) / (n * 2) * W, H / 2, H * .13))
+  } else if (L.deco && L.deco.startsWith('st-')) { const id = L.deco.slice(3); for (const f of [.25, .75]) drawStamp(x, id, f * W, H / 2, H * .15) }
+  else if (L.deco && L.deco !== 'none') {
     const base = L.pat === 'galaxy' ? '#0b0a24' : c1, sc = Math.abs(lum(base) - lum(c2)) < .22 ? (lum(base) > .5 ? '#1b1b1f' : '#ffffff') : c2;
     for (const f of [.25, .75]) { drawDeco(x, L.deco, f * W, H / 2, H * .14, base, true); drawDeco(x, L.deco, f * W, H / 2, H * .14, sc) }
   }
@@ -182,6 +197,14 @@ function gemPattern(x, pat, hex, W) {
   }
   x.restore()
 }
+// a passport stamp: a round paper patch with the game's ink ring and picture (nx/across.js STAMPS)
+export function drawStamp(x, id, cx, cy, r) { const t = STAMP[id]; if (!t) return;
+  x.save(); x.translate(cx, cy); x.fillStyle = '#fbf4e2'; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = t.col; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.lineWidth = r * .11; x.setLineDash([r * .16, r * .1]); x.beginPath(); x.arc(0, 0, r * .88, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+  x.lineWidth = r * .05; x.beginPath(); x.arc(0, 0, r * .7, 0, Math.PI * 2); x.stroke();
+  const s = r * 1.1 / 24; x.translate(-12 * s, -12 * s); x.scale(s, s); x.lineWidth = 2.3; x.stroke(new Path2D(t.icon));
+  x.restore() }
 export function drawDeco(x, d, cx, cy, r, col, rim) {
   x.save(); x.translate(cx, cy); x.fillStyle = col; x.lineJoin = 'round'; x.lineWidth = rim ? r * .26 : r * .07; x.strokeStyle = rim ? col : lum(col) > .55 ? '#00000030' : '#ffffff50';
   const poly = pts => { x.beginPath(); for (const [a, b] of pts) x.lineTo(a * r, b * r); x.closePath(); x.fill(); x.stroke() };
