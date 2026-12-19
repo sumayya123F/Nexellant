@@ -110,7 +110,21 @@ function drawHome() {
     <button class="btn g" data-fav="Last Card" aria-pressed="${favs.includes('Last Card')}" style="padding:0 12px">${HEART}<span class="sr">Favorite</span></button></div></div>`;
   $('featured').querySelector('[data-fav]').classList.add('heartb');
   $('chips').innerHTML = [`<button class="chip" data-cat="all" aria-pressed="${cat === 'all'}">All</button>`, ...CATS.map(c => `<button class="chip" data-cat="${c.id}" aria-pressed="${cat === c.id}"><span aria-hidden="true">${c.glyph}</span>${esc(c.name)}</button>`)].join('');
-  drawGrid() }
+  drawGrid(); drawJourney() }
+/* ---------- Your journey: the Kind Streak plant, this week's Chain Quest and the Ball Passport (nx/across.js) ---------- */
+function drawJourney() { import(NX.root + 'nx/across.js').then(m => { const v = m.view(), P = v.plant, Q = v.quest, have = v.stamps.filter(t => t.at).length;
+  const plant = `<div class="card" id="jPlant"><h3>🌱 Kind Streak</h3><div class="plantbox">${m.plantSvg(P.stage, P.flowers, 104)}<div><b>${P.days ? `Day ${P.days}` : 'A seed'}</b>
+    <p class="sub">${P.flowers ? `${P.flowers} flower${P.flowers > 1 ? 's' : ''} grown · ` : ''}${P.toBloom} more day${P.toBloom > 1 ? 's' : ''} of play to the next flower (+${m.BLOOM_COINS} 🪙).</p></div></div>
+    <p class="sub">${P.today ? '✅ It grew today. Come back tomorrow!' : P.waiting ? '💤 Your plant is waiting for you. Missed days never hurt it: play any game to help it grow.' : 'Play any game today and your plant grows. Miss a day and it just waits for you.'}</p></div>`;
+  const step = (t, i) => { const cur = t.state === 'now' && !Q.done;
+    return `<li class="${t.state}"><i>${t.state === 'done' ? '✓' : i + 1}</i><span>${esc(t.text)}${cur && t.n > 1 ? `<small>${t.best ? `best so far ${Math.floor(Q.have)} of ${t.n}` : `${Math.floor(Q.have)} of ${t.n}`}</small><div class="qbar"><b style="width:${Math.min(100, Q.have / t.n * 100)}%"></b></div>` : ''}</span>${cur ? `<button class="btn p" data-play="${esc(t.name)}">Play</button>` : ''}</li>` };
+  const quest = `<div class="card" id="jQuest"><h3>🔗 Chain Quest</h3><p class="sub">${Q.done ? '🎉 Done! You finished this week\'s chain.' : `This week, hop from game to game: one step, then the next. Each step +${m.STEP_COINS} 🪙, the whole chain +${m.CHAIN_COINS} more.`}</p>
+    <ol class="qsteps">${Q.steps.map(step).join('')}</ol><p class="sub">A new quest in ${Q.days} day${Q.days > 1 ? 's' : ''} (every Monday).</p></div>`;
+  const pass = `<div class="card" id="jPass"><h3>🛂 Ball Passport</h3><p class="sub">${have} of ${v.stamps.length} stamps. Wear them on your ball in GRIDLOCK or VYRO: Ball Studio → Decoration.</p>
+    <div class="stampgrid">${v.stamps.map(t => `<div class="${t.at ? 'have' : ''}" title="${esc(t.at ? t.name : 'How to get it: ' + t.how)}">${m.stampSvg(t.id, 46, !!t.at)}<span>${esc(t.at ? t.name.replace(' stamp', '') : t.how)}</span></div>`).join('')}</div></div>`;
+  $('journey').innerHTML = plant + quest + pass }, () => {}) }
+addEventListener('storage', e => { if (e.key === 'nexellant-across' && route.name === 'home') drawJourney() });
+addEventListener('pageshow', e => { if (e.persisted && route.name === 'home') drawJourney() });
 function drawGrid() { const list = GAMES.filter(g => cat === 'all' || g.cat === cat), live = list.filter(g => g.url).length;
   $('grid').innerHTML = list.map(card).join('');
   $('gameCount').textContent = cat === 'all' ? `${GAMES.length} games in ${CATS.length} categories · ${GAMES.filter(g => g.url).length} playable now, the rest in development with a preview` : `${list.length} game${list.length > 1 ? 's' : ''} · ${live} playable now` }

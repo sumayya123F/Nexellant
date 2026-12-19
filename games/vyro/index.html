@@ -1090,7 +1090,7 @@ function showTip(t){/* the level's tip shows under the HUD for a few seconds */c
 function levelDone(){if(LV.tut)return tutDone();state='over';const lv=curLevel,t=st.time,stars=t<=st.par3&&st.falls===0?3:t<=st.par2?2:1;
   const sv=lvSave(lv.id),first=!sv,old=sv?sv.stars:0,best=sv?Math.min(sv.best,t):t;
   S.lv[lv.id]={stars:Math.max(old,stars),best};save();
-  const earned=(first?15:0)+Math.max(0,stars-old)*5;addCoins(earned);SFX.finish();
+  const earned=(first?15:0)+Math.max(0,stars-old)*5;addCoins(earned);SFX.finish();window.NX&&NX.did&&NX.did('level');
   $('doneTitle').textContent=`${curLv+1}. ${lv.n} — finished!`;
   $('doneStars').innerHTML=[0,1,2].map(k=>`<span class="${k<stars?'':'no'}">★</span>`).join('');
   $('doneTime').textContent=clock(t);
@@ -1130,7 +1130,7 @@ function score(){return Math.floor(st.s)+Math.floor(st.bonus)}
 function startRun(level,seed){audioOn();if(P.myTime)applyWorld();resetRun(level&&level.id?level:null,seed);coinHud();state='play';setShadows();showOv(null);$('hud').classList.add('show');setVolumes();
   showPads(true);camPos.set(st.x,st.y+4,-st.s+9);camLook.set(st.x,st.y,-st.s-8);msg('Go!',800)}
 function gameOver(){state='over';const sc=score(),dist=Math.floor(st.s),w0=st.w0||WK,prev=S.dist[w0]||0,nb=dist>prev;if(nb)S.dist[w0]=dist;if(sc>S.best)S.best=sc;S.runs++;save();
-  const earned=Math.floor((st.s+st.bonus-st.shells*25)/150),got=earned+st.coins;addCoins(earned);   // the pickups were paid as you rolled
+  const earned=Math.floor((st.s+st.bonus-st.shells*25)/150),got=earned+st.coins;addCoins(earned);window.NX&&NX.did&&NX.did('run',dist);   // the pickups were paid as you rolled
   $('overWhy').textContent=WD.splash;$('overSub').textContent=`${st.wipe} after ${dist} m.`+(st.coins?` 🪙 ${st.coins} from ${WD.bits}.`:'')+(st.surfDist>1?` Surfed ${Math.floor(st.surfDist)} m.`:'')+(st.gems?` 💎 ${st.gems} gem${st.gems>1?'s':''}!`:'');
   $('overScore').textContent=dist+' m';$('overBest').textContent=(nb?(prev?`New best distance! Before: ${prev} m`:'Your first distance!'):`Best in ${WD.n} World: ${prev} m`)+(got?` · +${got} 🪙`:'');
   $('hud').classList.remove('show');showPads(false);showOv('overOv');

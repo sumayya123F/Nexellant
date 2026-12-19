@@ -1356,6 +1356,7 @@ async function finish(end) {
     if (end.stars === 3 && old < 3) { gift = SPECIALS[(n * 7 + 3) % SPECIALS.length]; prog.seeds[gift] = (prog.seeds[gift] || 0) + 1 }   // first 3 stars: a free seed
     prog.stars[n] = Math.max(old, end.stars); prog.best[n] = Math.max(prog.best[n] || 0, end.score); saveProg();
     if (earned) addCoins(earned);
+    if (window.NX && NX.did) NX.did('level');
   }
   $('endH').textContent = end.win ? (n === LEVELS.length ? 'All 30 gardens bloomed!' : 'Level complete!') : 'Out of moves';
   $('endLine').textContent = end.win ? `Score ${end.score.toLocaleString()}${end.bonus ? ` (including +${end.bonus.toLocaleString()} for ${end.movesLeft} moves left)` : ''}` : missing();

@@ -192,6 +192,21 @@ html.calm .helppanel{transition:none}
 
 footer{max-width:1180px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 #adBanner:empty{display:none}
+.journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.journey .card{display:flex;flex-direction:column;gap:10px;padding:18px}.journey h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.journey .sub{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.plantbox{display:flex;align-items:center;gap:12px}.plantbox svg{flex:none;background:radial-gradient(circle at 50% 60%,var(--raise),transparent 70%);border-radius:50%}
+.plantbox b{font-size:22px;display:block}
+.qsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.qsteps li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);font-size:14px;line-height:1.3}
+.qsteps li.now{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}.qsteps li.later{opacity:.6}.qsteps li.done span{text-decoration:line-through;color:var(--muted)}
+.qsteps i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--raise);font-size:12px;font-weight:800}
+.qsteps li.done i{background:var(--good);color:#04220f}.qsteps small{display:block;color:var(--muted);font-size:12px}
+.qsteps .btn{min-height:32px;padding:0 10px;margin-left:auto;font-size:12px;border-radius:10px}
+.qbar{height:6px;border-radius:3px;background:var(--raise);overflow:hidden;margin-top:4px}.qbar b{display:block;height:100%;background:var(--accent)}
+.stampgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px}
+.stampgrid div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:11px;line-height:1.2;color:var(--muted)}
+.stampgrid div.have{color:var(--ink)}
 </style>
 <script src="nx/nx.js"></script>
 </head>
@@ -252,6 +267,8 @@ footer{max-width:1180px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 50px;col
   <div class="wrap" id="homeBody">
     <div class="head" style="margin-top:6px"><div><h2>Featured</h2></div></div>
     <article class="card feat" id="featured"></article>
+    <div class="head" id="journeyHead"><div><h2>Your journey</h2><div class="muted">Across all the games · kept on this device</div></div></div>
+    <div class="journey" id="journey"></div>
     <div id="adBanner" style="margin-top:22px" aria-label="Nexellant ad"></div>
     <div class="head" id="catalogue"><div><h2>All games</h2><div class="muted" id="gameCount"></div></div></div>
     <div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>

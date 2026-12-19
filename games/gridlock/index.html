@@ -1705,7 +1705,7 @@ function drawHazards(t){const hz=world.hz;
 function checkTreasure(){
   const tr=world.tr,lv=LEVELS[levelIdx],T=lvT(lv.id),fl=floorOf(ball),now=performance.now();
   for(const ch of tr.chests)if(!ch.open&&(ch.f?1:0)===fl&&Math.abs(ball.y-ch.y)<1.2&&Math.hypot(ball.x-ch.x,ball.z-ch.z)<1.95){
-    ch.open=1;ch.openAt=now;T.c.push(ch.i);store.set('gridlock-treasure',treasure);const n=CHEST_COINS[lv.difficulty]||5;earn(n,'chests');
+    ch.open=1;ch.openAt=now;T.c.push(ch.i);store.set('gridlock-treasure',treasure);const n=CHEST_COINS[lv.difficulty]||5;earn(n,'chests');window.NX&&NX.did&&NX.did('chest');
     SFX.chest();
     showHint(`A treasure chest! +${n} coins`+(T.c.length===tr.chests.length?' — that\'s every chest in this level.':` (${T.c.length} of ${tr.chests.length} chests here).`))}
   const gm=tr.gem;if(!gm.found&&gm.f===fl&&Math.abs(ball.y-gm.y)<1.5&&Math.hypot(ball.x-gm.x,ball.z-gm.z)<1.5){
@@ -2135,7 +2135,7 @@ function loop(now){
 function finish(){
   if(state!=='play')return;saveStuck();state='done';ball.speed=0;keys={};musicStop();fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
   ensureLv(levelIdx+1);const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
-  if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
+  if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}window.NX&&NX.did&&NX.did('level');if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;if(window.NX&&NX.ads)setTimeout(()=>{if(state==='done')NX.ads.between()},1800);   // a Nexellant ad now and then, after a level
   $('doneInfo').textContent=`Time ${fmt(clock)}${best&&clock<best?' · new best!':best?` · best ${fmt(best)}`:''}`+(levelIdx<LEVELS.length-1&&first?(LEVELS[levelIdx+1].difficulty!==lv.difficulty?` · ${LEVELS[levelIdx+1].difficulty} is open, starting with ${LEVELS[levelIdx+1].name}.`:` · ${LEVELS[levelIdx+1].name} is open.`):levelIdx===LEVELS.length-1?' · That was the last level — you\'ve finished GRIDLOCK!':'');
   const P=run.parts,names={level:'level',chests:'chests',hidden:'hidden corner',spots:'coin spots'},T=lvT(lv.id),tr=world.tr;

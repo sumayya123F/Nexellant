@@ -59,13 +59,19 @@
     leave() { pending.room = null; if (socialP) socialP.then(m => m.roomLeave()) },
     place(slot, mini) { if (pending.room) { pending.room.slot = slot; pending.room.mini = mini } if (socialP) socialP.then(m => m.roomPlace(slot, mini)) } };   // move the bar
   // the games you've played, for your profile (nx/achieve.js shows them with your achievements)
-  const GM = { gridlock: 'GRIDLOCK', vyro: 'VYRO', 'mind-vault': 'Mind Vault', petalpop: 'PetalPop', lastcard: 'Last Card' },
+  const GM = { gridlock: 'GRIDLOCK', vyro: 'VYRO', 'mind-vault': 'Mind Vault', petalpop: 'PetalPop', lastcard: 'Last Card', 'boat-simulation': 'Boat Simulation' },
     gm = (location.pathname.match(/\/games\/([a-z-]+)\//) || [])[1];
   // UNO became Last Card: carry its history over (once)
   try { const k = 'nexellant-played', p = JSON.parse(localStorage.getItem(k) || '{}') || {};
     if (p.UNO) { const a = p.UNO, b = p['Last Card'] || {}; p['Last Card'] = { n: (a.n | 0) + (b.n | 0), first: Math.min(a.first || Date.now(), b.first || Date.now()), last: Math.max(a.last || 0, b.last || 0) }; delete p.UNO; localStorage.setItem(k, JSON.stringify(p)) } } catch (_) {}
   if (GM[gm]) try { const k = 'nexellant-played', p = JSON.parse(localStorage.getItem(k) || '{}') || {}, g = GM[gm], o = p[g] || {}, now = Date.now();
     p[g] = { n: (o.n | 0) + 1, first: o.first || now, last: now }; localStorage.setItem(k, JSON.stringify(p)) } catch (_) {}
+  // Across the games (nx/across.js): the Kind Streak plant, the weekly Chain Quest and Ball Passport stamps.
+  // A game says what just happened: NX.did('level'), NX.did('fish'), NX.did('run', 640)… and the news shows as notes.
+  const AG = { 'boat-simulation': 'boat' }, ag = AG[gm] || gm; let noteQ = [], noteBusy = 0;
+  const nextNote = () => { const t = noteQ.shift(); if (!t) { noteBusy = 0; return } note(t); noteBusy = setTimeout(nextNote, 4600) };
+  NX.did = (ev, n) => ag ? import(ROOT + 'nx/across.js').then(m => { const out = m.did(ag, ev, n), loud = out.filter(o => !o.quiet);
+    for (const o of loud.length ? loud : out.slice(-1)) noteQ.push(o.text); if (!noteBusy && noteQ.length) nextNote(); return out }).catch(() => []) : Promise.resolve([]);
   // Part 3 — Nexellant's own ads (nx/ads.js, loaded when a page asks for one): only Nexellant's games and features.
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); NX.installEvt = e });   // kept for the "Install" ad
   let adsP = null; const ads = () => adsP || (adsP = import(ROOT + 'nx/ads.js'));

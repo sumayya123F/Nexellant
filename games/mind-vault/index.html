@@ -534,7 +534,7 @@ function answerNow(){const r=items()[cur],kind=kindOf(r);if(kind==='choice')retu
   if(kind==='code')return[...$('q').querySelectorAll('.codes input')].map(i=>i.value).join('');return($('ansIn')||{}).value}
 function submit(){const r=items()[cur],a=answerNow(),fb=$('fb');
   if(!a||!String(a).trim()){fb.className='fb bad';fb.textContent=kindOf(r)==='choice'?'Pick an answer first.':'Type your answer first.';return}
-  if(r.ans.map(norm).includes(norm(a))){run.pts[cur]=earned(cur);run.solved.push(cur);saveRun();sfx.good();
+  if(r.ans.map(norm).includes(norm(a))){run.pts[cur]=earned(cur);run.solved.push(cur);saveRun();sfx.good();window.NX&&NX.did&&NX.did('riddle');
     if(cur===4)return vaultOpened();
     paintVault();return}
   run.wrong[cur]=(run.wrong[cur]||0)+1;saveRun();sfx.bad();

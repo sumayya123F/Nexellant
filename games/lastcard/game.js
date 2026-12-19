@@ -432,6 +432,8 @@ function endOfRound() {
   if (G.kind !== 'pass' && G.kind !== 'tut') { if (mine) { confetti(); sfx('win') } else sfx('lose') } else { confetti(); sfx('win') }
   // coins: only for your own win, once per round, not in pass and play or the tutorial
   const rk = s.round + ':' + s.n;
+  // across the games (nx/across.js): a round played to the end, and your own win
+  if (G.kind !== 'tut' && G.across !== rk && o.why !== 'left' && o.why !== 'empty' && window.NX && NX.did) { G.across = rk; NX.did('round'); if (mine && G.kind !== 'pass') NX.did('win') }
   if (mine && G.rewarded !== rk && (G.kind === 'solo' || G.kind === 'room') && o.why !== 'left') {
     G.rewarded = rk;
     if (s.target) { if (o.match) reward(40, 'for winning to ' + s.target + '!') }

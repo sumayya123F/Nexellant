@@ -304,6 +304,7 @@ body.touch .chatpop{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) +
   <div class="group" id="bt-body"></div></div></div>
 <div id="fullmap" hidden><div class="frame"><canvas id="full-c" width="900" height="900"></canvas><div class="chip top" id="fullname">Map</div></div></div>
 
+<script src="../../nx/nx.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="../realtime-config.js"></script>
 <script type="module">
@@ -1843,7 +1844,7 @@ function catchFish(forced){
   const k=Math.pow(Math.random(),1/(.6+.4*luck)),size=f.s[0]+(f.s[1]-f.s[0])*k,big=!f.junk&&k>.85;
   const prev=SAVE.book[f.id],isNew=!prev,earn=f.c+(big?Math.ceil(f.c*.5):0);
   SAVE.book[f.id]={n:(prev?prev.n:0)+1,best:Math.max(prev?prev.best:0,size)};save();
-  setCoins(coins()+earn);
+  setCoins(coins()+earn);if(!f.junk&&window.NX&&NX.did)NX.did('fish');
   splashRing(FG.x,FG.z);reelIn();
   tone('triangle',660,660,.07,.12,0);tone('triangle',880,880,.07,.12,.12);tone('triangle',1320,1320,.07,.3,.24);
   $('c-emoji').textContent=f.e;$('c-name').textContent=(f.junk?'You fished up an old boot!':'You caught a '+f.name+'!');
