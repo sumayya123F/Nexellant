@@ -2055,3 +2055,38 @@ box animated appearing from the bottom and going to the center of the screen."
   `doneRise` animation in the CSS of `games/gridlock/index.html`. Test: `tools/gridlock/gate-test.js` (doors shut far
   away, open away from you when you roll up, the level finishes inside, the end box rises to the middle on a computer
   and a phone, a locked gate stays shut and rattles, then opens once you have the key).
+
+## 42. GRIDLOCK: upside-down tiles, listen mode, glowing arrows and your time of day (December 2026)
+
+The owner picked these from the idea board ("New game ideas and mechanics"): G3, G4, R1 and R2 ("but it's just an
+option").
+
+- ✅ **G3 Upside-down tiles:** roll onto a purple 🌀 swirl and the world flips. You roll on the ceiling, high above, through
+  a second maze built over the first one. The next swirl brings you back down.
+  - 💡 Which levels: Medium 3 and Medium 5, and about 1 in 5 Endless levels. Not on levels with a floor below (tunnels),
+    rooms, or levels where bridges make the way too short.
+  - 💡 The up swirl is about a third of the way along; the down swirl is near the gate, so the ceiling maze is a shortcut
+    you have to solve. The flip takes about a second: the camera turns over and you float up.
+  - 💡 Up there left and right swap round (it is upside down), and dragging to look is flipped too. The map turns purple
+    and shows the top maze, mirrored the way you see it.
+  - 💡 Seen from the ground, the top maze is see-through so it doesn't hide the sky; once you are up there it is solid.
+- ✅ **G4 Listen mode:** Pause → 🎧 Listen mode: Off, Gate hum, or Hum + dark screen.
+  - 💡 The hum is three soft notes that pulse. It plays in 3D sound, so headphones tell you where it is. It comes from a
+    point about 6 m along the shortest way to the gate (not through walls), and it is louder when you face it. With a
+    locked gate it leads to the key first; when you are upside down it leads to the down swirl.
+  - 💡 It plays even if sound effects are off (turning it on is asking for it). It is off in split screen.
+  - 💡 "Hum + dark screen" makes the screen 90% dark while you play; the pause menu is bright.
+- ✅ **R1 Helpful maze:** the maze notices where you get stuck.
+  - 💡 Stuck means you spent 15 seconds or more in one cell, more than 2 cells away from the start. Up to 3 spots a try are
+    saved (on this device).
+  - 💡 A spot you got stuck in on two different tries gets a glowing green arrow on the floor next time, pointing the way
+    to the gate. Up to 3 arrows a level. The first time you come near one, a hint says what it is.
+  - 💡 We add signs, not new walls or holes: the maze stays the same for everyone, and races stay fair. No arrows in
+    multiplayer or split screen.
+- ✅ **R2 Match my time of day:** an option in the pause menu, off at first.
+  - 💡 When it is on, the sky follows the device clock: sunrise colours from 5:30 to 8, a sunset from 5:30 pm to 8:30 pm,
+    and a dark sky with a moon and stars at night. Daytime looks the same as before. Indoor levels (rooms) don't change.
+  - 💡 It applies from the next level or Restart.
+- Code: `flipOf`, `makeFlip`, `checkSwirl`, `startFlip`, `stepFlip`, `listenFrame`, `trackStuck`, `saveStuck`,
+  `buildSigns` and `myTimeWorld` in `games/gridlock/index.html`. Test: `tools/gridlock/ideas-test.js` (48 checks on a
+  computer and a phone).
