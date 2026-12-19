@@ -405,3 +405,85 @@ grant execute on function nx_svc_auth(text, text), nx_svc_set_avatar(text, text,
 
 -- UNO is now Last Card: its game-page comments move to the new name (safe to run again)
 update nx_game_comments set game = 'Last Card' where game = 'UNO';
+
+/* ---------------- Boat Simulation: Bottle Post ----------------
+   A message in a bottle, made only of ready-made phrases (each phrase is a number the game turns into words), so
+   nothing unkind can be written. A bottle drifts to another player, who can send one reply back. There are no
+   accounts: each device proves it is itself with a random key it keeps, and only the key's sha-256 is stored here.
+   Bottles are deleted after 90 days. Nobody can read the table; the game only uses the four nx_bottle_* functions. */
+create table if not exists nx_bottles (
+  id            text primary key,
+  dev           text not null,                  -- sha-256 of the thrower's device key
+  name          text not null,                  -- the boat's name (checked), or "A sailor"
+  sticker       int  not null default 0,        -- which boat sticker (a number)
+  words         int[] not null,                 -- the phrases
+  thrown_at     timestamptz not null default now(),
+  finder        text,                           -- sha-256 of the finder's device key
+  found_at      timestamptz,
+  found_seen    boolean not null default false, -- the thrower has been told it was found
+  reply         int[],
+  reply_name    text,
+  reply_sticker int,
+  replied_at    timestamptz,
+  reply_seen    boolean not null default false
+);
+create index if not exists nx_bottles_free on nx_bottles (thrown_at) where finder is null;
+create index if not exists nx_bottles_dev on nx_bottles (dev);
+alter table nx_bottles enable row level security;
+revoke all on nx_bottles from anon, authenticated;
+
+create or replace function nx_bottle_ok(w int[], n int) returns boolean language sql immutable as $$
+  select w is not null and cardinality(w) between 1 and n and not exists (select 1 from unnest(w) x where x is null or x < 0 or x > 63) $$;
+create or replace function nx_bottle_name(t text) returns text language sql immutable as $$
+  select case when nx_clean(t, 16) = '' or nx_rude(nx_clean(t, 16)) then 'A sailor' else nx_clean(t, 16) end $$;
+
+-- throw a bottle (at most 6 a day from one device)
+create or replace function nx_bottle_throw(p_dev text, p_name text, p_sticker int, p_words int[]) returns jsonb language plpgsql security definer set search_path = public as $$
+declare h text := nx_hash(p_dev); nid text := nx_id(10);
+begin
+  if length(coalesce(p_dev, '')) < 20 then raise exception 'nx:auth'; end if;
+  if not nx_bottle_ok(p_words, 4) then raise exception 'nx:empty'; end if;
+  if (select count(*) from nx_bottles where dev = h and thrown_at > now() - interval '1 day') >= 6 then raise exception 'nx:slow'; end if;
+  delete from nx_bottles where thrown_at < now() - interval '90 days';
+  insert into nx_bottles(id, dev, name, sticker, words) values (nid, h, nx_bottle_name(p_name), least(greatest(coalesce(p_sticker, 0), 0), 63), p_words);
+  return jsonb_build_object('id', nid);
+end $$;
+
+-- a bottle drifts to you: the oldest one nobody has found yet, never your own, at least a minute at sea (null: none now)
+create or replace function nx_bottle_find(p_dev text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare h text := nx_hash(p_dev); b nx_bottles;
+begin
+  if length(coalesce(p_dev, '')) < 20 then raise exception 'nx:auth'; end if;
+  if exists (select 1 from nx_bottles where finder = h and found_at > now() - interval '2 minutes') then return null; end if;
+  select * into b from nx_bottles where finder is null and dev <> h and thrown_at < now() - interval '1 minute' order by thrown_at limit 1 for update skip locked;
+  if not found then return null; end if;
+  update nx_bottles set finder = h, found_at = now() where id = b.id;
+  return jsonb_build_object('id', b.id, 'name', b.name, 'sticker', b.sticker, 'words', to_jsonb(b.words), 'at', b.thrown_at);
+end $$;
+
+-- write back to a bottle you found (once)
+create or replace function nx_bottle_reply(p_dev text, p_id text, p_name text, p_sticker int, p_words int[]) returns void language plpgsql security definer set search_path = public as $$
+declare h text := nx_hash(p_dev);
+begin
+  if length(coalesce(p_dev, '')) < 20 then raise exception 'nx:auth'; end if;
+  if not nx_bottle_ok(p_words, 3) then raise exception 'nx:empty'; end if;
+  update nx_bottles set reply = p_words, reply_name = nx_bottle_name(p_name), reply_sticker = least(greatest(coalesce(p_sticker, 0), 0), 63), replied_at = now()
+    where id = p_id and finder = h and reply is null;
+  if not found then raise exception 'nx:missing'; end if;
+end $$;
+
+-- news about your bottles: which were found and the replies, each told once
+create or replace function nx_bottle_mail(p_dev text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare h text := nx_hash(p_dev); f jsonb; r jsonb;
+begin
+  if length(coalesce(p_dev, '')) < 20 then raise exception 'nx:auth'; end if;
+  select coalesce(jsonb_agg(id), '[]') into f from nx_bottles where dev = h and finder is not null and not found_seen;
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'words', to_jsonb(words), 'reply', to_jsonb(reply), 'name', reply_name, 'sticker', reply_sticker, 'at', replied_at) order by replied_at), '[]')
+    into r from nx_bottles where dev = h and reply is not null and not reply_seen;
+  update nx_bottles set found_seen = true where dev = h and finder is not null and not found_seen;
+  update nx_bottles set reply_seen = true where dev = h and reply is not null and not reply_seen;
+  return jsonb_build_object('found', f, 'replies', r);
+end $$;
+
+revoke all on function nx_bottle_ok(int[], int), nx_bottle_name(text) from public, anon, authenticated;
+grant execute on function nx_bottle_throw(text, text, int, int[]), nx_bottle_find(text), nx_bottle_reply(text, text, text, int, int[]), nx_bottle_mail(text) to anon, authenticated;
