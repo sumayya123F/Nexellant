@@ -2172,3 +2172,36 @@ The owner picked P1 and M1 from the idea board.
 - Code: `SEASONS`, `turnSeason`, `dry`, `held` in `games/petalpop/engine.js`, `seasonAnim` and `seasonAir` in its
   `index.html`; `TWO`, `tkConnect`, `tkTurn` and `games/mind-vault/net.js` in Mind Vault. Tests:
   `tools/petalpop-test.mjs` (seasons rules), `tools/petalpop-seasons-test.js` and `tools/mindvault-twokey-test.js`.
+
+## 45. Last Card table twists: Weather, Echo cards and the Blind card (December 2026)
+
+From the idea board (L1–L3). Three switches under **Table twists** in setup (Vs computers and Pass and play) and in an
+online room's settings (only the host can change them; the others see which are on). All off at first; any mix works.
+
+- ✅ **L1 Table Weather:** each round a weather card changes one rule.
+  - 💡 At the start of every round one weather is picked at random and shown with a toast, a burst on the pile, and a
+    chip at the top of the table (tap it to read the rule again).
+  - ✅ 🔥 Heatwave: 7s swap hands. 💡 When you play a 7 (and still have cards), your hand swaps with the opponent who has
+    the fewest cards. Never with your own teammate, and never with someone already out. "Last card!" calls reset for both.
+  - ✅ 🌫️ Fog: the top card is hidden. 💡 Only its colour shows (a misty card in a ring of that colour). Play the colour
+    and you're safe; play another colour and it's a guess: if it really matches the hidden number it's played, if not
+    you draw a card and your turn ends. Wilds still work as usual. The computer players don't guess: they play the
+    colour they can see, a wild, or draw.
+  - ✅ 🌬️ Wind: direction changes every 3 turns. 💡 The chip counts down the turns. With only two players left it does
+    nothing (both directions are the same).
+- ✅ **L2 Echo Card:** copies the last action card played by the player before you.
+  - 💡 Four extra cards, one per colour (eight with two decks), with a ↻ in a ring. Play one on its colour (or on
+    another Echo). It copies the last action card played at the table by someone else: Skip, Reverse, Draw Two or even
+    Wild Draw Four (the new colour is the Echo's own). After a number card or a plain Wild it's just a card of its
+    colour. It counts 20 points. A burst on the pile shows what it copied.
+  - 💡 "The player before you" was read as "the last card played by someone other than you", so it also works after
+    a Skip jumped over a player.
+- ✅ **L3 Blind Card:** one face-down card even you can't see; win by playing it last to score double.
+  - 💡 You get 6 cards you can see and 1 face down (gold "?", always at the end of your hand). It can only be played
+    when it's the only card you have: tap it to flip it. If it fits, you go out and score **double** points (a blind
+    Wild picks a colour by itself). If it doesn't fit, it stays in your hand, now face up, and you draw a card.
+  - 💡 A Heatwave swap or a coach's Take two can move a blind card; it stays face down for its new owner.
+- Code: `WEATHER`, `ECHO`, `echoOf`, `isBlind` and the twist parts of `deal`, `canPlay`, `play`, `endTurn` and
+  `finish` in `games/lastcard/engine.js`; the computer's fog rule in `ai.js`; `TWISTS`, `twistsField`, `blindHtml`,
+  `fogged` and the new events in `game.js`. Tests: `tools/lastcard/engine-test.mjs` (35 twist checks, and 500 games of
+  computer players with every twist on) and `tools/lastcard/twists-test.js` (setup, table, rooms).

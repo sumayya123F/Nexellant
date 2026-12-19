@@ -1,6 +1,6 @@
 // Last Card — the computer player: always legal, and sensible. It keeps wilds for later, picks the colour it holds most
 // of, stops a player who is close to going out, never hurts its own teammate when it can help it, and coaches its team.
-import { COLORS, card, canPlay, nextSeat, mates, points } from './engine.js';
+import { COLORS, card, canPlay, nextSeat, mates, points, echoOf, isBlind } from './engine.js';
 
 const colourCount = (hand, skip) => { const n = { r: 0, y: 0, g: 0, b: 0 }; for (const id of hand) if (id !== skip && card(id).c) n[card(id).c]++; return n };
 export function bestColour(hand, skip) { const n = colourCount(hand, skip); return COLORS.reduce((a, c) => n[c] > n[a] ? c : a, COLORS[0]) }
@@ -9,14 +9,15 @@ export function bestColour(hand, skip) { const n = colourCount(hand, skip); retu
 function worth(s, i, id) {
   const x = s.seats[i], k = card(id), hand = x.hand, nxt = nextSeat(s, i), friend = mates(s, i, nxt), them = s.seats[nxt];
   const danger = !friend && them.hand.length <= 2;                       // the next player is about to go out
-  const act = k.v === 'skip' || k.v === 'rev' || k.v === 'd2' || k.v === 'wd4';
+  const v = k.v === 'echo' ? echoOf(s, i) : k.v;                         // an Echo card does what it copies
+  const act = v === 'skip' || v === 'rev' || v === 'd2' || v === 'wd4';
   const n = colourCount(hand, id);
   let w = points(id) * .4;                                               // get rid of high cards first
   if (k.c) w += n[k.c] * 3;                                              // stay in the colour you hold most of
   if (k.v === 'wild') w -= hand.length > 2 ? 40 : 0;                     // keep wilds for when nothing else fits
   if (k.v === 'wd4') w -= danger ? -30 : hand.length > 2 ? 55 : 0;
   if (danger && act) w += 60;                                            // stop them
-  if (friend && (k.v === 'skip' || k.v === 'd2' || k.v === 'wd4')) w -= 70;   // don't hit your own teammate
+  if (friend && (v === 'skip' || v === 'd2' || v === 'wd4')) w -= 70;   // don't hit your own teammate
   if (friend && k.v === 'rev' && s.seats.filter(y => !y.out).length > 2) w -= 10;
   if (!friend && them.hand.length <= 4 && act) w += 12;
   return w;
@@ -24,7 +25,9 @@ function worth(s, i, id) {
 
 // the move for seat i on its turn: {t:'play', card, color} | {t:'draw'} | {t:'pass'}
 export function choose(s, i) {
-  const x = s.seats[i], legal = x.hand.filter(id => canPlay(s, i, id));
+  const x = s.seats[i];
+  // in Fog the computer can't see the top card either: it only plays what it knows fits (the colour, a wild, its blind card)
+  const legal = x.hand.filter(id => canPlay(s, i, id) && (s.weather !== 'fog' || s.pile || s.drew != null || !card(id).c || card(id).c === s.color || isBlind(s, id)));
   const mk = id => ({ t: 'play', card: id, color: card(id).c ? undefined : bestColour(x.hand, id) });
   if (s.drew != null) return legal.includes(s.drew) ? mk(s.drew) : { t: 'pass' };
   if (!legal.length) return { t: 'draw' };
