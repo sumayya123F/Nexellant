@@ -12,7 +12,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const q = new URLSearchParams(location.search);
 const FAST = q.has('fast');                     // tests: quick computer players
 const BOTS = ['Nova', 'Pixel', 'Orbit', 'Echo', 'Sunny', 'Ziggy', 'Lumi', 'Pip', 'Bolt'];
-const SYM = { skip: '⊘', rev: '⇄', d2: '+2', wild: '✦', wd4: '+4' };
+const SYM = { skip: '⊘', rev: '⇄', d2: '+2', wild: '✦', wd4: '+4', echo: '↻' };
 const sym = id => SYM[E.card(id).v] || E.card(id).v;
 const COLHEX = { r: '#ef4444', y: '#f5a524', g: '#16a34a', b: '#2563eb' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -63,6 +63,11 @@ $('hTut').onclick = () => startTutorial();
 
 /* ---------- setup: who's playing ---------- */
 const S = Object.assign({ mode: 'classic', way: 'solo', bots: 3, teams: 2, per: 2, target: 0, timer: 0, people: [{ name: '', team: 0 }, { name: '', team: 1 }] }, load('nexellant-lastcard-setup', {}));
+S.tw = Object.assign({ weather: false, echo: false, blind: false }, S.tw || {});
+// Table twists: three switches, each on or off (the same in a room's settings)
+const TWISTS = [['weather', '🌦️ Weather', 'Each round a weather card changes one rule'], ['echo', '↻ Echo cards', 'Copy the last action card played'], ['blind', '🂠 Blind card', 'A face-down card even you can\'t see']];
+const twistsField = tw => `<div class="field"><label>Table twists</label><div class="twists">${TWISTS.map(([k, t, d]) => `<button type="button" class="twist" data-tw="${k}" aria-pressed="${!!tw[k]}"><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`;
+function bindTwists(box, tw, done) { for (const b of box.querySelectorAll('[data-tw]')) b.onclick = () => { tw[b.dataset.tw] = !tw[b.dataset.tw]; done() } }
 const saveSetup = () => save('nexellant-lastcard-setup', S);
 let lobby = null, lobbyRooms = [];
 function openSetup(mode) { S.mode = mode; saveSetup(); show('setup'); paintSetup() }
@@ -85,6 +90,7 @@ function paintSetup() {
       : `<div class="field"><label>Computer players</label>${seg('bots', [[1, '1'], [2, '2'], [3, '3'], [4, '4']], S.bots)}</div>`) +
       `<div class="field"><label>Game length</label>${seg('target', LENGTHS, S.target)}</div>
       <div class="field"><label>Turn timer</label>${seg('timer', TIMERS, S.timer)}</div>
+      ${twistsField(S.tw)}
       <button class="btn main" id="goSolo" style="width:100%">▶ Start</button>`;
     $('goSolo').onclick = startSolo;
   } else if (S.way === 'pass') {
@@ -99,6 +105,7 @@ function paintSetup() {
       ${team ? `<div class="field"><label>Teams</label>${seg('teams', [[2, '2'], [3, '3'], [4, '4'], [5, '5']], S.teams)}</div>` : ''}
       <div class="field"><label>Game length</label>${seg('target', LENGTHS, S.target)}</div>
       <div class="field"><label>Turn timer</label>${seg('timer', TIMERS, S.timer)}</div>
+      ${twistsField(S.tw)}
       <button class="btn main" id="goPass" style="width:100%">▶ Start</button>`;
     for (const i of box.querySelectorAll('[data-p]')) i.oninput = () => { S.people[+i.dataset.p].name = N.cleanName(i.value); saveSetup() };
     for (const b of box.querySelectorAll('[data-pt]')) b.onclick = () => { const p = S.people[+b.dataset.pt]; p.team = ((p.team | 0) + 1) % S.teams; saveSetup(); paintSetup() };
@@ -123,12 +130,15 @@ function paintSetup() {
     bindName(); $('nbHost').onclick = () => nearbyRoom('host'); $('nbJoin').onclick = () => nearbyRoom('guest');
   }
   for (const g of box.querySelectorAll('.seg[data-key]')) for (const b of g.querySelectorAll('button')) b.onclick = () => { S[g.dataset.key] = +b.dataset.v; saveSetup(); paintSetup() };
+  bindTwists(box, S.tw, () => { saveSetup(); paintSetup() });
 }
 const nameField = () => `<div class="field"><label for="myName">Your name</label><input id="myName" maxlength="16" autocomplete="nickname" placeholder="Your name" value="${esc(myName())}"></div>`;
 function bindName() { const i = $('myName'); if (i) i.oninput = () => saveName(N.cleanName(i.value)) }
 function needName() { const n = myName(); if (!n) { toast('Type your name first.'); const i = $('myName'); if (i) i.focus(); return '' } return n }
 
 /* ---------- starting a game on this device ---------- */
+// a new round's weather card is shown as it starts (the deal itself has its own sound)
+const seen0 = s => { const e = s.ev[s.ev.length - 1]; return e && e.t === 'weather' ? s.n - 1 : s.n };
 let G = null;    // the game on the screen: {kind:'solo'|'pass'|'tut'|'room', s, host, me, seen, ...}
 function seatsSolo() {
   if (S.mode === 'team') {
@@ -143,17 +153,17 @@ function fillBotTeams(players, nBots, nTeams) {
   for (let k = 0; k < nBots; k++) { let best = 0; for (let t = 1; t < nTeams; t++) if (count(t) < count(best)) best = t; players.push({ id: 'bot' + k, name: BOTS[k], bot: true, team: best }) }
   return players;
 }
-function startSolo() { begin({ kind: 'solo', me: 'you', players: seatsSolo(), mode: S.mode, target: S.target, timer: S.timer }) }
+function startSolo() { begin({ kind: 'solo', me: 'you', players: seatsSolo(), mode: S.mode, target: S.target, timer: S.timer, tw: S.tw }) }
 function startPass() {
   const seen = new Set(), people = S.people.map((p, k) => { let n = N.cleanName(p.name) || 'Player ' + (k + 1), m = n, j = 2; while (seen.has(m.toLowerCase())) m = n + ' ' + j++; seen.add(m.toLowerCase()); return { id: 'p' + k, name: m, team: (p.team | 0) % S.teams } });
   const team = S.mode === 'team';
   let players = team ? fillBotTeams(people, S.bots, S.teams) : [...people, ...Array.from({ length: S.bots }, (_, k) => ({ id: 'bot' + k, name: BOTS[k], bot: true }))];
   if (team && new Set(players.map(p => p.team)).size < 2) return toast('Put people in at least two different teams.');
-  begin({ kind: 'pass', me: null, players, mode: S.mode, target: S.target, timer: S.timer });
+  begin({ kind: 'pass', me: null, players, mode: S.mode, target: S.target, timer: S.timer, tw: S.tw });
 }
 function begin(o) {
-  const s = E.newGame({ mode: o.mode, players: o.players, target: o.target, timer: o.timer, seed: (Math.random() * 2 ** 31) | 0 });
-  G = { kind: o.kind, s, host: true, me: o.me, seen: s.n, rewarded: '', lastTurnKey: '', deadline: 0, gid: N.uid() };
+  const s = E.newGame({ mode: o.mode, players: o.players, target: o.target, timer: o.timer, tw: o.tw, seed: (Math.random() * 2 ** 31) | 0 });
+  G = { kind: o.kind, s, host: true, me: o.me, seen: seen0(s), rewarded: '', lastTurnKey: '', deadline: 0, gid: N.uid() };
   if (o.kind === 'pass') { G.me = s.seats[s.turn].bot ? s.seats.find(x => !x.bot).id : s.seats[s.turn].id; G.cover = G.me }
   openTable(); sfx('deal'); commit();
 }
@@ -166,11 +176,16 @@ const isMyTurn = () => { const i = meIdx(); return i >= 0 && G.s.turn === i && !
 const teamCol = (s, i) => s.mode === 'team' ? s.teams[s.seats[i].team].col : null;
 function cardHtml(id, cls = '', attrs = '') {
   const k = E.card(id), c = k.c || 'w', s = sym(id), small = k.v === 'wild' ? '✦' : s;
-  return `<button class="card ${c} ${cls}" ${attrs} aria-label="${esc(E.cardName(id))}">${c === 'w' ? '<i class="gem"></i>' : ''}<span class="big">${k.v === 'wild' ? '' : s}</span><span class="cs tl">${small}</span><span class="cs br">${small}</span><i class="sh"></i></button>`;
+  return `<button class="card ${c}${k.v === 'echo' ? ' echo' : ''} ${cls}" ${attrs} aria-label="${esc(E.cardName(id))}">${c === 'w' ? '<i class="gem"></i>' : ''}<span class="big">${k.v === 'wild' ? '' : s}</span><span class="cs tl">${small}</span><span class="cs br">${small}</span><i class="sh"></i></button>`;
 }
 const backHtml = (cls = '') => `<div class="card back ${cls}"><i class="gem"></i><span class="lc">LC</span><i class="sh"></i></div>`;
+// the Blind card: face down, even to you
+const blindHtml = (cls = '', attrs = '') => `<button class="card back blind ${cls}" ${attrs} aria-label="Your blind card (face down)"><i class="gem"></i><span class="lc">?</span><i class="sh"></i></button>`;
+const faceHtml = (id, cls, attrs) => E.isBlind(G.s, id) ? blindHtml(cls, attrs) : cardHtml(id, cls, attrs);
+const fogged = () => G && G.s && G.s.weather === 'fog' && !G.s.over;
 const ORDER = { r: 0, y: 1, g: 2, b: 3, null: 4 }, VORD = v => /^\d$/.test(v) ? +v : { skip: 10, rev: 11, d2: 12, wild: 13, wd4: 14 }[v];
-const sortHand = h => h.slice().sort((a, b) => ORDER[E.card(a).c] - ORDER[E.card(b).c] || VORD(E.card(a).v) - VORD(E.card(b).v) || a - b);
+const VORD2 = v => v === 'echo' ? 12.5 : VORD(v);
+const sortHand = h => h.slice().sort((a, b) => (E.isBlind(G.s, a) - E.isBlind(G.s, b)) || ORDER[E.card(a).c] - ORDER[E.card(b).c] || VORD2(E.card(a).v) - VORD2(E.card(b).v) || a - b);
 
 function paint() {
   if (!G || screen !== 'table') return;
@@ -190,9 +205,12 @@ function paint() {
   $('deck').innerHTML = backHtml(); $('deck').classList.toggle('can', canDraw && !E.playable(s, mi).length || !!(canDraw && s.pile));
   $('deck').setAttribute('aria-label', s.pile ? `Take ${s.pile.n} cards` : 'Draw a card');
   const tops = s.discard.slice(-3);
-  $('disc').innerHTML = `<div class="colorRing" style="--cc:${COLHEX[s.color] || '#fff'}"></div>` + tops.map((id, k) => cardHtml(id, '', `tabindex="-1" style="transform:rotate(${((id * 37) % 21) - 10}deg) translate(${(k - tops.length + 1) * 3}px,${(k - tops.length + 1) * 2}px)"`)).join('') + (s.pile ? `<div class="pileTag">+${s.pile.n}</div>` : '');
+  $('disc').innerHTML = `<div class="colorRing" style="--cc:${COLHEX[s.color] || '#fff'}"></div>` + (fogged() ? `<div class="card back fogCard" style="--cc:${COLHEX[s.color] || '#fff'}"><i class="gem"></i><span class="lc">🌫️</span><i class="sh"></i></div>` : '') + (fogged() ? [] : tops).map((id, k) => cardHtml(id, '', `tabindex="-1" style="transform:rotate(${((id * 37) % 21) - 10}deg) translate(${(k - tops.length + 1) * 3}px,${(k - tops.length + 1) * 2}px)"`)).join('') + (s.pile ? `<div class="pileTag">+${s.pile.n}</div>` : '');
   $('dir').classList.toggle('ccw', s.dir < 0);
-  $('tInfo').innerHTML = (s.mode === 'team' && my ? badge(my.team) + ' ' : '') + (s.target ? `Round ${s.round} · to ${s.target}` : '');
+  const W = s.weather && E.WEATHER[s.weather];
+  $('tInfo').innerHTML = (s.mode === 'team' && my ? badge(my.team) + ' ' : '') + (s.target ? `Round ${s.round} · to ${s.target}` : '') +
+    (W ? ` <button class="wchip" id="wChip" title="${esc(W.tip)}">${W.e} ${W.name}${s.weather === 'wind' ? ` · ${3 - (s.wt % 3)}` : ''}</button>` : '');
+  if ($('wChip')) $('wChip').onclick = () => toast(`${W.e} ${W.name}: ${W.tip}`);
   // what's happening
   const who = s.seats[s.turn], tl = G.deadline ? Math.max(0, Math.ceil((G.deadline - Date.now()) / 1000)) : 0;
   let st = '', sub = '';
@@ -200,7 +218,10 @@ function paint() {
   else if (G.cover) st = 'Pass the device…';
   else if (myTurn) {
     st = 'Your turn' + (tl ? ` · ⏱ ${tl}` : '');
-    sub = s.pile ? `Add a ${s.pile.top === 'd2' ? '+2 or +4' : '+4'}, or take the ${s.pile.n} cards.` : s.drew != null ? 'Play the card you drew, or tap Pass.' : `Match ${E.CNAME[s.color]}${/^\d$/.test(E.card(E.top(s)).v) || E.card(E.top(s)).c ? ' or ' + sym(E.top(s)) : ''}, or draw a card.`;
+    sub = s.pile ? `Add a ${s.pile.top === 'd2' ? '+2 or +4' : '+4'}, or take the ${s.pile.n} cards.` : s.drew != null ? 'Play the card you drew, or tap Pass.'
+      : my.hand.length && my.hand.every(id => E.isBlind(s, id)) ? 'Only your blind card is left: tap it to flip it. If it fits, you score double!'
+      : fogged() ? `Fog: match ${E.CNAME[s.color]}, or guess the hidden card (a wrong guess costs a card).`
+      : `Match ${E.CNAME[s.color]}${/^\d$/.test(E.card(E.top(s)).v) || E.card(E.top(s)).c ? ' or ' + sym(E.top(s)) : ''}, or draw a card.`;
   } else if (my && my.out) { st = `🧢 You're out: you're a coach now.`; sub = `${esc(who.name)} is playing.` }
   else st = `${who.name} is playing…` + (tl && !who.bot ? ` ⏱ ${tl}` : '');
   $('status').innerHTML = `${esc(st)}${sub ? `<small>${esc(sub)}</small>` : ''}`;
@@ -218,7 +239,8 @@ function paint() {
   const hand = $('hand');
   if (my && !G.cover) {
     const hint = s.hint && s.hint[my.id];
-    hand.innerHTML = sortHand(my.hand).map(id => cardHtml(id, (myTurn ? (E.canPlay(s, mi, id) ? 'can' : 'dim') : '') + (hint && hint.card === id ? ' tip' : ''), `data-id="${id}"`)).join('') || '<span class="muted">No cards left!</span>';
+    const looks = id => fogged() && !E.isBlind(s, id) && !s.pile && s.drew == null ? !E.card(id).c || E.card(id).c === s.color : E.canPlay(s, mi, id);   // in Fog you only know the colour
+    hand.innerHTML = sortHand(my.hand).map(id => faceHtml(id, (myTurn ? (looks(id) ? 'can' : 'dim') : '') + (hint && hint.card === id ? ' tip' : ''), `data-id="${id}"`)).join('') || '<span class="muted">No cards left!</span>';
     hand.classList.toggle('few', my.hand.length <= 5);
     for (const b of hand.querySelectorAll('[data-id]')) b.onclick = () => tapCard(+b.dataset.id, b);
   } else hand.innerHTML = '';
@@ -236,7 +258,7 @@ function paintCoach() {
   box.innerHTML = `<div class="coach"><h4>🧢 Coach your team ${pick ? '<span class="muted">Tap two cards to take, then tap Take</span>' : `<button class="btn s" id="take2" ${me.took ? 'disabled' : ''}>${me.took ? 'Take two: used' : '✋ Take two'}</button>`}
     ${pick ? `<button class="btn s main" id="take2go" ${pick.ids.length === 2 ? '' : 'disabled'}>Take</button><button class="btn s" id="take2x">Cancel</button>` : ''}</h4>
     ${mates.map(i => { const x = s.seats[i], turn = s.turn === i, h = s.hint && s.hint[x.id];
-      return `<div><b>${esc(x.name)}</b> <span class="muted" style="font-size:12px">${turn ? '· their turn: tap a card to suggest it' : ''}</span><div class="mates">${sortHand(x.hand).map(id => cardHtml(id, (h && h.card === id ? 'tip ' : '') + (pick && pick.who === x.id && pick.ids.includes(id) ? 'pick' : ''), `data-mate="${esc(x.id)}" data-c="${id}"`)).join('')}</div></div>` }).join('')}</div>`;
+      return `<div><b>${esc(x.name)}</b> <span class="muted" style="font-size:12px">${turn ? '· their turn: tap a card to suggest it' : ''}</span><div class="mates">${sortHand(x.hand).map(id => faceHtml(id, (h && h.card === id ? 'tip ' : '') + (pick && pick.who === x.id && pick.ids.includes(id) ? 'pick' : ''), `data-mate="${esc(x.id)}" data-c="${id}"`)).join('')}</div></div>` }).join('')}</div>`;
   if ($('take2')) $('take2').onclick = () => { G.take = { who: null, ids: [] }; paint() };
   if ($('take2x')) $('take2x').onclick = () => { G.take = null; paint() };
   if ($('take2go')) $('take2go').onclick = () => { const t = G.take; G.take = null; act({ act: 'take2', who: t.who, cards: t.ids }) };
@@ -251,6 +273,10 @@ let lastRect = null;
 function tapCard(id, el) {
   const s = G.s, mi = meIdx();
   if (!isMyTurn()) { toast(s.over ? 'The round is over.' : 'Wait for your turn.'); return }
+  if (E.isBlind(s, id)) { if (!E.canPlay(s, mi, id)) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('bad'); toast('Your blind card can only be played last, when it\'s the only card you have.'); return }
+    lastRect = el.getBoundingClientRect(); return act({ act: 'play', card: id }) }
+  // Fog: a coloured card that might match the hidden number is a guess (a wrong one costs a card and your turn)
+  if (fogged() && !E.canPlay(s, mi, id) && !s.pile && s.drew == null && E.card(id).c && E.card(id).c !== s.color) { lastRect = el.getBoundingClientRect(); return act({ act: 'play', card: id }) }
   if (!E.canPlay(s, mi, id)) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); sfx('bad');
     const k = E.card(id); toast(s.pile ? `Add a ${s.pile.top === 'd2' ? '+2 or +4' : '+4'}, or take the cards.` : k.v === 'wd4' && !s.rules.d4Any ? 'Wild Draw Four only works when you have no ' + E.CNAME[s.color] + ' card.' : s.drew != null ? 'You can only play the card you just drew.' : 'That card doesn\'t match.'); return }
   lastRect = el.getBoundingClientRect();
@@ -345,6 +371,13 @@ function effects(evs) {
     else if (e.t === 'leave') later(() => toast(`${e.name} left. Their cards went back in the deck.`));
     else if (e.t === 'timeout') later(() => toast(`⏱ Time's up for ${s.seats[e.seat] ? s.seats[e.seat].name : 'them'}: a card was drawn.`));
     else if (e.t === 'reshuffle') later(() => toast('The played cards were shuffled into a new draw pile.'));
+    else if (e.t === 'weather') later(() => { const W = E.WEATHER[e.w]; sfx('rev'); burst(W.e + ' ' + W.name, disc, '#bfe3ff'); toast(`${W.e} ${W.name} this round: ${W.tip}`) });
+    else if (e.t === 'wind') later(() => { sfx('rev'); burst('🌬️', disc); toast('🌬️ The wind turned the table round!') });
+    else if (e.t === 'swap') later(() => { sfx('catch'); burst('🔥', rectOf(seat(e.seat)), '#ff9f43'); toast(`🔥 Heatwave! ${s.seats[e.seat] ? s.seats[e.seat].name : 'Someone'} swapped hands with ${s.seats[e.with] ? s.seats[e.with].name : 'someone'}.`) });
+    else if (e.t === 'echo') later(() => { sfx('pop'); burst(e.v ? '↻ ' + ({ skip: 'Skip', rev: 'Reverse', d2: '+2', wd4: '+4' })[e.v] : '↻', disc, '#c9b6ff'); if (e.v) toast(`↻ Echo copied the ${({ skip: 'Skip', rev: 'Reverse', d2: 'Draw Two', wd4: 'Wild Draw Four' })[e.v]}!`) });
+    else if (e.t === 'blind') later(() => { sfx('wild'); burst('🂠 Fits!', disc, '#ffd66e'); toast(`🂠 ${seat(e.seat) === G.me ? 'Your' : (s.seats[e.seat] ? s.seats[e.seat].name + '’s' : 'A')} blind card was ${E.cardName(e.card)}, and it fits!`) });
+    else if (e.t === 'blindmiss') later(() => { sfx('bad'); toast(`🂠 ${seat(e.seat) === G.me ? 'Your' : (s.seats[e.seat] ? s.seats[e.seat].name + '’s' : 'A')} blind card was ${E.cardName(e.card)}. It doesn’t fit: it stays in the hand, plus one card.`) });
+    else if (e.t === 'fogmiss') later(() => { sfx('bad'); burst('🌫️ +1', rectOf(seat(e.seat)), '#ff6b7a'); toast(`🌫️ ${seat(e.seat) === G.me ? 'Your' : (s.seats[e.seat] ? s.seats[e.seat].name + '’s' : 'A')} guess in the fog didn’t match: +1 card.`) });
   }
 }
 
@@ -408,7 +441,7 @@ function endOfRound() {
   if (G.tut) return tutEnd();
   const rows = E.scoreRows(s), host = G.host, title = o.why === 'empty' ? 'Everyone left' : mine && G.kind !== 'pass' ? (s.mode === 'team' ? 'Your team won! 🎉' : 'You won! 🎉') : E.winnerName(s) + (s.mode === 'team' || /^You$/.test(E.winnerName(s)) ? ' won!' : ' wins!');
   const next = o.match ? (host ? `<button class="btn main" id="again">Play again</button>` : '<p class="muted">Waiting for the host to start a new game…</p>') : (host ? `<button class="btn main" id="nextR">Next round</button>` : '<p class="muted">Waiting for the host to start the next round…</p>');
-  modal(`<h2>${esc(title)}</h2><p class="muted">${o.pts ? `+${o.pts} points from the cards left in the other hands.` : ''}${s.target && !o.match ? ` First to ${s.target} wins.` : ''}</p>
+  modal(`<h2>${esc(title)}</h2><p class="muted">${o.blind ? '🂠 Went out on the blind card: double points! ' : ''}${o.pts ? `+${o.pts} points from the cards left in the other hands.` : ''}${s.target && !o.match ? ` First to ${s.target} wins.` : ''}</p>
     <table class="score">${rows.map(r => `<tr><td>${r.team != null ? badge(r.team) : esc(r.name)}</td><td>${r.pts}</td></tr>`).join('')}</table>
     ${next}<button class="btn" id="endHome">${G.kind === 'room' ? 'Back to the room' : 'Menu'}</button>`, b => {
     if (b.querySelector('#again')) b.querySelector('#again').onclick = () => { closeModal(); playAgain() };
@@ -418,12 +451,12 @@ function endOfRound() {
 }
 function playAgain() {
   if (G.kind === 'room' && R && R.match) {
-    const s = E.newGame({ mode: 'team', players: G.s.seats.map(x => ({ id: x.id, name: x.name, team: x.team })), target: G.s.target, timer: G.s.timer, seed: (Math.random() * 2 ** 31) | 0 });
-    G = { kind: 'room', s, host: true, me: N.ME, seen: s.n, rewarded: '', lastTurnKey: '', gid: N.uid() }; openTable(); return commit();
+    const s = E.newGame({ mode: 'team', players: G.s.seats.map(x => ({ id: x.id, name: x.name, team: x.team })), target: G.s.target, timer: G.s.timer, tw: G.s.tw, seed: (Math.random() * 2 ** 31) | 0 });
+    G = { kind: 'room', s, host: true, me: N.ME, seen: seen0(s), rewarded: '', lastTurnKey: '', gid: N.uid() }; openTable(); return commit();
   }
   if (G.kind === 'room') return hostStart();
   const s = G.s, players = s.seats.map(x => ({ id: x.id, name: x.name, bot: x.bot, team: x.team }));
-  begin({ kind: G.kind, me: G.kind === 'solo' ? 'you' : null, players, mode: s.mode, target: s.target, timer: s.timer });
+  begin({ kind: G.kind, me: G.kind === 'solo' ? 'you' : null, players, mode: s.mode, target: s.target, timer: s.timer, tw: s.tw });
 }
 $('tScore').onclick = () => { if (!G) return; const rows = E.scoreRows(G.s); modal(`<h2>🏆 Scores</h2><p class="muted">${G.s.target ? `First to ${G.s.target} points wins. ` : 'One round: the winner scores the cards left in the other hands. '}Numbers count their number, action cards 20, wild cards 50.</p><table class="score">${rows.map(r => `<tr><td>${r.team != null ? badge(r.team) : esc(r.name)}</td><td>${r.pts}</td></tr>`).join('')}</table><button class="btn" id="mx">Close</button>`, b => b.querySelector('#mx').onclick = closeModal) };
 $('tLeave').onclick = () => modal(`<h2>Leave this game?</h2><p class="muted">${G && G.kind === 'room' ? 'Your cards go back into the deck and the game goes on without you.' : 'This game will end.'}</p><button class="btn main" id="lv">Leave</button><button class="btn" id="st">Stay</button>`,
@@ -466,7 +499,7 @@ function newRoom(kind, code, pub) {
   };
 }
 const humans = () => R ? R.roster : [];
-const defaultCfg = () => ({ mode: S.mode, target: S.target, timer: R && R.pub ? 20 : 0, bots: 0, teams: 2, state: 'wait', seek: false });
+const defaultCfg = () => ({ mode: S.mode, target: S.target, timer: R && R.pub ? 20 : 0, bots: 0, teams: 2, state: 'wait', seek: false, tw: { ...S.tw } });
 async function makeRoom(pub) {
   if (!needName()) return;
   closeLobby(); R = newRoom('online', newCode(), pub); R.cfg = defaultCfg();
@@ -533,7 +566,7 @@ function gameMsg(ev, p) {
     if (p.from !== hostKey || !p.s) return;
     const same = G && G.kind === 'room' && G.gid === p.gid;
     if (same && p.s.n < G.s.n) return;
-    if (!same) { closeModal(); G = { kind: 'room', s: p.s, host: false, me: N.ME, seen: p.s.n, rewarded: '', lastTurnKey: '', gid: p.gid }; openTable() }
+    if (!same) { closeModal(); G = { kind: 'room', s: p.s, host: false, me: N.ME, seen: seen0(p.s), rewarded: '', lastTurnKey: '', gid: p.gid }; openTable() }
     else if (G.s.over && !p.s.over) closeModal();
     G.s = p.s; G.host = false; G.deadline = p.left ? Date.now() + p.left : 0;
     if (screen !== 'table') openTable();
@@ -585,14 +618,16 @@ function paintRoom() {
       <div class="field"><label>Computer players</label>${seg('bots', Array.from({ length: Math.max(0, Math.min(R.links.length || R.linkedTo ? 0 : 9, max - R.roster.length)) + 1 }, (_, k) => [k, String(k)]), c.bots)}</div>
       <div class="field"><label>Game length</label>${seg('target', LENGTHS, c.target)}</div>
       <div class="field"><label>Turn timer</label>${seg('timer', TIMERS, c.timer)}</div>
+      ${twistsField(c.tw || (c.tw = { weather: false, echo: false, blind: false }))}
       ${team ? `<div class="row"><button class="btn" id="shuf">🔀 Shuffle teams</button>${R.kind === 'online' && !R.linkedTo ? '<button class="btn blue" id="vsBtn">🤝 Team up against another room</button>' : ''}</div>` : ''}
       ${R.linkedTo ? '' : `<button class="btn main" id="startBtn" style="width:100%;margin-top:12px">▶ Start the game</button>`}`
-    : `<p class="muted" style="margin-top:12px">${c.state === 'play' ? 'A game is on. You\'ll see the table in a moment.' : `Waiting for ${esc(hostName)} to start…`}</p>`}
+    : `${c.tw && (c.tw.weather || c.tw.echo || c.tw.blind) ? `<p style="margin-top:12px">Table twists: <b>${TWISTS.filter(([k]) => c.tw[k]).map(([, t]) => t).join(', ')}</b></p>` : ''}<p class="muted" style="margin-top:12px">${c.state === 'play' ? 'A game is on. You\'ll see the table in a moment.' : `Waiting for ${esc(hostName)} to start…`}</p>`}
   </div>`;
   for (const b of box.querySelectorAll('[data-mute]')) b.onclick = () => { const k = b.dataset.mute; R.muted.has(k) ? R.muted.delete(k) : R.muted.add(k); paintRoom() };
   for (const b of box.querySelectorAll('[data-team]')) b.onclick = () => { R.team = +b.dataset.team; R.ch.track(R.meta()); sfx('pop'); setTimeout(roomRoster, 150) };
   for (const g of box.querySelectorAll('.seg[data-key]')) for (const b of g.querySelectorAll('button')) b.onclick = () => { const k = g.dataset.key; c[k] = k === 'mode' ? b.dataset.v : +b.dataset.v;
     if (c.mode === 'classic' && c.bots > E.MAX.classic - R.roster.length) c.bots = Math.max(0, E.MAX.classic - R.roster.length); sendCfg(); R.advertise(); paintRoom() };
+  if (host) bindTwists(box, c.tw, () => { sendCfg(); paintRoom() });
   if ($('shuf')) $('shuf').onclick = () => { const keys = R.roster.map(p => p.key).sort(() => Math.random() - .5), teams = {}; keys.forEach((k, j) => teams[k] = j % c.teams); R.ch.send('shuf', { teams }); R.team = teams[N.ME]; R.ch.track(R.meta()); sfx('deal'); setTimeout(roomRoster, 200) };
   if ($('vsBtn')) $('vsBtn').onclick = openVs;
   if ($('startBtn')) $('startBtn').onclick = hostStart;
@@ -629,8 +664,8 @@ function hostStart() {
   let players = c.mode === 'team' ? fillBotTeams(people, c.bots, c.teams) : [...people, ...Array.from({ length: c.bots }, (_, k) => ({ id: 'bot' + k, name: BOTS[k], bot: true }))];
   if (c.mode === 'team' && new Set(players.map(p => p.team)).size < 2) return toast('Everyone is in one team. Tap Shuffle teams, or add a computer player.');
   c.state = 'play'; sendCfg(); R.advertise();
-  const s = E.newGame({ mode: c.mode, players, target: c.target, timer: c.timer, seed: (Math.random() * 2 ** 31) | 0 });
-  G = { kind: 'room', s, host: true, me: N.ME, seen: s.n, rewarded: '', lastTurnKey: '', gid: N.uid() };
+  const s = E.newGame({ mode: c.mode, players, target: c.target, timer: c.timer, tw: c.tw, seed: (Math.random() * 2 ** 31) | 0 });
+  G = { kind: 'room', s, host: true, me: N.ME, seen: seen0(s), rewarded: '', lastTurnKey: '', gid: N.uid() };
   openTable(); commit();
 }
 
@@ -690,8 +725,8 @@ async function enterMatch(match, lead) {
     const L = byJoin(ch.roster()), rooms = R.matchRooms;
     const players = L.filter(p => rooms.includes(p.room)).map(p => ({ id: p.key, name: N.cleanName(p.name) || 'Player', team: rooms.indexOf(p.room) }));
     if (new Set(players.map(p => p.team)).size < 2) { toast('The other room didn\'t arrive. Try again.'); return backToRoom() }
-    const s = E.newGame({ mode: 'team', players, target: R.cfg.target, timer: R.cfg.timer, seed: (Math.random() * 2 ** 31) | 0 });
-    G = { kind: 'room', s, host: true, me: N.ME, seen: s.n, rewarded: '', lastTurnKey: '', gid: N.uid() }; openTable(); commit();
+    const s = E.newGame({ mode: 'team', players, target: R.cfg.target, timer: R.cfg.timer, tw: R.cfg.tw, seed: (Math.random() * 2 ** 31) | 0 });
+    G = { kind: 'room', s, host: true, me: N.ME, seen: seen0(s), rewarded: '', lastTurnKey: '', gid: N.uid() }; openTable(); commit();
   } else { toast('Joining the match…'); ch.send('need', {}) }
 }
 
@@ -762,6 +797,10 @@ function openHow(from) {
     <li>Wild Draw Four can be played any time.</li><li>You can't catch your own teammate.</li>
     <li><b>Coaches:</b> when you run out of cards you're out of the turns, but you can see your teammates' cards, tap one to suggest it (it glows for them), and chat. Once each round you can use <b>Take two</b> to lift 2 cards out of a teammate's hand.</li>
     <li>Your team wins when <b>every</b> teammate is out. ${badge(0)} ${badge(1)} ${badge(2)} ${badge(3)} ${badge(4)}</li></ul>
+  <h2>🌦️ Table twists</h2><p>Turn any of them on before the game (or in a room's settings).</p><ul>
+    <li><b>Weather:</b> each round a weather card changes one rule. 🔥 <b>Heatwave</b>: play a 7 to swap hands with the opponent who has the fewest cards. 🌫️ <b>Fog</b>: the top card is hidden, only its colour shows; play the colour, or guess, but a wrong guess costs you a card and your turn. 🌬️ <b>Wind</b>: the direction of play turns round every 3 turns. The weather shows at the top of the table.</li>
+    <li><b>Echo cards</b> ${(() => { const k = 1000; return `<span style="display:inline-block;vertical-align:middle">${cardHtml(k, 'mini', 'tabindex="-1"')}</span>` })()}: four extra cards, one in each colour. Play one on its colour (or on another Echo) and it copies the last action card played by someone else: Skip, Reverse, Draw Two or even Wild Draw Four. After a number or a Wild it's just a card of its colour.</li>
+    <li><b>Blind card:</b> you get 6 cards you can see and 1 face down that even you can't see. You can only play it last: when it's your only card, tap it to flip it. If it fits, you go out and score <b>double</b>. If not, you keep it (now face up) and draw a card.</li></ul>
   <h2>🏆 Points</h2><ul><li><b>Quick round:</b> one round, the winner takes the points.</li><li><b>Play to 500:</b> rounds go on until someone (or a team) reaches 500.</li>
     <li>The winner scores the cards left in the other hands: numbers count their number, action cards 20, wild cards 50.</li>
     <li>Coins: win against the computers 10 🪙, win online 20 🪙, team win 15 🪙 each, win a game to 500 40 🪙 (up to 10 coin games a day).</li></ul>

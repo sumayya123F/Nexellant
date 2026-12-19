@@ -118,6 +118,24 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 .card.r{--c1:var(--r1);--c2:var(--r2);--c3:var(--r3)}.card.y{--c1:var(--y1);--c2:var(--y2);--c3:var(--y3)}
 .card.g{--c1:var(--g1);--c2:var(--g2);--c3:var(--g3)}.card.b{--c1:var(--b1);--c2:var(--b2);--c3:var(--b3)}
 .card.w{--c1:#2b2350;--c2:#120d2a;--c3:#000}
+/* Table twists */
+.card.echo::before{content:'';position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #ffffffcc;box-shadow:0 0 0 5px #ffffff44,0 0 0 10px #ffffff22}
+.card.echo .big{font-size:1.35em}
+.card.blind{cursor:pointer;--c1:#4a3a8c;--c2:#1d1540}
+.card.blind .lc{font-size:1.6em;color:#ffd66e;text-shadow:0 0 10px #ffd66e88}
+.card.blind.can{box-shadow:0 0 0 3px #ffd66e,0 0 22px 4px #ffd66e88}
+.disc .card.back.fogCard{position:absolute;inset:0;width:100%;height:100%;--c1:#aab6c9;--c2:#59637a;box-shadow:0 0 0 4px var(--cc),0 0 26px 6px #ffffff33;overflow:hidden}
+.disc .card.back.fogCard .gem{opacity:.25;filter:blur(2px)}
+.disc .card.back.fogCard .lc{font-size:1.8em}
+.disc .card.back.fogCard::after{content:'';position:absolute;inset:-20%;background:radial-gradient(circle at 30% 35%,#ffffffaa 0 18%,transparent 40%),radial-gradient(circle at 70% 65%,#ffffff88 0 16%,transparent 38%),radial-gradient(circle at 55% 20%,#ffffff66 0 12%,transparent 30%);animation:fogDrift 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes fogDrift{to{transform:translate(8%,-6%)}}
+@media (prefers-reduced-motion:reduce){.disc .card.back.fogCard::after{animation:none}}
+.wchip{font:800 13px/1 Inter,system-ui;padding:6px 10px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff1a;color:inherit;cursor:pointer;min-height:0}
+.twists{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.twist{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:inherit;cursor:pointer;font:inherit}
+.twist small{opacity:.75;font-weight:600;font-size:12px}
+.twist[aria-pressed="true"]{border-color:var(--gold);background:#ffd66e22}
+.twist[aria-pressed="true"] b::after{content:' ✓';color:var(--gold)}
 .card.w .gem{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border-radius:18%;
   background:conic-gradient(from 45deg,var(--r2) 0 25%,var(--y2) 0 50%,var(--g2) 0 75%,var(--b2) 0);box-shadow:0 0 0 3px #fff}
 .card.w .big{z-index:1}
