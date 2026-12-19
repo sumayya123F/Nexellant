@@ -38,6 +38,7 @@ body.light .soon{background:#00000008}
 /* the game */
 #stage{position:fixed;inset:0;display:none;z-index:5;background:#000}
 #stage.show{display:block}
+#dimFx{position:absolute;inset:0;pointer-events:none;opacity:0;background:#000;transition:opacity .6s}
 #poisonFx{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(150,255,70,.08) 30%,rgba(90,210,30,.5) 100%)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;
@@ -307,6 +308,7 @@ body.light .stick{background:#ffffffa0;border-color:#c8673f88}body.light .stick 
 
 <div id="stage">
   <div id="poisonFx" aria-hidden="true"></div>
+  <div id="dimFx" aria-hidden="true"></div>
   <div id="splitLine"></div>
   <div class="hud">
     <button id="pauseBtn" aria-label="Pause"><span class="bars"></span></button>
@@ -346,6 +348,8 @@ body.light .stick{background:#ffffffa0;border-color:#c8673f88}body.light .stick 
   <label class="toggle">Sound effects <input type="checkbox" id="setSound"></label>
   <label class="toggle">Touch controls <input type="checkbox" id="setPad"></label>
   <label class="toggle" id="touchKind">Touch style <select id="setTouch"><option value="stick">Joystick</option><option value="buttons">Buttons</option></select></label>
+  <label class="toggle">🎧 Listen mode <select id="setListen"><option value="off">Off</option><option value="on">Gate hum</option><option value="dim">Hum + dark screen</option></select></label>
+  <label class="toggle">🕒 Match my time of day <input type="checkbox" id="setTime"></label>
   <label class="toggle">Computer balls <input type="checkbox" id="setAI"></label>
   <div class="aikinds small" id="pauseKinds"></div>
   <div class="row"><button class="primary" id="resumeBtn">▶ Resume</button><button id="restartBtn">↻ Restart</button><button id="quitBtn">All levels</button><button id="howPause">📖 How to play</button><button id="endBtn" style="display:none">End the match for everyone</button></div>
@@ -363,6 +367,10 @@ body.light .stick{background:#ffffffa0;border-color:#c8673f88}body.light .stick 
   <h4>🛝 Jump ramps</h4><p>From the Medium levels on, orange ramps slope up like a slide. Roll up and fly off the end: the faster you roll, the further you fly. Roll up slowly and you just drop off the end. The other side is tall and straight, so you can't climb it from there: once you're over, there's no way back.</p>
   <h4>🕸️ Nets</h4><p>From the Medium levels on, nets hang over some corridors and go up and down. Before a net drops it shakes and creaks, and its shadow on the floor gets darker. Roll under it only while it's pulled up high. If it comes down on you, you go back to the start! A net lying on the floor blocks the way until it's pulled up again. On the map, nets are criss-cross squares.</p>
   <h4>🍄 Venomous mushrooms</h4><p>In the pine forest, purple mushrooms with glowing green spots grow against the walls. Roll around them! One touch and you're poisoned for about 5 seconds: you roll slowly, your way wobbles and everything looks green and swaying. Then it wears off. On the map they are purple dots.</p>
+  <h4>🌀 Upside-down tiles</h4><p>Some levels have a purple swirl on the floor (🌀 on the level list: Medium 3, Medium 5 and some Endless levels). Roll onto it and the world flips: you roll on the ceiling, high above, through a second maze. Up there left and right swap round. The map turns purple and shows the maze up top. Find the other swirl: it drops you back down, near the gate.</p>
+  <h4>🎧 Listen mode</h4><p>Pause → 🎧 Listen mode. With headphones on, the gate hums. The hum comes from the way you should go and gets louder when you face it, so you can follow it with your ears. If the gate is locked, it leads you to the key first. "Hum + dark screen" makes the screen almost dark, to play by sound only.</p>
+  <h4>💡 Glowing arrows</h4><p>If you get stuck in the same spot for a long time in two different tries, the maze remembers. Next time, a glowing green arrow on the floor there points the way to the gate. Up to 3 arrows a level, only when you play alone.</p>
+  <h4>🕒 Match my time of day</h4><p>An option in the pause menu, off at first. Turn it on and the sky follows your clock: sunrise in the morning, a sunset in the evening, and a moon and stars at night. It starts with the next level (or press Restart).</p>
   <h4>🌉 Bridges, tunnels and switches</h4><p>Ramps lead up onto bridges or down into tunnels. Glowing switches build bridges or open ways. Moving bridges slide out of line and back: wait until the way lines up.</p>
   <h4>🪙 Coins, 🧰 chests and 💎 gems</h4><p>Collect coins from coin spots (they fill up again after an hour), open treasure chests, and find each level's gem in its hidden corner. Finishing a level the first time earns coins too. Coins go into your Nexellant wallet; spend them on patterns, decorations and finishes in <b>Your ball</b>. Colours are free, including any colour code. Special colours and patterns cost 💎 gems, which you find in VYRO. Decorations only change how your ball looks. It's the <b>same ball as in VYRO</b>: change it in either game and it changes in both.</p>
   <h4>🤖 Computer balls</h4><p>Balls with an antenna are computer balls; their colour tells you their personality. Bump them, or land on top for a bounce. Nets and mushrooms catch them too, so they wait for nets and roll around mushrooms. You can turn them off in the pause menu.</p>
@@ -401,7 +409,7 @@ import * as BALL from '../ball.js';
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let progress=Object.assign({done:[],best:{}},store.get('gridlock-progress',{}));
-let settings=Object.assign({sound:true,music:false,pad:null,touch:'stick',ai:true,chat:true},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
+let settings=Object.assign({sound:true,music:false,pad:null,touch:'stick',ai:true,chat:true,listen:'off',myTime:false},store.get('gridlock-settings',{}));   // sound = sound effects; music has its own switch
 // music waits until the player turns it on (musicPick: they chose it themselves; saved settings from before start with it off)
 if(!settings.musicPick)settings.music=false;
 let LEVELS=[],BASE=15;const EMAX=999;   // EMAX: the highest endless level a multiplayer host can pick     // BASE: the hand-made levels in levels.json; the Endless ones come after them
@@ -410,7 +418,8 @@ let LEVELS=[],BASE=15;const EMAX=999;   // EMAX: the highest endless level a mul
 const CW=4,WT=.7,WH=2.4,BR=.7;            // corridor width, wall thickness, wall height, ball radius
 const VMAX=7,VBACK=3.5,ACC=4.5,FRICTION=4.2,TURN=2.3;
 const GRAV=20,JUMP=6.5,CLIP=.3;               // CLIP: in the air, a ball this close to a block's top rolls up onto it                         // jump height is always the same: about 1 m
-const BH=3.2,UD=3.6,SLAB=.6;                // bridge deck height, underground floor depth, ground slab thickness
+const BH=3.2,UD=3.6,SLAB=.6,OH=14;   // OH: the upside-down maze's ceiling height (swirl levels)
+//                // bridge deck height, underground floor depth, ground slab thickness
 const PADS={small:{v:9.5,h:1.2},medium:{v:10.5,h:1.6},large:{v:11.5,h:2}};   // launch speed and the tall block it clears
 
 /* ---------- theme: Classic follows the site's light / dark ---------- */
@@ -427,7 +436,7 @@ function drawLevels(){
   const top=BASE+endlessNext()-1;for(let i=Math.max(BASE,top-5);i<=top;i++)ensureLv(i);
   for(const diff of ['Easy','Medium','Hard','Endless'])$(diff.toLowerCase()).innerHTML=LEVELS.map((l,i)=>[l,i]).filter(([l,i])=>l.difficulty===diff&&(diff!=='Endless'||(i>top-6&&i<=top))).map(([l,i])=>{const ok=unlocked(i),d=progress.done.includes(l.id);
     return `<button class="lv${ok?'':' locked'}" data-lv="${i}"${ok?'':' disabled'}><big>${ok?'':'🔒 '}Level ${num(i)}</big><span>${l.name}</span><em>${(WORLDS[l.world]||WORLDS.meadow).label}</em>
-      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}${mirrorOf(l)?`<i class="tr">${mirrorOf(l).mirrors?'🪟🪞 Glass maze with a few mirrors':'🪟 Glass maze'}</i>`:''}</button>`}).join('');
+      <small>${d?(progress.best[l.id]!=null?`✓ best ${fmt(progress.best[l.id])}`:'✓ Finished'):ok?'Not finished yet':'Finish the level before'}</small>${ok?treasureLine(l):''}${mirrorOf(l)?`<i class="tr">${mirrorOf(l).mirrors?'🪟🪞 Glass maze with a few mirrors':'🪟 Glass maze'}</i>`:''}${flipOf(l)?'<i class="tr">🌀 Upside-down tile</i>':''}</button>`}).join('');
   const n=LEVELS.slice(0,BASE).filter(l=>lvT(l.id).g).length;$('gemCount').textContent=`${n} of ${BASE}`;
   $('gems').innerHTML=LEVELS.slice(0,BASE).map((l,i)=>{const [name,col,kind]=gemOf(i),got=!!lvT(l.id).g,hex='#'+col.toString(16).padStart(6,'0');
     return `<div class="gem${got?' got':''}"><i style="color:${hex}">${got?gemIcon(name):'?'}</i>${got?name:`${l.difficulty} ${num(i)}`}</div>`}).join('');
@@ -473,6 +482,7 @@ const SFX={
   sw(open){hiss(0,.035,.12,{f:3200,q:2});tone(NT.A4,.01,.08,.07,{type:'triangle'});bell(NT.A5,.07,.4,.08);bell(NT.E6,.15,.55,.08);
     if(open){hiss(.2,.9,.05,{f:400,to:3000,q:.8,attack:.3});[NT.D5,NT.A5,NT.D6].forEach((f,i)=>bell(f,.35+i*.09,.9,.07))}},
   exit(){bell(NT.A5,0,.4,.08);bell(NT.D6,.1,.6,.07)},
+  flip(dir){hiss(0,1.1,.05,{f:dir>0?300:2600,to:dir>0?2600:300,q:1.2,attack:.2});[NT.D5,NT.A5,NT.D6,NT.Fs6].forEach((f,i)=>bell(dir>0?f:f/2,.1+i*.12,.7,.06));tone(dir>0?NT.D3:NT.A3,0,1,.06,{type:'triangle',to:dir>0?NT.A4:NT.D3,slide:.9})},   // a swirl turns the world over
   gate(){tone(NT.D3,0,.5,.07,{type:'triangle',to:NT.A3,slide:.4});hiss(0,1.1,.04,{f:300,to:2400,q:.9,attack:.35});[NT.A5,NT.D6,NT.Fs6,NT.A6].forEach((f,i)=>bell(f,.25+i*.08,.9,.06))},   // the golden gate swings open
   finish(){const ch=[[NT.D4,NT.A4,NT.D5],[NT.G4,NT.B4,NT.D5],[NT.A4,NT.Cs5,NT.E5],[NT.D4,NT.Fs4,NT.A4,NT.D5]],top=[NT.A5,NT.B5,NT.E6,NT.D6];
     ch.forEach((c,i)=>{const t=i*.2,L=i===3?1.8:.42;c.forEach(f=>tone(f,t,L,.045,{type:'triangle',attack:.02}));bell(top[i],t,i===3?1.6:.5,.08)});hiss(.6,1.4,.025,{type:'highpass',f:6000,q:.5,attack:.2})},
@@ -831,6 +841,13 @@ function buildScenery(W,id,PW,PD){
   [ico,ico0,cyl,cone,sph,dod].forEach(g=>g.dispose());
   return out;
 }
+// R2 (owner, December 2026, as an option): the sky follows the player's own clock. Rooms are indoors, so they never change.
+function myTimeWorld(W,h=new Date().getHours()+new Date().getMinutes()/60){
+  if(W.room||!settings.myTime)return W;const night=h<5.5||h>=20.5,dawn=h>=5.5&&h<8,dusk=h>=17.5&&h<20.5;if(!night&&!dawn&&!dusk)return W;
+  const T=night?{top:0x03071a,hor:0x1b2f60,low:0x0b1430,sunDir:[-.35,.42,-.7],sunCol:0xeef2ff,glow:.22,moon:true,fog:0x16264f,hemi:[0x9db8ff,0x141c40,.95],sun:[0xc2d0ff,.85],stars:1100,cloudCol:0x3a4a70}
+    :dawn?{top:0x3d63b0,hor:0xffc9a4,low:0xd0a080,sunDir:[.7,.13,-.5],sunCol:0xffd2a0,glow:.5,fog:0xf3cbb0,hemi:[0xffe4cf,W.hemi[1],1.15],sun:[0xffc890,1.9],cloudCol:0xffe0cc}
+    :{top:0x2c3f8a,hor:0xffa476,low:0xb0705a,sunDir:[-.7,.13,-.4],sunCol:0xffb070,glow:.55,fog:0xeaa684,hemi:[0xffd4bc,W.hemi[1],1.05],sun:[0xff9a5a,1.7],cloudCol:0xffc4a8};
+  return Object.assign({},W,T,{myTime:night?'night':dawn?'dawn':'dusk',snowfall:W.snowfall,petals:W.petals})}
 function applyWorld(W){
   if(W.room){scene.background=new THREE.Color(W.bg);scene.fog=null}
   else{scene.background=new THREE.Color(W.hor);scene.fog=new THREE.Fog(W.fog,W.fogNear,W.fogFar)}
@@ -852,6 +869,30 @@ const lvIndex=lv=>{const m=/^(easy|medium|hard|endless)-(\d+)$/.exec(lv.id||'');
 function mirrorOf(lv){if(lv.id in MIRROR_CACHE)return MIRROR_CACHE[lv.id];const i=lvIndex(lv),R=seeded(lv.id+':mirror');
   const on=lv.id==='easy-4'||(i>=2&&R()<Math.min(.7,.12+.045*i));
   return MIRROR_CACHE[lv.id]=on?{mirrors:FEW_MIRRORS[lv.id]||(i>=15&&seeded(lv.id+':few-mirrors')()<.25?4:0)}:null}
+// upside-down tiles (owner's idea G3, December 2026): some levels have a swirl tile. Roll onto it and the world flips:
+// you roll upside down on a second maze hanging high above the first one, and its own swirl drops you back down near the gate.
+const FLIP_LV={'medium-3':1,'medium-5':1},FLIP_CACHE={};
+function flipOf(lv){if(lv.id in FLIP_CACHE)return FLIP_CACHE[lv.id];const i=lvIndex(lv),W=WORLDS[lv.world]||{};
+  const on=!lv.under&&!W.room&&(FLIP_LV[lv.id]||i>=15&&seeded(lv.id+':flip')()<.22);
+  return FLIP_CACHE[lv.id]=on?makeFlip(lv):null}
+function makeFlip(lv){
+  const M=lv.map,R=M.length,C=M[0].length,rnd=seeded(lv.id+':flip-maze'),find=ch=>{const r=M.findIndex(x=>x.includes(ch));return[r,M[r].indexOf(ch)]};
+  const bfs=([r0,c0])=>{const d=new Int32Array(R*C).fill(-1),q=[[r0,c0]];d[r0*C+c0]=0;
+    while(q.length){const [r,c]=q.shift();for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=r+dr,b=c+dc;if(a<0||b<0||a>=R||b>=C||M[a][b]==='#'||d[a*C+b]>=0)continue;d[a*C+b]=d[r*C+c]+1;q.push([a,b])}}return d};
+  const dS=bfs(find('S')),dE=bfs(find('E')),cells=[];let far=0;
+  for(let r=1;r<R;r+=2)for(let c=1;c<C;c+=2)if(M[r][c]===' '&&dS[r*C+c]>0){cells.push([r,c]);far=Math.max(far,dS[r*C+c])}
+  const pick=L=>L.length?L[Math.floor(rnd()*L.length)]:null;
+  const up=pick(cells.filter(([r,c])=>dS[r*C+c]>=far*.2&&dS[r*C+c]<=far*.5&&dE[r*C+c]>8));
+  if(!up)return null;
+  const down=pick(cells.filter(([r,c])=>dE[r*C+c]>=4&&dE[r*C+c]<=14&&Math.abs(r-up[0])+Math.abs(c-up[1])>=8));
+  if(!down)return null;
+  // the maze above: a fresh maze over the same grid (one way between any two places)
+  const O=[...Array(R)].map(()=>Array(C).fill('#')),st=[up];O[up[0]][up[1]]='.';
+  while(st.length){const [r,c]=st[st.length-1],nx=[[2,0],[-2,0],[0,2],[0,-2]].map(([a,b])=>[r+a,c+b,r+a/2,c+b/2]).filter(([a,b])=>a>0&&b>0&&a<R-1&&b<C-1&&O[a][b]==='#');
+    if(!nx.length){st.pop();continue}const [a,b,m,n]=nx[Math.floor(rnd()*nx.length)];O[m][n]=O[a][b]='.';st.push([a,b])}
+  // a few loops, so it isn't only one long way
+  for(let k=0;k<Math.round(R*C/90);k++){const r=1+Math.floor(rnd()*(R-2)),c=1+Math.floor(rnd()*(C-2));if((r+c)%2&&O[r][c]==='#')O[r][c]='.'}
+  return{up,down,over:O.map(x=>x.join(''))}}
 // a mirror shows a picture of the scene seen from behind it (rendered each frame for the nearest mirrors you face);
 // further away it's polished silver. A thin frame and a soft sheen tell a mirror from an open way.
 const BLANK=new THREE.DataTexture(new Uint8Array([128,140,160,255]),1,1);BLANK.needsUpdate=true;
@@ -908,7 +949,8 @@ function buildWorld(lv){
   const uwall=(r,c)=>!under||r<0||c<0||r>=R||c>=C||under[r][c]==='#';
   const g=new THREE.Group(),rects=[],urects=[],cellCenter=(r,c,y=0)=>new THREE.Vector3(X(c)+ax.w[c]/2,y,Z(r)+az.w[r]/2);
   const area=(r0,c0,r1,c1)=>({x0:X(c0),x1:X(c1)+ax.w[c1],z0:Z(r0),z1:Z(r1)+az.w[r1]});
-  const wallTop=lv.bridges?WH:99;            // in the Hard levels you only rise above the walls on ramps and bridges
+  const FL=flipOf(lv);
+  const wallTop=lv.bridges?WH:FL?OH-WH-2:99;            // in the Hard levels you only rise above the walls on ramps and bridges (with a maze above, not up to it)
   let start=null,exit=null,exitMap=map;const blocks=[],pads=[],jumps=[],tall=(PADS[lv.pad]||PADS.small).h+.6;      // (no bounce pads any more: jump ramps instead)
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){const ch=map[r][c],x0=X(c),z0=Z(r),cw=ax.w[c],cd=az.w[r];
     if(ch==='b')blocks.push({x0:x0+.05,x1:x0+cw-.05,z0:z0+.05,z1:z0+cd-.05,top:.6,kind:'b'});
@@ -946,7 +988,27 @@ function buildWorld(lv){
         mirrorRuns.push(u);u.cells.forEach(q=>mir.add(q))}}
     // every other wall is glass
     for(const b of rects)if(!mir.has(b)){b.glass=true;glass.push(b)}}
-  const solids=rects.concat(urects,blocks.map(b=>Object.assign(b,{bot:0,block:true}))),decks=[],doors=[],bridges=[],movers=[],holes=[],ramps=[];
+  // the upside-down maze: walls hanging from a ceiling high above (only the walls next to its corridors are built)
+  const orects=[];let flip=null;
+  if(FL){const O=FL.over,ow=(r,c)=>r<0||c<0||r>=R||c>=C||O[r][c]==='#';
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(O[r][c]!=='#')continue;let near=false;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(!ow(r+dr,c+dc))near=true;
+      if(near)orects.push({x0:X(c),x1:X(c)+ax.w[c],z0:Z(r),z1:Z(r)+az.w[r],r,c,bot:OH-WH,top:OH+3,over:true})}
+    const tx=document.createElement('canvas');tx.width=tx.height=64;const t2=tx.getContext('2d');t2.fillStyle='#d8ccff';t2.fillRect(0,0,64,64);t2.strokeStyle='#a993ec';t2.lineWidth=3;t2.strokeRect(0,0,64,64);
+    const tex=new THREE.CanvasTexture(tx);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(ax.len/4,az.len/4);if('colorSpace' in tex)tex.colorSpace=THREE.SRGBColorSpace;
+    const wm=new THREE.MeshStandardMaterial({color:0xb7a4f5,emissive:0x5a40b8,emissiveIntensity:.45,roughness:.6,transparent:true,opacity:.15,depthWrite:false});
+    const cm=new THREE.MeshBasicMaterial({map:tex,color:0xcfc4f2,side:THREE.DoubleSide,transparent:true,opacity:.1,depthWrite:false});
+    const box=new THREE.BoxGeometry(1,1,1),iw=own(new THREE.InstancedMesh(box,wm,orects.length)),m4=new THREE.Matrix4();
+    orects.forEach((b,k)=>{m4.makeScale(b.x1-b.x0,WH,b.z1-b.z0).setPosition((b.x0+b.x1)/2,OH-WH/2,(b.z0+b.z1)/2);iw.setMatrixAt(k,m4)});
+    const ceil=own(new THREE.Mesh(new THREE.PlaneGeometry(ax.len,az.len),cm));ceil.rotation.x=Math.PI/2;ceil.position.set(ox+ax.len/2,OH,oz+az.len/2);
+    // the swirls: one on the floor (up), one on the ceiling above (back down)
+    const sw=document.createElement('canvas');sw.width=sw.height=128;const s2=sw.getContext('2d');s2.translate(64,64);
+    for(let a=0;a<3;a++){s2.strokeStyle=['#c58bff','#6fe0ff','#ffffff'][a];s2.lineWidth=9-a*2;s2.beginPath();for(let k=0;k<=60;k++){const t=k/60*Math.PI*3,rr=6+k*.95;s2.lineTo(Math.cos(t+a*2.1)*rr,Math.sin(t+a*2.1)*rr)}s2.stroke()}
+    const stex=new THREE.CanvasTexture(sw);if('colorSpace' in stex)stex.colorSpace=THREE.SRGBColorSpace;
+    const smat=own(new THREE.MeshBasicMaterial({map:stex,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+    const swirl=(r,c,y,dn)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1.55,40),smat);m.rotation.x=dn?Math.PI/2:-Math.PI/2;const p=cellCenter(r,c,y);m.position.copy(p);g.add(m);return{mesh:m,x:p.x,z:p.z,r,c}};
+    const su=swirl(FL.up[0],FL.up[1],.05,false),sd=swirl(FL.down[0],FL.down[1],OH-.05,true);
+    g.add(iw,ceil);flip={over:FL.over,up:su,down:sd,wm,cm,smat}}
+  const solids=rects.concat(urects,orects,blocks.map(b=>Object.assign(b,{bot:0,block:true}))),decks=[],doors=[],bridges=[],movers=[],holes=[],ramps=[];
   // ramps: up onto a bridge, or down into the tunnels
   const hOf=f=>f===1?BH:f===-1?-UD:0;
   for(const j of lv.ramps||[]){const q=area(j.r0,j.c0,j.r1,j.c1),lo=hOf(j.lo),hi=hOf(j.hi),zAxis=j.up==='n'||j.up==='s';
@@ -1110,7 +1172,7 @@ function buildWorld(lv){
   const sr=map.findIndex(row=>row.includes('S')),sc=map[sr].indexOf('S');
   const dirs=[[-1,0,0],[0,-1,Math.PI/2],[1,0,Math.PI],[0,1,-Math.PI/2]],sd=dirs.find(([dr,dc])=>!wall(sr+dr,sc+dc))||dirs[0];
   // sun and shadow box sized to the maze
-  const span=Math.max(ax.len,az.len),W=WORLDS[lv.world]||WORLDS.meadow;
+  const span=Math.max(ax.len,az.len),W=myTimeWorld(WORLDS[lv.world]||WORLDS.meadow);
   const ld=W.room?new THREE.Vector3(.12,1,.18).normalize():new THREE.Vector3(W.sunDir[0],Math.max(W.sunDir[1],.6),W.sunDir[2]).normalize();
   lights.sun.position.copy(ld).multiplyScalar(span*1.4);lights.sun.target.position.set(0,0,0);
   Object.assign(lights.sun.shadow.camera,{left:-span*.8,right:span*.8,top:span*.8,bottom:-span*.8,near:1,far:span*3});lights.sun.shadow.camera.updateProjectionMatrix();
@@ -1118,29 +1180,30 @@ function buildWorld(lv){
   const scenery=buildScenery(W,lv.id,PW,PD);g.add(scenery.group);
   scene.add(g);
   world={group:g,walls,rects,blocks,pads,padV:(PADS[lv.pad]||PADS.small).v,hasJumps:blocks.length>0,W,scenery,span,start,startYaw:sd[2],exit,gate,ring,disc,leaves,gateFront,gateAt:0,gateDir:1,rattleAt:0,map,under,X,Z,ax,az,ox,oz,
-    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,hz,locked:!!tr.key,t:0,glass,glassMat,mirrors,me,mirror:!!MI};
+    solids,decks,ramps,holes,bridges,doors,movers,switches,tr,hz,locked:!!tr.key,t:0,glass,glassMat,mirrors,me,mirror:!!MI,flip};
   applyTheme();applyWorld(W);walls.castShadow=walls.receiveShadow=!!W.shadows;
 }
 
 /* ---------- the map: only what you've seen, turning with you, on the floor you're on ---------- */
 let seen=null,seenT=0;
 const below=()=>!!world.under&&ball.y<-1.5;                  // in the tunnels?
-function resetSeen(){const n=world.map.length*world.map[0].length;seen={G:new Uint8Array(n),U:world.under?new Uint8Array(n):null};lookAround()}
+function resetSeen(){const n=world.map.length*world.map[0].length;seen={G:new Uint8Array(n),U:world.under?new Uint8Array(n):null,O:world.flip?new Uint8Array(n):null};lookAround()}
+const onTop=()=>!!world.flip&&!!ball.flip;                // on the upside-down maze?
 function lookAround(){            // mark every cell the ball can see in a straight line (and the ones right next to it)
-  const U=below(),map=U?world.under:world.map,sn=U?seen.U:seen.G,R=map.length,C=map[0].length,mark=(r,c)=>{if(r>=0&&c>=0&&r<R&&c<C)sn[r*C+c]=1};
+  const O=onTop(),U=below(),map=O?world.flip.over:U?world.under:world.map,sn=O?seen.O:U?seen.U:seen.G,R=map.length,C=map[0].length,mark=(r,c)=>{if(r>=0&&c>=0&&r<R&&c<C)sn[r*C+c]=1};
   const [br,bc]=cellOf(ball.x,ball.z);for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)mark(br+dr,bc+dc);
-  if(!U&&ball.y>WH-.3){            // up on a bridge you see over the walls: everything nearby
+  if(!U&&!O&&ball.y>WH-.3){            // up on a bridge you see over the walls: everything nearby
     for(let r=0;r<R;r++)for(let c=0;c<C;c++){const x=world.X(c)+world.ax.w[c]/2,z=world.Z(r)+world.az.w[r]/2;if(Math.hypot(x-ball.x,z-ball.z)<17)mark(r,c)}return}
   for(let i=0;i<96;i++){const a=i/96*Math.PI*2,dx=Math.sin(a),dz=Math.cos(a);
     for(let d=.3;d<26;d+=.3){const [r,c]=cellOf(ball.x+dx*d,ball.z+dz*d);mark(r,c);if(map[r][c]==='#')break}}
 }
 function exitSeen(){const U=world.exit.y<-1,map=U?world.under:world.map,C=map[0].length,er=map.findIndex(row=>row.includes('E'));return!!(U?seen.U:seen.G)[er*C+map[er].indexOf('E')]}
 function drawMap(cv,radius){
-  const x=cv.getContext('2d'),S=cv.width,L=isLight(),k=S/2/radius,U=below(),map=U?world.under:world.map,sn=U?seen.U:seen.G,R=map.length,C=map[0].length;
+  const x=cv.getContext('2d'),S=cv.width,L=isLight(),k=S/2/radius,O=onTop(),U=below()||O,map=O?world.flip.over:below()?world.under:world.map,sn=O?seen.O:below()?seen.U:seen.G,R=map.length,C=map[0].length;
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);
   x.save();x.beginPath();x.arc(S/2,S/2,S/2,0,Math.PI*2);x.clip();
   x.fillStyle=U?(L?'#3a2a20f2':'#05030ef0'):(L?'#fffaf4f2':'#040817eb');x.fillRect(0,0,S,S);
-  x.translate(S/2,S/2);x.rotate(ball.yaw);x.scale(k,k);x.translate(-ball.x,-ball.z);
+  x.translate(S/2,S/2);if(O)x.scale(-1,1);x.rotate(ball.yaw);x.scale(k,k);x.translate(-ball.x,-ball.z);
   const cell=(r,c)=>[world.X(c),world.Z(r),world.ax.w[c],world.az.w[r]],seenAt=(px,pz)=>{const [r,c]=cellOf(px,pz);return sn[r*C+c]};
   x.fillStyle=U?(L?'#8a6a50':'#3a2a5a'):(L?'#e8c7aa':'#24427f');
   for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(sn[r*C+c]&&map[r][c]!=='#'){const [a,b,w,h]=cell(r,c);x.fillRect(a-.02,b-.02,w+.04,h+.04)}
@@ -1149,8 +1212,10 @@ function drawMap(cv,radius){
   if(!U&&world.glass&&world.glass.length){x.fillStyle=L?'#9fd8ef':'#bff3ff';for(const b of world.glass)if(sn[b.r*C+b.c])x.fillRect(b.x0+.15,b.z0+.15,b.x1-b.x0-.3,b.z1-b.z0-.3)}
   if(!U&&world.mirrors)for(const m of world.mirrors){const [r,c]=cellOf(m.c.x-m.n.x*.5,m.c.z-m.n.z*.5);if(!sn[r*C+c]&&!seenAt(m.c.x+m.n.x,m.c.z+m.n.z))continue;
     x.strokeStyle=L?'#7a8aa8':'#e8f2ff';x.lineWidth=.35;x.beginPath();const hx=m.n.x?0:m.len/2,hz=m.n.z?0:m.len/2;x.moveTo(m.c.x-hx,m.c.z-hz);x.lineTo(m.c.x+hx,m.c.z+hz);x.stroke()}
+  // swirls (once seen): the way up on the ground, the way back down on the maze above
+  if(world.flip){const F=world.flip,sw=O?F.down:F.up;if(sn[sw.r*C+sw.c]){x.strokeStyle='#d6a8ff';x.lineWidth=.55;for(let i=1;i<=3;i++){x.beginPath();x.arc(sw.x,sw.z,i*.45,0,Math.PI*2);x.stroke()}}}
   // ramps: chevrons pointing the way up
-  for(const d of world.ramps){if(U&&d.lo>=0)continue;if(!seenAt((d.x0+d.x1)/2,(d.z0+d.z1)/2)&&!seenAt(d.x0+.5,d.z0+.5)&&!seenAt(d.x1-.5,d.z1-.5))continue;
+  for(const d of world.ramps){if(O||U&&d.lo>=0)continue;if(!seenAt((d.x0+d.x1)/2,(d.z0+d.z1)/2)&&!seenAt(d.x0+.5,d.z0+.5)&&!seenAt(d.x1-.5,d.z1-.5))continue;
     x.fillStyle=d.jump?(L?'#f0a040':'#ff9a2a'):d.lo<0?(L?'#5aa878':'#2f8f6a'):(L?'#c9b8a4':'#5a6f99');x.fillRect(d.x0,d.z0,d.x1-d.x0,d.z1-d.z0);
     if(d.jump){x.strokeStyle=L?'#7a3a10':'#fff2d8';x.lineWidth=.6;x.beginPath();if(d.axis==='z'){x.moveTo(d.x0,d.a1);x.lineTo(d.x1,d.a1)}else{x.moveTo(d.a1,d.z0);x.lineTo(d.a1,d.z1)}x.stroke()}   // the tall straight end
     x.strokeStyle=L?'#ffffff':'#e8f4ff';x.lineWidth=.35;const zA=d.axis==='z',dir=Math.sign(d.a1-d.a0),cx=(d.x0+d.x1)/2,cz=(d.z0+d.z1)/2,len=Math.abs(d.a1-d.a0);
@@ -1205,14 +1270,14 @@ function drawMap(cv,radius){
   if((!SP.on||!SP.act)&&meImg.complete&&meImg.naturalWidth){const w=meImg.naturalWidth,c=w*.2;x.drawImage(meImg,c,c*.93,w-2*c,w-2*c,-5.9*u,-5.9*u,11.8*u,11.8*u)}x.restore();
   x.restore();
   // north marker on the rim, and which floor this is
-  const na=-Math.PI/2+ball.yaw,nr=S/2-9*u-2;x.font=`800 ${Math.round(11*u)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  const na=O?-Math.PI/2-ball.yaw:-Math.PI/2+ball.yaw,nr=S/2-9*u-2;x.font=`800 ${Math.round(11*u)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';
   x.fillStyle=L?'#b9512e':'#ff8a8a';x.fillText('N',S/2+Math.cos(na)*nr,S/2+Math.sin(na)*nr);
-  if(world.under){x.font=`800 ${Math.round(8*u)}px system-ui,sans-serif`;x.fillStyle=U?'#ffd9a0':(L?'#8a6a58':'#9fb0d8');x.fillText(U?'UNDERGROUND':'GROUND',S/2,S-16*u)}
+  if(world.under||world.flip){x.font=`800 ${Math.round(8*u)}px system-ui,sans-serif`;x.fillStyle=U?'#ffd9a0':(L?'#8a6a58':'#9fb0d8');x.fillText(O?'UPSIDE DOWN':U?'UNDERGROUND':'GROUND',S/2,S-16*u)}
   x.strokeStyle=U?'#b98cff88':(L?'#c8673f88':'#46b4ff88');x.lineWidth=2*u;x.beginPath();x.arc(S/2,S/2,S/2-u,0,Math.PI*2);x.stroke();
 }
 function mapRadius(){let m=0;for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){const cx=world.ox+a*world.ax.len,cz=world.oz+b*world.az.len;m=Math.max(m,Math.hypot(cx-ball.x,cz-ball.z))}return m+2}
 function openMap(){if(state!=='play')return;if(mp.match)mp.mapOpen=true;else state='map';keys={};$('mapPaused').style.display=mp.match?'none':'';document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));stickReset();
-  $('mapFloor').textContent=world.under?(below()?'Underground · ':'Ground floor · '):'';drawMap($('bigMapCv'),mapRadius());$('bigMap').classList.add('show')}
+  $('mapFloor').textContent=onTop()?'Upside-down maze · ':world.under?(below()?'Underground · ':'Ground floor · '):'';drawMap($('bigMapCv'),mapRadius());$('bigMap').classList.add('show')}
 function closeMap(){if(state!=='map'&&!mp.mapOpen)return;$('bigMap').classList.remove('show');if(mp.mapOpen){mp.mapOpen=false;return}state='play';last=performance.now()}
 $('miniMap').onclick=e=>{e.stopPropagation();openMap()};$('mapClose').onclick=closeMap;
 $('bigMap').addEventListener('click',e=>{if(e.target.id==='bigMap')closeMap()});
@@ -1242,9 +1307,9 @@ function unzoom(){const m=document.querySelector('meta[name=viewport]');if(!m)re
 function startLevel(i,inMatch){
   endSplit();
   if(!renderer){try{initGL()}catch(e){renderer=null;if(!$('noGL'))$('easy').insertAdjacentHTML('beforebegin','<p class="muted" id="noGL">This device or browser can\'t show 3D graphics (WebGL), so GRIDLOCK can\'t start here. Try another browser, or turn on hardware acceleration.</p>');return}}
-  levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
-  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false,poison:0,trapT:0,inShroom:false});
-  resetSeen();spawnAI();run={coins:0,parts:{}};paintWallet();$('miniMap').style.display='';
+  saveStuck();levelIdx=i;const lv=LEVELS[i];ais=[];nav=null;buildWorld(lv);
+  Object.assign(ball,{x:world.start.x,z:world.start.z,y:0,vy:0,air:false,jumpAt:0,yaw:world.startYaw,speed:0,turnV:0,kx:0,kz:0,peak:null,lookYaw:0,lookPitch:0,dragging:false,poison:0,trapT:0,inShroom:false,flip:false,flipK:0,flipping:0,swirlLock:false});
+  resetSeen();spawnAI();run={coins:0,parts:{},lv:i};buildSigns(lv);paintWallet();$('miniMap').style.display='';
   keys={};clock=0;moved=false;$('lvName').textContent=`${lv.difficulty==='Easy'?'Level':lv.difficulty} ${num(i)} · ${lv.name}`;$('clock').textContent='0:00';
   $('menu').style.display='none';$('stage').classList.add('show');unzoom();$('done').classList.remove('show');$('pause').classList.remove('show');
   showHint(i===0?((settings.pad===null?coarse():settings.pad)&&settings.touch!=='buttons'?'Put your thumb down low on the screen and drag up to roll — further up is faster. Drag sideways to turn. Swipe the top of the screen to look around.':'Hold ▲ (or W / ↑) to roll — the longer you hold, the faster. Hold ⟲ ⟳ to turn, the longer the further (A / D on a keyboard). Swipe or drag to look around.'):lv.id==='easy-2'&&settings.ai?'You\'re not alone: balls with an antenna are computer balls, and their colour tells you their personality. Green Echo likes to follow you. Roll into it for a bump!':mirrorOf(lv)?(HINTS[lv.id]?HINTS[lv.id]+(mirrorOf(lv).mirrors?' 🪟 Glass walls here, and a few mirrors: the ball in a mirror is you.':' 🪟 Every wall here is glass: you can see through it, not roll through.'):mirrorOf(lv).mirrors?'🪟 A glass maze with a few mirrors! You can see through the glass walls but not roll through them. The ball in a mirror is you.':'🪟 A glass maze! Every wall is clear glass: you can see the maze through it, but you can\'t roll through (listen for the tink).'):HINTS[lv.id]||'Find the glowing gate!');
@@ -1261,7 +1326,7 @@ const HINTS={'medium-1':'New: press Space (or ⤒) to jump over low blocks. Oran
   'hard-5':'Switches in order: each one opens the next way. The exit is somewhere below.'};
 function paintKey(){const k=world&&world.tr&&world.tr.key,p=$('keyPill');p.hidden=!k;if(k)p.textContent=k.got?'🔑 Gate unlocked':'🔒 Find the key'}
 function showHint(t){const h=$('hint');h.textContent=t;h.classList.remove('gone');clearTimeout(showHint.t);showHint.t=setTimeout(()=>h.classList.add('gone'),t.length>40?7000:2500)}
-function toMenu(){musicStop();if(ac&&ROLL.g)ROLL.g.gain.setTargetAtTime(0,ac.currentTime,.05);if(mp.match){leaveMatch();return}if(SP.on){splitQuit();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
+function toMenu(){saveStuck();musicStop();if(ac&&ROLL.g)ROLL.g.gain.setTargetAtTime(0,ac.currentTime,.05);if(mp.match){leaveMatch();return}if(SP.on){splitQuit();return}state='menu';cancelAnimationFrame(raf);$('stage').classList.remove('show');$('pause').classList.remove('show');$('done').classList.remove('show');
   $('menu').style.display='';drawLevels();window.scrollTo(0,0)}
 
 // collision: the ball is a circle; walls are boxes. Pushing out along the nearest point makes it slide along walls.
@@ -1331,6 +1396,7 @@ function simulate(B,inp,dt){
     for(let k=0;k<n;k++){const [x,z]=collide(B,B.x+B.kx*dt/n,B.z+B.kz*dt/n);B.x=x;B.z=z}
     const f=Math.exp(-dt*5);B.kx*=f;B.kz*=f;if(Math.hypot(B.kx,B.kz)<.05)B.kx=B.kz=0}
   B.roll=(B.roll||0)+Math.hypot(B.x-x0,B.z-z0)*(B.speed<0?-1:1);
+  if(B.flip){B.y=OH-2*BR;B.vy=0;B.air=false;B.jr=null;B.landed=0;B.peak=null;return bump}     // upside down: stuck to the ceiling, no jumping
   // up and down: jumping, jump ramps, landing on blocks and rolling off them
   let gh=groundAt(B,B.x,B.z);const now=performance.now();
   // off the end of a jump ramp: you fly on, rising as fast as the slope was lifting you, so the faster you roll, the further you fly
@@ -1348,7 +1414,7 @@ function step(dt){
   moveBridges(dt);stepHazards(dt);const stop=mp.paused||mp.mapOpen||$('chatPanel').classList.contains('show'),K=stop?{}:keys;
   if(SP.on){splitStep(dt,K,stop);return}
   rollMe(dt,K,stop?null:sticks[0]);
-  if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();
+  if(!mp.match||isLeader())stepAI(dt);bumpBalls();bumpPeers();checkTreasure();if(moved)trackStuck(dt);
   atExit(mp.match?mpFinish:finish)}
 function rollMe(dt,K,st){      // your ball, from the keys, the buttons or the joystick (st)
   const sx=st&&st.id!==null?st.x:0,sy=st&&st.id!==null?st.y:0;
@@ -1356,11 +1422,13 @@ function rollMe(dt,K,st){      // your ball, from the keys, the buttons or the j
   if(f||bk||lt||rt||Math.abs(sx)>.2){if(!moved){moved=true;if(levelIdx===0)setTimeout(()=>$('hint').classList.add('gone'),2500)}}
   // ⟲ ⟳ (and A / D) turn only while held: a tap turns a little, a long hold all the way round (owner, December 2026)
   // the joystick turns as far as you push it sideways, and rolls faster the further up you push
-  const turn=lt&&!rt?1:rt&&!lt?-1:-stickCurve(sx),scap=!kf&&sy>.3?VMAX*Math.min(1,.4+.6*(sy-.3)/.55):null;
+  const turn=(lt&&!rt?1:rt&&!lt?-1:-stickCurve(sx))*(ball.flip?-1:1),scap=!kf&&sy>.3?VMAX*Math.min(1,.4+.6*(sy-.3)/.55):null;
+  if(ball.flipping){stepFlip(ball,dt);return}       // a swirl is turning the world over
   if(ball.trapT>0)return;                          // under a net: stuck until it sends you back
   // poisoned by a mushroom: slower, and the way you roll wanders a little
   const pk=poisonK(ball);if(pk&&Math.abs(ball.speed)>.3)ball.yaw+=Math.sin(world.t*2.7)*.65*pk*dt;
   ball.onGlass=false;const pcap=pk?VMAX*(1-.55*pk):null,bump=simulate(ball,{fwd:f,back:bk,turn,cap:pcap!=null&&scap!=null?Math.min(pcap,scap):pcap!=null?pcap:scap},dt);if(bump&&!ball.onGlass)thud(bump);
+  checkSwirl(ball);
   if(ball.onGlass&&!ball.wasGlass&&Math.abs(ball.speed)+(bump||0)>.6)SFX.tink();ball.wasGlass=ball.onGlass;rollSound(ball.speed,!ball.air);
   // look around: glides back about a second after you let go, while rolling; stays put while stopped
   const held=K.KeyZ?1.5:K.KeyX?-1.5:K.KeyB?Math.PI:null;
@@ -1369,6 +1437,22 @@ function rollMe(dt,K,st){      // your ball, from the keys, the buttons or the j
     const k=Math.min(1,dt*3.2);ball.lookYaw+=(0-ball.lookYaw)*k;ball.lookPitch+=(0-ball.lookPitch)*k;
     if(Math.abs(ball.lookYaw)<.01&&Math.abs(ball.lookPitch)<.01){ball.lookYaw=ball.lookPitch=0;ball.keyLook=false}}
   if(held!==null)ball.keyLook=true}
+// swirls: roll onto one and the world turns over (about a second), then you roll on the other side
+function checkSwirl(B){const F=world.flip;if(!F||B.flipping)return;
+  const dU=Math.hypot(B.x-F.up.x,B.z-F.up.z),dD=Math.hypot(B.x-F.down.x,B.z-F.down.z);
+  if(B.swirlLock){if((B.flip?dD:dU)>2.2)B.swirlLock=false;return}
+  if(!B.flip&&!B.air&&Math.abs(B.y)<.3&&dU<1.1)startFlip(B,1);
+  else if(B.flip&&dD<1.1)startFlip(B,-1)}
+function startFlip(B,dir){const F=world.flip,to=dir>0?F.up:F.down;Object.assign(B,{flipping:dir,flipT:0,speed:0,turnV:0,kx:0,kz:0,fx0:B.x,fz0:B.z,fx1:to.x,fz1:to.z});
+  if(B===ball){SFX.flip&&SFX.flip(dir);keys={}}}
+function stepFlip(B,dt){B.flipT=Math.min(1,B.flipT+dt/1.15);const k=B.flipT*B.flipT*(3-2*B.flipT),up=B.flipping>0,K=up?k:1-k;
+  B.flipK=K;B.y=K*(OH-2*BR);B.x=B.fx0+(B.fx1-B.fx0)*Math.min(1,k*3);B.z=B.fz0+(B.fz1-B.fz0)*Math.min(1,k*3);B.speed=0;
+  if(B.flipT>=1){B.flipping=0;B.flip=up;B.flipK=up?1:0;B.y=up?OH-2*BR:0;B.swirlLock=true;B.air=false;B.vy=0;
+    const F=world.flip,sw=up?F.up:F.down,M=up?F.over:world.map,open=(r,c)=>!!M[r]&&M[r][c]!==undefined&&M[r][c]!=='#',
+      ds=[[-1,0,0],[0,-1,Math.PI/2],[1,0,Math.PI],[0,1,-Math.PI/2]].filter(([dr,dc])=>open(sw.r+dr,sw.c+dc));
+    if(ds.length){const cur=((B.yaw%(2*Math.PI))+2*Math.PI)%(2*Math.PI),gapA=a=>{const d=Math.abs(((a-cur)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);return d};
+      ds.sort((a,b)=>gapA(a[2])-gapA(b[2]));B.yaw=ds[0][2];B.lookYaw=0;B.lookPitch=0}
+    if(B===ball){lookAround();if(up&&!world.toldFlip){world.toldFlip=true;showHint('🌀 Upside down! You\'re rolling on a secret maze above the first one. Left and right swap round up here. Find the other swirl: it drops you back down near the gate.')}}}}
 function atExit(fin){      // the exit (on the floor it's on)
   const d=Math.hypot(ball.x-world.exit.x,ball.z-world.exit.z),lv=Math.abs(ball.y-world.exit.y)<1.5;
   if(d<4.6&&lv)openGate(ball);
@@ -1593,7 +1677,7 @@ function stepHazards(dt){const hz=world.hz;if(!hz.nets.length&&!hz.shrooms.lengt
   const who=SP.on?[pl(0),pl(1)]:[ball];if(!mp.match||isLeader())for(const a of ais)if(a.live)who.push(a);
   for(const B of who){
     if(B.trapT>0){B.trapT-=dt;B.speed=0;B.kx=B.kz=0;if(B.trapT<=0)sendHome(B);continue}
-    for(const n of hz.nets)if(n.cy>=NET.DROP&&n.cy<NET.LAND+.1&&n.h<B.y+2*BR&&B.y>-.5&&Math.abs(B.x-n.x)<n.hw&&Math.abs(B.z-n.z)<n.hw){caught(B,n);break}
+    for(const n of hz.nets)if(n.cy>=NET.DROP&&n.cy<NET.LAND+.1&&n.h<B.y+2*BR&&B.y>-.5&&B.y<6&&Math.abs(B.x-n.x)<n.hw&&Math.abs(B.z-n.z)<n.hw){caught(B,n);break}
     if(B.trapT>0)continue;
     let touch=false;for(const s of hz.shrooms)if(Math.abs(B.y-s.y)<.9&&Math.hypot(B.x-s.x,B.z-s.z)<BR+.5){touch=true;if(!B.inShroom)poisoned(B)}
     B.inShroom=touch}
@@ -1942,7 +2026,58 @@ function drawAI(t){
     if(a.keyM&&a.keyM.visible){a.keyM.rotation.y=t*.002;a.keyM.position.y=BR+.95+Math.sin(t*.004)*.06}
     const p=.5+.5*Math.sin(t*.003+a.name.length);a.tipMat.emissiveIntensity=1.1+.9*p;a.halo.material.opacity=.1+.14*p;
     const pk=poisonK(a),bm=a.body.material;if(pk||bm.emissiveIntensity){bm.emissive.setHex(0x7dff3a);bm.emissiveIntensity=pk*(.45+.15*Math.sin(t*.008))}}}
+// G4 listen mode (owner, December 2026): the gate hums from a little way ahead along the real way there (so following it
+// never walks you into a wall), louder when you face it. With a locked gate it leads to the key first. Works with headphones best.
+const LS={g:null,p:null,t:0,x:0,y:0,z:0,ok:false};
+function listenFrame(dt){
+  const on=settings.listen&&settings.listen!=='off'&&state==='play'&&!SP.on&&!!world;
+  const df=$('dimFx'),dv=on&&settings.listen==='dim'?.9:0;if(df._v!==dv){df._v=dv;df.style.opacity=dv}
+  if(!on){if(LS.g)LS.g.gain.setTargetAtTime(0,ac.currentTime,.15);return}
+  const A=audio();if(!A)return;
+  if(!LS.g){const g=A.createGain();g.gain.value=0;const p=A.createPanner();Object.assign(p,{panningModel:'HRTF',distanceModel:'inverse',refDistance:3,maxDistance:80,rolloffFactor:.7});
+    const trem=A.createGain();trem.gain.value=.7;const lfo=A.createOscillator(),lg=A.createGain();lfo.frequency.value=.8;lg.gain.value=.3;lfo.connect(lg);lg.connect(trem.gain);lfo.start();
+    for(const [f,v] of [[196,.5],[293.66,.32],[392,.12]]){const o=A.createOscillator(),og=A.createGain();o.type='sine';o.frequency.value=f;og.gain.value=v;o.connect(og);og.connect(trem);o.start()}
+    trem.connect(p);p.connect(g);g.connect(A.destination);LS.g=g;LS.p=p}
+  // where the hum comes from: every so often, a point about 6 m along the way
+  LS.t-=dt;if(LS.t<=0){LS.t=.4;LS.ok=true;let tx=world.exit.x,ty=world.exit.y+1.2,tz=world.exit.z;
+    if(ball.flip&&world.flip){tx=world.flip.down.x;tz=world.flip.down.z;ty=OH-1}
+    else try{nav=nav||buildNav(LEVELS[levelIdx]);const ky=world.tr&&world.tr.key,goal=ky&&!ky.got&&world.locked?{x:ky.x,z:ky.z,f:ky.f?1:0}:{x:world.exit.x,z:world.exit.z,f:world.exit.y<-1?1:0};
+      const [gr,gc]=cellOf(goal.x,goal.z),gid=nav.id(goal.f,gr,gc),D=dijkstra(navFrom(ball)),R=routeTo(D,gid);
+      if(R&&R.length){let px=ball.x,pz=ball.z,acc=0,pick=R[R.length-1];for(const w of R){acc+=Math.hypot(w.x-px,w.z-pz);px=w.x;pz=w.z;if(acc>=6){pick=w;break}}
+        tx=pick.x;tz=pick.z;ty=(pick.y!=null?pick.y:(goal.f&&floorOf(ball)?-UD:0))+1.2}
+      if(ky&&!ky.got&&world.locked&&Math.hypot(ky.x-ball.x,ky.z-ball.z)<6){tx=ky.x;tz=ky.z}}catch(e){}
+    LS.tx=tx;LS.ty=ty;LS.tz=tz;if(LS.x===0&&LS.z===0){LS.x=tx;LS.y=ty;LS.z=tz}}
+  const k=Math.min(1,dt*4);LS.x+=(LS.tx-LS.x)*k;LS.y+=(LS.ty-LS.y)*k;LS.z+=(LS.tz-LS.z)*k;
+  const T=A.currentTime,P=LS.p,cp=camera.position,fw=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),Lr=A.listener;
+  if(P.positionX){P.positionX.setTargetAtTime(LS.x,T,.05);P.positionY.setTargetAtTime(LS.y,T,.05);P.positionZ.setTargetAtTime(LS.z,T,.05)}else P.setPosition(LS.x,LS.y,LS.z);
+  if(Lr.positionX){Lr.positionX.setTargetAtTime(cp.x,T,.05);Lr.positionY.setTargetAtTime(cp.y,T,.05);Lr.positionZ.setTargetAtTime(cp.z,T,.05);
+    Lr.forwardX.setTargetAtTime(fw.x,T,.05);Lr.forwardY.setTargetAtTime(fw.y,T,.05);Lr.forwardZ.setTargetAtTime(fw.z,T,.05);Lr.upX.setTargetAtTime(up.x,T,.05);Lr.upY.setTargetAtTime(up.y,T,.05);Lr.upZ.setTargetAtTime(up.z,T,.05)}
+  else{Lr.setPosition(cp.x,cp.y,cp.z);Lr.setOrientation(fw.x,fw.y,fw.z,up.x,up.y,up.z)}
+  const dx=LS.x-cp.x,dz=LS.z-cp.z,dl=Math.hypot(dx,dz)||1,face=Math.max(0,(fw.x*dx+fw.z*dz)/dl/Math.hypot(fw.x,fw.z)||0);
+  LS.face=face;LS.g.gain.setTargetAtTime(.12+.5*face*face,T,.12)}
+// R1 helpful maze (owner, December 2026): the maze notices where you keep getting stuck. A spot where you lost a lot of time
+// in two different tries gets a glowing arrow on the floor next time, pointing the way to the gate. Only when you play alone
+// (races and multiplayer stay fair). Up to 3 arrows a level.
+let helpMap=store.get('gridlock-help',{});
+const STUCK_S=15;
+function trackStuck(dt){if(mp.match||SP.on||!run||!world||ball.flip||ball.flipping)return;
+  const [r,c]=cellOf(ball.x,ball.z),k=floorOf(ball)+','+r+','+c;run.stay=run.stay||{};run.stay[k]=(run.stay[k]||0)+dt}
+function saveStuck(){if(!run||!run.stay||run.stuckSaved||run.lv==null)return;run.stuckSaved=true;
+  const lv=LEVELS[run.lv];if(!lv)return;const M=lv.map,sr=M.findIndex(x=>x.includes('S')),sc=M[sr].indexOf('S');
+  const spots=Object.entries(run.stay).filter(([k,v])=>{const [f,r,c]=k.split(',').map(Number);return v>=STUCK_S&&(f||Math.abs(r-sr)+Math.abs(c-sc)>4)}).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(!spots.length)return;const H=helpMap[lv.id]=helpMap[lv.id]||{};for(const [k] of spots)H[k]=(H[k]||0)+1;store.set('gridlock-help',helpMap)}
+function buildSigns(lv){world.signs=[];if(mp.match||SP.on)return;const H=helpMap[lv.id];if(!H)return;
+  const spots=Object.entries(H).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,3);if(!spots.length)return;
+  try{nav=nav||buildNav(lv);const ef=world.exit.y<-1?1:0,[er,ec]=cellOf(world.exit.x,world.exit.z),gid=nav.id(ef,er,ec);
+    const sh=new THREE.Shape();sh.moveTo(0,1.2);sh.lineTo(.95,.1);sh.lineTo(.38,.1);sh.lineTo(.38,-1);sh.lineTo(-.38,-1);sh.lineTo(-.38,.1);sh.lineTo(-.95,.1);sh.closePath();
+    const geo=new THREE.ShapeGeometry(sh),mat=new THREE.MeshBasicMaterial({color:0x7dffb4,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending});
+    for(const [k] of spots){const [f,r,c]=k.split(',').map(Number);if(!nav.open(f,r,c))continue;
+      const R=routeTo(dijkstra([[nav.id(f,r,c),0]]),gid);if(!R||R.length<2)continue;const a=R[0],b=R[1];
+      const m=new THREE.Mesh(geo,mat);m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,Math.atan2(-(b.x-a.x),-(b.z-a.z)),0);m.position.set(a.x,(f?-UD:0)+.06,a.z);
+      if(!world.signs.length)m.userData.own=true;world.group.add(m);world.signs.push({mesh:m,x:a.x,z:a.z,f})}
+    world.signMat=mat}catch(e){world.signs=[]}}
 function render(t){
+  listenFrame(Math.min(.05,(t-(render.t||t))/1000));render.t=t;
   const pf=$('poisonFx'),pv=SP.on||state!=='play'?0:poisonK(ball);if(pf._v!==pv){pf._v=pv;pf.style.opacity=pv.toFixed(3)}
   if(SP.on&&SP.view){renderSplit(t);return}
   placeCam(t);animWorld(t);mirrorPass();renderer.render(scene,camera)}
@@ -1958,7 +2093,7 @@ function placeCam(t){
     camera.position.set(ball.x+(Math.sin(a)*D-ball.x)*e,ball.y+BR+(H-BR-ball.y)*e,ball.z+(Math.cos(a)*D-ball.z)*e);
     camera.lookAt(ball.x+fx*5+(-ball.x-fx*5)*e,(ball.y+BR)*(1-e),ball.z+fz*5+(-ball.z-fz*5)*e)}
   }else{const pk=state==='play'?poisonK(ball):0;      // poisoned: the view sways and tilts
-    camera.position.set(ball.x,ball.y+BR,ball.z);camera.rotation.set(ball.lookPitch+pk*.06*Math.sin(t*.0027),ball.yaw+ball.lookYaw+pk*.07*Math.sin(t*.0019),pk*.13*Math.sin(t*.0034))}
+    camera.position.set(ball.x,ball.y+BR,ball.z);camera.rotation.set(ball.lookPitch+pk*.06*Math.sin(t*.0027),ball.yaw+ball.lookYaw+pk*.07*Math.sin(t*.0019),pk*.13*Math.sin(t*.0034)+(ball.flipK||0)*Math.PI)}
   const sp=Math.abs(ball.speed)/VMAX,pk=state==='play'?poisonK(ball):0;camera.fov=72+sp*6+pk*4*Math.sin(t*.0023);camera.updateProjectionMatrix();
   const S=world.scenery;S.sky.position.copy(camera.position);
   // underground: the daylight fades and a lantern lights the way
@@ -1984,7 +2119,11 @@ function animWorld(t){const S=world.scenery;
   const rt=world.rattleAt?(t-world.rattleAt)/600:1,rat=rt<1?.07*Math.sin(rt*40)*(1-rt):0;
   world.gateOpen=go;const a=world.gateDir*1.35*ob;world.leaves[0].rotation.y=a+rat;world.leaves[1].rotation.y=-a-rat;
   const burst=go>0&&go<1?Math.sin(go*Math.PI):0;lights.gate.intensity=((22+14*p)*sl)+burst*40;world.disc.material.opacity=Math.min(.55,go*.6)*(.8+.2*p);
-  if(world.glassMat)world.glassMat.emissiveIntensity=.22+.12*Math.sin(t*.0021)}
+  if(world.glassMat)world.glassMat.emissiveIntensity=.22+.12*Math.sin(t*.0021);
+  if(world.signs&&world.signs.length){world.signMat.opacity=.55+.35*Math.sin(t*.004);
+    if(!world.toldSign&&state==='play'&&world.signs.some(q=>Math.hypot(q.x-ball.x,q.z-ball.z)<7&&floorOf(ball)===q.f)){world.toldSign=true;showHint('💡 You got stuck around here before, so the maze left you a glowing arrow. It points the way to the gate.')}}
+  const F=world.flip;if(F){const k=ball.flipK||0;F.wm.opacity=.15+.85*k;F.cm.opacity=.1+.9*k;F.wm.depthWrite=F.cm.depthWrite=k>.9;
+    F.up.mesh.rotation.z=t*.002;F.down.mesh.rotation.z=-t*.002;F.smat.opacity=.75+.25*Math.sin(t*.005)}}
 function loop(now){
   raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
   if(state==='done'&&ais.length&&(!mp.match||isLeader())){stepAI(dt);bumpBalls()}
@@ -1994,7 +2133,7 @@ function loop(now){
   render(now);
 }
 function finish(){
-  if(state!=='play')return;state='done';ball.speed=0;keys={};musicStop();fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
+  if(state!=='play')return;saveStuck();state='done';ball.speed=0;keys={};musicStop();fanfare();world.doneAt=performance.now();lookAround();$('miniMap').style.display='none';
   ensureLv(levelIdx+1);const lv=LEVELS[levelIdx],first=!progress.done.includes(lv.id),best=progress.best[lv.id];
   if(first){progress.done.push(lv.id);earn(LEVEL_COINS[lv.difficulty]||10,'level')}if(!best||clock<best)progress.best[lv.id]=Math.round(clock*10)/10;store.set('gridlock-progress',progress);
   $('doneTitle').textContent=`${lv.name} — complete!`;if(window.NX&&NX.ads)setTimeout(()=>{if(state==='done')NX.ads.between()},1800);   // a Nexellant ad now and then, after a level
@@ -2025,8 +2164,8 @@ $('stage').addEventListener('pointerdown',e=>{if(state!=='play'||e.target!==rend
   const p=SP.on&&SP.view&&(SP.lr?e.clientX>innerWidth/2:e.clientY>innerHeight/2)?1:0;     // split screen: the half you drag on
   lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,p};pl(p).dragging=true;audio();
   if(e.pointerType==='touch'&&settings.pad===null){settings.pad=true;paintPad()}});
-window.addEventListener('pointermove',e=>{if(!lookDrag||e.pointerId!==lookDrag.id)return;const dx=e.clientX-lookDrag.x,dy=e.clientY-lookDrag.y,B=pl(lookDrag.p);lookDrag.x=e.clientX;lookDrag.y=e.clientY;
-  B.lookYaw+=dx*.006;B.lookYaw=((B.lookYaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+window.addEventListener('pointermove',e=>{if(!lookDrag||e.pointerId!==lookDrag.id)return;let dx=e.clientX-lookDrag.x,dy=e.clientY-lookDrag.y;const B=pl(lookDrag.p);lookDrag.x=e.clientX;lookDrag.y=e.clientY;
+  const fs=B.flip?-1:1;dx*=fs;dy*=fs;B.lookYaw+=dx*.006;B.lookYaw=((B.lookYaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
   B.lookPitch=Math.max(-.6,Math.min(.6,B.lookPitch+dy*.004))});
 const endLook=e=>{if(lookDrag&&e.pointerId===lookDrag.id){const B=pl(lookDrag.p);lookDrag=null;B.dragging=false;B.lastDrag=performance.now()}};
 window.addEventListener('pointerup',endLook);window.addEventListener('pointercancel',endLook);
@@ -2064,7 +2203,7 @@ function pause(){if(state!=='play'||mp.paused)return;musicStop();if(mp.match)mp.
   $('restartBtn').style.display=mp.match?'none':'';$('quitBtn').textContent=mp.match?'Leave match':SP.on?'Leave':'All levels';$('setAI').parentElement.style.display=mp.match||SP.on&&SP.mode==='race'?'none':'';
   $('endBtn').style.display=mp.match&&mp.match.mode==='together'&&isLeader()?'':'none';
   $('pauseKinds').innerHTML=ais.map(a=>{const K=KINDS[a.kind];return `<div class="aik">${aiPic(a.kind,24)}<span><i class="t"><b>${a.name}</b> · <b class="kw" style="--k:${hex6(K.col)}">${K.word.toLowerCase()}</b>, ${K.label.toLowerCase()}</i><small>It ${K.about}.</small></span></div>`}).join('');document.querySelectorAll('.pad button').forEach(b=>b.classList.remove('on'));stickReset();
-  $('setSound').checked=settings.sound;$('setMusic').checked=settings.music;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setTouch').value=settings.touch==='buttons'?'buttons':'stick';$('touchKind').style.display=$('setPad').checked?'':'none';$('setAI').checked=settings.ai;$('pause').classList.add('show')}
+  $('setSound').checked=settings.sound;$('setMusic').checked=settings.music;$('setPad').checked=settings.pad===null?coarse():settings.pad;$('setListen').value=settings.listen||'off';$('setTime').checked=!!settings.myTime;$('setTouch').value=settings.touch==='buttons'?'buttons':'stick';$('touchKind').style.display=$('setPad').checked?'':'none';$('setAI').checked=settings.ai;$('pause').classList.add('show')}
 function resume(){$('pause').classList.remove('show');musicStart(levelIdx);if(mp.match){mp.paused=false;return}state='play';last=performance.now()}
 $('endBtn').onclick=()=>{const m=mp.match;if(!m||!isLeader())return;const res=resultsOf(m);mp.net.send('g',{t:'end',res});endMatch(res)};
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('restartBtn').onclick=()=>SP.on?startSplit(SP.mode,SP.lv):startLevel(levelIdx);$('quitBtn').onclick=toMenu;
@@ -2082,6 +2221,8 @@ $('howBox').addEventListener('click',e=>{if(e.target.id==='howBox')$('howBox').c
 $('setAI').onchange=e=>{settings.ai=e.target.checked;store.set('gridlock-settings',settings);if(world){if(settings.ai){nav=null;spawnAI()}else clearAI()}};
 $('setPad').onchange=e=>{settings.pad=e.target.checked;store.set('gridlock-settings',settings);paintPad();$('touchKind').style.display=e.target.checked?'':'none'};
 $('setTouch').onchange=e=>{settings.touch=e.target.value;store.set('gridlock-settings',settings);paintPad()};
+$('setListen').onchange=e=>{settings.listen=e.target.value;store.set('gridlock-settings',settings);if(settings.listen!=='off')showHint(settings.listen==='dim'?'🎧 Listen mode: the screen goes dark. Use headphones and follow the hum: it comes from the way to the gate, louder when you face it.':'🎧 Listen mode: use headphones and follow the hum. It comes from the way to the gate, louder when you face it.')};
+$('setTime').onchange=e=>{settings.myTime=e.target.checked;store.set('gridlock-settings',settings);showHint(settings.myTime?'🕒 The sky now follows your time of day: sunrise in the morning, sunset in the evening, stars at night. It starts with the next level (or Restart).':'🕒 The sky is back to each world\'s own. It changes with the next level (or Restart).')};
 
 // read-only state for automated checks
 window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.z,yaw:ball.yaw,speed:ball.speed,lookYaw:ball.lookYaw,time:clock,y:ball.y,air:ball.air,
@@ -2093,6 +2234,10 @@ window.gridlock={get state(){return{screen:state,level:levelIdx,x:ball.x,z:ball.
   __mirror(){return world?{on:!!world.mirror,glass:world.glass.map(b=>{const M=world.map,cx=c=>world.X(c)+world.ax.w[c]/2,cz=r=>world.Z(r)+world.az.w[r]/2,op=(r,c)=>!!M[r]&&M[r][c]!==undefined&&M[r][c]!=='#',v=op(b.r-1,b.c)&&op(b.r+1,b.c),h=op(b.r,b.c-1)&&op(b.r,b.c+1);return{r:b.r,c:b.c,x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,from:v?{x:cx(b.c),z:cz(b.r+1)}:h?{x:cx(b.c+1),z:cz(b.r)}:null}}),mirrors:world.mirrors.map(m=>({x:m.c.x,z:m.c.z,nx:m.n.x,nz:m.n.z,len:m.len,on:m.u.on.value})),levels:LEVELS.map(l=>mirrorOf(l)?l.id:'').filter(Boolean)}:null},
   __gate(){if(!world)return null;world.group.updateMatrixWorld(true);const tip=L=>{const v=new THREE.Vector3(L===world.leaves[0]?1.3:-1.3,1.15,0);L.localToWorld(v);return{x:v.x,z:v.z}};
     return{open:world.gateOpen||0,at:world.gateAt,front:world.gateFront,leaves:world.leaves.map(L=>L.rotation.y),tips:world.leaves.map(tip),parts:world.gate.children.length,light:lights.gate.intensity,locked:!!world.locked}},
+  __flip(){const F=world&&world.flip;return F?{up:{x:F.up.x,z:F.up.z,r:F.up.r,c:F.up.c},down:{x:F.down.x,z:F.down.z,r:F.down.r,c:F.down.c},flip:!!ball.flip,flipK:ball.flipK||0,flipping:ball.flipping||0,over:F.over}:null},
+  __flipOf(i){ensureLv(i);if(!LEVELS[i])return null;const f=flipOf(LEVELS[i]);return f?{up:f.up,down:f.down}:null},
+  __myTime(h){return myTimeWorld(WORLDS.meadow,h).myTime||'day'},__sky(){return scene&&scene.background?scene.background.getHex():null},__cellOf(x,z){return cellOf(x,z)},
+  __signs(){return world&&world.signs?world.signs.map(q=>({x:q.x,z:q.z,f:q.f,yaw:q.mesh.rotation.y})):[]},__help(){return helpMap},__run(){return run},__listen(){return{on:!!LS.g,x:LS.x,z:LS.z,tx:LS.tx,tz:LS.tz,face:LS.face,dim:+$('dimFx').style.opacity||0}},
   __key(){const k=world&&world.tr.key;return k?{x:k.x,z:k.z,y:k.y,f:k.f,got:!!k.got,locked:world.locked,cell:LAYOUT[LEVELS[levelIdx].id].key}:null},
   __teamSwitches(){return world.switches.filter(s=>s.team).map(s=>({x:s.x,z:s.z,on:s.on}))},
   __shade:(c,t)=>shadeApart(c,t),__snap:(sz,sh)=>snap(wearing(),sz,sh),__snapL:(L,sz)=>snap(Object.assign({},look,L),sz),
